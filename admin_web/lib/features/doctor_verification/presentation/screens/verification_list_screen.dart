@@ -24,40 +24,10 @@ class VerificationListScreen extends ConsumerWidget {
         : RefreshIndicator(
             onRefresh: () => ref.read(doctorListProvider.notifier).loadData(),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24.0),
+              padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Page Header
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Quản lý bác sĩ',
-                            style: TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.onSurface,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Xét duyệt và quản lý hồ sơ đăng ký hành nghề của bác sĩ',
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: AppColors.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  
                   // KPI Cards
                   _buildKpiGrid(state.kpis!, isDesktop, isTablet),
                   const SizedBox(height: 24),
@@ -66,21 +36,23 @@ class VerificationListScreen extends ConsumerWidget {
                   Container(
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(24),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.04),
-                          blurRadius: 16,
+                          color: const Color(0xFF0F172A).withValues(alpha: 0.03),
+                          blurRadius: 20,
                           offset: const Offset(0, 4),
                         ),
                       ],
+                      border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
                     ),
                     padding: const EdgeInsets.all(24),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         DoctorListFilter(pendingCount: state.kpis!.pendingDoctors),
                         const SizedBox(
-                          height: 500, // Fixed height or expanded based on layout needs
+                          height: 520,
                           child: DoctorListTable(),
                         ),
                       ],
@@ -98,18 +70,18 @@ class VerificationListScreen extends ConsumerWidget {
     
     return LayoutBuilder(
       builder: (context, constraints) {
-        final cardWidth = (constraints.maxWidth - (crossAxisCount - 1) * 24) / crossAxisCount;
+        final cardWidth = (constraints.maxWidth - (crossAxisCount - 1) * 20) / crossAxisCount;
         
         return Wrap(
-          spacing: 24,
-          runSpacing: 24,
+          spacing: 20,
+          runSpacing: 20,
           children: [
             SizedBox(
               width: cardWidth,
               child: KpiCard(
                 title: 'Tổng số bác sĩ',
                 value: kpiData.totalDoctors,
-                icon: Icons.medical_services,
+                icon: Icons.medical_services_rounded,
                 iconColor: AppColors.primary,
                 percentageChange: '15',
                 isPositive: true,
@@ -121,8 +93,8 @@ class VerificationListScreen extends ConsumerWidget {
               child: KpiCard(
                 title: 'Hồ sơ chờ duyệt',
                 value: kpiData.pendingDoctors,
-                icon: Icons.pending_actions,
-                iconColor: const Color(0xFFD97706),
+                icon: Icons.pending_actions_rounded,
+                iconColor: AppColors.warning,
                 percentageChange: '4',
                 isPositive: false,
                 delayMs: 100,
@@ -133,8 +105,8 @@ class VerificationListScreen extends ConsumerWidget {
               child: KpiCard(
                 title: 'Bác sĩ hoạt động',
                 value: kpiData.verifiedDoctors,
-                icon: Icons.verified,
-                iconColor: const Color(0xFF0EA5E9),
+                icon: Icons.verified_rounded,
+                iconColor: AppColors.accentTeal,
                 percentageChange: '12',
                 isPositive: true,
                 delayMs: 200,

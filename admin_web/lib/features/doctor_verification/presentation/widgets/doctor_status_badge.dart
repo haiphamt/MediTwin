@@ -15,22 +15,22 @@ class DoctorStatusBadge extends StatelessWidget {
 
     switch (status.toLowerCase()) {
       case 'pending':
-        textColor = const Color(0xFFD97706);
-        bgColor = const Color(0xFFFFFBEB);
-        borderColor = const Color(0xFFFDE68A);
+        textColor = AppColors.pastelAmberText;
+        bgColor = AppColors.pastelAmberBg;
+        borderColor = AppColors.pastelAmberBorder;
         label = 'Chờ duyệt';
         break;
       case 'verified':
       case 'approved':
-        textColor = const Color(0xFF059669);
-        bgColor = const Color(0xFFECFDF5);
-        borderColor = const Color(0xFFA7F3D0);
+        textColor = AppColors.pastelGreenText;
+        bgColor = AppColors.pastelGreenBg;
+        borderColor = AppColors.pastelGreenBorder;
         label = 'Đã duyệt';
         break;
       case 'rejected':
-        textColor = AppColors.error;
-        bgColor = AppColors.errorContainer;
-        borderColor = const Color(0xFFFECDD3);
+        textColor = AppColors.pastelRoseText;
+        bgColor = AppColors.pastelRoseBg;
+        borderColor = AppColors.pastelRoseBorder;
         label = 'Từ chối';
         break;
       default:
@@ -44,7 +44,7 @@ class DoctorStatusBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: borderColor),
       ),
       child: Text(
