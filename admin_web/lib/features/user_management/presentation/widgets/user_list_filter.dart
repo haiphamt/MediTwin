@@ -13,33 +13,36 @@ class UserListFilter extends ConsumerWidget {
     final notifier = ref.read(userListProvider.notifier);
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 24),
+      margin: const EdgeInsets.only(bottom: 20),
       child: Row(
         children: [
           Expanded(
-            child: SizedBox(
-              height: 48,
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.8)),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF0F172A).withValues(alpha: 0.02),
+                    blurRadius: 10,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
               child: TextField(
-                decoration: InputDecoration(
-                  hintText: 'Tìm tên, email, ID...',
-                  hintStyle: const TextStyle(fontSize: 14, color: AppColors.outline),
-                  prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.onSurfaceVariant),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
-                  filled: true,
-                  fillColor: AppColors.surfaceContainerLow,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.outlineVariant),
+                decoration: const InputDecoration(
+                  hintText: 'Tìm theo họ tên, email hoặc mã người dùng...',
+                  hintStyle: TextStyle(fontSize: 13, color: AppColors.outline),
+                  border: InputBorder.none,
+                  prefixIcon: Padding(
+                    padding: EdgeInsets.only(left: 16, right: 10),
+                    child: Icon(Icons.search_rounded, size: 20, color: AppColors.outline),
                   ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.outlineVariant),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.primary),
-                  ),
+                  prefixIconConstraints: BoxConstraints(minWidth: 0, minHeight: 0),
+                  contentPadding: EdgeInsets.only(top: 14, bottom: 14, right: 16),
                 ),
+                style: const TextStyle(fontSize: 13, color: AppColors.onSurface),
                 onChanged: (val) {
                   notifier.setSearchQuery(val);
                 },
@@ -50,17 +53,31 @@ class UserListFilter extends ConsumerWidget {
           Container(
             height: 48,
             decoration: BoxDecoration(
-              border: Border.all(color: AppColors.outlineVariant),
-              borderRadius: BorderRadius.circular(12),
+              color: Colors.white,
+              border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.8)),
+              borderRadius: BorderRadius.circular(24),
             ),
             child: PopupMenuButton<String>(
               tooltip: 'Lọc trạng thái',
-              icon: const Icon(Icons.filter_list, size: 20, color: AppColors.onSurfaceVariant),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              icon: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8.0),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.tune_rounded, size: 18, color: AppColors.onSurfaceVariant),
+                    SizedBox(width: 6),
+                    Text('Bộ lọc', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.onSurfaceVariant)),
+                    SizedBox(width: 4),
+                    Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: AppColors.outline),
+                  ],
+                ),
+              ),
               onSelected: (val) => notifier.setFilter(val),
               itemBuilder: (context) => [
-                _buildMenuItem('all', 'Tất cả', state.currentTab),
+                _buildMenuItem('all', 'Tất cả tài khoản', state.currentTab),
                 _buildMenuItem('active', 'Đang hoạt động', state.currentTab),
-                _buildMenuItem('disabled', 'Vô hiệu hóa', state.currentTab),
+                _buildMenuItem('disabled', 'Đã vô hiệu hóa', state.currentTab),
                 _buildMenuItem('verified', 'Đã xác thực', state.currentTab),
               ],
             ),
@@ -75,8 +92,8 @@ class UserListFilter extends ConsumerWidget {
                   builder: (context) => const AddUserDialog(),
                 );
               },
-              icon: const Icon(Icons.add, size: 18),
-              label: const Text('Thêm người dùng mới', style: TextStyle(fontWeight: FontWeight.bold)),
+              icon: const Icon(Icons.add_rounded, size: 20),
+              label: const Text('Thêm người dùng', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
@@ -84,7 +101,7 @@ class UserListFilter extends ConsumerWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(24),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: const EdgeInsets.symmetric(horizontal: 22),
               ),
             ),
           ),
@@ -99,14 +116,15 @@ class UserListFilter extends ConsumerWidget {
       child: Row(
         children: [
           Icon(
-            currentTab == value ? Icons.check_circle : Icons.circle_outlined,
+            currentTab == value ? Icons.check_circle_rounded : Icons.circle_outlined,
             color: currentTab == value ? AppColors.primary : AppColors.outline,
             size: 18,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 10),
           Text(label, style: TextStyle(
             color: currentTab == value ? AppColors.primary : AppColors.onSurface,
             fontWeight: currentTab == value ? FontWeight.bold : FontWeight.normal,
+            fontSize: 13,
           )),
         ],
       ),

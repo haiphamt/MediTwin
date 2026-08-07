@@ -15,74 +15,72 @@ class UserListTable extends ConsumerWidget {
     final state = ref.watch(userListProvider);
     final notifier = ref.read(userListProvider.notifier);
 
-    return Column(
-      children: [
-        Expanded(
-          child: Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: Column(
+        children: [
+          Expanded(
+            child: Container(
+              width: double.infinity,
               color: Colors.white,
+              child: state.users.isEmpty 
+                ? const Center(child: Text('Không có dữ liệu', style: TextStyle(color: AppColors.outline)))
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      return SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                          child: SingleChildScrollView(
+                            child: DataTable(
+                              headingRowColor: WidgetStateProperty.all(AppColors.surfaceContainerLow),
+                              dataRowMinHeight: 72,
+                              dataRowMaxHeight: 72,
+                              columns: const [
+                                DataColumn(label: Text('STT', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.onSurface))),
+                                DataColumn(label: Text('Họ và tên', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.onSurface))),
+                                DataColumn(label: Text('Email', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.onSurface))),
+                                DataColumn(label: Text('Vai trò', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.onSurface))),
+                                DataColumn(label: Text('Ngày tham gia', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.onSurface))),
+                                DataColumn(label: Text('Trạng thái', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.onSurface))),
+                                DataColumn(label: Text('Thao tác', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.onSurface))),
+                              ],
+                              rows: state.users.asMap().entries.map((entry) {
+                                final index = entry.key;
+                                final user = entry.value;
+                                final displayIndex = (state.currentPage - 1) * 10 + index + 1;
+                                return _buildDataRow(context, ref, displayIndex, user);
+                              }).toList(),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+            ),
+          ),
+          // Pagination Bar
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceContainerLow,
               border: Border(
                 top: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.5)),
               ),
             ),
-            child: state.users.isEmpty 
-              ? const Center(child: Text('Không có dữ liệu'))
-              : LayoutBuilder(
-                  builder: (context, constraints) {
-                    return SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(minWidth: constraints.maxWidth),
-                        child: SingleChildScrollView(
-                          child: DataTable(
-                            headingRowColor: WidgetStateProperty.all(AppColors.surfaceContainer.withValues(alpha: 0.3)),
-                            dataRowMinHeight: 72,
-                            dataRowMaxHeight: 72,
-                      columns: const [
-                        DataColumn(label: Text('STT', style: TextStyle(fontWeight: FontWeight.bold))),
-                        DataColumn(label: Text('Họ và tên', style: TextStyle(fontWeight: FontWeight.bold))),
-                        DataColumn(label: Text('Email', style: TextStyle(fontWeight: FontWeight.bold))),
-                        DataColumn(label: Text('Vai trò', style: TextStyle(fontWeight: FontWeight.bold))),
-                        DataColumn(label: Text('Ngày tham gia', style: TextStyle(fontWeight: FontWeight.bold))),
-                        DataColumn(label: Text('Trạng thái', style: TextStyle(fontWeight: FontWeight.bold))),
-                        DataColumn(label: Text('Thao tác', style: TextStyle(fontWeight: FontWeight.bold))),
-                      ],
-                      rows: state.users.asMap().entries.map((entry) {
-                        final index = entry.key;
-                        final user = entry.value;
-                        final displayIndex = (state.currentPage - 1) * 10 + index + 1;
-                        return _buildDataRow(context, ref, displayIndex, user);
-                      }).toList(),
-                    ),
-                  ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Hiển thị ${_getStart(state)} - ${_getEnd(state)} của ${state.totalCount} người dùng',
+                  style: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 13, fontWeight: FontWeight.w500),
                 ),
-              );
-            },
-          ),
-        ),
-      ),
-        // Pagination
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border(
-              top: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.5)),
+                _buildPaginationControls(state, notifier),
+              ],
             ),
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Hiển thị ${_getStart(state)} - ${_getEnd(state)} của ${state.totalCount} người dùng',
-                style: const TextStyle(color: AppColors.onSurfaceVariant),
-              ),
-              _buildPaginationControls(state, notifier),
-            ],
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -102,27 +100,43 @@ class UserListTable extends ConsumerWidget {
 
     return Row(
       children: [
-        IconButton(
-          icon: const Icon(Icons.chevron_left_rounded),
-          mouseCursor: SystemMouseCursors.click,
-          onPressed: state.currentPage > 1 ? () => notifier.setPage(state.currentPage - 1) : null,
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.outlineVariant),
+          ),
+          child: IconButton(
+            icon: const Icon(Icons.chevron_left_rounded, size: 20),
+            mouseCursor: SystemMouseCursors.click,
+            onPressed: state.currentPage > 1 ? () => notifier.setPage(state.currentPage - 1) : null,
+          ),
         ),
+        const SizedBox(width: 12),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: AppColors.background,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.4)),
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.outlineVariant),
           ),
           child: Text(
             'Trang ${state.currentPage} / $totalPages',
-            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.primary),
           ),
         ),
-        IconButton(
-          icon: const Icon(Icons.chevron_right_rounded),
-          mouseCursor: SystemMouseCursors.click,
-          onPressed: state.currentPage < totalPages ? () => notifier.setPage(state.currentPage + 1) : null,
+        const SizedBox(width: 12),
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.outlineVariant),
+          ),
+          child: IconButton(
+            icon: const Icon(Icons.chevron_right_rounded, size: 20),
+            mouseCursor: SystemMouseCursors.click,
+            onPressed: state.currentPage < totalPages ? () => notifier.setPage(state.currentPage + 1) : null,
+          ),
         ),
       ],
     );
@@ -136,41 +150,42 @@ class UserListTable extends ConsumerWidget {
       roleColor = const Color(0xFFD97706);
     } else if (user.role == 'doctor') {
       roleDisplay = 'Bác sĩ';
-      roleColor = const Color(0xFF0EA5E9);
+      roleColor = AppColors.primary;
     } else {
       roleDisplay = 'Bệnh nhân';
-      roleColor = const Color(0xFF059669);
+      roleColor = AppColors.accentMint;
     }
 
     return DataRow(
       cells: [
-        DataCell(Text(index.toString().padLeft(2, '0'), style: const TextStyle(color: AppColors.onSurfaceVariant, fontWeight: FontWeight.w500))),
+        DataCell(Text(index.toString().padLeft(2, '0'), style: const TextStyle(color: AppColors.outline, fontWeight: FontWeight.w600))),
         DataCell(
           Row(
             children: [
               CircleAvatar(
                 radius: 18,
                 backgroundImage: NetworkImage(user.avatarUrl),
-                backgroundColor: AppColors.surfaceContainerHighest,
+                backgroundColor: AppColors.primaryContainer.withValues(alpha: 0.2),
+                child: Text(user.fullName.isNotEmpty ? user.fullName[0] : 'U', style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
               ),
               const SizedBox(width: 12),
               Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(user.fullName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  Text(user.fullName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.onSurface)),
                   Text('ID: ${user.userId}', style: const TextStyle(fontSize: 11, color: AppColors.outline)),
                 ],
               ),
             ],
           ),
         ),
-        DataCell(Text(user.email, style: const TextStyle(fontSize: 13))),
+        DataCell(Text(user.email, style: const TextStyle(fontSize: 13, color: AppColors.onSurfaceVariant))),
         DataCell(
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: roleColor.withValues(alpha: 0.1),
+              color: roleColor.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Text(
@@ -179,7 +194,7 @@ class UserListTable extends ConsumerWidget {
             ),
           ),
         ),
-        DataCell(Text(DateFormat('dd/MM/yyyy').format(user.createdAt), style: const TextStyle(fontSize: 13))),
+        DataCell(Text(DateFormat('dd/MM/yyyy').format(user.createdAt), style: const TextStyle(fontSize: 13, color: AppColors.outline))),
         DataCell(UserStatusBadge(status: user.status)),
         DataCell(_buildActions(context, ref, user)),
       ],
@@ -190,39 +205,70 @@ class UserListTable extends ConsumerWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
-          icon: const Icon(Icons.edit_outlined, color: AppColors.primary, size: 18),
-          tooltip: 'Chỉnh sửa',
-          mouseCursor: SystemMouseCursors.click,
-          onPressed: () {
+        _buildCircleActionButton(
+          tooltip: 'Chỉnh sửa thông tin',
+          icon: Icons.edit_outlined,
+          iconColor: AppColors.primary,
+          backgroundColor: AppColors.pastelBlueBg,
+          borderColor: AppColors.pastelBlueBorder,
+          onTap: () {
             showDialog(
               context: context,
               builder: (ctx) => EditUserDialog(user: user),
             );
           },
-          style: IconButton.styleFrom(
-            backgroundColor: AppColors.primary.withValues(alpha: 0.08),
-          ),
         ),
         const SizedBox(width: 8),
-        IconButton(
-          icon: Icon(
-            user.status == 'active' ? Icons.lock_outline_rounded : Icons.lock_open_rounded,
-            color: user.status == 'active' ? AppColors.error : AppColors.success,
-            size: 18,
-          ),
+        _buildCircleActionButton(
           tooltip: user.status == 'active' ? 'Khóa tài khoản' : 'Mở khóa',
-          mouseCursor: SystemMouseCursors.click,
-          onPressed: () {
+          icon: user.status == 'active' ? Icons.lock_outline_rounded : Icons.lock_open_rounded,
+          iconColor: user.status == 'active' ? AppColors.pastelRoseText : AppColors.pastelGreenText,
+          backgroundColor: user.status == 'active'
+              ? AppColors.pastelRoseBg
+              : AppColors.pastelGreenBg,
+          borderColor: user.status == 'active'
+              ? AppColors.pastelRoseBorder
+              : AppColors.pastelGreenBorder,
+          onTap: () {
             _showToggleStatusDialog(context, ref, user);
           },
-          style: IconButton.styleFrom(
-            backgroundColor: user.status == 'active'
-                ? AppColors.error.withValues(alpha: 0.08)
-                : AppColors.success.withValues(alpha: 0.08),
-          ),
         ),
       ],
+    );
+  }
+
+  Widget _buildCircleActionButton({
+    required String tooltip,
+    required IconData icon,
+    required Color iconColor,
+    required Color backgroundColor,
+    Color? borderColor,
+    required VoidCallback onTap,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          mouseCursor: SystemMouseCursors.click,
+          child: Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: backgroundColor,
+              shape: BoxShape.circle,
+              border: borderColor != null ? Border.all(color: borderColor) : null,
+            ),
+            child: Icon(
+              icon,
+              size: 18,
+              color: iconColor,
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -231,19 +277,21 @@ class UserListTable extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: Text(isLocking ? 'Khóa tài khoản người dùng' : 'Mở khóa tài khoản'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(isLocking ? 'Khóa tài khoản người dùng' : 'Mở khóa tài khoản', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
         content: Text(
           isLocking
               ? 'Khóa tài khoản sẽ tạm ngưng quyền truy cập của người dùng ${user.fullName}. Bạn có chắc chắn muốn khóa?'
               : 'Mở khóa sẽ khôi phục quyền truy cập vào hệ thống cho người dùng ${user.fullName}.',
+          style: const TextStyle(color: AppColors.onSurfaceVariant),
         ),
         actions: [
           OutlinedButton(
             onPressed: () => Navigator.pop(ctx),
             style: OutlinedButton.styleFrom(
               enabledMouseCursor: SystemMouseCursors.click,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
             ),
             child: const Text('Hủy'),
           ),
@@ -260,9 +308,10 @@ class UserListTable extends ConsumerWidget {
               foregroundColor: Colors.white,
               elevation: 0,
               enabledMouseCursor: SystemMouseCursors.click,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             ),
-            child: Text(isLocking ? 'Khóa ngay' : 'Mở khóa'),
+            child: Text(isLocking ? 'Khóa ngay' : 'Mở khóa', style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),

@@ -15,17 +15,17 @@ class UserStatusBadge extends StatelessWidget {
     IconData icon;
 
     if (status == 'active') {
-      textColor = AppColors.success;
-      bgColor = AppColors.successContainer;
-      borderColor = AppColors.success.withValues(alpha: 0.2);
+      textColor = AppColors.pastelGreenText;
+      bgColor = AppColors.pastelGreenBg;
+      borderColor = AppColors.pastelGreenBorder;
       label = 'Đang hoạt động';
-      icon = Icons.check_circle;
+      icon = Icons.check_circle_rounded;
     } else {
-      textColor = AppColors.error;
-      bgColor = AppColors.errorContainer;
-      borderColor = AppColors.error.withValues(alpha: 0.2);
+      textColor = AppColors.pastelRoseText;
+      bgColor = AppColors.pastelRoseBg;
+      borderColor = AppColors.pastelRoseBorder;
       label = 'Đã khóa';
-      icon = Icons.cancel;
+      icon = Icons.cancel_rounded;
     }
 
     return Container(

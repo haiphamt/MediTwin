@@ -24,34 +24,10 @@ class UserManagementScreen extends ConsumerWidget {
         : RefreshIndicator(
             onRefresh: () => ref.read(userListProvider.notifier).loadData(),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24.0),
+              padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Page Header
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Quản lý người dùng',
-                        style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Quản lý tài khoản bệnh nhân và người dùng hệ thống',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColors.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  
                   // KPI Cards
                   _buildKpiGrid(state.kpis!, isDesktop, isTablet),
                   const SizedBox(height: 24),
@@ -60,21 +36,22 @@ class UserManagementScreen extends ConsumerWidget {
                   Container(
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(24),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.04),
-                          blurRadius: 16,
+                          color: const Color(0xFF0F172A).withValues(alpha: 0.03),
+                          blurRadius: 20,
                           offset: const Offset(0, 4),
                         ),
                       ],
+                      border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
                     ),
                     padding: const EdgeInsets.all(24),
-                    child: Column(
+                    child: const Column(
                       children: [
-                        const UserListFilter(),
-                        const SizedBox(
-                          height: 500, // Fixed height or expanded based on layout needs
+                        UserListFilter(),
+                        SizedBox(
+                          height: 520,
                           child: UserListTable(),
                         ),
                       ],
@@ -92,18 +69,18 @@ class UserManagementScreen extends ConsumerWidget {
     
     return LayoutBuilder(
       builder: (context, constraints) {
-        final cardWidth = (constraints.maxWidth - (crossAxisCount - 1) * 24) / crossAxisCount;
+        final cardWidth = (constraints.maxWidth - (crossAxisCount - 1) * 20) / crossAxisCount;
         
         return Wrap(
-          spacing: 24,
-          runSpacing: 24,
+          spacing: 20,
+          runSpacing: 20,
           children: [
             SizedBox(
               width: cardWidth,
               child: KpiCard(
                 title: 'Tổng người dùng',
                 value: kpiData.totalUsers,
-                icon: Icons.group,
+                icon: Icons.group_rounded,
                 iconColor: AppColors.primary,
                 percentageChange: '5.2',
                 isPositive: true,
@@ -115,8 +92,8 @@ class UserManagementScreen extends ConsumerWidget {
               child: KpiCard(
                 title: 'Đang hoạt động',
                 value: kpiData.activeUsers,
-                icon: Icons.how_to_reg,
-                iconColor: const Color(0xFF0F9D58),
+                icon: Icons.how_to_reg_rounded,
+                iconColor: AppColors.accentTeal,
                 percentageChange: '3.1',
                 isPositive: true,
                 delayMs: 100,
@@ -127,9 +104,9 @@ class UserManagementScreen extends ConsumerWidget {
               child: KpiCard(
                 title: 'Tài khoản mới (tuần)',
                 value: kpiData.newUsersThisWeek,
-                icon: Icons.person_add,
-                iconColor: const Color(0xFFF4B400),
-                percentageChange: '0.0', // Giả sử ổn định
+                icon: Icons.person_add_rounded,
+                iconColor: AppColors.warning,
+                percentageChange: '0.0',
                 isPositive: true,
                 delayMs: 200,
               ),

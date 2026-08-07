@@ -47,10 +47,12 @@ class _EditUserDialogState extends ConsumerState<EditUserDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      backgroundColor: Colors.white,
+      clipBehavior: Clip.antiAlias,
       child: Container(
         width: 500,
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(28),
         child: SingleChildScrollView(
           child: Form(
             key: _formKey,
@@ -58,28 +60,71 @@ class _EditUserDialogState extends ConsumerState<EditUserDialog> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
+                // Header
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'Chỉnh sửa người dùng',
-                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Icon(
+                        Icons.edit_note_rounded,
+                        color: AppColors.primary,
+                        size: 26,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: const [
+                          Text(
+                            'Chỉnh sửa người dùng',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.onSurface,
+                            ),
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            'Cập nhật thông tin cơ bản của tài khoản',
+                            style: TextStyle(fontSize: 13, color: AppColors.outline),
+                          ),
+                        ],
+                      ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close),
+                      icon: const Icon(Icons.close_rounded, color: AppColors.outline),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
                 ),
+                const SizedBox(height: 20),
+                const Divider(height: 1),
                 const SizedBox(height: 24),
                 
                 TextFormField(
                   initialValue: _name,
                   decoration: InputDecoration(
                     labelText: 'Họ và tên',
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                    hintText: 'Nhập họ và tên...',
+                    prefixIcon: const Icon(Icons.person_outline_rounded, size: 20, color: AppColors.outline),
+                    filled: true,
+                    fillColor: AppColors.surfaceContainerLow,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                    ),
                   ),
-                  validator: (v) => v!.trim().isEmpty ? 'Bắt buộc nhập' : null,
+                  validator: (v) => v!.trim().isEmpty ? 'Bắt buộc nhập họ tên' : null,
                   onSaved: (v) => _name = v!,
                 ),
                 const SizedBox(height: 16),
@@ -87,10 +132,22 @@ class _EditUserDialogState extends ConsumerState<EditUserDialog> {
                   initialValue: _email,
                   decoration: InputDecoration(
                     labelText: 'Email',
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                    hintText: 'Nhập email...',
+                    prefixIcon: const Icon(Icons.email_outlined, size: 20, color: AppColors.outline),
+                    filled: true,
+                    fillColor: AppColors.surfaceContainerLow,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                    ),
                   ),
                   keyboardType: TextInputType.emailAddress,
-                  validator: (v) => v!.trim().isEmpty ? 'Bắt buộc nhập' : null,
+                  validator: (v) => v!.trim().isEmpty ? 'Bắt buộc nhập email' : null,
                   onSaved: (v) => _email = v!,
                 ),
                 const SizedBox(height: 16),
@@ -98,10 +155,22 @@ class _EditUserDialogState extends ConsumerState<EditUserDialog> {
                   initialValue: _phone,
                   decoration: InputDecoration(
                     labelText: 'Số điện thoại',
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                    hintText: 'Nhập số điện thoại...',
+                    prefixIcon: const Icon(Icons.phone_outlined, size: 20, color: AppColors.outline),
+                    filled: true,
+                    fillColor: AppColors.surfaceContainerLow,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                    ),
                   ),
                   keyboardType: TextInputType.phone,
-                  validator: (v) => v!.trim().isEmpty ? 'Bắt buộc nhập' : null,
+                  validator: (v) => v!.trim().isEmpty ? 'Bắt buộc nhập số điện thoại' : null,
                   onSaved: (v) => _phone = v!,
                 ),
                 
@@ -109,18 +178,27 @@ class _EditUserDialogState extends ConsumerState<EditUserDialog> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    TextButton(
+                    OutlinedButton(
                       onPressed: () => Navigator.of(context).pop(),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                        enabledMouseCursor: SystemMouseCursors.click,
+                      ),
                       child: const Text('Hủy'),
                     ),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: 12),
                     ElevatedButton(
                       onPressed: _submit,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                        elevation: 0,
+                        enabledMouseCursor: SystemMouseCursors.click,
                       ),
-                      child: const Text('Lưu thay đổi', style: TextStyle(color: Colors.white)),
+                      child: const Text('Lưu thay đổi', style: TextStyle(fontWeight: FontWeight.bold)),
                     ),
                   ],
                 ),
