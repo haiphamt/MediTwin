@@ -4,6 +4,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../data/admin_dashboard_repository.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/theme/app_spacing.dart';
+
 class RegistrationChart extends StatefulWidget {
   final List<DailyRegistrationCount> data;
 
@@ -19,58 +21,75 @@ class _RegistrationChartState extends State<RegistrationChart> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(AppSpacing.xxl),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLG),
+        border: Border.all(color: AppColors.outlineVariant),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
+            color: AppColors.onBackground.withValues(alpha: 0.03),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
           ),
         ],
-        border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Header Row
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Người dùng mới đăng ký',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.onSurface,
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Người dùng mới đăng ký',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.onSurface,
+                      letterSpacing: -0.2,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Số lượng tài khoản Bác sĩ & Bệnh nhân gia nhập hệ thống',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.outline,
+                    ),
+                  ),
+                ],
               ),
               Container(
+                padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceContainer,
-                  borderRadius: BorderRadius.circular(20),
+                  color: AppColors.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
                 ),
                 child: Row(
                   children: [
-                    _buildToggleButton('Tuần', true),
-                    _buildToggleButton('Tháng', false),
+                    _buildToggleButton('Tuần này', true),
+                    _buildToggleButton('Tháng này', false),
                   ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           Row(
             children: [
               _buildLegend(AppColors.primary, 'Bác sĩ'),
-              const SizedBox(width: 16),
-              _buildLegend(AppColors.tertiaryContainer, 'Bệnh nhân'),
+              const SizedBox(width: 20),
+              _buildLegend(AppColors.accentCyan, 'Bệnh nhân'),
             ],
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 24),
           SizedBox(
-            height: 300,
+            height: 280,
             child: widget.data.isEmpty
                 ? const Center(child: Text('Chưa có dữ liệu'))
                 : BarChart(
@@ -85,7 +104,7 @@ class _RegistrationChartState extends State<RegistrationChart> {
                             String type = rodIndex == 0 ? 'Bác sĩ' : 'Bệnh nhân';
                             return BarTooltipItem(
                               '$type: ${rod.toY.toInt()}',
-                              const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                              const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
                             );
                           },
                         ),
@@ -101,10 +120,10 @@ class _RegistrationChartState extends State<RegistrationChart> {
                               }
                               final date = widget.data[value.toInt()].date;
                               return Padding(
-                                padding: const EdgeInsets.only(top: 8.0),
+                                padding: const EdgeInsets.only(top: 10.0),
                                 child: Text(
                                   DateFormat('dd/MM').format(date),
-                                  style: const TextStyle(color: AppColors.outline, fontSize: 12),
+                                  style: const TextStyle(color: AppColors.outline, fontSize: 11, fontWeight: FontWeight.w600),
                                 ),
                               );
                             },
@@ -118,7 +137,7 @@ class _RegistrationChartState extends State<RegistrationChart> {
                               if (value % 5 != 0) return const SizedBox.shrink();
                               return Text(
                                 value.toInt().toString(),
-                                style: const TextStyle(color: AppColors.outline, fontSize: 12),
+                                style: const TextStyle(color: AppColors.outline, fontSize: 11),
                               );
                             },
                             reservedSize: 32,
@@ -132,7 +151,7 @@ class _RegistrationChartState extends State<RegistrationChart> {
                         drawVerticalLine: false,
                         horizontalInterval: 5,
                         getDrawingHorizontalLine: (value) => FlLine(
-                          color: AppColors.outlineVariant.withValues(alpha: 0.5),
+                          color: AppColors.outlineVariant.withValues(alpha: 0.6),
                           strokeWidth: 1,
                           dashArray: [4, 4],
                         ),
@@ -145,21 +164,27 @@ class _RegistrationChartState extends State<RegistrationChart> {
                             BarChartRodData(
                               toY: entry.value.doctorCount.toDouble(),
                               color: AppColors.primary,
-                              width: 16,
-                              borderRadius: const BorderRadius.only(topLeft: Radius.circular(4), topRight: Radius.circular(4)),
+                              width: 14,
+                              borderRadius: const BorderRadius.only(
+                                topLeft: Radius.circular(6),
+                                topRight: Radius.circular(6),
+                              ),
                             ),
                             BarChartRodData(
                               toY: entry.value.patientCount.toDouble(),
-                              color: AppColors.tertiaryContainer,
-                              width: 16,
-                              borderRadius: const BorderRadius.only(topLeft: Radius.circular(4), topRight: Radius.circular(4)),
+                              color: AppColors.accentCyan,
+                              width: 14,
+                              borderRadius: const BorderRadius.only(
+                                topLeft: Radius.circular(6),
+                                topRight: Radius.circular(6),
+                              ),
                             ),
                           ],
                         );
                       }).toList(),
                     ),
-                    duration: const Duration(milliseconds: 800), // Optional
-                    curve: Curves.easeOutCubic, // Optional
+                    duration: const Duration(milliseconds: 800),
+                    curve: Curves.easeOutCubic,
                   ),
           ),
         ],
@@ -180,9 +205,16 @@ class _RegistrationChartState extends State<RegistrationChart> {
   Widget _buildLegend(Color color, String label) {
     return Row(
       children: [
-        Container(width: 12, height: 12, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
         const SizedBox(width: 8),
-        Text(label, style: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 14)),
+        Text(
+          label,
+          style: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 13, fontWeight: FontWeight.w500),
+        ),
       ],
     );
   }
@@ -193,13 +225,20 @@ class _RegistrationChartState extends State<RegistrationChart> {
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
         onTap: () => setState(() => _isWeek = isWeek),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           decoration: BoxDecoration(
             color: isSelected ? Colors.white : Colors.transparent,
             borderRadius: BorderRadius.circular(20),
             boxShadow: isSelected
-                ? [BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 4, offset: const Offset(0, 2))]
+                ? [
+                    BoxShadow(
+                      color: const Color(0xFF0F172A).withValues(alpha: 0.08),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
                 : null,
           ),
           child: Text(
@@ -207,6 +246,7 @@ class _RegistrationChartState extends State<RegistrationChart> {
             style: TextStyle(
               color: isSelected ? AppColors.primary : AppColors.outline,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              fontSize: 12,
             ),
           ),
         ),

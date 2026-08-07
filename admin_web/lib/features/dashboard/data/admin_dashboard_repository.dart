@@ -4,12 +4,14 @@ import '../../../../core/constants/app_constants.dart';
 // Models
 class KpiData {
   final int totalDoctors;
+  final int totalUsers;
   final int newUsers;
   final int totalPosts;
   final int pendingDoctors;
 
   KpiData({
     required this.totalDoctors,
+    required this.totalUsers,
     required this.newUsers,
     required this.totalPosts,
     required this.pendingDoctors,
@@ -60,6 +62,7 @@ class MockAdminDashboardRepository implements AdminDashboardRepository {
     await Future.delayed(const Duration(milliseconds: 600));
     return KpiData(
       totalDoctors: 124, // Verified doctors count
+      totalUsers: 1450, // Total registered users
       newUsers: 45, // Users created in last 30 days
       totalPosts: 382,
       pendingDoctors: 3, // Only 'pending' status in DOCTOR_VERIFICATION

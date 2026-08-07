@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_spacing.dart';
 
+/// KPI Card — "Slate Medical" Design System
+/// Layout: Icon badge (top-right) + large numeric (animated counter) + trend chip
 class KpiCard extends StatefulWidget {
   final String title;
   final int value;
@@ -8,7 +11,8 @@ class KpiCard extends StatefulWidget {
   final Color iconColor;
   final String percentageChange;
   final bool isPositive;
-  final int delayMs; // For staggered animation
+  final int delayMs;
+  final VoidCallback? onTap;
 
   const KpiCard({
     super.key,
@@ -19,6 +23,7 @@ class KpiCard extends StatefulWidget {
     required this.percentageChange,
     required this.isPositive,
     this.delayMs = 0,
+    this.onTap,
   });
 
   @override
@@ -37,20 +42,19 @@ class _KpiCardState extends State<KpiCard> with SingleTickerProviderStateMixin {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 550),
+      duration: const Duration(milliseconds: 600),
     );
-
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeOut),
     );
-    _slideAnimation = Tween<Offset>(begin: const Offset(0, 0.15), end: Offset.zero).animate(
+    _slideAnimation =
+        Tween<Offset>(begin: const Offset(0, 0.12), end: Offset.zero).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
     );
-
-    _counterAnimation = IntTween(begin: 0, end: widget.value).animate(
+    _counterAnimation =
+        IntTween(begin: 0, end: widget.value).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
     );
-
     Future.delayed(Duration(milliseconds: widget.delayMs), () {
       if (mounted) _controller.forward();
     });
@@ -60,7 +64,8 @@ class _KpiCardState extends State<KpiCard> with SingleTickerProviderStateMixin {
   void didUpdateWidget(covariant KpiCard oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.value != widget.value) {
-      _counterAnimation = IntTween(begin: oldWidget.value, end: widget.value).animate(
+      _counterAnimation =
+          IntTween(begin: oldWidget.value, end: widget.value).animate(
         CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
       );
       _controller.forward(from: 0);
@@ -82,149 +87,158 @@ class _KpiCardState extends State<KpiCard> with SingleTickerProviderStateMixin {
         child: MouseRegion(
           onEnter: (_) => setState(() => _isHovered = true),
           onExit: (_) => setState(() => _isHovered = false),
-          cursor: SystemMouseCursors.click,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: _isHovered ? 0.08 : 0.03),
-                  blurRadius: _isHovered ? 20 : 12,
-                  offset: Offset(0, _isHovered ? 6 : 4),
+          cursor:
+              widget.onTap != null ? SystemMouseCursors.click : MouseCursor.defer,
+          child: GestureDetector(
+            onTap: widget.onTap,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusLG),
+                border: Border.all(
+                  color: _isHovered
+                      ? widget.iconColor.withValues(alpha: 0.3)
+                      : AppColors.outlineVariant,
+                  width: 1,
                 ),
-              ],
-              border: Border.all(
-                color: _isHovered
-                    ? widget.iconColor.withValues(alpha: 0.4)
-                    : AppColors.outlineVariant.withValues(alpha: 0.35),
-                width: 1,
+                boxShadow: [
+                  BoxShadow(
+                    color: _isHovered
+                        ? widget.iconColor.withValues(alpha: 0.06)
+                        : AppColors.onBackground.withValues(alpha: 0.04),
+                    blurRadius: _isHovered ? 20 : 10,
+                    offset: Offset(0, _isHovered ? 6 : 3),
+                  ),
+                ],
               ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        widget.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.onSurfaceVariant,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.1,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: widget.iconColor.withValues(alpha: _isHovered ? 0.16 : 0.1),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        widget.icon,
-                        color: widget.iconColor,
-                        size: 22,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                AnimatedBuilder(
-                  animation: _counterAnimation,
-                  builder: (context, child) {
-                    return Text(
-                      '${_counterAnimation.value}',
-                      style: const TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.onSurface,
-                        letterSpacing: -0.5,
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 10),
-                if (widget.percentageChange.isNotEmpty)
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // ── Header row ────────────────────────────────────────
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: widget.isPositive
-                              ? AppColors.success.withValues(alpha: 0.1)
-                              : AppColors.error.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              widget.isPositive ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
-                              size: 14,
-                              color: widget.isPositive ? AppColors.success : AppColors.error,
-                            ),
-                            const SizedBox(width: 2),
-                            Text(
-                              '${widget.percentageChange}%',
-                              style: TextStyle(
-                                color: widget.isPositive ? AppColors.success : AppColors.error,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'so với tháng trước',
-                          maxLines: 1,
+                          widget.title,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: AppColors.outline.withValues(alpha: 0.8),
-                            fontSize: 12,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.onSurfaceVariant,
+                            height: 1.4,
                           ),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      // Icon badge
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: widget.iconColor
+                              .withValues(alpha: _isHovered ? 0.14 : 0.08),
+                          borderRadius:
+                              BorderRadius.circular(AppSpacing.radiusMD),
+                        ),
+                        child: Icon(
+                          widget.icon,
+                          color: widget.iconColor,
+                          size: 20,
                         ),
                       ),
                     ],
-                  )
-                else
-                  Opacity(
-                    opacity: 0,
-                    child: Row(
+                  ),
+
+                  const SizedBox(height: AppSpacing.md),
+
+                  // ── Large numeric value ───────────────────────────────
+                  AnimatedBuilder(
+                    animation: _counterAnimation,
+                    builder: (context, child) {
+                      return Text(
+                        '${_counterAnimation.value}',
+                        style: const TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontSize: 32,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.onSurface,
+                          letterSpacing: -0.8,
+                          height: 1,
+                        ),
+                      );
+                    },
+                  ),
+
+                  const SizedBox(height: AppSpacing.md),
+
+                  // ── Trend chip ────────────────────────────────────────
+                  if (widget.percentageChange.isNotEmpty &&
+                      widget.percentageChange != '0.0')
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 7, vertical: 3),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(6),
+                            color: widget.isPositive
+                                ? AppColors.success.withValues(alpha: 0.1)
+                                : AppColors.error.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(
+                                AppSpacing.radiusXS),
                           ),
-                          child: const Text('0.0%', style: TextStyle(fontSize: 12)),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                widget.isPositive
+                                    ? Icons.trending_up_rounded
+                                    : Icons.trending_down_rounded,
+                                size: 13,
+                                color: widget.isPositive
+                                    ? AppColors.success
+                                    : AppColors.error,
+                              ),
+                              const SizedBox(width: 3),
+                              Text(
+                                '${widget.percentageChange}%',
+                                style: TextStyle(
+                                  color: widget.isPositive
+                                      ? AppColors.success
+                                      : AppColors.error,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        const SizedBox(width: 8),
-                        const Expanded(
-                          child: Text(
-                            'so với tháng trước',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 12),
+                        const SizedBox(width: AppSpacing.sm),
+                        const Text(
+                          'so với tháng trước',
+                          style: TextStyle(
+                            color: AppColors.outline,
+                            fontSize: 12,
                           ),
                         ),
                       ],
+                    )
+                  else
+                    const Text(
+                      'Cập nhật thời gian thực',
+                      style: TextStyle(
+                        color: AppColors.outline,
+                        fontSize: 12,
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
