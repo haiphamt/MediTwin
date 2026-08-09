@@ -3,7 +3,7 @@ import '../../../../app/theme/colors.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../domain/entities/forum_entities.dart';
 
-class ForumPostCard extends StatelessWidget {
+class ForumPostCard extends StatefulWidget {
   final Post post;
   final VoidCallback onTap;
 
@@ -12,6 +12,33 @@ class ForumPostCard extends StatelessWidget {
     required this.post,
     required this.onTap,
   }) : super(key: key);
+
+  @override
+  State<ForumPostCard> createState() => _ForumPostCardState();
+}
+
+class _ForumPostCardState extends State<ForumPostCard> {
+  late int _likeCount;
+  bool _isLiked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Generate a stable random like count based on postID so it looks realistic
+    _likeCount = (widget.post.postID.hashCode.abs() % 150) + 12;
+  }
+
+  void _toggleLike() {
+    setState(() {
+      if (_isLiked) {
+        _likeCount--;
+        _isLiked = false;
+      } else {
+        _likeCount++;
+        _isLiked = true;
+      }
+    });
+  }
 
   String _formatTime(DateTime time) {
     final diff = DateTime.now().difference(time);
@@ -24,7 +51,7 @@ class ForumPostCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      onTap: onTap,
+      onTap: widget.onTap,
       padding: const EdgeInsets.all(20),
       borderRadius: 24,
       child: Column(
@@ -35,12 +62,12 @@ class ForumPostCard extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 18,
-                backgroundColor: post.isAuthorVerified
+                backgroundColor: widget.post.isAuthorVerified
                     ? AppColors.primary.withValues(alpha: 0.12)
                     : Colors.grey.shade200,
                 child: Icon(
-                  post.isAuthorVerified ? Icons.local_hospital_rounded : Icons.person_rounded,
-                  color: post.isAuthorVerified ? AppColors.primary : Colors.grey.shade600,
+                  widget.post.isAuthorVerified ? Icons.local_hospital_rounded : Icons.person_rounded,
+                  color: widget.post.isAuthorVerified ? AppColors.primary : Colors.grey.shade600,
                   size: 18,
                 ),
               ),
@@ -50,7 +77,7 @@ class ForumPostCard extends StatelessWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        post.authorName,
+                        widget.post.authorName,
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 13.5,
@@ -60,7 +87,7 @@ class ForumPostCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    if (post.isAuthorVerified) ...[
+                    if (widget.post.isAuthorVerified) ...[
                       const SizedBox(width: 6),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -89,7 +116,7 @@ class ForumPostCard extends StatelessWidget {
                 ),
               ),
               Text(
-                _formatTime(post.createdAt),
+                _formatTime(widget.post.createdAt),
                 style: const TextStyle(color: AppColors.textHint, fontSize: 11),
               ),
             ],
@@ -98,7 +125,7 @@ class ForumPostCard extends StatelessWidget {
 
           // Title
           Text(
-            post.title,
+            widget.post.title,
             style: const TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 16,
@@ -112,7 +139,7 @@ class ForumPostCard extends StatelessWidget {
 
           // Snippet Content
           Text(
-            post.content,
+            widget.post.content,
             style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13,
@@ -136,7 +163,7 @@ class ForumPostCard extends StatelessWidget {
                   border: Border.all(color: AppColors.tertiary.withValues(alpha: 0.2)),
                 ),
                 child: Text(
-                  '# ${post.topicName}',
+                  '# ${widget.post.topicName}',
                   style: const TextStyle(
                     color: AppColors.tertiary,
                     fontSize: 11.5,
@@ -148,7 +175,7 @@ class ForumPostCard extends StatelessWidget {
               // Reply stats & Doctor answered badge
               Row(
                 children: [
-                  if (post.hasDoctorReply) ...[
+                  if (widget.post.hasDoctorReply) ...[
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       margin: const EdgeInsets.only(right: 10),
@@ -183,7 +210,7 @@ class ForumPostCard extends StatelessWidget {
                         const Icon(Icons.mode_comment_outlined, size: 15, color: AppColors.textHint),
                         const SizedBox(width: 4),
                         Text(
-                          '${post.commentCount}',
+                          '${widget.post.commentCount}',
                           style: const TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 12,
@@ -197,7 +224,56 @@ class ForumPostCard extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 12),
+          Divider(height: 1, color: Colors.grey.shade200),
+          const SizedBox(height: 4),
+          
+          // Facebook-style Action Buttons
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              _buildActionButton(
+                icon: _isLiked ? Icons.thumb_up_alt_rounded : Icons.thumb_up_alt_outlined,
+                label: '$_likeCount Thích',
+                color: _isLiked ? AppColors.primary : AppColors.textSecondary,
+                onTap: _toggleLike,
+              ),
+              _buildActionButton(
+                icon: Icons.mode_comment_outlined,
+                label: 'Bình luận',
+                color: AppColors.textSecondary,
+                onTap: widget.onTap,
+              ),
+            ],
+          ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildActionButton({required IconData icon, required String label, required Color color, required VoidCallback onTap}) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 18, color: color),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

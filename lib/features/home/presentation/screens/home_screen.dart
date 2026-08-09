@@ -12,6 +12,7 @@ import '../../../profile/presentation/widgets/verification_status_badge.dart';
 import '../providers/home_provider.dart';
 import '../widgets/kpi_card.dart';
 import '../widgets/recent_activity_item.dart';
+import '../../domain/entities/dashboard_data.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -138,10 +139,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 12),
-
-                            // Mini Activity & Progress Banner
-                            _buildHealthProgressBanner(totalActivities),
                           ],
                         ),
                       ),
@@ -212,6 +209,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
                                       duration: const Duration(milliseconds: 240),
                                       child: RecentActivityItemWidget(
                                         activity: homeState.data!.recentActivities[index],
+                                        onTap: () {
+                                          final act = homeState.data!.recentActivities[index];
+                                          if (act.type == ActivityType.forum) {
+                                            context.go('/forum');
+                                          } else if (act.type == ActivityType.chat) {
+                                            context.go('/chat');
+                                          } else {
+                                            context.pushNamed('notifications');
+                                          }
+                                        },
                                       ),
                                     );
                                   },
@@ -235,7 +242,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
   Widget _buildMedicalBlueHeroHeader(BuildContext context, dynamic user, String specialty, int totalUnread) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.only(top: 54, bottom: 28, left: 20, right: 20),
+      padding: EdgeInsets.only(
+        top: MediaQuery.of(context).padding.top + 12,
+        bottom: 24,
+        left: 20,
+        right: 20,
+      ),
       decoration: const BoxDecoration(
         color: AppColors.primary,
         borderRadius: BorderRadius.only(
@@ -356,60 +368,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
                 ),
               ),
             ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHealthProgressBanner(int activityCount) {
-    return AppCard(
-      backgroundColor: AppColors.surfaceBg,
-      borderRadius: 24,
-      padding: const EdgeInsets.all(18),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: const BoxDecoration(
-              color: AppColors.primary,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.insights_rounded, color: Colors.white, size: 22),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Hoạt động khám & tư vấn',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
-                  child: LinearProgressIndicator(
-                    value: (activityCount / 10).clamp(0.1, 1.0),
-                    backgroundColor: AppColors.primary.withValues(alpha: 0.15),
-                    color: AppColors.primary,
-                    minHeight: 6,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '$activityCount cập nhật mới trong ngày',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
           ),
         ],
       ),

@@ -64,43 +64,44 @@ class OnboardingFeaturesScreen extends ConsumerWidget {
                   const Spacer(flex: 2),
 
                   // Card 1: Theo dõi & Thấu hiểu bệnh nhân (Soft Pink)
+                  // Card 1: Thu thập & Số hóa (Soft Pink)
                   const TiltedFeatureCard(
                     rotationDegrees: -3.5,
                     backgroundColor: Color(0xFFFEDEE1),
-                    title: 'Thấu hiểu & Theo dõi Bệnh nhân',
+                    title: 'Thu thập & Chuẩn hóa Dữ liệu',
                     description:
-                        'Nắm bắt toàn diện các chỉ số sức khỏe, diễn biến triệu chứng và hồ sơ bệnh án theo thời gian thực để hỗ trợ bệnh nhân kịp thời.',
+                        'Quét và trích xuất tự động thông tin đơn thuốc, lưu trữ tập trung kết quả xét nghiệm. Dữ liệu chuẩn hóa giúp theo dõi toàn diện sức khỏe bệnh nhân.',
                     badgeBackgroundColor: Color(0xFFFFD4D8),
                     badgePosition: BadgePosition.topRight,
-                    badgeIcon: Text('🌻', style: TextStyle(fontSize: 22)),
+                    badgeIcon: Text('📊', style: TextStyle(fontSize: 22)),
                   ),
 
                   const SizedBox(height: 24),
 
-                  // Card 2: Không gian trao đổi an toàn (Soft Lilac)
+                  // Card 2: Nền tảng Cộng đồng (Soft Lilac)
                   const TiltedFeatureCard(
                     rotationDegrees: 2.2,
                     backgroundColor: Color(0xFFE4DCFA),
-                    title: 'Không gian Trao đổi An toàn & Bảo mật',
+                    title: 'Nền tảng Cộng đồng & Hỏi đáp',
                     description:
-                        'Tư vấn trực tiếp và tham gia giải đáp y khoa trên diễn đàn. Mọi thông tin trao đổi đều được bảo mật tối đa theo quy chuẩn y tế.',
+                        'Kết nối trực tiếp người dùng với bác sĩ. Tạo môi trường trao đổi kiến thức, tư vấn và chia sẻ kinh nghiệm y tế từ các nguồn đáng tin cậy.',
                     badgeBackgroundColor: Color(0xFFD6C8F8),
                     badgePosition: BadgePosition.topLeft,
-                    badgeIcon: Text('🧠', style: TextStyle(fontSize: 22)),
+                    badgeIcon: Text('💬', style: TextStyle(fontSize: 22)),
                   ),
 
                   const SizedBox(height: 24),
 
-                  // Card 3: Trợ lý AI hỗ trợ 24/7 (Soft Pastel Yellow)
+                  // Card 3: Trợ lý AI (Soft Pastel Yellow)
                   const TiltedFeatureCard(
                     rotationDegrees: -2.0,
                     backgroundColor: Color(0xFFFEF6A6),
-                    title: 'Trợ lý AI Đồng hành — Luôn sẵn sàng 24/7',
+                    title: 'Trợ lý AI Hỗ trợ Tư vấn',
                     description:
-                        'Công nghệ AI phân tích dữ liệu sơ bộ, cảnh báo sớm các bất thường và hỗ trợ bác sĩ đưa ra phác đồ tư vấn chính xác, tối ưu thời gian.',
+                        'Tích hợp AI giải đáp câu hỏi thường gặp, giải thích kết quả xét nghiệm cơ bản, làm công cụ đắc lực hỗ trợ bác sĩ tư vấn chủ động và hiệu quả.',
                     badgeBackgroundColor: Color(0xFFFDEE7A),
                     badgePosition: BadgePosition.topRight,
-                    badgeIcon: Text('✨', style: TextStyle(fontSize: 22)),
+                    badgeIcon: Text('🤖', style: TextStyle(fontSize: 22)),
                   ),
 
                   const Spacer(flex: 3),

@@ -64,55 +64,58 @@ class ProfileScreen extends ConsumerWidget {
       backgroundColor: AppColors.scaffoldBg,
       body: SingleChildScrollView(
         padding: const EdgeInsets.only(bottom: 120),
-        child: Column(
+        child: Stack(
           children: [
-            // Header Hero Banner with Doctor Card overlay
-            Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.bottomCenter,
+            // Blue Header Background that scrolls with the content
+            Container(
+              width: double.infinity,
+              height: 220 + MediaQuery.of(context).padding.top,
+              decoration: const BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(36),
+                  bottomRight: Radius.circular(36),
+                ),
+              ),
+            ),
+            
+            // Layout Content
+            Column(
               children: [
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.only(top: 54, bottom: 90, left: AppSpacing.lg, right: AppSpacing.lg),
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.only(
-                      bottomLeft: Radius.circular(36),
-                      bottomRight: Radius.circular(36),
-                    ),
+                // Header Title & Actions
+                Padding(
+                  padding: EdgeInsets.only(
+                    top: MediaQuery.of(context).padding.top + 16,
+                    bottom: 24,
+                    left: 16,
+                    right: 16,
                   ),
-                  child: Column(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            'Hồ sơ bác sĩ',
-                            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
-                          ),
-                          Container(
-                            width: 42,
-                            height: 42,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.18),
-                              shape: BoxShape.circle,
-                            ),
-                            child: IconButton(
-                              icon: const Icon(Icons.notifications_none_rounded, color: Colors.white, size: 22),
-                              onPressed: () => context.pushNamed('notifications'),
-                            ),
-                          ),
-                        ],
+                      const Text(
+                        'Hồ sơ bác sĩ',
+                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+                      ),
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.18),
+                          shape: BoxShape.circle,
+                        ),
+                        child: IconButton(
+                          icon: const Icon(Icons.notifications_none_rounded, color: Colors.white, size: 22),
+                          onPressed: () => context.pushNamed('notifications'),
+                        ),
                       ),
                     ],
                   ),
                 ),
-
+                
                 // Medical Doctor Profile Card
-                Positioned(
-                  top: 110,
-                  left: 20,
-                  right: 20,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: AppCard(
                     padding: const EdgeInsets.all(22),
                     borderRadius: 24,
@@ -123,8 +126,10 @@ class ProfileScreen extends ConsumerWidget {
                         offset: const Offset(0, 8),
                       ),
                     ],
-                    child: Column(
-                      children: [
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: Column(
+                        children: [
                         if (profileState.isLoading && profile == null) ...[
                           const SkeletonWidget(width: 84, height: 84, borderRadius: 42),
                           const SizedBox(height: 14),
@@ -173,18 +178,17 @@ class ProfileScreen extends ConsumerWidget {
                           if (profile != null)
                             VerificationStatusBadge(status: profile.status),
                         ],
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
+                      ], // closes Column children
+                    ), // closes Column
+                    ), // closes SizedBox
+                  ), // closes AppCard
+                ), // closes Padding
 
-            const SizedBox(height: 200),
+                const SizedBox(height: 24),
 
             // Settings & Actions Sections
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(
                 children: [
                   AppFadeSlide(
@@ -285,9 +289,11 @@ class ProfileScreen extends ConsumerWidget {
                 ],
               ),
             ),
-          ],
-        ),
-      ),
+              ], // closes children of NEW Column
+            ), // closes NEW Column
+          ], // closes children of Stack
+        ), // closes Stack
+      ), // closes SingleChildScrollView
     );
   }
 }

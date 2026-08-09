@@ -46,7 +46,12 @@ class AppHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.only(top: 56, left: AppSpacing.lg, right: AppSpacing.lg, bottom: 28),
+      padding: EdgeInsets.only(
+        top: MediaQuery.of(context).padding.top + 12,
+        left: AppSpacing.lg,
+        right: AppSpacing.lg,
+        bottom: 24,
+      ),
       decoration: const BoxDecoration(
         color: AppColors.primary,
         borderRadius: BorderRadius.only(

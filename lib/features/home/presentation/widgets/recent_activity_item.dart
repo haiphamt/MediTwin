@@ -4,8 +4,9 @@ import '../../domain/entities/dashboard_data.dart';
 
 class RecentActivityItemWidget extends StatelessWidget {
   final RecentActivity activity;
+  final VoidCallback? onTap;
   
-  const RecentActivityItemWidget({Key? key, required this.activity}) : super(key: key);
+  const RecentActivityItemWidget({Key? key, required this.activity, this.onTap}) : super(key: key);
 
   String _formatTime(DateTime time) {
     final diff = DateTime.now().difference(time);
@@ -34,35 +35,39 @@ class RecentActivityItemWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = _getColor();
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.1), shape: BoxShape.circle),
-            child: Icon(_getIcon(), color: color, size: 20),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(activity.title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                const SizedBox(height: 4),
-                Text(
-                  activity.description, 
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12), 
-                  maxLines: 1, 
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 8),
-                Text(_formatTime(activity.timestamp), style: const TextStyle(color: AppColors.textHint, fontSize: 10)),
-              ],
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(24), // matching AppCard border radius
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(color: color.withValues(alpha: 0.1), shape: BoxShape.circle),
+              child: Icon(_getIcon(), color: color, size: 20),
             ),
-          ),
-        ],
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(activity.title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                  const SizedBox(height: 4),
+                  Text(
+                    activity.description, 
+                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 12), 
+                    maxLines: 1, 
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(_formatTime(activity.timestamp), style: const TextStyle(color: AppColors.textHint, fontSize: 10)),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

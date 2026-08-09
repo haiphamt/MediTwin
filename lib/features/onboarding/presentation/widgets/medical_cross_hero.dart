@@ -45,24 +45,18 @@ class MedicalCrossHero extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  // Doctor Image
-                  Image.asset(
-                    'assets/images/doctor_hero.png',
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Image.network(
-                        'https://images.unsplash.com/photo-1594824813589-9a296d926fb3?w=800&auto=format&fit=crop&q=80',
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Container(
-                          color: const Color(0xFF00418F),
-                          child: const Icon(
-                            Icons.medical_services_rounded,
-                            color: Colors.white70,
-                            size: 80,
-                          ),
-                        ),
-                      );
-                    },
+                  // Clean Medical Gradient (No human figures)
+                  Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color(0xFF0070EB), // Bright blue
+                          Color(0xFF00C4DF), // Cyan
+                        ],
+                      ),
+                    ),
                   ),
 
                   // Elegant diagonal organic sweep overlay (S-curve) matching reference image

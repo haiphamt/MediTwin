@@ -97,55 +97,73 @@ class _ForumCommentItemState extends State<ForumCommentItem> with SingleTickerPr
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              widget.comment.authorName,
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                                color: isDoctor ? AppColors.primary : AppColors.textPrimary,
-                              ),
-                            ),
-                            if (widget.comment.isAuthorVerified || isDoctor) ...[
-                              const SizedBox(width: 6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primary.withValues(alpha: 0.1),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: const Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(Icons.verified, color: AppColors.primary, size: 12),
-                                    SizedBox(width: 2),
-                                    Text(
-                                      'Verified Doctor',
-                                      style: TextStyle(
-                                        color: AppColors.primary,
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.bold,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          widget.comment.authorName,
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 13,
+                                            color: isDoctor ? AppColors.primary : AppColors.textPrimary,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      if (widget.comment.isAuthorVerified || isDoctor) ...[
+                                        const SizedBox(width: 6),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.primary.withValues(alpha: 0.1),
+                                            borderRadius: BorderRadius.circular(6),
+                                          ),
+                                          child: const Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(Icons.verified, color: AppColors.primary, size: 12),
+                                              SizedBox(width: 2),
+                                              Text(
+                                                'Bác sĩ',
+                                                style: TextStyle(
+                                                  color: AppColors.primary,
+                                                  fontSize: 10,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                  if (widget.comment.isAcceptedAnswer) ...[
+                                    const SizedBox(height: 4),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.verifiedGreen.withValues(alpha: 0.1),
+                                        borderRadius: BorderRadius.circular(6),
+                                        border: Border.all(color: AppColors.verifiedGreen.withValues(alpha: 0.4)),
+                                      ),
+                                      child: const Text(
+                                        '✔ Câu trả lời hay nhất',
+                                        style: TextStyle(color: AppColors.verifiedGreen, fontSize: 10, fontWeight: FontWeight.bold),
                                       ),
                                     ),
                                   ],
-                                ),
+                                ],
                               ),
-                            ],
-                            const Spacer(),
-                            if (widget.comment.isAcceptedAnswer)
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: AppColors.verifiedGreen.withValues(alpha: 0.1),
-                                  borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(color: AppColors.verifiedGreen.withValues(alpha: 0.4)),
-                                ),
-                                child: const Text(
-                                  '✔ Câu trả lời hay nhất',
-                                  style: TextStyle(color: AppColors.verifiedGreen, fontSize: 10, fontWeight: FontWeight.bold),
-                                ),
-                              )
-                            else
+                            ),
+                            const SizedBox(width: 8),
+                            if (!widget.comment.isAcceptedAnswer)
                               Text(_formatTime(widget.comment.createdAt), style: const TextStyle(color: AppColors.textHint, fontSize: 11)),
                           ],
                         ),
