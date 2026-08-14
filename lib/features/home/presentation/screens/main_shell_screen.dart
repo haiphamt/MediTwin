@@ -1,5 +1,6 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:meditwin/l10n/app_localizations.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/shared_widgets/offline_banner_wrapper.dart';
@@ -32,60 +33,44 @@ class MainShellScreen extends StatelessWidget {
     );
   }
 
-
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return OfflineBannerWrapper(
       child: Scaffold(
         body: navigationShell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: _goBranch,
-        backgroundColor: AppColors.surface,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.monitor_heart_outlined),
-            selectedIcon: Icon(Icons.monitor_heart_rounded),
-            label: 'Health',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.family_restroom_outlined),
-            selectedIcon: Icon(Icons.family_restroom_rounded),
-            label: 'Family',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.groups_outlined),
-            selectedIcon: Icon(Icons.groups_rounded),
-            label: 'Community',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.smart_toy_outlined),
-            selectedIcon: Icon(Icons.smart_toy_rounded),
-            label: 'AI',
-          ),
-        ],
-      ),
-      floatingActionButton: navigationShell.currentIndex == 0 
-        ? FloatingActionButton.extended(
-            heroTag: 'main_shell_fab',
-            onPressed: () => _showAddBottomSheet(context),
-            backgroundColor: AppColors.primary,
-            elevation: 6,
-            shape: const StadiumBorder(),
-            icon: const Icon(Icons.add_rounded, color: AppColors.onPrimary, size: 24),
-            label: const Text(
-              'ThÃªm Thuá»‘c',
-              style: TextStyle(color: AppColors.onPrimary, fontWeight: FontWeight.bold, fontSize: 16),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: navigationShell.currentIndex,
+          onDestinationSelected: _goBranch,
+          backgroundColor: AppColors.surface,
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(Icons.home_outlined),
+              selectedIcon: const Icon(Icons.home_rounded),
+              label: l10n.navHome,
             ),
-          )
-        : null,
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+            NavigationDestination(
+              icon: const Icon(Icons.monitor_heart_outlined),
+              selectedIcon: const Icon(Icons.monitor_heart_rounded),
+              label: l10n.navHealth,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.family_restroom_outlined),
+              selectedIcon: const Icon(Icons.family_restroom_rounded),
+              label: l10n.navFamily,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.groups_outlined),
+              selectedIcon: const Icon(Icons.groups_rounded),
+              label: l10n.navCommunity,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.smart_toy_outlined),
+              selectedIcon: const Icon(Icons.smart_toy_rounded),
+              label: l10n.navAI,
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 class AppChoiceChip extends StatelessWidget {
   final String label;
@@ -20,7 +20,7 @@ class AppChoiceChip extends StatelessWidget {
       selected: isSelected,
       onSelected: onSelected,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      backgroundColor: theme.colorScheme.onSurface.withOpacity(0.04),
+      backgroundColor: theme.colorScheme.onSurface.withValues(alpha: 0.04),
       selectedColor: theme.colorScheme.primary,
       labelStyle: TextStyle(
         color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
@@ -53,7 +53,7 @@ class AppFilterChip extends StatelessWidget {
       selected: isSelected,
       onSelected: onSelected,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      backgroundColor: theme.colorScheme.onSurface.withOpacity(0.04),
+      backgroundColor: theme.colorScheme.onSurface.withValues(alpha: 0.04),
       selectedColor: theme.colorScheme.primaryContainer,
       checkmarkColor: theme.colorScheme.onPrimaryContainer,
       labelStyle: TextStyle(
@@ -83,7 +83,7 @@ class AppActionChip extends StatelessWidget {
       avatar: Icon(avatarIcon, size: 18),
       label: Text(label),
       onPressed: onPressed,
-      backgroundColor: theme.colorScheme.primaryContainer.withOpacity(0.5),
+      backgroundColor: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
       labelStyle: TextStyle(color: theme.colorScheme.onPrimaryContainer, fontWeight: FontWeight.bold),
       side: BorderSide.none,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

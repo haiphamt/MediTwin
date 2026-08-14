@@ -1,27 +1,34 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 // Feature screens
 import '../../features/home/presentation/screens/main_shell_screen.dart';
 import '../../features/home/presentation/screens/home_dashboard_screen.dart';
 import '../../features/health_profile/presentation/screens/health_screen.dart';
+import '../../features/health_profile/presentation/screens/add_lab_result_screen.dart';
+import '../../features/health_profile/presentation/screens/add_vaccine_screen.dart';
+import '../../features/health_profile/presentation/screens/medicine_cabinet_view.dart';
 import '../../features/family/presentation/screens/family_list_screen.dart';
 import '../../features/family/presentation/screens/family_detail_screen.dart';
 import '../../features/community/presentation/screens/community_screen.dart';
+import '../../features/community/presentation/screens/post_detail_screen.dart';
 import '../../features/ai_assistant/presentation/screens/ai_assistant_screen.dart';
 import '../../features/medicine/presentation/screens/add_medicine_screen.dart';
 import '../../features/medicine/presentation/screens/add_prescription_screen.dart';
-import '../../features/medicine/presentation/screens/medicine_list_screen.dart';
 import '../../features/medicine/presentation/screens/medicine_detail_screen.dart';
-import '../../features/health_profile/presentation/screens/lab_results_screen.dart';
-import '../../features/health_profile/presentation/screens/vaccines_screen.dart';
+import '../../features/medicine/presentation/screens/prescription_detail_screen.dart';
+
 
 import '../../features/community/presentation/screens/doctor_profile_screen.dart';
 import '../../features/community/presentation/screens/chat_screen.dart';
+import '../../features/health_profile/presentation/screens/specialty_doctors_screen.dart';
 
 import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/auth/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/screens/register_screen.dart';
+import '../../features/auth/presentation/screens/forgot_password_screen.dart';
+import '../../features/profile/presentation/screens/profile_screen.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 final GlobalKey<NavigatorState> _homeNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'home');
@@ -36,6 +43,10 @@ class AppRouter {
     initialLocation: '/splash',
     routes: [
       GoRoute(
+        path: '/',
+        redirect: (context, state) => '/splash',
+      ),
+      GoRoute(
         path: '/splash',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const SplashScreen(),
@@ -49,6 +60,21 @@ class AppRouter {
         path: '/login',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: '/register',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: '/forgot-password',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: '/profile',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const ProfileScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -113,22 +139,40 @@ class AppRouter {
         builder: (context, state) => FamilyDetailScreen(familyId: state.pathParameters['id']!),
       ),
       GoRoute(
+        path: '/medicine-cabinet',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final familyId = state.uri.queryParameters['familyId'];
+          return MedicineCabinetView(familyId: familyId);
+        },
+      ),
+      GoRoute(
         path: '/add-medicine',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
-          final isForPrescription = state.extra as bool? ?? false;
-          return AddMedicineScreen(isAddingToPrescription: isForPrescription);
+          final extra = state.extra;
+          bool isForPrescription = false;
+          String? familyId;
+          if (extra is bool) {
+            isForPrescription = extra;
+          } else if (extra is Map<String, dynamic>) {
+            isForPrescription = extra['isForPrescription'] as bool? ?? false;
+            familyId = extra['familyId'] as String?;
+          }
+          return AddMedicineScreen(
+            isAddingToPrescription: isForPrescription,
+            familyId: familyId,
+          );
         },
       ),
       GoRoute(
         path: '/add-prescription',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const AddPrescriptionScreen(),
-      ),
-      GoRoute(
-        path: '/medicine-list',
-        parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const MedicineListScreen(),
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          final familyId = extra?['familyId'] as String?;
+          return AddPrescriptionScreen(familyId: familyId);
+        },
       ),
       GoRoute(
         path: '/medicine-detail/:id',
@@ -136,14 +180,30 @@ class AppRouter {
         builder: (context, state) => MedicineDetailScreen(medicineId: state.pathParameters['id']!),
       ),
       GoRoute(
-        path: '/lab-results',
+        path: '/prescription-detail/:id',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const LabResultsScreen(),
+        builder: (context, state) => PrescriptionDetailScreen(prescriptionId: state.pathParameters['id']!),
       ),
       GoRoute(
-        path: '/vaccines',
+        path: '/add-lab-result',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const VaccinesScreen(),
+        builder: (context, state) => const AddLabResultScreen(),
+      ),
+      GoRoute(
+        path: '/add-vaccine',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const AddVaccineScreen(),
+      ),
+
+      GoRoute(
+        path: '/specialty-doctors',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? {};
+          return SpecialtyDoctorsScreen(
+            specialtyName: extra['specialtyName'] as String? ?? 'Chuyên khoa',
+          );
+        },
       ),
       GoRoute(
         path: '/doctor-profile',
@@ -151,8 +211,9 @@ class AppRouter {
         builder: (context, state) {
           final extra = state.extra as Map<String, dynamic>? ?? {};
           return DoctorProfileScreen(
-            doctorName: extra['name'] as String? ?? 'BÃ¡c sÄ©',
-            specialty: extra['specialty'] as String? ?? 'ChuyÃªn khoa',
+            doctorId: extra['id'] as String? ?? 'doc_01',
+            doctorName: extra['name'] as String? ?? 'Bác sĩ',
+            specialty: extra['specialty'] as String? ?? 'Chuyên khoa',
           );
         },
       ),
@@ -162,10 +223,16 @@ class AppRouter {
         builder: (context, state) {
           final extra = state.extra as Map<String, dynamic>? ?? {};
           return ChatScreen(
-            title: extra['title'] as String? ?? 'TrÃ² chuyá»‡n',
+            doctorId: extra['doctorId'] as String? ?? 'doc_01',
+            title: extra['title'] as String? ?? 'Trò chuyện',
             isGroup: extra['isGroup'] as bool? ?? false,
           );
         },
+      ),
+      GoRoute(
+        path: '/post-detail/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => PostDetailScreen(postId: state.pathParameters['id']!),
       ),
     ],
   );

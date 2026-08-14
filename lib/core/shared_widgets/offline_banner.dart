@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 
 class OfflineBanner extends StatelessWidget {
@@ -18,7 +18,7 @@ class OfflineBanner extends StatelessWidget {
             Icon(Icons.wifi_off, color: Colors.white, size: 16),
             SizedBox(width: 8),
             Text(
-              'KhÃ´ng cÃ³ káº¿t ná»‘i Internet',
+              'Không có kết nối Internet',
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 12,

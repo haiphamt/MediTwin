@@ -1,7 +1,7 @@
-# 🏛️ MediAdmin - Flutter Frontend Architecture
+# 🏛️ MediTwin - Flutter Frontend Architecture
 
 > [!NOTE]
-> Tài liệu thiết kế kiến trúc Frontend cho ứng dụng MediAdmin. Tài liệu này tuân thủ nghiêm ngặt các nguyên tắc UI/UX, Offline First và Material Design 3. Dành cho đội ngũ phát triển Flutter để có thể bắt đầu triển khai ngay.
+> Tài liệu thiết kế kiến trúc Frontend cho ứng dụng MediTwin. Tài liệu này tuân thủ nghiêm ngặt các nguyên tắc UI/UX, Offline First và Material Design 3. Dành cho đội ngũ phát triển Flutter để có thể bắt đầu triển khai ngay.
 
 ---
 
@@ -43,43 +43,18 @@ lib/
 
 ---
 
-## 3. Design System
+## 3. Design System & Tokens (Hệ thống thiết kế)
 
-Tuân thủ Material Design 3, thiết kế theo hướng Minimal, Clean, Professional và Healthcare.
+Toàn bộ các quy chuẩn màu sắc, phông chữ, khoảng cách và bán kính bo góc của dự án di động được quản lý tập trung và đồng bộ tại các tệp mã nguồn:
+* Bảng màu hệ thống: [app_colors.dart](file:///d:/AISC26/MediTwinUI/lib/core/theme/app_colors.dart)
+* Các hằng số layout (padding, radius): [app_constants.dart](file:///d:/AISC26/MediTwinUI/lib/core/constants/app_constants.dart)
+* Phông chữ & Typography: [app_typography.dart](file:///d:/AISC26/MediTwinUI/lib/core/theme/app_typography.dart)
 
-### AppColors
-
-- `primary`: `#1E88E5` (Xanh dương - Nút bấm chính, FAB)
-- `onPrimary`: `#FFFFFF` (Trắng - Text trên nút chính)
-- `secondary`: `#E3F2FD` (Xanh nhạt - Accent, Chip đang chọn)
-- `background`: `#FFFFFF` (Trắng - Nền app)
-- `surface`: `#F8F9FA` (Xám rất nhạt - Nền Card, List Item)
-- `error`: `#E53935` (Đỏ - Dị ứng, Cảnh báo lỗi, Xóa)
-- `success`: `#43A047` (Xanh lá - Xác nhận đã uống thuốc)
-- `warning`: `#FB8C00` (Cam - Thiếu quyền, Quên thuốc)
-- `textPrimary`: `#212121` (Tiêu đề, Text chính)
-- `textSecondary`: `#757575` (Subtitles, Helper text)
-- `offlineIndicator`: `#9E9E9E` (Màu xám cho Offline Banner)
+> [!NOTE]  
+> Chi tiết giá trị mã Hex màu sắc, cỡ chữ và các thông số khoảng cách/bo góc là "nguồn chân lý thiết kế" được đặc tả duy nhất tại mục 2 & 3 của tài liệu [ui_ux_specification.md](file:///d:/AISC26/MediTwinUI/docs/ui_ux_specification.md). Lập trình viên Flutter cần đọc kỹ tài liệu đó trước khi chỉnh sửa ThemeData.
 
 > [!WARNING]  
 > **Nghiêm cấm** sử dụng Gradient cho Button và Card. Chỉ cho phép Gradient rất nhẹ tại Header hoặc Hero Section.
-
-### AppTypography
-
-- Sử dụng font `Inter` hoặc `Roboto`.
-- `displayLarge` (H1 - Tiêu đề màn hình): 24sp, Semi-bold.
-- `titleLarge` (H2 - Tiêu đề phần): 20sp, Medium.
-- `titleMedium` (H3 - Tiêu đề Card): 18sp, Medium.
-- `bodyLarge` (Text chính): 16sp, Regular.
-- `bodyMedium` (Text phụ): 14sp, Regular.
-- `labelSmall` (Gợi ý/Ngày tháng): 12sp, Regular.
-
-### Spacing & Border Radius
-
-- `Grid`: Thiết kế dựa trên lưới bội số của 8dp.
-- `Padding`: Chuẩn 16dp.
-- `Radius`: Card/Dialog (16dp), Button (12dp), Chip (24dp), BottomSheet (24dp Top-Left, Top-Right).
-- `Elevation`: Loại bỏ bóng đổ sâu, dùng viền mỏng (1dp `#EEEEEE`) hoặc màu nền `#F8F9FA` để phân biệt.
 
 ---
 
@@ -181,8 +156,9 @@ Sử dụng thư viện **Riverpod** (khuyến nghị dùng `AsyncNotifierProvid
 
 ### Conflict Resolution (Xử lý xung đột)
 
-- Áp dụng Field-level merge dựa trên `updated_at`.
-- Nếu Backend phát hiện xung đột phiên bản, Backend gửi lại mã lỗi. SyncManager sẽ xử lý tùy theo rule (Ưu tiên client mới nhất, hoặc sinh ra bản ghi Duplicate để người dùng chọn).
+- **Quy tắc gộp (Merge Rule):** Áp dụng gộp ở cấp độ trường dữ liệu (Field-level merge) dựa trên mốc thời gian cập nhật mới nhất (`updated_at`).
+- **Giải quyết xung đột đồng thời:** Nếu phát hiện chỉnh sửa cùng một trường dữ liệu trên nhiều thiết bị khác nhau, SyncManager sẽ không tự động ghi đè. Hệ thống sẽ sinh bản ghi xung đột (hoặc nhân bản tạm thời) và hiển thị thông báo yêu cầu người dùng chọn phiên bản chính xác muốn giữ lại.
+- **Phản hồi lỗi từ Backend:** Khi Backend phát hiện phiên bản dữ liệu đẩy lên cũ hơn phiên bản hiện tại trên Server, Backend sẽ từ chối và gửi mã lỗi xung đột. SyncManager trên client sẽ dừng hàng đợi đồng bộ của bản ghi đó và kích hoạt luồng xử lý xung đột trên UI.
 
 ---
 

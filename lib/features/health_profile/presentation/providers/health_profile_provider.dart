@@ -1,4 +1,4 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/models/health_profile_model.dart';
 import '../../domain/repositories/health_profile_repository.dart';
 import '../../data/repositories/mock_health_profile_repository.dart';

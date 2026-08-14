@@ -1,4 +1,4 @@
-﻿
+
 
 enum MedicineType { prescription, otc }
 
@@ -26,7 +26,7 @@ class MedicineModel {
   final String? photoPath;
   final MealTiming? mealTiming;
   final List<String>? reminderTimes;
-  final String? indication; // CÃ´ng dá»¥ng / Chá»‰ Ä‘á»‹nh
+  final String? indication; // Công dụng / Chỉ định
 
   const MedicineModel({
     required this.id,

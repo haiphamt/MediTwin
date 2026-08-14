@@ -1,7 +1,8 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/models/medicine_model.dart';
 import '../../domain/models/prescription_model.dart';
+import '../../domain/models/cabinet_item_transaction.dart';
 import '../../domain/repositories/medicine_repository.dart';
 
 class MockMedicineRepositoryImpl implements MedicineRepository {
@@ -11,9 +12,9 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
       name: 'Panadol Extra',
       type: MedicineType.otc,
       quantity: 24,
-      unit: 'ViÃªn',
+      unit: 'Viên',
       dosage: '1',
-      frequency: 'Khi Ä‘au',
+      frequency: 'Khi đau',
       shape: MedicineShape.pill,
       reminderTimes: ['08:00', '20:00'],
     ),
@@ -23,7 +24,7 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
       type: MedicineType.prescription,
       prescriptionId: 'Rx-12345',
       quantity: 14,
-      unit: 'ViÃªn',
+      unit: 'Viên',
       dosage: '1',
       frequency: '2',
       duration: 7,
@@ -37,7 +38,7 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
       type: MedicineType.prescription,
       prescriptionId: 'Rx-12345',
       quantity: 28,
-      unit: 'ViÃªn',
+      unit: 'Viên',
       dosage: '2',
       frequency: '2',
       duration: 7,
@@ -64,42 +65,178 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
       type: MedicineType.otc,
       familyId: 'f1',
       quantity: 10,
-      unit: 'GÃ³i',
+      unit: 'Gói',
       dosage: '1',
-      frequency: 'Khi cáº§n',
+      frequency: 'Khi cần',
       shape: MedicineShape.other,
     ),
     MedicineModel(
       id: '6',
-      name: 'BÄƒng gáº¡c cÃ¡ nhÃ¢n',
+      name: 'Băng gạc cá nhân',
       type: MedicineType.otc,
       familyId: 'f1',
       quantity: 20,
-      unit: 'Miáº¿ng',
+      unit: 'Miếng',
       shape: MedicineShape.other,
+    ),
+    // Family f1 (Gia đình Nguyễn) Additional prescription medicines
+    MedicineModel(
+      id: 'f1_m1',
+      name: 'Decolgen',
+      type: MedicineType.prescription,
+      prescriptionId: 'Rx-99999',
+      familyId: 'f1',
+      quantity: 10,
+      unit: 'Viên',
+      dosage: '1',
+      frequency: '2',
+      duration: 5,
+      shape: MedicineShape.pill,
+      mealTiming: MealTiming.after,
+      reminderTimes: ['08:00', '20:00'],
+    ),
+    MedicineModel(
+      id: 'f1_m2',
+      name: 'Paracetamol 500mg',
+      type: MedicineType.prescription,
+      prescriptionId: 'Rx-99999',
+      familyId: 'f1',
+      quantity: 20,
+      unit: 'Viên',
+      dosage: '1',
+      frequency: '3',
+      duration: 5,
+      shape: MedicineShape.pill,
+      mealTiming: MealTiming.after,
+      reminderTimes: ['08:00', '13:00', '20:00'],
+    ),
+    // Family f2 (Gia đình Nhà ngoại)
+    MedicineModel(
+      id: 'f2_m1',
+      name: 'Amlodipine 5mg',
+      type: MedicineType.prescription,
+      prescriptionId: 'Rx-56789',
+      familyId: 'f2',
+      quantity: 30,
+      unit: 'Viên',
+      dosage: '1',
+      frequency: '1',
+      duration: 30,
+      shape: MedicineShape.pill,
+      mealTiming: MealTiming.before,
+      reminderTimes: ['07:00'],
+    ),
+    MedicineModel(
+      id: 'f2_m2',
+      name: 'Vitamin C 500mg',
+      type: MedicineType.otc,
+      familyId: 'f2',
+      quantity: 100,
+      unit: 'Viên sủi',
+      dosage: '1',
+      frequency: '1',
+      shape: MedicineShape.pill,
+      reminderTimes: ['09:00'],
+    ),
+    // Family f3 (Gia đình Ông bà)
+    MedicineModel(
+      id: 'f3_m1',
+      name: 'Glucosamine 500mg',
+      type: MedicineType.prescription,
+      prescriptionId: 'Rx-11223',
+      familyId: 'f3',
+      quantity: 60,
+      unit: 'Viên',
+      dosage: '1',
+      frequency: '2',
+      duration: 30,
+      shape: MedicineShape.capsule,
+      mealTiming: MealTiming.after,
+      reminderTimes: ['08:00', '18:00'],
+    ),
+    MedicineModel(
+      id: 'f3_m2',
+      name: 'Dầu gió Trường Sơn',
+      type: MedicineType.otc,
+      familyId: 'f3',
+      quantity: 2,
+      unit: 'Chai',
+      dosage: 'Thoa ngoài da',
+      frequency: 'Khi đau nhức',
+      shape: MedicineShape.liquid,
+    ),
+  ];
+
+  final List<CabinetItemTransaction> _mockTransactions = [
+    CabinetItemTransaction(
+      id: 'tx1',
+      medicineId: '1',
+      userName: 'Nguyễn Văn A',
+      type: 'add',
+      quantityDelta: 24,
+      createdAt: DateTime.now().subtract(const Duration(days: 3)),
+      notes: 'Thêm thuốc mới vào tủ',
+    ),
+    CabinetItemTransaction(
+      id: 'tx2',
+      medicineId: '1',
+      userName: 'Nguyễn Văn A',
+      type: 'consume',
+      quantityDelta: -2,
+      createdAt: DateTime.now().subtract(const Duration(days: 1)),
+      notes: 'Uống thuốc định kỳ',
+    ),
+    CabinetItemTransaction(
+      id: 'tx3',
+      medicineId: '5',
+      userName: 'Trần Thị B',
+      type: 'add',
+      quantityDelta: 10,
+      createdAt: DateTime.now().subtract(const Duration(days: 5)),
+      notes: 'Bổ sung thuốc Oresol cho gia đình',
     ),
   ];
 
   final List<PrescriptionModel> _mockPrescriptions = [
     PrescriptionModel(
       id: 'Rx-12345',
-      doctorName: 'BS. Tráº§n VÄƒn A',
+      doctorName: 'BS. Trần Văn A',
       date: DateTime.now().subtract(const Duration(days: 2)),
-      diagnosis: 'ViÃªm há»ng cáº¥p',
-      medicines: [], // We will populate this from _mockData dynamically or leave empty if provider handles it
+      diagnosis: 'Viêm họng cấp',
+      medicines: [],
+    ),
+    PrescriptionModel(
+      id: 'Rx-99999',
+      doctorName: 'BS. Mai Anh Tuấn',
+      date: DateTime.now().subtract(const Duration(days: 1)),
+      diagnosis: 'Cảm cúm mùa',
+      medicines: [],
+    ),
+    PrescriptionModel(
+      id: 'Rx-56789',
+      doctorName: 'BS. Nguyễn Văn Hùng',
+      date: DateTime.now().subtract(const Duration(days: 5)),
+      diagnosis: 'Tăng huyết áp vô căn',
+      medicines: [],
+    ),
+    PrescriptionModel(
+      id: 'Rx-11223',
+      doctorName: 'BS. Lê Thị Mai',
+      date: DateTime.now().subtract(const Duration(days: 10)),
+      diagnosis: 'Thoái hóa khớp gối',
+      medicines: [],
     ),
   ];
 
   @override
   Future<List<MedicineModel>> getMedicines() async {
-    await Future.delayed(const Duration(seconds: 1)); // Simulate network delay
-    return List.unmodifiable(_mockData);
+    await Future.delayed(const Duration(milliseconds: 300));
+    return List.from(_mockData);
   }
 
   @override
   Future<List<PrescriptionModel>> getPrescriptions() async {
-    await Future.delayed(const Duration(seconds: 1));
-    // Populate medicines for each prescription from _mockData
+    await Future.delayed(const Duration(milliseconds: 300));
     return _mockPrescriptions.map((p) {
       final meds = _mockData.where((m) => m.prescriptionId == p.id).toList();
       return p.copyWith(medicines: meds);
@@ -108,13 +245,47 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
 
   @override
   Future<void> addMedicine(MedicineModel medicine) async {
-    await Future.delayed(const Duration(milliseconds: 500));
+    await Future.delayed(const Duration(milliseconds: 200));
     _mockData.add(medicine);
+    
+    // Log transaction
+    _mockTransactions.add(CabinetItemTransaction(
+      id: 'tx_${DateTime.now().millisecondsSinceEpoch}',
+      medicineId: medicine.id,
+      userName: 'Nguyễn Văn A',
+      type: 'add',
+      quantityDelta: medicine.quantity ?? 0,
+      createdAt: DateTime.now(),
+      notes: 'Thêm thuốc mới vào tủ',
+    ));
+  }
+
+  @override
+  Future<void> updateMedicine(MedicineModel medicine) async {
+    await Future.delayed(const Duration(milliseconds: 200));
+    final index = _mockData.indexWhere((m) => m.id == medicine.id);
+    if (index != -1) {
+      final prev = _mockData[index];
+      _mockData[index] = medicine;
+      
+      final delta = (medicine.quantity ?? 0) - (prev.quantity ?? 0);
+      if (delta != 0) {
+        _mockTransactions.add(CabinetItemTransaction(
+          id: 'tx_${DateTime.now().millisecondsSinceEpoch}',
+          medicineId: medicine.id,
+          userName: 'Nguyễn Văn A',
+          type: delta > 0 ? 'refill' : 'consume',
+          quantityDelta: delta,
+          createdAt: DateTime.now(),
+          notes: 'Chỉnh sửa thông tin thuốc',
+        ));
+      }
+    }
   }
 
   @override
   Future<void> updateQuantity(String id, int delta) async {
-    await Future.delayed(const Duration(milliseconds: 300));
+    await Future.delayed(const Duration(milliseconds: 100));
     final index = _mockData.indexWhere((m) => m.id == id);
     if (index != -1) {
       final current = _mockData[index];
@@ -122,13 +293,57 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
       _mockData[index] = current.copyWith(
         quantity: newQuantity < 0 ? 0 : newQuantity,
       );
+      
+      _mockTransactions.add(CabinetItemTransaction(
+        id: 'tx_${DateTime.now().millisecondsSinceEpoch}',
+        medicineId: id,
+        userName: current.familyId != null ? 'Trần Thị B' : 'Nguyễn Văn A',
+        type: delta > 0 ? 'refill' : 'consume',
+        quantityDelta: delta,
+        createdAt: DateTime.now(),
+        notes: delta > 0 ? 'Bổ sung thêm thuốc' : 'Đã sử dụng thuốc',
+      ));
     }
   }
 
   @override
   Future<void> deleteMedicine(String id) async {
-    await Future.delayed(const Duration(milliseconds: 500));
+    await Future.delayed(const Duration(milliseconds: 200));
     _mockData.removeWhere((m) => m.id == id);
+    _mockTransactions.removeWhere((tx) => tx.medicineId == id);
+  }
+
+  @override
+  Future<void> addPrescription(PrescriptionModel prescription) async {
+    await Future.delayed(const Duration(milliseconds: 200));
+    _mockPrescriptions.add(prescription);
+    for (final med in prescription.medicines) {
+      final newMed = med.copyWith(prescriptionId: prescription.id);
+      _mockData.add(newMed);
+      
+      _mockTransactions.add(CabinetItemTransaction(
+        id: 'tx_${DateTime.now().millisecondsSinceEpoch}',
+        medicineId: newMed.id,
+        userName: 'Nguyễn Văn A',
+        type: 'add',
+        quantityDelta: newMed.quantity ?? 0,
+        createdAt: DateTime.now(),
+        notes: 'Thêm theo đơn thuốc: ${prescription.diagnosis}',
+      ));
+    }
+  }
+
+  @override
+  Future<List<CabinetItemTransaction>> getTransactions(String medicineId) async {
+    await Future.delayed(const Duration(milliseconds: 100));
+    return _mockTransactions.where((tx) => tx.medicineId == medicineId).toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  }
+
+  @override
+  Future<void> addTransaction(CabinetItemTransaction tx) async {
+    await Future.delayed(const Duration(milliseconds: 500));
+    _mockTransactions.add(tx);
   }
 }
 

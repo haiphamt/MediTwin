@@ -1,4 +1,4 @@
-﻿class AppConstants {
+class AppConstants {
   // Spacing
   static const double grid = 8.0;
   static const double padding = 24.0; // Larger default padding

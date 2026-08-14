@@ -1,6 +1,7 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../core/shared_widgets/primary_button.dart';
+import 'dart:math' as math;
 
 class ShareRecordBottomSheet extends StatefulWidget {
   final Function(String) onShare;
@@ -14,9 +15,9 @@ class ShareRecordBottomSheet extends StatefulWidget {
 class _ShareRecordBottomSheetState extends State<ShareRecordBottomSheet> {
   int _selectedIndex = -1;
   final List<String> _records = [
-    'Tá»§ thuá»‘c hiá»‡n táº¡i',
-    'Káº¿t quáº£ XÃ©t nghiá»‡m mÃ¡u (10/07/2026)',
-    'Káº¿t quáº£ SiÃªu Ã¢m á»• bá»¥ng (15/06/2026)',
+    'Tủ thuốc hiện tại',
+    'Kết quả Xét nghiệm máu (10/07/2026)',
+    'Kết quả Siêu âm ổ bụng (15/06/2026)',
   ];
 
   @override
@@ -28,12 +29,13 @@ class _ShareRecordBottomSheetState extends State<ShareRecordBottomSheet> {
         left: 24,
         right: 24,
         top: 24,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+        bottom: math.max(0.0, MediaQuery.of(context).viewInsets.bottom) + 24,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
           Center(
             child: Container(
               width: 40,
@@ -46,12 +48,12 @@ class _ShareRecordBottomSheetState extends State<ShareRecordBottomSheet> {
           ),
           const SizedBox(height: 24),
           Text(
-            'Chia sáº» há»“ sÆ¡ y táº¿',
-            style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            'Chia sẻ hồ sơ y tế',
+            style: theme.textTheme.titleLarge,
           ),
           const SizedBox(height: 8),
           Text(
-            'Chá»n há»“ sÆ¡ y táº¿ báº¡n muá»‘n gá»­i vÃ o cuá»™c trÃ² chuyá»‡n nÃ y.',
+            'Chọn hồ sơ y tế bạn muốn gửi vào cuộc trò chuyện này.',
             style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 24),
@@ -68,7 +70,7 @@ class _ShareRecordBottomSheetState extends State<ShareRecordBottomSheet> {
                 child: Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: isSelected ? theme.colorScheme.primaryContainer : theme.colorScheme.onSurface.withOpacity(0.04),
+                    color: isSelected ? theme.colorScheme.primaryContainer : theme.colorScheme.onSurface.withValues(alpha: 0.04),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: isSelected ? theme.colorScheme.primary : Colors.transparent,
@@ -103,7 +105,7 @@ class _ShareRecordBottomSheetState extends State<ShareRecordBottomSheet> {
             width: double.infinity,
             height: 56,
             child: PrimaryButton(
-              text: 'Chia sáº» ngay',
+              text: 'Chia sẻ ngay',
               onPressed: () {
                 if (_selectedIndex >= 0) {
                   Navigator.pop(context);
@@ -114,6 +116,7 @@ class _ShareRecordBottomSheetState extends State<ShareRecordBottomSheet> {
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
 }

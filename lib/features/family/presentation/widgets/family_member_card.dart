@@ -1,8 +1,9 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../domain/models/family_member_model.dart';
 
 class FamilyMemberCard extends StatelessWidget {
-  final Map<String, dynamic> member;
+  final FamilyMemberModel member;
   final VoidCallback onMoreTap;
 
   const FamilyMemberCard({
@@ -11,39 +12,41 @@ class FamilyMemberCard extends StatelessWidget {
     required this.onMoreTap,
   });
 
+  Color _parseHexColor(String hex) {
+    final buffer = StringBuffer();
+    if (hex.length == 6 || hex.length == 7) buffer.write('ff');
+    buffer.write(hex.replaceFirst('#', ''));
+    return Color(int.parse(buffer.toString(), radix: 16));
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final avatarColor = _parseHexColor(member.avatarColorHex);
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.textPrimary.withAlpha(5),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border.withAlpha(120)),
       ),
       child: Row(
         children: [
           Container(
-            width: 48,
-            height: 48,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
-              color: (member['avatarColor'] as Color).withAlpha(20),
+              color: avatarColor.withAlpha(20),
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
             child: Text(
-              member['name'].substring(0, 1),
+              member.name.isNotEmpty ? member.name.substring(0, 1) : '',
               style: TextStyle(
-                color: member['avatarColor'],
+                color: avatarColor,
                 fontWeight: FontWeight.bold,
-                fontSize: 20,
+                fontSize: 18,
               ),
             ),
           ),
@@ -54,20 +57,31 @@ class FamilyMemberCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text(member['name'], style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-                    if (member['isMe']) ...[
+                    Expanded(
+                      child: Text(
+                        member.name, 
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (member.isMe) ...[
                       const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withAlpha(20),
-                          borderRadius: BorderRadius.circular(12),
+                          color: AppColors.primary.withAlpha(15),
+                          borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          'TÃ´i',
+                          'Tôi',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: AppColors.primary,
                             fontWeight: FontWeight.bold,
+                            fontSize: 10,
                           ),
                         ),
                       ),
@@ -76,15 +90,15 @@ class FamilyMemberCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  member['role'],
-                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  member.role,
+                  style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
                 ),
               ],
             ),
           ),
-          if (!member['isMe'])
+          if (!member.isMe)
             IconButton(
-              icon: const Icon(Icons.more_vert_rounded),
+              icon: const Icon(Icons.more_vert_rounded, color: AppColors.textSecondary),
               onPressed: onMoreTap,
             ),
         ],

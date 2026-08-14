@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/shared_widgets/primary_button.dart';
@@ -18,20 +18,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final List<Map<String, dynamic>> _pages = [
     {
       'icon': Icons.medication_rounded,
-      'title': 'Quáº£n lÃ½ Thuá»‘c Dá»… DÃ ng',
-      'description': 'Theo dÃµi vÃ  nháº­n nháº¯c nhá»Ÿ uá»‘ng thuá»‘c Ä‘Ãºng giá» má»—i ngÃ y.',
+      'title': 'Quản lý thuốc dễ dàng',
+      'description': 'Theo dõi và nhận nhắc nhở uống thuốc đúng giờ mỗi ngày.',
       'color': AppColors.primary,
     },
     {
       'icon': Icons.family_restroom_rounded,
-      'title': 'ChÄƒm sÃ³c Gia Ä‘Ã¬nh',
-      'description': 'Chia sáº» há»“ sÆ¡ y táº¿ vÃ  quáº£n lÃ½ tá»§ thuá»‘c chung cá»§a cáº£ nhÃ .',
+      'title': 'Chăm sóc gia đình',
+      'description': 'Chia sẻ hồ sơ y tế và quản lý tủ thuốc chung của cả nhà.',
       'color': AppColors.success,
     },
     {
       'icon': Icons.smart_toy_rounded,
-      'title': 'Trá»£ lÃ½ AI Y Táº¿',
-      'description': 'Há»i Ä‘Ã¡p cÃ¡c váº¥n Ä‘á» sá»©c khá»e nhanh chÃ³ng vá»›i trá»£ lÃ½ thÃ´ng minh.',
+      'title': 'Trợ lý AI y tế',
+      'description': 'Hỏi đáp các vấn đề sức khỏe nhanh chóng với trợ lý thông minh.',
       'color': AppColors.warning,
     },
   ];
@@ -58,7 +58,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
+//       backgroundColor: theme.colorScheme.surface,
       body: SafeArea(
         child: Column(
           children: [
@@ -75,13 +75,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   final page = _pages[index];
                   return Padding(
                     padding: const EdgeInsets.all(40.0),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
                         Container(
                           padding: const EdgeInsets.all(40),
                           decoration: BoxDecoration(
-                            color: (page['color'] as Color).withOpacity(0.1),
+                            color: (page['color'] as Color).withValues(alpha: 0.1),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
@@ -109,7 +110,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                       ],
                     ),
-                  );
+                  ),
+                );
                 },
               ),
             ),
@@ -128,7 +130,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         height: 8,
                         width: _currentPage == index ? 24 : 8,
                         decoration: BoxDecoration(
-                          color: _currentPage == index ? theme.colorScheme.primary : theme.colorScheme.primary.withOpacity(0.2),
+                          color: _currentPage == index ? theme.colorScheme.primary : theme.colorScheme.primary.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
@@ -139,7 +141,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     width: double.infinity,
                     height: 56,
                     child: PrimaryButton(
-                      text: _currentPage == _pages.length - 1 ? 'Báº¯t Ä‘áº§u ngay' : 'Tiáº¿p tá»¥c',
+                      text: _currentPage == _pages.length - 1 ? 'Bắt đầu ngay' : 'Tiếp tục',
                       onPressed: _nextPage,
                     ),
                   ),
@@ -148,7 +150,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     TextButton(
                       onPressed: () => context.go('/login'),
                       child: Text(
-                        'Bá» qua',
+                        'Bỏ qua',
                         style: TextStyle(
                           color: theme.colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600,

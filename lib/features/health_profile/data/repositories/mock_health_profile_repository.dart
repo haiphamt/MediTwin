@@ -1,4 +1,4 @@
-﻿import '../../domain/models/health_profile_model.dart';
+import '../../domain/models/health_profile_model.dart';
 import '../../domain/repositories/health_profile_repository.dart';
 
 class MockHealthProfileRepositoryImpl implements HealthProfileRepository {
@@ -8,14 +8,14 @@ class MockHealthProfileRepositoryImpl implements HealthProfileRepository {
     height: 175.0,
     weight: 70.0,
     bloodType: 'O+',
-    allergies: ['Háº£i sáº£n', 'LÃ´ng mÃ¨o', 'Penicillin'],
-    conditions: ['Huyáº¿t Ã¡p hÆ¡i cao'],
+    allergies: ['Hải sản', 'Lông mèo', 'Penicillin'],
+    conditions: ['Huyết áp hơi cao'],
     lastUpdated: DateTime.now(),
   );
 
   @override
   Future<HealthProfileModel> getProfile(String userId) async {
-    // Giáº£ láº­p delay máº¡ng
+    // Giả lập delay mạng
     await Future.delayed(const Duration(milliseconds: 800));
     return _mockProfile;
   }

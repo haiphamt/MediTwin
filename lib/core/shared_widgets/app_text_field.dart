@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
@@ -65,9 +65,8 @@ class AppTextField extends StatelessWidget {
         if (label.isNotEmpty) ...[
           Text(
             label,
-            style: AppTypography.textTheme.labelLarge?.copyWith(
+            style: AppTypography.textTheme.titleSmall?.copyWith(
               color: AppColors.textPrimary,
-              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 8),
@@ -84,8 +83,8 @@ class AppTextField extends StatelessWidget {
           style: AppTypography.textTheme.bodyLarge,
           decoration: InputDecoration(
             hintText: hintText,
-            hintStyle: AppTypography.textTheme.bodyLarge?.copyWith(
-              color: AppColors.textSecondary.withOpacity(0.6),
+            hintStyle: AppTypography.textTheme.bodyMedium?.copyWith(
+              color: AppColors.textSecondary.withValues(alpha: 0.6),
             ),
             prefixIcon: prefixIcon != null ? IconTheme(
               data: const IconThemeData(color: AppColors.textSecondary, size: 24),
@@ -102,7 +101,7 @@ class AppTextField extends StatelessWidget {
             focusedBorder: focusedBorder,
             errorBorder: errorBorder,
             focusedErrorBorder: errorBorder.copyWith(borderSide: const BorderSide(color: AppColors.error, width: 2)),
-            disabledBorder: defaultBorder.copyWith(borderSide: BorderSide(color: AppColors.border.withOpacity(0.5))),
+            disabledBorder: defaultBorder.copyWith(borderSide: BorderSide(color: AppColors.border.withValues(alpha: 0.5))),
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16), // Ensures > 48dp height
           ),
           keyboardType: keyboardType,

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/shared_widgets/app_chip.dart';
@@ -19,8 +19,8 @@ class MedicineTypeSection extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.only(bottom: 16.0, top: 8.0),
           child: Text(
-            'Loáº¡i thuá»‘c',
-            style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            'Loại thuốc',
+            style: theme.textTheme.titleLarge,
           ),
         ),
         SingleChildScrollView(
@@ -29,7 +29,7 @@ class MedicineTypeSection extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               AppChoiceChip(
-                label: 'Theo Ä‘Æ¡n',
+                label: 'Theo đơn',
                 isSelected: formState.selectedType == MedicineType.prescription,
                 onSelected: (selected) {
                   if (selected) {
@@ -39,7 +39,7 @@ class MedicineTypeSection extends ConsumerWidget {
               ),
               const SizedBox(width: 8),
               AppChoiceChip(
-                label: 'KhÃ´ng kÃª Ä‘Æ¡n',
+                label: 'Không kê đơn',
                 isSelected: formState.selectedType == MedicineType.otc,
                 onSelected: (selected) {
                   if (selected) {

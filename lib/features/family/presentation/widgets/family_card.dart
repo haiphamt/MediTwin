@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 class FamilyCard extends StatelessWidget {
   final String id;
@@ -19,15 +19,15 @@ class FamilyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isOwner = role.toLowerCase() == 'owner' || role.toLowerCase() == 'quáº£n lÃ½';
+    final isOwner = role.toLowerCase() == 'owner' || role.toLowerCase() == 'quản lý';
 
     return Card(
       elevation: 0,
-      color: theme.colorScheme.primaryContainer.withOpacity(0.4),
+      color: theme.colorScheme.primaryContainer.withValues(alpha: 0.4),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: theme.colorScheme.primary.withOpacity(0.1),
+          color: theme.colorScheme.primary.withValues(alpha: 0.1),
           width: 1,
         ),
       ),
@@ -59,10 +59,8 @@ class FamilyCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             name,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                            maxLines: 1,
+                            style: theme.textTheme.titleLarge,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -86,7 +84,7 @@ class FamilyCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          '$memberCount thÃ nh viÃªn',
+                          '$memberCount thành viên',
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),

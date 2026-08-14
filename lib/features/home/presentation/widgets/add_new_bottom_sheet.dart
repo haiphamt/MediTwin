@@ -1,6 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mediadmin/core/theme/app_colors.dart';
 class AddNewBottomSheet extends StatelessWidget {
   const AddNewBottomSheet({super.key});
 
@@ -16,7 +15,7 @@ class AddNewBottomSheet extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'ThÃªm má»›i',
+                'Thêm mới',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               IconButton(
@@ -28,42 +27,22 @@ class AddNewBottomSheet extends StatelessWidget {
           const SizedBox(height: 16),
           _buildOption(
             context,
-            icon: Icons.medication_rounded,
-            title: 'ThÃªm thuá»‘c',
-            subtitle: 'ThÃªm vÃ o tá»§ thuá»‘c cÃ¡ nhÃ¢n hoáº·c gia Ä‘Ã¬nh',
-            onTap: () {
-              Navigator.pop(context);
-              context.push('/add-medicine');
-            },
-          ),
-          _buildOption(
-            context,
-            icon: Icons.receipt_long_rounded,
-            title: 'ThÃªm Ä‘Æ¡n thuá»‘c',
-            subtitle: 'QuÃ©t Ä‘Æ¡n thuá»‘c báº±ng hÃ¬nh áº£nh',
-            onTap: () {
-              Navigator.pop(context);
-              context.push('/add-prescription');
-            },
-          ),
-          _buildOption(
-            context,
             icon: Icons.biotech_rounded,
-            title: 'ThÃªm káº¿t quáº£ xÃ©t nghiá»‡m',
-            subtitle: 'LÆ°u trá»¯ káº¿t quáº£ khÃ¡m bá»‡nh',
+            title: 'Thêm kết quả xét nghiệm',
+            subtitle: 'Lưu trữ kết quả khám bệnh',
             onTap: () {
               Navigator.pop(context);
-              // TODO: Navigate to Add Lab Result
+              context.push('/add-lab-result');
             },
           ),
           _buildOption(
             context,
             icon: Icons.vaccines_rounded,
-            title: 'ThÃªm lá»‹ch tiÃªm',
-            subtitle: 'Theo dÃµi vÃ  nháº¯c lá»‹ch tiÃªm chá»§ng',
+            title: 'Thêm lịch tiêm',
+            subtitle: 'Theo dõi và nhắc lịch tiêm chủng',
             onTap: () {
               Navigator.pop(context);
-              // TODO: Navigate to Add Vaccine
+              context.push('/add-vaccine');
             },
           ),
         ],

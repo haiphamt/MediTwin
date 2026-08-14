@@ -1,4 +1,4 @@
-﻿import 'dart:io';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -20,10 +20,10 @@ class MedicineInfoSection extends ConsumerWidget {
 
   String _getShapeName(MedicineShape shape) {
     switch (shape) {
-      case MedicineShape.pill: return 'ViÃªn nÃ©n';
-      case MedicineShape.capsule: return 'ViÃªn nang';
-      case MedicineShape.liquid: return 'NÆ°á»›c';
-      case MedicineShape.other: return 'KhÃ¡c';
+      case MedicineShape.pill: return 'Viên nén';
+      case MedicineShape.capsule: return 'Viên nang';
+      case MedicineShape.liquid: return 'Nước';
+      case MedicineShape.other: return 'Khác';
     }
   }
 
@@ -48,8 +48,8 @@ class MedicineInfoSection extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.only(bottom: 16.0, top: 8.0),
           child: Text(
-            'ThÃ´ng tin thuá»‘c',
-            style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            'Thông tin thuốc',
+            style: theme.textTheme.titleLarge,
           ),
         ),
         
@@ -58,9 +58,9 @@ class MedicineInfoSection extends ConsumerWidget {
             padding: const EdgeInsets.only(bottom: 16.0),
             child: AppTextField(
               controller: formNotifier.prescriptionNameController,
-              label: 'TÃªn Ä‘Æ¡n thuá»‘c *',
+              label: 'Tên đơn thuốc *',
               autovalidateMode: AutovalidateMode.onUserInteraction,
-              validator: (val) => AppValidators.required(val, message: 'Vui lÃ²ng nháº­p tÃªn Ä‘Æ¡n thuá»‘c.'),
+              validator: (val) => AppValidators.required(val, message: 'Vui lòng nhập tên đơn thuốc.'),
               onChanged: (_) => formNotifier.notifyListeners(),
             ),
           ),
@@ -68,7 +68,7 @@ class MedicineInfoSection extends ConsumerWidget {
         if (isAddingToPrescription || formState.selectedType == MedicineType.prescription)
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('TÃ´i khÃ´ng biáº¿t tÃªn thuá»‘c'),
+            title: const Text('Tôi không biết tên thuốc'),
             controlAffinity: ListTileControlAffinity.leading,
             value: formState.isUnknownName,
             onChanged: (val) {
@@ -84,9 +84,9 @@ class MedicineInfoSection extends ConsumerWidget {
                   padding: const EdgeInsets.only(top: 8.0, bottom: 16.0),
                   child: AppTextField(
                     controller: formNotifier.nameController,
-                    label: 'TÃªn thuá»‘c *',
+                    label: 'Tên thuốc *',
                     autovalidateMode: AutovalidateMode.onUserInteraction,
-                    validator: (val) => AppValidators.required(val, message: 'Vui lÃ²ng nháº­p tÃªn thuá»‘c.'),
+                    validator: (val) => AppValidators.required(val, message: 'Vui lòng nhập tên thuốc.'),
                     onChanged: (_) => formNotifier.notifyListeners(),
                   ),
                 ),
@@ -99,10 +99,10 @@ class MedicineInfoSection extends ConsumerWidget {
               flex: 1,
               child: AppTextField(
                 controller: formNotifier.quantityController,
-                label: 'Sá»‘ lÆ°á»£ng *',
+                label: 'Số lượng *',
                 keyboardType: TextInputType.number,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
-                validator: (val) => AppValidators.positiveNumber(val, name: 'Sá»‘ lÆ°á»£ng'),
+                validator: (val) => AppValidators.positiveNumber(val, name: 'Số lượng'),
                 onChanged: (_) => formNotifier.notifyListeners(),
               ),
             ),
@@ -111,9 +111,9 @@ class MedicineInfoSection extends ConsumerWidget {
               flex: 1,
               child: AppTextField(
                 controller: formNotifier.unitController,
-                label: 'ÄÆ¡n vá»‹ (viÃªn, lá»...) *',
+                label: 'Đơn vị (viên, lọ...) *',
                 autovalidateMode: AutovalidateMode.onUserInteraction,
-                validator: (val) => AppValidators.required(val, message: 'Vui lÃ²ng nháº­p Ä‘Æ¡n vá»‹.'),
+                validator: (val) => AppValidators.required(val, message: 'Vui lòng nhập đơn vị.'),
                 onChanged: (_) => formNotifier.notifyListeners(),
               ),
             ),
@@ -127,10 +127,10 @@ class MedicineInfoSection extends ConsumerWidget {
               flex: 1,
               child: AppTextField(
                 controller: formNotifier.dosageController,
-                label: 'Liá»u dÃ¹ng *',
+                label: 'Liều dùng *',
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 autovalidateMode: AutovalidateMode.onUserInteraction,
-                validator: (val) => AppValidators.positiveNumber(val, name: 'Liá»u lÆ°á»£ng'),
+                validator: (val) => AppValidators.positiveNumber(val, name: 'Liều lượng'),
                 onChanged: (_) => formNotifier.notifyListeners(),
               ),
             ),
@@ -139,9 +139,9 @@ class MedicineInfoSection extends ConsumerWidget {
               flex: 1,
               child: AppTextField(
                 controller: formNotifier.frequencyController,
-                label: 'Táº§n suáº¥t (láº§n/ngÃ y) *',
+                label: 'Tần suất (lần/ngày) *',
                 autovalidateMode: AutovalidateMode.onUserInteraction,
-                validator: (val) => AppValidators.positiveNumber(val, name: 'Táº§n suáº¥t'),
+                validator: (val) => AppValidators.positiveNumber(val, name: 'Tần suất'),
                 onChanged: (_) => formNotifier.notifyListeners(),
               ),
             ),
@@ -151,17 +151,17 @@ class MedicineInfoSection extends ConsumerWidget {
         
         AppTextField(
           controller: formNotifier.durationController,
-          label: 'Thá»i gian dÃ¹ng (sá»‘ ngÃ y) *',
+          label: 'Thời gian dùng (số ngày) *',
           keyboardType: TextInputType.number,
           autovalidateMode: AutovalidateMode.onUserInteraction,
-          validator: (val) => AppValidators.positiveNumber(val, name: 'Thá»i gian dÃ¹ng'),
+          validator: (val) => AppValidators.positiveNumber(val, name: 'Thời gian dùng'),
           onChanged: (_) => formNotifier.notifyListeners(),
         ),
         const SizedBox(height: 16),
         AppTextField(
           controller: formNotifier.medicineNoteController,
-          label: 'Ghi chÃº cho thuá»‘c',
-          hintText: 'VÃ­ dá»¥: Thuá»‘c gÃ¢y buá»“n ngá»§...',
+          label: 'Ghi chú cho thuốc',
+          hintText: 'Ví dụ: Thuốc gây buồn ngủ...',
           maxLines: 3,
           onChanged: (_) => formNotifier.notifyListeners(),
         ),
@@ -175,7 +175,7 @@ class MedicineInfoSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('HÃ¬nh dÃ¡ng', style: theme.textTheme.bodyMedium),
+        Text('Hình dáng', style: theme.textTheme.bodyMedium),
         const SizedBox(height: 12),
         Wrap(
           spacing: 8.0,
@@ -192,7 +192,7 @@ class MedicineInfoSection extends ConsumerWidget {
         ),
         const SizedBox(height: 24),
         
-        Text('MÃ u sáº¯c', style: theme.textTheme.bodyMedium),
+        Text('Màu sắc', style: theme.textTheme.bodyMedium),
         const SizedBox(height: 16),
         Wrap(
           spacing: 16.0,
@@ -216,7 +216,7 @@ class MedicineInfoSection extends ConsumerWidget {
                     width: isSelected ? 3.0 : 1.0,
                   ),
                   boxShadow: isSelected ? [
-                    BoxShadow(color: color.withOpacity(0.3), blurRadius: 8, offset: const Offset(0, 2))
+                    BoxShadow(color: color.withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 2))
                   ] : null,
                 ),
                 child: isSelected 
@@ -228,7 +228,7 @@ class MedicineInfoSection extends ConsumerWidget {
         ),
         const SizedBox(height: 24),
         
-        Text('HÃ¬nh áº£nh', style: theme.textTheme.bodyMedium),
+        Text('Hình ảnh', style: theme.textTheme.bodyMedium),
         const SizedBox(height: 12),
         Consumer(
           builder: (context, ref, _) {
@@ -239,7 +239,7 @@ class MedicineInfoSection extends ConsumerWidget {
                 height: 140,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.onSurface.withOpacity(0.04),
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.04),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: formState.imageFile != null
@@ -253,7 +253,7 @@ class MedicineInfoSection extends ConsumerWidget {
                           Icon(Icons.add_a_photo_rounded, size: 40, color: theme.colorScheme.primary),
                           const SizedBox(height: 12),
                           Text(
-                            'ThÃªm áº£nh thuá»‘c',
+                            'Thêm ảnh thuốc',
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: theme.colorScheme.primary,
                               fontWeight: FontWeight.w600,

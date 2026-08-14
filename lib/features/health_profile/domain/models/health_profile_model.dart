@@ -1,4 +1,4 @@
-﻿class HealthProfileModel {
+class HealthProfileModel {
   final String id;
   final String userId;
   final double height; // in cm

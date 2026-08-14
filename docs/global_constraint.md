@@ -1,380 +1,106 @@
-# GLOBAL CONSTRAINTS
+# GLOBAL CONSTRAINTS (RÀNG BUỘC TOÀN CỤC - MEDITWINUI)
 
-Các quy tắc dưới đây áp dụng cho **toàn bộ tài liệu**, **mọi màn hình**, **mọi chức năng** và **mọi phản hồi**. Không được bỏ qua hoặc tự ý thay đổi.
+Các quy tắc dưới đây áp dụng cho **toàn bộ mã nguồn**, **mọi màn hình**, **mọi chức năng** và **mọi phản hồi** của dự án di động Frontend (MediTwinUI). Không được bỏ qua hoặc tự ý thay đổi.
 
 ---
 
 # 1. Quy tắc chung
 
-* Không tự ý thêm chức năng ngoài yêu cầu.
+* Không tự ý thêm chức năng ngoài yêu cầu đặc tả.
 * Không tự ý thay đổi nghiệp vụ (Business Rule).
-* Không tự ý đổi tên chức năng hoặc màn hình.
-* Không tự ý gộp hoặc tách màn hình nếu chưa có giải thích.
-* Nếu phát hiện yêu cầu thiếu, mâu thuẫn hoặc chưa rõ, phải dừng lại và hỏi trước.
-* Không được suy đoán.
+* Không tự ý đổi tên chức năng hoặc màn hình trên giao diện.
+* Không tự ý gộp hoặc tách màn hình nếu chưa có sự phê duyệt kỹ thuật.
+* Nếu phát hiện yêu cầu thiếu, mâu thuẫn hoặc chưa rõ, phải dừng lại và làm rõ trước khi viết mã nguồn. Không được tự ý suy đoán.
 
 ---
 
 # 2. Quy tắc ngôn ngữ
 
-## Trong tài liệu
+## Trong tài liệu kỹ thuật & code
+* Toàn bộ nội dung mô tả kỹ thuật viết bằng **tiếng Việt**.
+* Chỉ giữ nguyên tiếng Anh đối với: Domain, Feature, Screen, API, Class, Widget, Database Table/Field, và các thành phần Flutter Component.
+* Ví dụ đặt tên: `MedicineDetailScreen`, `MedicineRepository`, `DoctorCard`.
 
-* Toàn bộ nội dung mô tả viết bằng **tiếng Việt**.
-* Chỉ giữ nguyên tiếng Anh đối với:
-
-  * Domain
-  * Feature
-  * Screen
-  * API
-  * Class
-  * Widget
-  * Database
-  * Flutter Component
-
-Ví dụ:
-
-* MedicineDetailScreen
-* MedicineRepository
-* DoctorCard
+## Trên giao diện người dùng (UI)
+* **100% nội dung hiển thị cho người dùng phải bằng tiếng Việt.**
+* Toàn bộ chuỗi giao diện hiển thị (Error Message, Empty State, Label, v.v.) phải được quản lý qua hệ thống Localization chuẩn (`AppLocalizations` thông qua tệp `app_vi.arb`).
+* Tuyệt đối không viết cứng (hardcode) chuỗi giao diện trực tiếp trong các tệp Widget thuộc thư mục `presentation`.
+* Tránh tuyệt đối lỗi hiển thị ký tự (Mojibake) bằng cách lưu trữ mọi tệp tài nguyên ngôn ngữ dưới dạng **UTF-8 không có BOM**.
 
 ---
 
-## Trên giao diện (UI)
+# 3. Quy tắc đặt tên Suffix (Hậu tố lớp)
 
-**100% nội dung hiển thị cho người dùng phải bằng tiếng Việt.**
-
-Bao gồm:
-
-* Tiêu đề màn hình
-* Menu
-* Bottom Navigation
-* AppBar
-* Nút bấm
-* Bottom Sheet
-* Dialog
-* Snackbar
-* Toast
-* Tooltip
-* Placeholder
-* Label
-* Helper Text
-* Validation
-* Error Message
-* Success Message
-* Empty State
-* Loading Text
-* Offline Banner
-* Notification
-* Permission Dialog
-* AI Prompt
-* Chat
-* Hướng dẫn
-* Cảnh báo
-* Thông báo hệ thống
-
-Ví dụ:
-
-* Trang chủ
-* Thuốc
-* Gia đình
-* Cộng đồng
-* Trợ lý AI
-* Hồ sơ sức khỏe
-* Kết quả xét nghiệm
-* Tiêm chủng
-* Lưu
-* Hủy
-* Thêm thuốc
-* Không có dữ liệu
-* Đang tải...
-* Không có kết nối Internet
-* Đã lưu thành công
-
-Không sử dụng tiếng Anh trên giao diện, ngoại trừ:
-
-* Tên thuốc
-* Tên thương hiệu
-* Thuật ngữ không có bản dịch phù hợp
+Để đảm bảo tính đồng bộ kiến trúc, các lớp đối tượng phải tuân thủ nghiêm ngặt hậu tố:
+* Màn hình chính: `...Screen` (Ví dụ: `HomeScreen` trong tệp `home_screen.dart`).
+* Widget/Card tái sử dụng: `...Widget` hoặc `...Card` (Ví dụ: `DoctorCard` trong tệp `doctor_card.dart`).
+* Lớp quản lý trạng thái: `...Provider` trong tệp `..._provider.dart`.
+* Giao diện dữ liệu: `...Repository` trong tệp `..._repository.dart`.
+* Lớp triển khai Repository: `...RepositoryImpl` trong tệp `..._repository_impl.dart`.
+* Lớp dữ liệu: `...Model` trong tệp `..._model.dart`.
+* Lớp Bottom Sheet: `...BottomSheet` trong tệp `..._bottom_sheet.dart`.
+* Lớp hộp thoại: `...Dialog` trong tệp `..._dialog.dart`.
 
 ---
 
-# 3. Quy tắc đặt tên
+# 4. Ràng buộc Thiết kế & UX (Tổng quát)
 
-Tên Domain
-
-Ví dụ:
-
-* Authentication
-* Home
-* Medicine
-* Health
-* Community
-* AI
-* Profile
-
-Tên Feature
-
-Ví dụ:
-
-* Manage Medicine
-* Manage Prescription
-* Manage Reminder
-* Manage Family
-
-Tên Screen
-
-Ví dụ:
-
-* MedicineListScreen
-* MedicineDetailScreen
-* AddMedicineScreen
-
-Tên Component
-
-Ví dụ:
-
-* MedicineCard
-* DoctorCard
-* ReminderCard
-* PrimaryButton
-
-Không sử dụng nhiều cách đặt tên cho cùng một chức năng.
+* Hệ thống tuân thủ Material Design 3 và phong cách thiết kế tối giản, sạch sẽ được mô tả chi tiết tại tài liệu [ui_ux_specification.md](file:///d:/AISC26/MediTwinUI/docs/ui_ux_specification.md).
+* **Nghiêm cấm** sử dụng phong cách Glassmorphism hoặc Neumorphism dưới mọi hình thức (cấm cài đặt các thư viện liên quan trong `pubspec.yaml`).
+* **Nghiêm cấm** sử dụng Gradient làm nền cho Button hoặc Card. Chỉ cho phép Gradient nhẹ tại vùng Header hoặc Hero Section.
+* Khoảng cách bố cục (padding) mặc định toàn hệ thống là `24dp` (AppConstants.padding), vùng chạm tối thiểu là `48dp` (AppConstants.minTouchTarget) và bán kính bo góc card là `28dp` (AppConstants.radiusCard).
+* **Ràng buộc Bố cục & Phản hồi (Layout & Responsive Design)** (BẮT BUỘC):
+  * **Tuyệt đối không để xảy ra lỗi tràn bố cục (RenderFlex overflow, bottom/right/left/viewport overflow)** hoặc ngoại lệ `BoxConstraints` trên mọi màn hình, widget, dialog, bottom sheet, và card.
+  * Hỗ trợ tối thiểu chiều rộng màn hình **320dp** mà không bị lỗi giao diện. Hoạt động tốt trên cả điện thoại nhỏ, vừa, lớn, máy tính bảng, và các hướng xoay màn hình (Portrait/Landscape).
+  * Mọi văn bản động hoặc chuỗi địa phương hóa (Localization) nằm trong `Row` bắt buộc phải được bọc bằng `Expanded` hoặc `Flexible` để tự động xuống dòng hoặc hiển thị dấu ba chấm (`overflow: TextOverflow.ellipsis`), cấm để tràn ngang.
+  * Tất cả Dialog, Bottom Sheet chứa các trường nhập liệu (`TextField`) hoặc danh sách động bắt buộc phải được bọc trong các widget cuộn (như `SingleChildScrollView`, `ListView`) để tránh tràn dọc khi bàn phím xuất hiện hoặc khi tỷ lệ chữ của hệ thống tăng cao (Accessibility).
+  * Tránh sử dụng kích thước cứng (`width`, `height` cố định) cho các phần tử chứa text động. Ưu tiên sử dụng `Expanded`, `Flexible`, `BoxConstraints`, `AspectRatio`, `LayoutBuilder` hoặc `MediaQuery`.
+  * Tôn trọng vùng an toàn (`SafeArea`) và khoảng đệm bàn phím để tránh các phần tử tương tác bị che khuất.
 
 ---
 
-# 4. Quy tắc thiết kế
+# 5. Quy tắc Offline First
 
-Tuân thủ:
-
-* Material Design 3
-* Flutter Design Guideline
-
-Phong cách:
-
-* Minimal
-* Modern
-* Professional
-* Healthcare
-* Clean
-
-Không sử dụng:
-
-* Glassmorphism
-* Neumorphism
-* Thiết kế quá màu mè
-* Animation dư thừa
-
-Cho phép:
-
-* Gradient nhẹ ở Header hoặc Hero Section.
-* Không sử dụng Gradient cho Button hoặc Card.
+* Ứng dụng hoạt động theo mô hình Offline First, dữ liệu luôn được Đọc/Ghi cục bộ vào SQLite trước tiên.
+* Các chức năng bắt buộc phải chạy offline: Quản lý thuốc, Tủ thuốc cá nhân/gia đình, Lịch uống thuốc trong ngày, Hồ sơ sức khỏe.
+* Cơ chế đồng bộ hóa ngầm và giải quyết xung đột được thực hiện dựa trên quy định tại tệp [flutter_frontend_architecture.md](file:///d:/AISC26/MediTwinUI/docs/flutter_frontend_architecture.md).
 
 ---
 
-# 5. Quy tắc màu sắc
+# 6. Quy tắc nghiệp vụ các Module
 
-Màu chủ đạo:
+## Quản lý Gia đình (Family)
+* Một người dùng được tham gia/quản lý nhiều gia đình.
+* Tủ thuốc chung của gia đình được thiết kế và hiển thị dưới dạng màn hình/mô-đun riêng biệt để phục vụ tốt cho việc phân tách dữ liệu, không gộp chung vào tab tủ thuốc cá nhân.
+* Hồ sơ sức khỏe của thành viên gia đình chỉ được hiển thị khi chủ sở hữu bật quyền chia sẻ tương ứng.
 
-* Xanh dương
-* Trắng
+## Trợ lý ảo AI (AI Assistant)
+* AI không được tự ý truy cập dữ liệu. Mỗi lần AI sử dụng dữ liệu bệnh án phải hiển thị Bottom Sheet yêu cầu người dùng tích chọn cấp quyền cụ thể.
+* Dữ liệu gửi lên AI chỉ bao gồm những phần đã được tích chọn.
 
-Ưu tiên:
+## Kết nối Bác sĩ (Doctor & Community)
+* Bác sĩ chỉ được quyền xem các tệp tin/đơn thuốc được bệnh nhân chủ động đính kèm gửi trong phòng trò chuyện 1-1. Không được tự động truy cập toàn bộ bệnh án.
+* Người dùng chỉ được nhắn tin riêng với Bác sĩ khi Bác sĩ đồng ý yêu cầu trò chuyện.
 
-* Nhiều khoảng trắng
-* Ít màu
-* Tương phản cao
-* Dễ đọc
-
----
-
-# 6. Quy tắc UX
-
-* Thiết kế cho điện thoại.
-* Ưu tiên thao tác bằng một tay.
-* Touch Target tối thiểu 48dp.
-* Grid 8dp.
-* Padding chuẩn 16dp.
-* Một màn hình chỉ có một hành động chính (Primary Action).
-* Các thao tác phổ biến hoàn thành trong tối đa 3 bước.
-* Ưu tiên Bottom Sheet thay vì mở màn hình mới khi phù hợp.
-* Hạn chế nhập liệu, ưu tiên chọn, quét hoặc gợi ý.
-* Mọi hành động nguy hiểm đều phải xác nhận.
+## Số hóa OCR (OCR Scanning)
+* OCR chỉ đóng vai trò là một phương thức nhập liệu nhanh cho **Đơn thuốc** và **Kết quả xét nghiệm**.
+* Không tự động lưu dữ liệu quét thô. Bắt buộc hiển thị màn hình kiểm tra kết quả OCR để người dùng phê duyệt/hiệu chỉnh trước khi lưu chính thức.
 
 ---
 
-# 7. Trạng thái màn hình
+# 7. Ràng buộc Quản lý tệp và Git Worktree
 
-Mọi màn hình đều phải thiết kế đầy đủ:
-
-* Loading
-* Empty
-* Error
-* Offline
-* Success
-
-Nếu có đồng bộ dữ liệu phải có:
-
-* Đang đồng bộ
-* Đã đồng bộ
-* Chờ đồng bộ
-* Đồng bộ thất bại
+* **Xóa tệp tạm:** Phải xóa toàn bộ các tệp tạm (ví dụ: `*.tmp`, `*.temp`, `*.log`, các tệp báo cáo nháp `check_result*.txt`) ngay sau khi sử dụng xong để giữ sạch dự án.
+* **Worktree sạch sẽ:** Luôn giữ cho Git Working Tree sạch sẽ. Tất cả các tệp mới tạo phải được khai báo trong `.gitignore` hoặc commit ngay, không để lại các tệp chưa theo dõi (untracked) hoặc các chỉnh sửa chưa cam kết gây bẩn workspace.
 
 ---
 
-# 8. Quy tắc Offline First
+# 8. Ràng buộc Bảo mật dự án đóng (Proprietary Security Constraints)
 
-Ứng dụng hoạt động theo mô hình Offline First.
-
-Các chức năng hoạt động Offline:
-
-* Quản lý thuốc
-* Tủ thuốc
-* Lịch uống thuốc
-* Hồ sơ sức khỏe
-* Xem dữ liệu đã lưu
-
-Khi có Internet:
-
-* Tự động đồng bộ
-* Push Notification
-* Community
-* AI
-* Chat
-* Family Sync
-
-Phải luôn hiển thị trạng thái Offline hoặc Sync khi cần.
-
----
-
-# 9. Quy tắc Family
-
-* Một User có thể tạo nhiều Family.
-* Tủ thuốc có 2 Tab:
-
-  * Cá nhân
-  * Gia đình
-* Không tạo màn hình Family Cabinet riêng.
-* Thành viên Family cùng quản lý tủ thuốc chung.
-* Hồ sơ sức khỏe chỉ được chia sẻ khi chủ sở hữu cấp quyền.
-
----
-
-# 10. Quy tắc AI
-
-AI không được tự truy cập dữ liệu.
-
-Mỗi lần AI sử dụng dữ liệu phải xin quyền.
-
-Ví dụ:
-
-☑ Thuốc
-
-☑ Đơn thuốc
-
-☑ Kết quả xét nghiệm
-
-☑ Hồ sơ sức khỏe
-
-Chỉ dữ liệu được chọn mới được gửi cho AI.
-
----
-
-# 11. Quy tắc Doctor
-
-Doctor chỉ được xem dữ liệu khi:
-
-* Người dùng chia sẻ.
-* Người dùng cấp quyền.
-
-Không được truy cập toàn bộ hồ sơ.
-
-Doctor Community:
-
-* Mỗi bác sĩ có Community riêng.
-* Người dùng có thể tham gia.
-* Người dùng có thể theo dõi bác sĩ.
-* Người dùng có thể gửi yêu cầu Chat riêng.
-* Chỉ khi bác sĩ chấp nhận mới được nhắn tin.
-
----
-
-# 12. Quy tắc OCR
-
-OCR không phải Module.
-
-OCR chỉ là phương thức nhập dữ liệu.
-
-Chỉ sử dụng cho:
-
-* Đơn thuốc
-* Kết quả xét nghiệm
-
-Luôn theo quy trình:
-
-Chụp ảnh
-
-↓
-
-OCR
-
-↓
-
-Người dùng kiểm tra
-
-↓
-
-Lưu
-
-Không tự động lưu dữ liệu OCR.
-
----
-
-# 13. Quy tắc Microcopy
-
-Ngôn ngữ phải:
-
-* Tự nhiên
-* Ngắn gọn
-* Dễ hiểu
-* Thân thiện
-* Không dùng thuật ngữ kỹ thuật nếu không cần
-
-Thông báo phải hướng dẫn người dùng cách xử lý.
-
-Ví dụ:
-
-❌ Đồng bộ thất bại
-
-✅ Không thể đồng bộ dữ liệu. Vui lòng kiểm tra kết nối Internet và thử lại.
-
----
-
-# 14. Quy tắc trình bày tài liệu
-
-* Sử dụng Heading rõ ràng.
-* Đánh số thứ tự.
-* Dùng Bullet List khi liệt kê.
-* Dùng bảng khi so sánh.
-* Không viết đoạn văn quá dài.
-* Thông tin phải dễ đọc và dễ tra cứu.
-
----
-
-# 15. Quy tắc đặc tả màn hình
-
-Mỗi Screen phải có đầy đủ:
-
-1. Mục tiêu
-2. Chức năng
-3. Người dùng có thể làm gì
-4. Thành phần UI
-5. Trạng thái
-6. Điều hướng
-7. Validation
-8. Business Rule
-9. Edge Case
-10. API (Mock)
-
-Không được bỏ sót bất kỳ mục nào.
-
----
+Do ứng dụng là dự án đóng (không phải mã nguồn mở), lập trình viên phải thực hiện nghiêm ngặt các quy tắc bảo mật sau:
+1. **Bảo mật sở hữu trí tuệ:** Không đưa mã nguồn lên các nền tảng public repository (GitHub public, GitLab public). Không chia sẻ tệp tài liệu hay cấu trúc cơ sở dữ liệu cho bất kỳ bên thứ ba nào.
+2. **Lưu trữ Token an toàn:** Tuyệt đối không lưu trữ Access Token (JWT), mật khẩu người dùng hoặc các thông tin xác thực nhạy cảm vào SharedPreferences thông thường. Bắt buộc lưu trữ thông qua bộ nhớ phần cứng bảo mật bằng thư viện `flutter_secure_storage`.
+3. **Mã hóa DB cục bộ:** Các bảng chứa thông tin nhạy cảm của người dùng (bệnh án, lịch sử dùng thuốc, kết quả xét nghiệm) lưu trên SQLite cục bộ phải được mã hóa ở mức cơ sở dữ liệu (sử dụng SQLCipher) hoặc mã hóa dữ liệu các trường nhạy cảm trước khi ghi xuống.
+4. **Cô lập phiên AI:** Chỉ truyền tải dữ liệu đến API Gemini/AI Gateway khi có yêu cầu cụ thể của phiên và có sự đồng ý của người dùng. Không được lưu trữ cục bộ hay ghi nhật ký (log) lịch sử nội dung chat nhạy cảm vào tệp tin trên thiết bị.
+5. **Không ghi cứng khóa bí mật (No Hardcoded Secrets):** Tuyệt đối cấm ghi cứng API key, OAuth Client ID hoặc URL server backend trong mã nguồn. Bắt buộc cấu hình qua tệp môi trường `.env` (đã được gitignore) hoặc truyền qua lệnh build `flutter run --dart-define=API_KEY=...`.
+6. **Bảo mật kênh truyền:** Toàn bộ API và kết nối WebSocket trao đổi dữ liệu bệnh án bắt buộc phải chạy qua giao thức bảo mật mã hóa HTTPS và WSS.

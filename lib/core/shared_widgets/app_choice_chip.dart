@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 enum AppChoiceChipStyle { solid, tinted }
 
@@ -38,7 +38,7 @@ class AppChoiceChip extends StatelessWidget {
       selected: isSelected,
       onSelected: onSelected,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      backgroundColor: theme.colorScheme.onSurface.withOpacity(0.04),
+      backgroundColor: theme.colorScheme.onSurface.withValues(alpha: 0.04),
       selectedColor: selectedBackgroundColor,
       checkmarkColor: selectedTextColor,
       labelStyle: TextStyle(

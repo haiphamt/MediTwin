@@ -1,11 +1,15 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/presentation/providers/user_provider.dart';
 import '../providers/home_provider.dart';
+import '../providers/notification_provider.dart';
 import '../widgets/medicine_timeline.dart';
-import '../widgets/statistic_card.dart';
+import '../widgets/mood_tracker_section.dart';
+import '../widgets/upcoming_schedule_section.dart';
+import '../widgets/ai_assistant_card.dart';
 
 class HomeDashboardScreen extends ConsumerWidget {
   const HomeDashboardScreen({super.key});
@@ -14,10 +18,10 @@ class HomeDashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final remindersAsync = ref.watch(homeRemindersProvider);
     final now = DateTime.now();
-    final dateString = 'HÃ´m nay, ${now.day} thÃ¡ng ${now.month}, ${now.year}';
+    final dateString = 'Hôm nay, ${now.day} tháng ${now.month}, ${now.year}';
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+//       backgroundColor: AppColors.background,
       body: RefreshIndicator(
         onRefresh: () async {
           // ignore: unused_result
@@ -29,40 +33,38 @@ class HomeDashboardScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Immersive Header + Hero Section combined
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.only(
-                      top: MediaQuery.viewPaddingOf(context).top + 24,
-                      left: 24,
-                      right: 24,
-                      bottom: 80,
-                    ),
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [AppColors.primary, AppColors.secondary],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
+              Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [AppColors.primary, AppColors.secondary],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.only(
+                    bottomLeft: Radius.circular(40),
+                    bottomRight: Radius.circular(40),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.only(
+                        top: MediaQuery.viewPaddingOf(context).top + 24,
+                        left: 24,
+                        right: 24,
+                        bottom: 56, // Extra padding at bottom for overlap
                       ),
-                      borderRadius: BorderRadius.only(
-                        bottomLeft: Radius.circular(40),
-                        bottomRight: Radius.circular(40),
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Column(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'ChÃ o buá»•i sÃ¡ng, ${ref.watch(userProvider)?.fullName ?? "KhÃ¡ch"}ðŸ‘‹',
+                                  'Chào buổi sáng, ${ref.watch(userProvider)?.fullName ?? "Khách"}',
                                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                                     color: AppColors.onPrimary,
                                     height: 1.2,
@@ -78,69 +80,63 @@ class HomeDashboardScreen extends ConsumerWidget {
                                 ),
                               ],
                             ),
-                            Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: AppColors.onPrimary.withAlpha(50),
-                                  ),
-                                  child: const Icon(Icons.notifications_outlined, color: AppColors.onPrimary),
-                                ),
-                                const SizedBox(width: 12),
-                                Container(
-                                  padding: const EdgeInsets.all(2),
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: AppColors.onPrimary.withAlpha(50),
-                                  ),
-                                  child: const CircleAvatar(
-                                    radius: 24,
-                                    backgroundColor: AppColors.onPrimary,
-                                    child: Icon(Icons.person, color: AppColors.primary, size: 28),
+                          ),
+                          Row(
+                            children: [
+                              Semantics(
+                                button: true,
+                                label: 'Thông báo',
+                                child: GestureDetector(
+                                  onTap: () => _showNotifications(context),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: AppColors.onPrimary.withAlpha(50),
+                                    ),
+                                    child: const Icon(Icons.notifications_outlined, color: AppColors.onPrimary),
                                   ),
                                 ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-                    ),
-                  ),
-                  
-                  // Dashboard Stats - Overlapping the Header
-                  Positioned(
-                    bottom: -40,
-                    left: 24,
-                    right: 24,
-                    child: Row(
-                      children: [
-                        const Expanded(
-                          child: StatisticCard(
-                            title: 'Thuá»‘c sáº¯p háº¿t',
-                            value: '2',
-                            icon: Icons.medication_rounded,
-                            iconColor: AppColors.warning,
+                              ),
+                              const SizedBox(width: 12),
+                              Semantics(
+                                button: true,
+                                label: 'Hồ sơ cá nhân',
+                                child: GestureDetector(
+                                  onTap: () {
+                                    context.push('/profile');
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.all(2),
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: AppColors.onPrimary.withAlpha(50),
+                                    ),
+                                    child: const CircleAvatar(
+                                      radius: 24,
+                                      backgroundColor: AppColors.onPrimary,
+                                      child: Icon(Icons.person, color: AppColors.primary, size: 28),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                        const SizedBox(width: 16),
-                        const Expanded(
-                          child: StatisticCard(
-                            title: 'Lá»‹ch khÃ¡m',
-                            value: '1',
-                            icon: Icons.calendar_month_rounded,
-                            iconColor: AppColors.primary,
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               
-              const SizedBox(height: 60), // Space for overlapping cards
+              // Dashboard Stats - Overlapping the Header safely
+              Transform.translate(
+                offset: const Offset(0, -32),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: const MoodTrackerSection(),
+                ),
+              ),
 
               // Reminders Section
               Padding(
@@ -148,17 +144,27 @@ class HomeDashboardScreen extends ConsumerWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'Lá»‹ch uá»‘ng thuá»‘c',
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
+                    Flexible(
+                      child: Text(
+                        'Lịch uống thuốc',
+                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    Text(
-                      'Xem táº¥t cáº£',
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: AppColors.primary,
+                    remindersAsync.when(
+                      data: (reminders) => Text(
+                        '(${reminders.length})',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primary,
+                          fontSize: 16,
+                        ),
                       ),
+                      loading: () => const SizedBox(),
+                      error: (_, __) => const SizedBox(),
                     ),
                   ],
                 ),
@@ -168,7 +174,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                 data: (reminders) {
                   if (reminders.isEmpty) {
                     return const Center(
-                      child: Text('KhÃ´ng cÃ³ lá»‹ch uá»‘ng thuá»‘c nÃ o hÃ´m nay.'),
+                      child: Text('Không có lịch uống thuốc nào hôm nay.'),
                     );
                   }
                   return MedicineTimeline(reminders: reminders);
@@ -179,16 +185,148 @@ class HomeDashboardScreen extends ConsumerWidget {
                 ),
                 error: (error, stack) => Center(
                   child: Text(
-                    'Lá»—i táº£i dá»¯ liá»‡u',
+                    'Lỗi tải dữ liệu',
                     style: TextStyle(color: Theme.of(context).colorScheme.error),
                   ),
                 ),
               ),
+              const SizedBox(height: 24),
+              const UpcomingScheduleSection(),
+              const SizedBox(height: 24),
+              const AiAssistantCard(),
               const SizedBox(height: 120), // Extra space for Floating Dock
             ],
           ),
         ),
       ),
+    );
+  }
+
+  void _showNotifications(BuildContext context) {
+    final theme = Theme.of(context);
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: theme.colorScheme.surface,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return Consumer(
+          builder: (context, ref, child) {
+            final notifications = ref.watch(notificationProvider);
+            final notifier = ref.read(notificationProvider.notifier);
+
+            return SafeArea(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: 24.0,
+                  right: 24.0,
+                  top: 24.0,
+                  bottom: MediaQuery.of(context).viewInsets.bottom + 24.0,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            'Thông báo',
+                            style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        Row(
+                          children: [
+                            if (notifications.any((n) => !n.isRead))
+                              TextButton(
+                                onPressed: () => notifier.markAllAsRead(),
+                                child: const Text('Đọc hết', style: TextStyle(fontSize: 13)),
+                              ),
+                            IconButton(
+                              icon: const Icon(Icons.close),
+                              onPressed: () => Navigator.pop(context),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (notifications.isEmpty)
+                              const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 32.0),
+                                child: Center(child: Text('Không có thông báo nào')),
+                              )
+                            else
+                              ...notifications.map((notif) {
+                                final timeStr = '${notif.time.hour.toString().padLeft(2, '0')}:${notif.time.minute.toString().padLeft(2, '0')}';
+                                return ListTile(
+                                  contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                                  onTap: () {
+                                    notifier.markAsRead(notif.id);
+                                    Navigator.pop(context);
+                                    if (notif.routeExtra != null) {
+                                      context.push(notif.routePath, extra: notif.routeExtra);
+                                    } else {
+                                      context.push(notif.routePath);
+                                    }
+                                  },
+                                  leading: Badge(
+                                    isLabelVisible: !notif.isRead,
+                                    child: Container(
+                                      padding: const EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        color: notif.color.withAlpha(25),
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Icon(notif.icon, color: notif.color),
+                                    ),
+                                  ),
+                                  title: Text(
+                                    notif.title,
+                                    style: TextStyle(
+                                      fontWeight: notif.isRead ? FontWeight.normal : FontWeight.bold,
+                                      color: notif.isRead ? AppColors.textSecondary : AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  subtitle: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const SizedBox(height: 4),
+                                      Text(notif.body),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        timeStr,
+                                        style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+                                      ),
+                                    ],
+                                  ),
+                                  trailing: IconButton(
+                                    icon: const Icon(Icons.delete_outline_rounded, size: 20, color: AppColors.textSecondary),
+                                    onPressed: () => notifier.deleteNotification(notif.id),
+                                  ),
+                                );
+                              }),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

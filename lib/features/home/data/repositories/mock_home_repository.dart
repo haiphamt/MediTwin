@@ -1,4 +1,4 @@
-﻿import '../../domain/models/reminder_model.dart';
+import '../../domain/models/reminder_model.dart';
 import '../../domain/repositories/home_repository.dart';
 
 class MockHomeRepositoryImpl implements HomeRepository {
@@ -7,21 +7,28 @@ class MockHomeRepositoryImpl implements HomeRepository {
     ReminderModel(
       id: '1',
       medicineName: 'Panadol Extra',
-      dosage: '1 viÃªn',
+      dosage: '1 viên',
       time: DateTime.now().copyWith(hour: 8, minute: 0),
       isTaken: true,
+      medicineId: '1',
     ),
     ReminderModel(
       id: '2',
-      medicineName: 'Vitamin C',
-      dosage: '1 viÃªn',
+      medicineName: 'Đơn thuốc viêm họng',
+      dosage: '3 loại thuốc',
       time: DateTime.now().copyWith(hour: 12, minute: 0),
       isTaken: false,
+      isPrescription: true,
+      subMedicines: [
+        {'name': 'Amoxicillin 500mg', 'dosage': '1 viên'},
+        {'name': 'Alpha Choay', 'dosage': '2 viên'},
+        {'name': 'Siro ho Prospan', 'dosage': '10ml'},
+      ],
     ),
     ReminderModel(
       id: '3',
-      medicineName: 'Amoxicillin',
-      dosage: '1 viÃªn',
+      medicineName: 'Vitamin C',
+      dosage: '1 viên',
       time: DateTime.now().copyWith(hour: 20, minute: 0),
       isTaken: false,
     ),

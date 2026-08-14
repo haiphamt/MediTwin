@@ -1,17 +1,32 @@
-# MediAdmin UI/UX Specification
+# MediTwin UI/UX Specification
 
 > [!NOTE]
-> This document is the comprehensive, production-ready UI/UX specification for the MediAdmin mobile application, intended for normal users and Family members (excluding Doctor App and Admin Dashboard). It strictly follows Material Design 3 guidelines for Flutter.
+> This document is the comprehensive, production-ready UI/UX specification for the MediTwin mobile application, intended for normal users and Family members (excluding Doctor App and Admin Dashboard). It strictly follows Material Design 3 guidelines for Flutter.
 
 ---
 
-## 1. Design Principles & Aesthetics
+## 1. Design Principles & Aesthetics (Nguyên tắc thiết kế)
 
-- **Minimal & Calm**: Healthcare can be stressful; the app should provide a calm, reassuring environment. Minimal clutter, generous white space.
-- **Accessible & Elderly-Friendly**: High contrast, large touch targets (min 48x48dp), readable fonts, one-hand operation friendly.
-- **Professional & Clean**: Similar to Apple Health or Google Fit.
-- **Offline First & Privacy Centric**: Clear visual indicators for offline states and explicit permission dialogs before data sharing.
-- **Fast & Intuitive**: Maximum 3 steps for common actions. Prefer Bottom Sheets, Swipes, Chips, Segmented Buttons, and FAB over navigating to new screens.
+### 1.1 Nguyên tắc thiết kế cốt lõi
+* **Offline First:** Đảm bảo các chức năng cốt lõi (tra cứu tủ thuốc, kiểm tra hồ sơ sức khỏe và nhận thông báo nhắc uống thuốc) luôn khả dụng trên thiết bị cục bộ mà không cần kết nối Internet.
+* **User Owns Data (Người dùng sở hữu dữ liệu):** Người dùng là chủ sở hữu tuyệt đối của thông tin y khoa của mình. Hệ thống không sử dụng dữ liệu cho mục đích khác nếu không có sự đồng ý của họ.
+* **Privacy by Default (Riêng tư mặc định):** Mọi hồ sơ sức khỏe đều được bảo vệ riêng tư theo mặc định. Việc chia sẻ thông tin luôn cần hành động cấp quyền rõ ràng từ người dùng.
+* **Explicit Permission (Cấp quyền tường minh):** AI đọc đơn thuốc, chia sẻ dữ liệu cho Bác sĩ hay thành viên Gia đình đều phải qua bước người dùng bật quyền và có thể thu hồi quyền bất kỳ lúc nào.
+* **AI is Assistant, Not Doctor (AI là Trợ lý, không phải Bác sĩ):** AI chỉ đóng vai trò giải thích thuật ngữ, tóm tắt kết quả xét nghiệm, không đưa ra chẩn đoán y khoa hay kê đơn. Sau khi hoàn thành phiên làm việc, quyền truy cập dữ liệu tạm thời của AI sẽ hết hiệu lực.
+* **Family-based Healthcare (Chăm sóc sức khỏe gia đình):** Cho phép một người dùng tạo hoặc tham gia nhiều gia đình để quản lý tủ thuốc chung, nhưng dữ liệu sức khỏe cá nhân chỉ hiển thị khi có sự đồng ý.
+
+### 1.2 Phong cách thiết kế giao diện
+* **Minimal & Calm (Tối giản & Trầm tĩnh):** Tránh các yếu tố giao diện phức tạp, nhiều màu sắc gây căng thẳng cho người bệnh. Thiết kế nhiều khoảng trắng (spacing 24dp) đem lại sự an tâm.
+* **Accessible & Elderly-Friendly (Thân thiện & Dễ tiếp cận):** Sử dụng phông chữ rõ ràng, độ tương phản màu sắc cao, touch target tối thiểu `48dp` và tối ưu hóa cho việc thao tác bằng một tay.
+* **Professional & Clean (Chuyên nghiệp & Sạch sẽ):** Phong cách bố cục hiện đại tương tự Apple Health hoặc Google Fit.
+* **Fast & Intuitive (Nhanh & Trực quan):** Hoàn thành các thao tác chính trong tối đa 3 bước. Ưu tiên sử dụng Bottom Sheet để thực hiện các thao tác phụ thay vì chuyển màn hình mới.
+
+### 1.3 Vai trò người dùng trên hệ thống (User Roles)
+* **User (Người dùng thường):** Quản lý tủ thuốc cá nhân, hồ sơ sức khỏe, hỏi đáp AI Assistant, tham gia Community & Family.
+* **Family Manager (Quản lý gia đình):** Có toàn quyền của User, cộng thêm quyền tạo Family, mời/xóa thành viên, phân quyền truy cập tủ thuốc/xét nghiệm.
+* **Family Member (Thành viên gia đình):** Quản lý hồ sơ cá nhân, tham gia Family và chia sẻ dữ liệu theo quyền được cấp.
+* **Doctor (Bác sĩ đã xác minh):** Đăng bài chuyên môn trên Community, xem hồ sơ bệnh án khi được bệnh nhân chia sẻ tường minh.
+* **Admin (Quản trị viên):** Quản lý người dùng, duyệt hồ sơ bác sĩ (cấp tích xanh), kiểm duyệt bài viết Community.
 
 ---
 
@@ -19,17 +34,18 @@
 
 | Role | Color | Hex Code | Usage |
 | :--- | :--- | :--- | :--- |
-| **Primary** | Blue | `#1E88E5` | Main brand color, primary buttons, active states, FAB. |
-| **Secondary** | White | `#FFFFFF` | Text on primary, secondary buttons. |
-| **Accent** | Light Blue | `#E3F2FD` | Highlights, selected states, chip backgrounds. |
-| **Background** | White | `#FFFFFF` | App background, bottom sheet background. |
-| **Surface (Cards)** | Very Light Gray | `#F8F9FA` | Card backgrounds, list item backgrounds. |
-| **Text Primary** | Dark Gray | `#212121` | Main headings, primary body text. |
-| **Text Secondary** | Gray | `#757575` | Subtitles, helper text, empty state text. |
-| **Success** | Green | `#43A047` | Confirmed reminders, success messages. |
-| **Warning** | Orange | `#FB8C00` | Missing permissions, pending sync, missed pills. |
-| **Danger/Error** | Red | `#E53935` | Destructive actions (delete), error states, allergies. |
-| **Offline Indicator** | Gray | `#9E9E9E` | Offline mode banner, disabled states. |
+| **Primary** | Modern Blue | `#5B8DEF` | Main brand color, primary buttons, active states, FAB. |
+| **Secondary** | Pastel Blue | `#99C2FF` | Selection highlights, secondary indicators. |
+| **Accent** | Light Blue | `#E6F0FF` | Active states background, selected chip background. |
+| **Background** | Slate 50 | `#F8FAFC` | App background with a slight cool tint. |
+| **Surface (Cards)** | White | `#FFFFFF` | Card backgrounds, list item backgrounds, bottom sheets. |
+| **Text Primary** | Slate 800 | `#1E293B` | Main headings, primary body text. |
+| **Text Secondary**| Slate 500 | `#64748B` | Subtitles, helper text, empty state text. |
+| **Success** | Soft Green | `#81C784` | Confirmed reminders, success messages. |
+| **Warning** | Soft Orange | `#FFB74D` | Missing permissions, pending sync, missed pills. |
+| **Danger/Error** | Soft Red | `#EF8B8B` | Destructive actions (delete), error states, allergies. |
+| **Offline Indicator**| Slate 400 | `#94A3B8` | Offline mode banner, disabled states. |
+| **Border** | Slate 200 | `#E2E8F0` | Thin lines separating sections/cards. |
 
 > [!IMPORTANT]  
 > Do not use gradients for Buttons or Cards. A very subtle gradient is ONLY permitted in Hero Sections or the main Header to add depth.
@@ -39,27 +55,26 @@
 ## 3. Design System & Typography
 
 ### Typography (Inter or Roboto)
-- **H1 (Screen Title)**: 24sp, Semi-bold, Dark Gray
-- **H2 (Section Header)**: 20sp, Medium, Dark Gray
-- **H3 (Card Title)**: 18sp, Medium, Dark Gray
-- **Body 1 (Main Text)**: 16sp, Regular, Dark Gray
-- **Body 2 (Sub-text)**: 14sp, Regular, Gray
-- **Caption (Hints/Dates)**: 12sp, Regular, Gray
-- **Button Text**: 16sp, Medium, White (on Primary) or Primary (on Surface)
+- **H1 (Screen Title)**: 32sp, Bold, Slate 800 (displayLarge)
+- **H2 (Section Header)**: 22sp, Semi-bold, Slate 800 (headlineSmall)
+- **H3 (Card Title)**: 18sp, Bold, Slate 800 (titleLarge)
+- **Body 1 (Main Text)**: 16sp, Regular, Slate 800 (bodyLarge)
+- **Body 2 (Sub-text)**: 15sp, Medium, Slate 500 (bodyMedium)
+- **Caption (Hints/Dates)**: 13sp, Medium, Slate 500 (labelSmall)
+- **Button Text**: 16sp, Semi-bold, White (on Primary) or Slate 800 (on Surface) (labelLarge)
 
 ### Spacing & Metrics
-- **Base padding/margin**: 16dp
+- **Base padding/margin**: 24dp (AppConstants.padding)
 - **Card padding**: 16dp
-- **Spacing between sections**: 24dp
+- **Spacing between sections**: 32dp (AppConstants.spacingSection)
 - **Corner Radius**: 
-  - Cards & Dialogs: 16dp
-  - Buttons: 12dp
-  - Chips: 24dp (Fully rounded)
-  - Bottom Sheet: 24dp (Top left/right)
-- **Elevation**: 
-  - Cards: 0dp (use subtle 1dp border `#EEEEEE` or flat on `#F8F9FA`)
-  - FAB / Bottom Nav: 2dp (Material 3 standard)
-  - Dialogs: 3dp
+  - Cards & Dialogs: 28dp (AppConstants.radiusCard)
+  - Buttons: 100dp (AppConstants.radiusButton - Stadium border)
+  - Chips: 24dp (AppConstants.radiusChip)
+  - Bottom Sheet: 36dp (AppConstants.radiusBottomSheet - top left/right)
+- **Elevation & Shadows**: 
+  - Được phép sử dụng bóng đổ (shadow/elevation) khi phù hợp để biểu thị cấu trúc nổi và phân tầng giao diện (chẳng hạn như bottom sheets, hộp thoại dialog, menu dropdown, nút trạng thái hoặc card cần nổi bật), miễn là có chủ đích thiết kế rõ ràng và không lạm dụng để tránh làm rối mắt.
+  - Các thẻ card mặc định: Có thể hiển thị phẳng với viền mỏng 1dp màu `#E2E8F0` hoặc sử dụng bóng đổ cực nhẹ (subtle shadow) để tạo chiều sâu tinh tế.
 
 ---
 

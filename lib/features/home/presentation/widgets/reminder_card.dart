@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/models/reminder_model.dart';
 
@@ -22,9 +22,10 @@ class ReminderCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.border.withAlpha(150), width: 1),
           boxShadow: [
             BoxShadow(
-              color: AppColors.textPrimary.withAlpha(5),
+              color: Colors.black.withValues(alpha: 0.08),
               blurRadius: 16,
               offset: const Offset(0, 4),
             ),
@@ -32,7 +33,7 @@ class ReminderCard extends StatelessWidget {
         ),
         padding: const EdgeInsets.all(16.0),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             // Medicine Icon
             Container(
@@ -58,6 +59,8 @@ class ReminderCard extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       color: reminder.isTaken ? AppColors.textSecondary : AppColors.textPrimary,
                     ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -95,7 +98,7 @@ class ReminderCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: const Text(
-                      'Uá»‘ng ngay',
+                      'Uống ngay',
                       style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -113,7 +116,7 @@ class ReminderCard extends StatelessWidget {
                         Icon(Icons.check, color: AppColors.success, size: 16),
                         SizedBox(width: 4),
                         Text(
-                          'ÄÃ£ uá»‘ng',
+                          'Đã uống',
                           style: TextStyle(fontSize: 13, color: AppColors.success, fontWeight: FontWeight.bold),
                         ),
                       ],

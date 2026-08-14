@@ -1,4 +1,4 @@
-package com.example.mediadmin
+package com.example.meditwin
 
 import io.flutter.embedding.android.FlutterActivity
 

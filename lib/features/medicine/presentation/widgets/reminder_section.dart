@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/shared_widgets/app_chip.dart';
@@ -11,10 +11,10 @@ class ReminderSection extends ConsumerWidget {
 
   String _getMealTimingName(MealTiming timing) {
     switch (timing) {
-      case MealTiming.before: return 'TrÆ°á»›c Äƒn';
-      case MealTiming.after: return 'Sau Äƒn';
-      case MealTiming.withMeal: return 'Trong bá»¯a Äƒn';
-      case MealTiming.none: return 'KhÃ´ng quan trá»ng';
+      case MealTiming.before: return 'Trước ăn';
+      case MealTiming.after: return 'Sau ăn';
+      case MealTiming.withMeal: return 'Trong bữa ăn';
+      case MealTiming.none: return 'Không quan trọng';
     }
   }
 
@@ -46,7 +46,7 @@ class ReminderSection extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Nháº¯c nhá»Ÿ uá»‘ng thuá»‘c', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+            Text('Nhắc nhở uống thuốc', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
             Switch(
               value: formState.remindersEnabled,
               onChanged: (val) {
@@ -67,7 +67,7 @@ class ReminderSection extends ConsumerWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text('Sá»‘ láº§n uá»‘ng má»—i ngÃ y', style: theme.textTheme.bodyMedium),
+                          child: Text('Số lần uống mỗi ngày', style: theme.textTheme.bodyMedium),
                         ),
                         Container(
                           decoration: BoxDecoration(
@@ -90,9 +90,7 @@ class ReminderSection extends ConsumerWidget {
                                 width: 24,
                                 child: Text(
                                   formState.reminderCountPerDay.toString(),
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                  style: theme.textTheme.titleLarge,
                                   textAlign: TextAlign.center,
                                 ),
                               ),
@@ -111,7 +109,7 @@ class ReminderSection extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    Text('CÃ¡c khung giá» (Cháº¡m Ä‘á»ƒ sá»­a)', style: theme.textTheme.bodyMedium),
+                    Text('Các khung giờ (Chạm để sửa)', style: theme.textTheme.bodyMedium),
                     const SizedBox(height: 12),
                     Wrap(
                       spacing: 12,
@@ -123,7 +121,7 @@ class ReminderSection extends ConsumerWidget {
                           avatar: const Icon(Icons.access_time_rounded, size: 18),
                           label: Text('${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}'),
                           onPressed: () => _editReminderTime(context, ref, idx),
-                          backgroundColor: theme.colorScheme.primaryContainer.withOpacity(0.5),
+                          backgroundColor: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
                           labelStyle: TextStyle(color: theme.colorScheme.onPrimaryContainer, fontWeight: FontWeight.bold),
                           side: BorderSide.none,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -132,7 +130,7 @@ class ReminderSection extends ConsumerWidget {
                     ),
                     const SizedBox(height: 24),
                     
-                    Text('DÃ¹ng thuá»‘c', style: theme.textTheme.bodyMedium),
+                    Text('Dùng thuốc', style: theme.textTheme.bodyMedium),
                     const SizedBox(height: 12),
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
@@ -154,8 +152,8 @@ class ReminderSection extends ConsumerWidget {
                     const SizedBox(height: 24),
                     AppTextField(
                       controller: formNotifier.reminderNoteController,
-                      label: 'Ghi chÃº nháº¯c nhá»Ÿ uá»‘ng thuá»‘c',
-                      hintText: 'VÃ­ dá»¥: Uá»‘ng vá»›i nhiá»u nÆ°á»›c...',
+                      label: 'Ghi chú nhắc nhở uống thuốc',
+                      hintText: 'Ví dụ: Uống với nhiều nước...',
                       maxLines: 3,
                       onChanged: (_) => formNotifier.notifyListeners(),
                     ),

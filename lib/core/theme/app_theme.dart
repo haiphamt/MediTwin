@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import '../constants/app_constants.dart';
 import 'app_colors.dart';
 import 'app_typography.dart';
@@ -22,13 +22,18 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.background,
       textTheme: AppTypography.textTheme,
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.background,
+        backgroundColor: AppColors.surface, // White, stands out from background
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
-        centerTitle: false,
-        titleTextStyle: AppTypography.textTheme.titleLarge,
+        centerTitle: true,
+        titleTextStyle: AppTypography.textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
         iconTheme: const IconThemeData(color: AppColors.textPrimary),
+        shape: const UnderlineInputBorder(
+          borderSide: BorderSide(color: AppColors.border, width: 1),
+        ),
       ),
       cardTheme: CardThemeData(
         color: AppColors.surface,
@@ -99,6 +104,14 @@ class AppTheme {
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(AppConstants.radiusBottomSheet),
           ),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        hintStyle: AppTypography.textTheme.bodyMedium?.copyWith(
+          color: AppColors.textSecondary.withValues(alpha: 0.6),
+        ),
+        labelStyle: AppTypography.textTheme.bodyMedium?.copyWith(
+          color: AppColors.textSecondary,
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 class AppActionChip extends StatelessWidget {
   final String label;
@@ -20,7 +20,7 @@ class AppActionChip extends StatelessWidget {
       avatar: avatarIcon != null ? Icon(avatarIcon, size: 18) : null,
       label: Text(label),
       onPressed: onPressed,
-      backgroundColor: theme.colorScheme.primaryContainer.withOpacity(0.5),
+      backgroundColor: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
       labelStyle: TextStyle(color: theme.colorScheme.onPrimaryContainer, fontWeight: FontWeight.bold),
       side: BorderSide.none,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

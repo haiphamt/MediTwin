@@ -1,6 +1,6 @@
-﻿class AppValidators {
+class AppValidators {
   /// Required field validator
-  static String? required(String? value, {String message = 'Vui lÃ²ng nháº­p trÆ°á»ng nÃ y.'}) {
+  static String? required(String? value, {String message = 'Vui lòng nhập trường này.'}) {
     if (value == null || value.trim().isEmpty) {
       return message;
     }
@@ -10,22 +10,22 @@
   /// Phone number validator (10 digits, only numbers)
   static String? phone(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Sá»‘ Ä‘iá»‡n thoáº¡i khÃ´ng Ä‘Æ°á»£c Ä‘á»ƒ trá»‘ng.';
+      return 'Số điện thoại không được để trống.';
     }
     
     // Remove all spaces for validation
     final cleanValue = value.replaceAll(' ', '');
     
     if (cleanValue.contains(RegExp(r'[a-zA-Z]'))) {
-      return 'Sá»‘ Ä‘iá»‡n thoáº¡i chá»‰ Ä‘Æ°á»£c chá»©a sá»‘.';
+      return 'Số điện thoại chỉ được chứa số.';
     }
     
     if (!RegExp(r'^[0-9]+$').hasMatch(cleanValue)) {
-      return 'Sá»‘ Ä‘iá»‡n thoáº¡i chá»‰ Ä‘Æ°á»£c chá»©a sá»‘.';
+      return 'Số điện thoại chỉ được chứa số.';
     }
     
     if (cleanValue.length != 10) {
-      return 'Sá»‘ Ä‘iá»‡n thoáº¡i pháº£i gá»“m Ä‘Ãºng 10 chá»¯ sá»‘.';
+      return 'Số điện thoại phải gồm đúng 10 chữ số.';
     }
     
     return null;
@@ -34,7 +34,7 @@
   /// Email validator
   static String? email(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Vui lÃ²ng nháº­p email.';
+      return 'Vui lòng nhập email.';
     }
     
     final emailRegExp = RegExp(
@@ -42,7 +42,7 @@
     );
     
     if (!emailRegExp.hasMatch(value)) {
-      return 'Email khÃ´ng há»£p lá»‡.';
+      return 'Email không hợp lệ.';
     }
     return null;
   }
@@ -50,15 +50,15 @@
   /// Username validator
   static String? username(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Vui lÃ²ng nháº­p tÃªn Ä‘Äƒng nháº­p.';
+      return 'Vui lòng nhập tên đăng nhập.';
     }
     
     if (value.contains(' ')) {
-      return 'TÃªn Ä‘Äƒng nháº­p khÃ´ng há»£p lá»‡.';
+      return 'Tên đăng nhập không hợp lệ.';
     }
     
     if (value.length < 3) {
-      return 'TÃªn Ä‘Äƒng nháº­p pháº£i cÃ³ Ã­t nháº¥t 3 kÃ½ tá»±.';
+      return 'Tên đăng nhập phải có ít nhất 3 ký tự.';
     }
     
     return null;
@@ -67,15 +67,15 @@
   /// Password validator
   static String? password(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Vui lÃ²ng nháº­p máº­t kháº©u.';
+      return 'Vui lòng nhập mật khẩu.';
     }
     
     if (value.length < 8) {
-      return 'Máº­t kháº©u pháº£i cÃ³ Ã­t nháº¥t 8 kÃ½ tá»±.';
+      return 'Mật khẩu phải có ít nhất 8 ký tự.';
     }
     
     if (!RegExp(r'(?=.*[a-zA-Z])(?=.*\d)').hasMatch(value)) {
-      return 'Máº­t kháº©u pháº£i chá»©a Ã­t nháº¥t má»™t chá»¯ cÃ¡i vÃ  má»™t chá»¯ sá»‘.';
+      return 'Mật khẩu phải chứa ít nhất một chữ cái và một chữ số.';
     }
     
     return null;
@@ -84,11 +84,11 @@
   /// Confirm password validator
   static String? confirmPassword(String? value, String password) {
     if (value == null || value.trim().isEmpty) {
-      return 'Vui lÃ²ng xÃ¡c nháº­n máº­t kháº©u.';
+      return 'Vui lòng xác nhận mật khẩu.';
     }
     
     if (value != password) {
-      return 'Máº­t kháº©u xÃ¡c nháº­n khÃ´ng khá»›p.';
+      return 'Mật khẩu xác nhận không khớp.';
     }
     
     return null;
@@ -97,31 +97,31 @@
   /// OTP validator
   static String? otp(String? value, {int length = 6}) {
     if (value == null || value.trim().isEmpty) {
-      return 'Vui lÃ²ng nháº­p mÃ£ OTP.';
+      return 'Vui lòng nhập mã OTP.';
     }
     
     if (!RegExp(r'^[0-9]+$').hasMatch(value) || value.length != length) {
-      return 'MÃ£ OTP khÃ´ng há»£p lá»‡.';
+      return 'Mã OTP không hợp lệ.';
     }
     
     return null;
   }
 
   /// Positive number validator (quantity, weight, dose, etc)
-  static String? positiveNumber(String? value, {String name = 'GiÃ¡ trá»‹', bool allowZero = false}) {
+  static String? positiveNumber(String? value, {String name = 'Giá trị', bool allowZero = false}) {
     if (value == null || value.trim().isEmpty) {
-      return 'Vui lÃ²ng nháº­p $name.';
+      return 'Vui lòng nhập $name.';
     }
     
     final number = double.tryParse(value.trim());
     if (number == null) {
-      return '$name pháº£i lÃ  sá»‘.';
+      return '$name phải là số.';
     }
     
     if (allowZero && number < 0) {
-      return '$name khÃ´ng Ä‘Æ°á»£c Ã¢m.';
+      return '$name không được âm.';
     } else if (!allowZero && number <= 0) {
-      return '$name pháº£i lá»›n hÆ¡n 0.';
+      return '$name phải lớn hơn 0.';
     }
     
     return null;

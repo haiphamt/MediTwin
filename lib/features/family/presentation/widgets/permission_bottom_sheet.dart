@@ -1,9 +1,10 @@
-﻿import 'package:flutter/material.dart';
-
+import 'package:flutter/material.dart';
 import '../../../../core/shared_widgets/primary_button.dart';
+import 'dart:math' as math;
+import '../../domain/models/family_member_model.dart';
 
 class PermissionBottomSheet extends StatefulWidget {
-  final Map<String, dynamic> member;
+  final FamilyMemberModel member;
 
   const PermissionBottomSheet({super.key, required this.member});
 
@@ -12,90 +13,107 @@ class PermissionBottomSheet extends StatefulWidget {
 }
 
 class _PermissionBottomSheetState extends State<PermissionBottomSheet> {
-  bool _canViewMedicine = true;
-  bool _canViewLabs = false;
+  late bool _canViewMedicine;
+  late bool _canViewLabs;
+
+  Color _parseHexColor(String hex) {
+    final buffer = StringBuffer();
+    if (hex.length == 6 || hex.length == 7) buffer.write('ff');
+    buffer.write(hex.replaceFirst('#', ''));
+    return Color(int.parse(buffer.toString(), radix: 16));
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _canViewMedicine = widget.member.canViewMedicine;
+    _canViewLabs = widget.member.canViewLabs;
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final avatarColor = _parseHexColor(widget.member.avatarColorHex);
 
     return Padding(
       padding: EdgeInsets.only(
         left: 24,
         right: 24,
         top: 24,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+        bottom: math.max(0.0, MediaQuery.of(context).viewInsets.bottom) + 24,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey.shade300,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              CircleAvatar(
-                backgroundColor: widget.member['avatarColor'],
-                child: Text(
-                  widget.member['name'].substring(0, 1),
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'PhÃ¢n quyá»n cho ${widget.member['name']}',
-                      style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Xem Tá»§ thuá»‘c & ÄÆ¡n thuá»‘c', style: TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: const Text('Cho phÃ©p thÃ nh viÃªn nÃ y xem cÃ¡c loáº¡i thuá»‘c báº¡n Ä‘ang dÃ¹ng'),
-            value: _canViewMedicine,
-            onChanged: (val) => setState(() => _canViewMedicine = val),
-            activeColor: theme.colorScheme.primary,
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Xem Káº¿t quáº£ xÃ©t nghiá»‡m', style: TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: const Text('Cho phÃ©p thÃ nh viÃªn nÃ y xem há»“ sÆ¡ xÃ©t nghiá»‡m cá»§a báº¡n'),
-            value: _canViewLabs,
-            onChanged: (val) => setState(() => _canViewLabs = val),
-            activeColor: theme.colorScheme.primary,
-          ),
-          const SizedBox(height: 32),
-          SizedBox(
-            width: double.infinity,
-            height: 56,
-            child: PrimaryButton(
-              text: 'LÆ°u thay Ä‘á»•i',
-              onPressed: () {
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('ÄÃ£ cáº­p nháº­t quyá»n truy cáº­p')),
-                );
-              },
             ),
-          ),
-        ],
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                CircleAvatar(
+                  backgroundColor: avatarColor,
+                  child: Text(
+                    widget.member.name.isNotEmpty ? widget.member.name.substring(0, 1) : '',
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Phân quyền cho ${widget.member.name}',
+                        style: theme.textTheme.titleLarge,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Xem Tủ thuốc & Đơn thuốc', style: TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: const Text('Cho phép thành viên này xem các loại thuốc bạn đang dùng'),
+              value: _canViewMedicine,
+              onChanged: (val) => setState(() => _canViewMedicine = val),
+              activeThumbColor: theme.colorScheme.primary,
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Xem Kết quả xét nghiệm', style: TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: const Text('Cho phép thành viên này xem hồ sơ xét nghiệm của bạn'),
+              value: _canViewLabs,
+              onChanged: (val) => setState(() => _canViewLabs = val),
+              activeThumbColor: theme.colorScheme.primary,
+            ),
+            const SizedBox(height: 32),
+            SizedBox(
+              width: double.infinity,
+              height: 56,
+              child: PrimaryButton(
+                text: 'Lưu thay đổi',
+                onPressed: () {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Đã cập nhật quyền truy cập')),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

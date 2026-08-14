@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/network_provider.dart';
@@ -34,7 +34,7 @@ class OfflineBannerWrapper extends ConsumerWidget {
                       Icon(Icons.wifi_off_rounded, color: Colors.white, size: 16),
                       SizedBox(width: 8),
                       Text(
-                        'KhÃ´ng cÃ³ káº¿t ná»‘i máº¡ng. Äang dÃ¹ng dá»¯ liá»‡u ngoáº¡i tuyáº¿n.',
+                        'Không có kết nối mạng. Đang dùng dữ liệu ngoại tuyến.',
                         style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
                       ),
                     ],

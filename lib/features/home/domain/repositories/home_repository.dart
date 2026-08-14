@@ -1,4 +1,4 @@
-﻿import '../models/reminder_model.dart';
+import '../models/reminder_model.dart';
 
 abstract class HomeRepository {
   /// Fetches the reminders for today.

@@ -1,9 +1,10 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/shared_widgets/primary_button.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../domain/models/medicine_model.dart';
 import '../providers/add_medicine_form_provider.dart';
 import '../widgets/medicine_info_section.dart';
@@ -12,11 +13,13 @@ import '../widgets/reminder_section.dart';
 
 class AddMedicineScreen extends ConsumerWidget {
   final bool isAddingToPrescription;
+  final String? familyId;
   final _formKey = GlobalKey<FormState>();
 
   AddMedicineScreen({
     super.key,
     this.isAddingToPrescription = false,
+    this.familyId,
   });
 
   void _save(BuildContext context, WidgetRef ref) {
@@ -33,9 +36,10 @@ class AddMedicineScreen extends ConsumerWidget {
     
     final medicine = MedicineModel(
       id: '${prescriptionId}_0',
-      name: formState.isUnknownName ? 'Thuá»‘c khÃ´ng rÃµ tÃªn' : formNotifier.nameController.text.trim(),
+      name: formState.isUnknownName ? 'Thuốc không rõ tên' : formNotifier.nameController.text.trim(),
       type: formState.selectedType,
       prescriptionId: (!isAddingToPrescription && formState.selectedType == MedicineType.prescription) ? formNotifier.prescriptionNameController.text.trim() : null,
+      familyId: familyId,
       quantity: int.tryParse(formNotifier.quantityController.text),
       unit: formNotifier.unitController.text.trim(),
       dosage: formNotifier.dosageController.text.trim(),
@@ -45,7 +49,7 @@ class AddMedicineScreen extends ConsumerWidget {
       endDate: formState.useDateRange ? formState.endDate : null,
       isUnknownName: formState.isUnknownName,
       shape: formState.isUnknownName ? formState.shape : null,
-      colorHex: formState.isUnknownName ? '#${formState.color.value.toRadixString(16).padLeft(8, '0').substring(2)}' : null,
+      colorHex: formState.isUnknownName ? '#${formState.color.toARGB32().toRadixString(16).padLeft(8, '0').substring(2)}' : null,
       photoPath: formState.isUnknownName ? formState.imageFile?.path : null,
       mealTiming: formState.remindersEnabled ? formState.mealTiming : null,
       reminderTimes: formState.remindersEnabled 
@@ -56,86 +60,16 @@ class AddMedicineScreen extends ConsumerWidget {
     context.pop(medicine);
   }
 
-  void _scanPrescription(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('TÃ­nh nÄƒng quÃ©t Ä‘Æ¡n thuá»‘c (OCR) sáº¯p ra máº¯t')),
-    );
-  }
-
-  Widget _buildScanPrescriptionButton(BuildContext context, ThemeData theme) {
-    return GestureDetector(
-      onTap: () => _scanPrescription(context),
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.textPrimary.withAlpha(5),
-              blurRadius: 24,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(20.0),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF8B5CF6).withAlpha(15),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.document_scanner_rounded, color: Color(0xFF8B5CF6), size: 28),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'QuÃ©t Ä‘Æ¡n thuá»‘c (OCR)',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Tá»± Ä‘á»™ng Ä‘iá»n thÃ´ng tin báº±ng AI',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildCardSection({required Widget child}) {
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.textPrimary.withAlpha(5),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Material(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(24),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: child,
-        ),
+        borderRadius: BorderRadius.circular(AppConstants.radiusCard),
+        border: Border.all(color: AppColors.border, width: 1),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: child,
       ),
     );
   }
@@ -150,11 +84,9 @@ class AddMedicineScreen extends ConsumerWidget {
     final isValid = formNotifier.validate(isAddingToPrescription);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('ThÃªm thuá»‘c', style: TextStyle(fontWeight: FontWeight.w600)),
+        title: const Text('Thêm thuốc', style: TextStyle(fontWeight: FontWeight.w600)),
         centerTitle: true,
-        backgroundColor: AppColors.background,
         scrolledUnderElevation: 0,
         elevation: 0,
         leading: IconButton(
@@ -177,11 +109,6 @@ class AddMedicineScreen extends ConsumerWidget {
                         _buildCardSection(child: const MedicineTypeSection()),
                         const SizedBox(height: 32),
                       ],
-                      
-                      if (!isAddingToPrescription && formState.selectedType == MedicineType.prescription) ...[
-                        _buildScanPrescriptionButton(context, theme),
-                        const SizedBox(height: 32),
-                      ],
 
                       _buildCardSection(child: MedicineInfoSection(isAddingToPrescription: isAddingToPrescription)),
                       const SizedBox(height: 32),
@@ -194,20 +121,14 @@ class AddMedicineScreen extends ConsumerWidget {
               // Sticky Bottom Save Button
               Container(
                 padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: AppColors.surface,
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.textPrimary.withAlpha(10),
-                      offset: const Offset(0, -4),
-                      blurRadius: 24,
-                    ),
-                  ],
+                  border: Border(top: BorderSide(color: AppColors.border, width: 1)),
                 ),
                 child: SizedBox(
                   width: double.infinity,
                   child: PrimaryButton(
-                    text: 'LÆ°u thuá»‘c',
+                    text: 'Lưu thuốc',
                     onPressed: isValid ? () => _save(context, ref) : null,
                   ),
                 ),

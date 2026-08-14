@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/shared_widgets/primary_button.dart';
@@ -6,6 +6,8 @@ import '../../../../core/shared_widgets/app_text_field.dart';
 
 import '../../domain/models/medicine_model.dart';
 import '../providers/medicine_list_provider.dart';
+
+import 'dart:math' as math;
 
 class AddStockBottomSheet extends ConsumerStatefulWidget {
   final MedicineModel medicine;
@@ -50,7 +52,7 @@ class _AddStockBottomSheetState extends ConsumerState<AddStockBottomSheet> {
         left: 24,
         right: 24,
         top: 24,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+        bottom: math.max(0.0, MediaQuery.of(context).viewInsets.bottom) + 24,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -68,12 +70,12 @@ class _AddStockBottomSheetState extends ConsumerState<AddStockBottomSheet> {
           ),
           const SizedBox(height: 24),
           Text(
-            'ThÃªm thuá»‘c vÃ o tá»§',
-            style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            'Thêm thuốc vào tủ',
+            style: theme.textTheme.titleLarge,
           ),
           const SizedBox(height: 8),
           Text(
-            'Nháº­p sá»‘ lÆ°á»£ng ${widget.medicine.name} báº¡n má»›i mua thÃªm.',
+            'Nhập số lượng ${widget.medicine.name} bạn mới mua thêm.',
             style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 24),
@@ -92,7 +94,7 @@ class _AddStockBottomSheetState extends ConsumerState<AddStockBottomSheet> {
               Expanded(
                 child: AppTextField(
                   controller: _customController,
-                  label: 'Sá»‘ lÆ°á»£ng khÃ¡c',
+                  label: 'Số lượng khác',
                   keyboardType: TextInputType.number,
                   onChanged: (val) {
                     setState(() {
@@ -113,7 +115,7 @@ class _AddStockBottomSheetState extends ConsumerState<AddStockBottomSheet> {
             width: double.infinity,
             height: 56,
             child: PrimaryButton(
-              text: 'XÃ¡c nháº­n',
+              text: 'Xác nhận',
               onPressed: _handleAdd,
             ),
           ),
@@ -136,7 +138,7 @@ class _AddStockBottomSheetState extends ConsumerState<AddStockBottomSheet> {
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: isSelected ? theme.colorScheme.primaryContainer : theme.colorScheme.onSurface.withOpacity(0.04),
+            color: isSelected ? theme.colorScheme.primaryContainer : theme.colorScheme.onSurface.withValues(alpha: 0.04),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: isSelected ? theme.colorScheme.primary : Colors.transparent,

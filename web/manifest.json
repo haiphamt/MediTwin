@@ -1,6 +1,6 @@
 {
-    "name": "mediadmin",
-    "short_name": "mediadmin",
+    "name": "meditwin",
+    "short_name": "meditwin",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
@@ -31,10 +31,7 @@ class PrimaryButton extends StatelessWidget {
           disabledForegroundColor: AppColors.textSecondary,
           elevation: 0, // Flat design for M3, relies on color
           shape: const StadiumBorder(),
-          textStyle: AppTypography.textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-          ),
+          textStyle: AppTypography.textTheme.labelLarge,
         ),
         child: isLoading
             ? const SizedBox(
@@ -47,12 +44,18 @@ class PrimaryButton extends StatelessWidget {
               )
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   if (icon != null) ...[
                     Icon(icon, size: 20),
                     const SizedBox(width: 8),
                   ],
-                  Text(text),
+                  Flexible(
+                    child: Text(
+                      text,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 ],
               ),
       ),
