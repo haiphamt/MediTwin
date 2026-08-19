@@ -1,0 +1,56 @@
+# Miscellaneous & OS files
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+Thumbs.db
+
+# Secrets & Environment files
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+
+# IDE & Editor files
+*.iml
+*.ipr
+*.iws
+.idea/
+.vscode/
+.history
+.atom/
+
+# Flutter / Dart / Pub build & cache artifacts
+**/build/
+**/.dart_tool/
+**/.pub/
+**/.pub-cache/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/doc/api/
+**/coverage/
+app.*.symbols
+app.*.map.json
+
+# Android Studio & Gradle build artifacts
+**/android/.gradle/
+**/android/app/debug
+**/android/app/profile
+**/android/app/release
+**/android/local.properties
+**/android/hs_err_pid*.log
+**/android/replay_pid*.log
+
+# iOS / macOS build artifacts
+**/ios/Flutter/.last_build_id
+**/ios/Flutter/ephemeral/
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/Runner/GeneratedPluginRegistrant.h
+**/ios/Runner/GeneratedPluginRegistrant.m
+**/macos/Flutter/ephemeral/
+
+# Desktop ephemeral build artifacts
+**/windows/flutter/ephemeral/
+**/linux/flutter/ephemeral/
