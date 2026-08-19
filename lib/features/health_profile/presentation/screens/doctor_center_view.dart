@@ -10,11 +10,15 @@ import '../widgets/health_dropdown_menu.dart';
 class DoctorCenterView extends ConsumerStatefulWidget {
   final ValueChanged<HealthViewType>? onSwitchView;
   final bool isNested;
+  final bool showConversationsOnly;
+  final bool showExploreOnly;
 
   const DoctorCenterView({
     super.key,
     this.onSwitchView,
     this.isNested = false,
+    this.showConversationsOnly = false,
+    this.showExploreOnly = false,
   });
 
   @override
@@ -97,30 +101,31 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
         child: Column(
           children: [
             // Search Input (Minimal, Calm, healthcare)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: TextField(
-                  controller: _searchController,
-                  onChanged: (val) {
-                    setState(() {
-                      _searchQuery = val.trim();
-                    });
-                  },
-                  decoration: const InputDecoration(
-                    hintText: 'Tìm theo tên, chuyên khoa hoặc bệnh viện...',
-                    prefixIcon: Icon(Icons.search_rounded, color: AppColors.textSecondary),
-                    border: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            if (!widget.showConversationsOnly)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: TextField(
+                    controller: _searchController,
+                    onChanged: (val) {
+                      setState(() {
+                        _searchQuery = val.trim();
+                      });
+                    },
+                    decoration: const InputDecoration(
+                      hintText: 'Tìm theo tên, chuyên khoa hoặc bệnh viện...',
+                      prefixIcon: Icon(Icons.search_rounded, color: AppColors.textSecondary),
+                      border: InputBorder.none,
+                      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    ),
                   ),
                 ),
               ),
-            ),
             
             // Content
             Expanded(
@@ -130,7 +135,7 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (_searchQuery.isNotEmpty) ...[
+                    if (_searchQuery.isNotEmpty && !widget.showConversationsOnly) ...[
                       Text(
                         'KẾT QUẢ TÌM KIẾM (${filteredDoctors.length})',
                         style: theme.textTheme.labelMedium?.copyWith(
@@ -168,158 +173,166 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                           },
                         ),
                     ] else ...[
-                      // Bác sĩ đã kết nối & Quyền riêng tư Card
-                      GestureDetector(
-                        onTap: () => _showConnectedDoctorsPrivacyScreen(context),
-                        child: Container(
-                          margin: const EdgeInsets.only(bottom: 24),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 16),
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.privacy_tip_outlined,
-                                  color: AppColors.primary),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'Bác sĩ đã kết nối & Quyền riêng tư',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 15,
-                                          color: AppColors.textPrimary),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      'Xem bác sĩ đã kết nối và điều chỉnh quyền chia sẻ dữ liệu.',
-                                      style: TextStyle(
-                                          color: AppColors.textSecondary
-                                              .withValues(alpha: 0.8),
-                                          fontSize: 12),
-                                    ),
-                                  ],
-                                ),
+                      if (!widget.showExploreOnly) ...[
+                        if (!widget.showConversationsOnly) ...[
+                          // Bác sĩ đã kết nối & Quyền riêng tư Card
+                          GestureDetector(
+                            onTap: () => _showConnectedDoctorsPrivacyScreen(context),
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: 24),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 20, vertical: 16),
+                              decoration: BoxDecoration(
+                                color: AppColors.surface,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: AppColors.border),
                               ),
-                              const Icon(Icons.chevron_right_rounded,
-                                  color: AppColors.textSecondary),
-                            ],
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.privacy_tip_outlined,
+                                      color: AppColors.primary),
+                                  const SizedBox(width: 16),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        const Text(
+                                          'Bác sĩ đã kết nối & Quyền riêng tư',
+                                          style: TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 15,
+                                              color: AppColors.textPrimary),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          'Xem bác sĩ đã kết nối và điều chỉnh quyền chia sẻ dữ liệu.',
+                                          style: TextStyle(
+                                              color: AppColors.textSecondary
+                                                  .withValues(alpha: 0.8),
+                                              fontSize: 12),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const Icon(Icons.chevron_right_rounded,
+                                      color: AppColors.textSecondary),
+                                ],
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
+                        ],
 
-                      // Section 1: Cuộc trò chuyện với bác sĩ (Chat history)
-                      Text(
-                        'CUỘC TRÒ CHUYỆN VỚI BÁC SĨ',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: AppColors.textSecondary,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      if (conversationDocs.isEmpty)
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(24),
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: AppColors.border),
+                        // Section 1: Cuộc trò chuyện với bác sĩ (Chat history)
+                        if (!widget.showConversationsOnly) ...[
+                          Text(
+                            'CUỘC TRÒ CHUYỆN VỚI BÁC SĨ',
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: AppColors.textSecondary,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.2,
+                            ),
                           ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            'Chưa có cuộc trò chuyện với bác sĩ.',
-                            style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
-                          ),
-                        )
-                      else
-                        ListView.separated(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: conversationDocs.length,
-                          separatorBuilder: (context, index) => const SizedBox(height: 12),
-                          itemBuilder: (context, index) {
-                            final doc = conversationDocs[index];
-                            final conn = connNotifier.getConnection(doc.id);
-                            return _buildConversationItem(context, doc, conn.state);
-                          },
-                        ),
-                      
-                      const SizedBox(height: 28),
-
-                      // Section 2: Khám phá bác sĩ - Bác sĩ nổi bật (Curated Featured slider)
-                      Text(
-                        'BÁC SĨ NỔI BẬT',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: AppColors.textSecondary,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      if (featuredDocsList.isEmpty)
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            'Không có đề xuất bác sĩ mới nào.',
-                            style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
-                          ),
-                        )
-                      else
-                        SizedBox(
-                          height: 185,
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: featuredDocsList.length,
-                            separatorBuilder: (context, index) => const SizedBox(width: 12),
+                          const SizedBox(height: 12),
+                        ],
+                        if (conversationDocs.isEmpty)
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(24),
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: AppColors.border),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              'Chưa có cuộc trò chuyện với bác sĩ.',
+                              style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+                            ),
+                          )
+                        else
+                          ListView.separated(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: conversationDocs.length,
+                            separatorBuilder: (context, index) => const SizedBox(height: 12),
                             itemBuilder: (context, index) {
-                              final doc = featuredDocsList[index];
+                              final doc = conversationDocs[index];
                               final conn = connNotifier.getConnection(doc.id);
-                              return _buildFeaturedDoctorCard(context, doc, conn.state);
+                              return _buildConversationItem(context, doc, conn.state);
                             },
                           ),
-                        ),
+                      ],
+                      
+                      if (!widget.showConversationsOnly) ...[
+                        const SizedBox(height: 28),
 
-                      const SizedBox(height: 28),
+                        // Section 2: Khám phá bác sĩ - Bác sĩ nổi bật (Curated Featured slider)
+                        Text(
+                          'BÁC SĨ NỔI BẬT',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: AppColors.textSecondary,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        if (featuredDocsList.isEmpty)
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: AppColors.border),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              'Không có đề xuất bác sĩ mới nào.',
+                              style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+                            ),
+                          )
+                        else
+                          SizedBox(
+                            height: 185,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: featuredDocsList.length,
+                              separatorBuilder: (context, index) => const SizedBox(width: 12),
+                              itemBuilder: (context, index) {
+                                final doc = featuredDocsList[index];
+                                final conn = connNotifier.getConnection(doc.id);
+                                return _buildFeaturedDoctorCard(context, doc, conn.state);
+                              },
+                            ),
+                          ),
 
-                      // Section 3: Chuyên khoa
-                      Text(
-                        'CHUYÊN KHOA Y KHOA',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: AppColors.textSecondary,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.2,
+                        const SizedBox(height: 28),
+
+                        // Section 3: Chuyên khoa
+                        Text(
+                          'CHUYÊN KHOA Y KHOA',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: AppColors.textSecondary,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.2,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: specialties.length,
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                          childAspectRatio: 1.1,
+                        const SizedBox(height: 12),
+                        GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: specialties.length,
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3,
+                            crossAxisSpacing: 12,
+                            mainAxisSpacing: 12,
+                            childAspectRatio: 1.1,
+                          ),
+                          itemBuilder: (context, index) {
+                            return _buildSpecialtyCard(context, specialties[index]);
+                          },
                         ),
-                        itemBuilder: (context, index) {
-                          return _buildSpecialtyCard(context, specialties[index]);
-                        },
-                      ),
+                      ],
                     ],
                   ],
                 ),

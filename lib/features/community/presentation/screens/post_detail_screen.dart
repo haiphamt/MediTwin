@@ -196,37 +196,37 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
         ),
         const SizedBox(height: 24),
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              children: [
-                _buildInteractionButton(
-                  context,
-                  post.isLiked ? Icons.thumb_up_rounded : Icons.thumb_up_outlined,
-                  '${post.likes} Thích',
-                  isActive: post.isLiked,
-                  onTap: () {
-                    ref.read(communityPostsProvider.notifier).toggleLike(post.id);
-                  },
-                ),
-                const SizedBox(width: 16),
-                _buildInteractionButton(
-                  context,
-                  Icons.chat_bubble_outline_rounded,
-                  '${post.comments.length} Bình luận',
-                  onTap: () {},
-                ),
-              ],
+            Expanded(
+              child: _buildInteractionButton(
+                context,
+                post.isLiked ? Icons.thumb_up_rounded : Icons.thumb_up_outlined,
+                '${post.likes} Thích',
+                isActive: post.isLiked,
+                onTap: () {
+                  ref.read(communityPostsProvider.notifier).toggleLike(post.id);
+                },
+              ),
             ),
-            _buildInteractionButton(
-              context,
-              Icons.share_rounded,
-              'Chia sẻ',
-              onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Liên kết bài viết đã được sao chép!')),
-                );
-              },
+            Expanded(
+              child: _buildInteractionButton(
+                context,
+                Icons.chat_bubble_outline_rounded,
+                '${post.comments.length} Bình luận',
+                onTap: () {},
+              ),
+            ),
+            Expanded(
+              child: _buildInteractionButton(
+                context,
+                Icons.share_rounded,
+                'Chia sẻ',
+                onTap: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Liên kết bài viết đã được sao chép!')),
+                  );
+                },
+              ),
             ),
           ],
         ),
@@ -373,13 +373,21 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 20, color: color),
+            Icon(icon, size: 18, color: color),
             if (label.isNotEmpty) ...[
-              const SizedBox(width: 6),
-              Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  label,
+                  style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 12),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
+              ),
             ]
           ],
         ),

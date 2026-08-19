@@ -15,13 +15,33 @@ class CommunityScreen extends ConsumerStatefulWidget {
   ConsumerState<CommunityScreen> createState() => _CommunityScreenState();
 }
 
-class _CommunityScreenState extends ConsumerState<CommunityScreen> {
+class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTickerProviderStateMixin {
   final TextEditingController _searchController = TextEditingController();
+  late TabController _tabController;
   bool _isSearching = false;
   String _searchQuery = '';
+  String _selectedFilter = 'all';
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 3, vsync: this);
+    _tabController.addListener(() {
+      if (!_tabController.indexIsChanging) {
+        setState(() {
+          if (_tabController.index != 0) {
+            _isSearching = false;
+            _searchQuery = '';
+            _searchController.clear();
+          }
+        });
+      }
+    });
+  }
 
   @override
   void dispose() {
+    _tabController.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -226,43 +246,42 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return DefaultTabController(
-      length: 4,
-      child: Scaffold(
-        appBar: AppBar(
-          title: _isSearching
-              ? TextField(
-                  controller: _searchController,
-                  autofocus: true,
-                  decoration: const InputDecoration(
-                    hintText: 'Tìm kiếm bài viết...',
-                    border: InputBorder.none,
-                  ),
-                  onChanged: (val) {
-                    setState(() {
-                      _searchQuery = val.trim().toLowerCase();
-                    });
-                  },
-                )
-              : const Text('Cộng đồng', style: TextStyle(fontWeight: FontWeight.w600)),
-          centerTitle: true,
-          scrolledUnderElevation: 0,
-          elevation: 0,
-          bottom: TabBar(
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            labelColor: theme.colorScheme.primary,
-            unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
-            indicatorColor: theme.colorScheme.primary,
-            indicatorSize: TabBarIndicatorSize.label,
-            tabs: const [
-              Tab(text: 'Bảng tin'),
-              Tab(text: 'Hỏi đáp'),
-              Tab(text: 'Của tôi'),
-              Tab(text: 'Bác sĩ'),
-            ],
-          ),
-          actions: [
+    return Scaffold(
+      appBar: AppBar(
+        title: _isSearching
+            ? TextField(
+                controller: _searchController,
+                autofocus: true,
+                decoration: const InputDecoration(
+                  hintText: 'Tìm kiếm bài viết...',
+                  border: InputBorder.none,
+                ),
+                onChanged: (val) {
+                  setState(() {
+                    _searchQuery = val.trim().toLowerCase();
+                  });
+                },
+              )
+            : const Text('Cộng đồng', style: TextStyle(fontWeight: FontWeight.w600)),
+        centerTitle: true,
+        scrolledUnderElevation: 0,
+        elevation: 0,
+        bottom: TabBar(
+          controller: _tabController,
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
+          labelColor: theme.colorScheme.primary,
+          unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
+          indicatorColor: theme.colorScheme.primary,
+          indicatorSize: TabBarIndicatorSize.label,
+          tabs: const [
+            Tab(text: 'Bài viết'),
+            Tab(text: 'Tin nhắn'),
+            Tab(text: 'Bác sĩ'),
+          ],
+        ),
+        actions: [
+          if (_tabController.index == 0)
             IconButton(
               icon: Icon(_isSearching ? Icons.close_rounded : Icons.search_rounded),
               onPressed: () {
@@ -277,60 +296,159 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
                 });
               },
             ),
-          ],
-        ),
-        body: TabBarView(
+        ],
+      ),
+      body: TabBarView(
+        controller: _tabController,
+        children: [
+          _buildPostListTab(context),
+          const DoctorCenterView(isNested: true, showConversationsOnly: true),
+          const DoctorCenterView(isNested: true, showExploreOnly: true),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPostListTab(BuildContext context) {
+    final postsAsync = ref.watch(communityPostsProvider);
+
+    return RefreshIndicator(
+      onRefresh: () => ref.read(communityPostsProvider.notifier).loadPosts(),
+      child: Column(
+        children: [
+          _buildFilterBar(),
+          Expanded(
+            child: postsAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (err, stack) => const Center(child: Text('Lỗi tải bài viết cộng đồng')),
+              data: (posts) {
+                // 1. Filter by search query
+                var filtered = posts;
+                if (_searchQuery.isNotEmpty) {
+                  filtered = filtered.where((p) {
+                    return p.title.toLowerCase().contains(_searchQuery) ||
+                        p.content.toLowerCase().contains(_searchQuery);
+                  }).toList();
+                }
+
+                // 2. Filter by category chip
+                if (_selectedFilter == 'qa') {
+                  filtered = filtered.where((p) => p.tag == 'Hỏi đáp').toList();
+                } else if (_selectedFilter == 'share') {
+                  filtered = filtered.where((p) => p.tag == 'Chia sẻ').toList();
+                } else if (_selectedFilter == 'mine') {
+                  filtered = filtered.where((p) => p.authorName == 'Tiền Lê').toList();
+                }
+
+                if (filtered.isEmpty) {
+                  if (_searchQuery.isNotEmpty) {
+                    return _buildEmptySearchState();
+                  } else {
+                    return ListView(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                      children: [
+                        _buildCreatePostSection(context),
+                        _buildEmptyState(),
+                      ],
+                    );
+                  }
+                }
+
+                return ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  itemCount: filtered.length + 1,
+                  itemBuilder: (context, index) {
+                    if (index == 0) {
+                      return _buildCreatePostSection(context);
+                    }
+                    return _buildFeedItem(context, filtered[index - 1]);
+                  },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilterBar() {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+      color: AppColors.background,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
           children: [
-            _buildPostListTab(context, filterType: 'all'),
-            _buildPostListTab(context, filterType: 'qa'),
-            _buildPostListTab(context, filterType: 'mine'),
-            const DoctorCenterView(isNested: true),
+            _buildFilterChip('Tất cả', 'all'),
+            const SizedBox(width: 8),
+            _buildFilterChip('Hỏi đáp', 'qa'),
+            const SizedBox(width: 8),
+            _buildFilterChip('Chia sẻ', 'share'),
+            const SizedBox(width: 8),
+            _buildFilterChip('Của tôi', 'mine'),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildPostListTab(BuildContext context, {required String filterType}) {
-    final postsAsync = ref.watch(communityPostsProvider);
+  Widget _buildFilterChip(String label, String value) {
+    final isSelected = _selectedFilter == value;
+    return ChoiceChip(
+      label: Text(label),
+      selected: isSelected,
+      onSelected: (selected) {
+        if (selected) {
+          setState(() {
+            _selectedFilter = value;
+          });
+        }
+      },
+      selectedColor: AppColors.primary.withAlpha(40),
+      labelStyle: TextStyle(
+        color: isSelected ? AppColors.primary : AppColors.textSecondary,
+        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+      ),
+      backgroundColor: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(
+          color: isSelected ? AppColors.primary : AppColors.border,
+        ),
+      ),
+    );
+  }
 
-    return RefreshIndicator(
-      onRefresh: () => ref.read(communityPostsProvider.notifier).loadPosts(),
-      child: postsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, stack) => const Center(child: Text('Lỗi tải bài viết cộng đồng')),
-        data: (posts) {
-          // 1. Filter by search query
-          var filtered = posts;
-          if (_searchQuery.isNotEmpty) {
-            filtered = filtered.where((p) {
-              return p.title.toLowerCase().contains(_searchQuery) ||
-                  p.content.toLowerCase().contains(_searchQuery);
-            }).toList();
-          }
-
-          // 2. Filter by tab category
-          if (filterType == 'qa') {
-            filtered = filtered.where((p) => p.tag == 'Hỏi đáp').toList();
-          } else if (filterType == 'mine') {
-            filtered = filtered.where((p) => p.authorName == 'Tiền Lê').toList();
-          }
-
-          if (filtered.isEmpty && _searchQuery.isNotEmpty) {
-            return _buildEmptySearchState();
-          }
-
-          return ListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            itemCount: filtered.length + 1,
-            itemBuilder: (context, index) {
-              if (index == 0) {
-                return _buildCreatePostSection(context);
-              }
-              return _buildFeedItem(context, filtered[index - 1]);
-            },
-          );
-        },
+  Widget _buildEmptyState() {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 48.0, horizontal: 24.0),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.post_add_rounded, size: 64, color: theme.colorScheme.onSurfaceVariant.withAlpha(120)),
+          const SizedBox(height: 16),
+          Text(
+            _selectedFilter == 'mine' 
+                ? 'Bạn chưa đăng bài viết nào'
+                : (_selectedFilter == 'qa' ? 'Chưa có câu hỏi nào' : 'Chưa có bài viết nào'),
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            _selectedFilter == 'mine'
+                ? 'Hãy chia sẻ thắc mắc hoặc kinh nghiệm của bạn với cộng đồng!'
+                : 'Trở thành người đầu tiên viết bài đăng tại đây.',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -530,39 +648,39 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
             const Divider(height: 1, color: AppColors.border),
             const SizedBox(height: 12),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    _buildInteractionButton(
-                      context,
-                      post.isLiked ? Icons.thumb_up_rounded : Icons.thumb_up_outlined,
-                      '${post.likes} Thích',
-                      isActive: post.isLiked,
-                      onTap: () {
-                        ref.read(communityPostsProvider.notifier).toggleLike(post.id);
-                      },
-                    ),
-                    const SizedBox(width: 16),
-                    _buildInteractionButton(
-                      context,
-                      Icons.chat_bubble_outline_rounded,
-                      '${post.comments.length} Bình luận',
-                      onTap: () {
-                        context.push('/post-detail/${post.id}');
-                      },
-                    ),
-                  ],
+                Expanded(
+                  child: _buildInteractionButton(
+                    context,
+                    post.isLiked ? Icons.thumb_up_rounded : Icons.thumb_up_outlined,
+                    '${post.likes} Thích',
+                    isActive: post.isLiked,
+                    onTap: () {
+                      ref.read(communityPostsProvider.notifier).toggleLike(post.id);
+                    },
+                  ),
                 ),
-                _buildInteractionButton(
-                  context,
-                  Icons.share_rounded,
-                  'Chia sẻ',
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Liên kết bài viết đã được sao chép!')),
-                    );
-                  },
+                Expanded(
+                  child: _buildInteractionButton(
+                    context,
+                    Icons.chat_bubble_outline_rounded,
+                    '${post.comments.length} Bình luận',
+                    onTap: () {
+                      context.push('/post-detail/${post.id}');
+                    },
+                  ),
+                ),
+                Expanded(
+                  child: _buildInteractionButton(
+                    context,
+                    Icons.share_rounded,
+                    'Chia sẻ',
+                    onTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Liên kết bài viết đã được sao chép!')),
+                      );
+                    },
+                  ),
                 ),
               ],
             ),
@@ -578,12 +696,20 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 20, color: color),
-            const SizedBox(width: 6),
-            Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+            Icon(icon, size: 18, color: color),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                label,
+                style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 12),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
+              ),
+            ),
           ],
         ),
       ),
