@@ -1,0 +1,377 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../domain/models/reminder_model.dart';
+import '../providers/home_provider.dart';
+
+enum TimeOfDaySession {
+  morning('Buổi sáng', '☕', 6, 10),
+  noon('Buổi trưa', '☀️', 11, 13),
+  afternoon('Buổi chiều', '🌤', 14, 17),
+  evening('Buổi tối', '🌙', 18, 23);
+
+  final String label;
+  final String icon;
+  final int startHour;
+  final int endHour;
+
+  const TimeOfDaySession(this.label, this.icon, this.startHour, this.endHour);
+
+  static TimeOfDaySession fromTime(DateTime time) {
+    final h = time.hour;
+    if (h >= 6 && h < 11) return morning;
+    if (h >= 11 && h < 14) return noon;
+    if (h >= 14 && h < 18) return afternoon;
+    return evening;
+  }
+}
+
+class MedicineTimeline extends ConsumerWidget {
+  final List<ReminderModel> reminders;
+
+  const MedicineTimeline({super.key, required this.reminders});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Group and sort
+    final Map<TimeOfDaySession, List<ReminderModel>> grouped = {
+      for (var session in TimeOfDaySession.values) session: []
+    };
+
+    for (var reminder in reminders) {
+      grouped[TimeOfDaySession.fromTime(reminder.time)]!.add(reminder);
+    }
+
+    for (var list in grouped.values) {
+      list.sort((a, b) => a.time.compareTo(b.time));
+    }
+
+    final activeSessions = TimeOfDaySession.values.where((s) => grouped[s]!.isNotEmpty).toList();
+
+    if (activeSessions.isEmpty) {
+      return const Center(child: Text('Không có lịch uống thuốc nào hôm nay.'));
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: activeSessions.map((session) {
+        final sessionReminders = grouped[session]!;
+        return _buildSessionSection(context, ref, session, sessionReminders);
+      }).toList(),
+    );
+  }
+
+  Widget _buildSessionSection(BuildContext context, WidgetRef ref, TimeOfDaySession session, List<ReminderModel> sessionReminders) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Section Header
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20.0),
+            child: Row(
+              children: [
+                Text(
+                  session.icon,
+                  style: const TextStyle(fontSize: 20),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    session.label,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Container(
+                    height: 1,
+                    color: AppColors.border,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          // Medicine Cards
+          ...sessionReminders.map((reminder) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+              child: _TimelineItemCard(reminder: reminder),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+}
+
+class _TimelineItemCard extends ConsumerStatefulWidget {
+  final ReminderModel reminder;
+  const _TimelineItemCard({required this.reminder});
+
+  @override
+  ConsumerState<_TimelineItemCard> createState() => _TimelineItemCardState();
+}
+
+class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
+  bool _isExpanded = false;
+
+  void _toggleExpand() {
+    if (widget.reminder.isPrescription) {
+      setState(() {
+        _isExpanded = !_isExpanded;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reminder = widget.reminder;
+    final isTaken = reminder.isTaken;
+    final timeStr = '${reminder.time.hour.toString().padLeft(2, '0')}:${reminder.time.minute.toString().padLeft(2, '0')}';
+
+    return GestureDetector(
+      onTap: _toggleExpand,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.border.withValues(alpha: 0.8), width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Icon and optional prescription badge underneath
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: isTaken 
+                            ? AppColors.success.withValues(alpha: 0.12)
+                            : AppColors.primary.withValues(alpha: 0.15),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        reminder.isPrescription ? Icons.receipt_long_rounded : Icons.medication_rounded,
+                        color: isTaken ? AppColors.success : AppColors.primary,
+                        size: 22,
+                      ),
+                    ),
+                    if (reminder.isPrescription) ...[
+                      const SizedBox(height: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: isTaken
+                              ? AppColors.success.withValues(alpha: 0.12)
+                              : AppColors.primary.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          'Đơn thuốc',
+                          style: TextStyle(
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                            color: isTaken ? const Color(0xFF059669) : AppColors.primary,
+                            letterSpacing: 0.1,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(width: 12),
+                // Info
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // Title row: name + arrow
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              reminder.displayMedicineName,
+                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                color: AppColors.textPrimary,
+                                fontWeight: FontWeight.bold,
+                                height: 1.3,
+                              ),
+                              // Prescription names must show in full — allow wrap
+                              maxLines: reminder.isPrescription ? 2 : 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 4),
+                      Text(
+                        reminder.dosage,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textSecondary,
+                          fontSize: 13,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                // Right side: time + action
+                IntrinsicWidth(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8.0),
+                        child: Text(
+                          timeStr,
+                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      if (isTaken)
+                        Container(
+                          height: 32,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          decoration: BoxDecoration(
+                            color: AppColors.success.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.check_rounded,
+                                  size: 14, color: Color(0xFF059669)),
+                              SizedBox(width: 4),
+                              Text(
+                                'Đã uống',
+                                style: TextStyle(
+                                  color: Color(0xFF059669),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      else
+                        SizedBox(
+                          height: 32,
+                          child: ElevatedButton(
+                            onPressed: () {
+                              ref
+                                  .read(homeRemindersProvider.notifier)
+                                  .markAsTaken(reminder.id);
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: AppColors.onPrimary,
+                              elevation: 0,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14),
+                              minimumSize: const Size(90, 32),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                            ),
+                            child: const Text(
+                              'Uống ngay',
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold, fontSize: 13),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+
+            if (reminder.isPrescription && reminder.subMedicines != null)
+              AnimatedSize(
+                duration: const Duration(milliseconds: 300),
+                alignment: Alignment.topCenter,
+                curve: Curves.fastOutSlowIn,
+                child: _isExpanded
+                    ? Container(
+                        margin: const EdgeInsets.only(top: 16),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppColors.background,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Column(
+                          children: reminder.subMedicines!.map((sub) {
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 8.0),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 6,
+                                    height: 6,
+                                    decoration: BoxDecoration(
+                                      color: reminder.isTaken ? AppColors.success : AppColors.primary,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      sub['name'] ?? '',
+                                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                        color: AppColors.textPrimary,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    sub['dosage'] ?? '',
+                                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
