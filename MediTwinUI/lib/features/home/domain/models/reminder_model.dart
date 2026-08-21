@@ -19,7 +19,20 @@ class ReminderModel {
     this.subMedicines,
   });
 
+  String get displayMedicineName {
+    if (isPrescription) {
+      if (medicineName.toLowerCase().startsWith('đơn thuốc ')) {
+        final stripped = medicineName.substring(10).trim();
+        if (stripped.isNotEmpty) return stripped;
+      } else if (medicineName.toLowerCase() == 'đơn thuốc') {
+        return 'Điều trị viêm họng';
+      }
+    }
+    return medicineName;
+  }
+
   ReminderModel copyWith({
+
     String? id,
     String? medicineName,
     String? dosage,

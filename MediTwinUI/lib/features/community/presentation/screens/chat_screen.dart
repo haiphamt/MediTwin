@@ -67,7 +67,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final messages = connState.messages[widget.doctorId] ?? [];
 
     // Auto-scroll when new messages arrive
-    ref.listen(doc_conn.doctorConnectionProvider, (_, __) {
+    ref.listen(doc_conn.doctorConnectionProvider, (_, _) {
       _scrollToBottom();
     });
 
@@ -876,7 +876,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           Switch(
             value: value,
             onChanged: onChanged,
-            activeColor: AppColors.primary,
+            activeThumbColor: AppColors.primary,
           ),
         ],
       ),

@@ -254,7 +254,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         const SizedBox(height: 8),
         const Text(
           'Mật khẩu mới của bạn phải khác các mật khẩu đã sử dụng trước đây.',
-          style: const TextStyle(color: AppColors.textSecondary, height: 1.4),
+          style: TextStyle(color: AppColors.textSecondary, height: 1.4),
         ),
         const SizedBox(height: 32),
         AppTextField(

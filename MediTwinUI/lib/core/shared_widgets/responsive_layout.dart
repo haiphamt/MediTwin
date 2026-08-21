@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../utils/responsive_util.dart';
 
 /// A wrapper that conditionally renders different layouts based on screen size.
 class ResponsiveLayout extends StatelessWidget {

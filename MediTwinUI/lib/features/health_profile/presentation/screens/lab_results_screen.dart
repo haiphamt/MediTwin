@@ -7,7 +7,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../widgets/lab_result_card.dart';
 import '../widgets/health_dropdown_menu.dart';
 import '../providers/health_records_provider.dart';
-import '../../domain/models/lab_result_model.dart';
 
 class LabResultsScreen extends ConsumerStatefulWidget {
   final ValueChanged<HealthViewType> onSwitchView;

@@ -89,8 +89,8 @@ class ResponsiveTestHelper {
                       return MediaQuery(
                         data: mediaQuery.copyWith(
                           size: size,
-                          textScaleFactor: scale,
                           platformBrightness: brightness,
+                          textScaler: TextScaler.linear(scale),
                         ),
                         child: builder(context),
                       );

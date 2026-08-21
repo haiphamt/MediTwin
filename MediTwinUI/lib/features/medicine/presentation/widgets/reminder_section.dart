@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/shared_widgets/app_chip.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/shared_widgets/app_text_field.dart';
 import '../../domain/models/medicine_model.dart';
 import '../providers/add_medicine_form_provider.dart';
@@ -15,6 +15,15 @@ class ReminderSection extends ConsumerWidget {
       case MealTiming.after: return 'Sau ăn';
       case MealTiming.withMeal: return 'Trong bữa ăn';
       case MealTiming.none: return 'Không quan trọng';
+    }
+  }
+
+  IconData _getMealTimingIcon(MealTiming timing) {
+    switch (timing) {
+      case MealTiming.before: return Icons.alarm_rounded;
+      case MealTiming.after: return Icons.done_all_rounded;
+      case MealTiming.withMeal: return Icons.flatware_rounded;
+      case MealTiming.none: return Icons.restaurant_menu_rounded;
     }
   }
 
@@ -40,128 +49,307 @@ class ReminderSection extends ConsumerWidget {
     final formState = ref.watch(addMedicineFormProvider);
     final formNotifier = ref.read(addMedicineFormProvider.notifier);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('Nhắc nhở uống thuốc', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-            Switch(
-              value: formState.remindersEnabled,
-              onChanged: (val) {
-                formNotifier.setRemindersEnabled(val);
-              },
-            ),
-          ],
-        ),
-        
-        AnimatedSize(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeInOut,
-          child: formState.remindersEnabled
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 16),
-                    Row(
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.015),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // ── Switch Header Card ──
+          InkWell(
+            onTap: () => formNotifier.setRemindersEnabled(!formState.remindersEnabled),
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: formState.remindersEnabled 
+                          ? AppColors.primary.withValues(alpha: 0.12)
+                          : AppColors.offlineIndicator.withValues(alpha: 0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.alarm_on_rounded, 
+                      color: formState.remindersEnabled ? AppColors.primary : AppColors.textSecondary,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Text('Số lần uống mỗi ngày', style: theme.textTheme.bodyMedium),
-                        ),
-                        Container(
-                          decoration: BoxDecoration(
-                            border: Border.all(color: theme.colorScheme.outlineVariant),
-                            borderRadius: BorderRadius.circular(24),
+                        Text(
+                          'Nhắc nhở uống thuốc',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                            fontSize: 15,
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                icon: const Icon(Icons.remove, size: 20),
-                                onPressed: formState.reminderCountPerDay > 1
-                                    ? () => formNotifier.setReminderCount(formState.reminderCountPerDay - 1)
-                                    : null,
-                                color: theme.colorScheme.primary,
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-                              ),
-                              SizedBox(
-                                width: 24,
-                                child: Text(
-                                  formState.reminderCountPerDay.toString(),
-                                  style: theme.textTheme.titleLarge,
-                                  textAlign: TextAlign.center,
-                                ),
-                              ),
-                              IconButton(
-                                icon: const Icon(Icons.add, size: 20),
-                                onPressed: formState.reminderCountPerDay < 24
-                                    ? () => formNotifier.setReminderCount(formState.reminderCountPerDay + 1)
-                                    : null,
-                                color: theme.colorScheme.primary,
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-                              ),
-                            ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          formState.remindersEnabled ? 'Đang bật lịch nhắc nhở' : 'Bật để nhận thông báo uống thuốc',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: AppColors.textSecondary,
+                            fontSize: 12,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
-                    Text('Các khung giờ (Chạm để sửa)', style: theme.textTheme.bodyMedium),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      children: formState.reminderTimes.asMap().entries.map((entry) {
-                        final idx = entry.key;
-                        final time = entry.value;
-                        return ActionChip(
-                          avatar: const Icon(Icons.access_time_rounded, size: 18),
-                          label: Text('${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}'),
-                          onPressed: () => _editReminderTime(context, ref, idx),
-                          backgroundColor: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
-                          labelStyle: TextStyle(color: theme.colorScheme.onPrimaryContainer, fontWeight: FontWeight.bold),
-                          side: BorderSide.none,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  ),
+                  Switch(
+                    value: formState.remindersEnabled,
+                    activeThumbColor: AppColors.primary,
+                    onChanged: (val) {
+                      formNotifier.setRemindersEnabled(val);
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+          
+          AnimatedCrossFade(
+            firstChild: const SizedBox.shrink(),
+            secondChild: Container(
+              decoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(color: AppColors.border.withValues(alpha: 0.6)),
+                ),
+              ),
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // ── Stepper row ──
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Số lần uống mỗi ngày',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Số cữ thuốc trong một ngày',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      // ── Minimal flat stepper ──
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          GestureDetector(
+                            onTap: formState.reminderCountPerDay > 1
+                                ? () => formNotifier.setReminderCount(formState.reminderCountPerDay - 1)
+                                : null,
+                            child: Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  color: formState.reminderCountPerDay > 1
+                                      ? AppColors.border
+                                      : AppColors.border.withValues(alpha: 0.4),
+                                  width: 1.2,
+                                ),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                Icons.remove_rounded,
+                                size: 15,
+                                color: formState.reminderCountPerDay > 1
+                                    ? AppColors.textPrimary
+                                    : AppColors.textSecondary.withValues(alpha: 0.3),
+                              ),
+                            ),
+                          ),
+                          Container(
+                            constraints: const BoxConstraints(minWidth: 38),
+                            alignment: Alignment.center,
+                            child: Text(
+                              formState.reminderCountPerDay.toString(),
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.textPrimary,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: formState.reminderCountPerDay < 24
+                                ? () => formNotifier.setReminderCount(formState.reminderCountPerDay + 1)
+                                : null,
+                            child: Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                color: AppColors.primary,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Icon(
+                                Icons.add_rounded,
+                                size: 15,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  
+                  // ── Time selection list ──
+                  Text(
+                    'Các khung giờ (Chạm để sửa)',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: formState.reminderTimes.asMap().entries.map((entry) {
+                      final idx = entry.key;
+                      final time = entry.value;
+                      final timeStr = '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+                      return InkWell(
+                        onTap: () => _editReminderTime(context, ref, idx),
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withValues(alpha: 0.06),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.access_time_rounded, size: 13, color: AppColors.primary),
+                              const SizedBox(width: 4),
+                              Text(
+                                timeStr,
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 20),
+                  
+                  // ── Meal Timings selection ──
+                  Text(
+                    'Dùng thuốc',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: MealTiming.values.map((timing) {
+                        final isSelected = formState.mealTiming == timing;
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8.0),
+                            child: InkWell(
+                            onTap: () => formNotifier.setMealTiming(timing),
+                            borderRadius: BorderRadius.circular(16),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                              decoration: BoxDecoration(
+                                color: isSelected 
+                                    ? AppColors.primary 
+                                    : theme.colorScheme.surfaceContainerLow,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: isSelected 
+                                      ? AppColors.primary 
+                                      : theme.colorScheme.outlineVariant.withValues(alpha: 0.4),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    _getMealTimingIcon(timing), 
+                                    size: 13, 
+                                    color: isSelected ? Colors.white : AppColors.textSecondary,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    _getMealTimingName(timing),
+                                    style: theme.textTheme.labelMedium?.copyWith(
+                                      color: isSelected ? Colors.white : AppColors.textPrimary,
+                                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                    ),
+                                  ),
+                                  if (isSelected) ...[
+                                    const SizedBox(width: 4),
+                                    const Icon(Icons.check_rounded, size: 12, color: Colors.white),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ),
                         );
                       }).toList(),
                     ),
-                    const SizedBox(height: 24),
-                    
-                    Text('Dùng thuốc', style: theme.textTheme.bodyMedium),
-                    const SizedBox(height: 12),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: MealTiming.values.map((timing) {
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 8.0),
-                            child: AppFilterChip(
-                              label: _getMealTimingName(timing),
-                              isSelected: formState.mealTiming == timing,
-                              onSelected: (selected) {
-                                if (selected) formNotifier.setMealTiming(timing);
-                              },
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    AppTextField(
-                      controller: formNotifier.reminderNoteController,
-                      label: 'Ghi chú nhắc nhở uống thuốc',
-                      hintText: 'Ví dụ: Uống với nhiều nước...',
-                      maxLines: 3,
-                      onChanged: (_) => formNotifier.notifyListeners(),
-                    ),
-                  ],
-                )
-              : const SizedBox.shrink(),
-        ),
-      ],
+                  ),
+                  const SizedBox(height: 20),
+                  
+                  // ── Notes text area ──
+                  AppTextField(
+                    controller: formNotifier.reminderNoteController,
+                    label: 'Ghi chú nhắc nhở uống thuốc',
+                    floatingLabel: true,
+                    hintText: 'Ví dụ: Uống với nhiều nước...',
+                    maxLines: 3,
+                    onChanged: (_) => formNotifier.notifyListeners(),
+                  ),
+                ],
+              ),
+            ),
+            crossFadeState: formState.remindersEnabled
+                ? CrossFadeState.showSecond
+                : CrossFadeState.showFirst,
+            duration: const Duration(milliseconds: 250),
+          ),
+        ],
+      ),
     );
   }
 }

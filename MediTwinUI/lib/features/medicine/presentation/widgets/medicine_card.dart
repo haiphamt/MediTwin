@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:meditwin/core/theme/app_colors.dart';
-import 'package:meditwin/core/constants/app_constants.dart';
 import '../../domain/models/medicine_model.dart';
 import '../providers/medicine_list_provider.dart';
 
@@ -15,6 +14,25 @@ class MedicineCard extends ConsumerWidget {
     required this.medicine,
     required this.onTap,
   });
+
+  String _formatFrequency(String? freq) {
+    if (freq == null || freq.trim().isEmpty) return '';
+    final isNumeric = double.tryParse(freq.trim()) != null;
+    if (isNumeric) {
+      return '$freq lần/ngày';
+    }
+    return freq;
+  }
+
+  String _formatMealTiming(MealTiming? timing) {
+    switch (timing) {
+      case MealTiming.before: return 'Trước ăn';
+      case MealTiming.after: return 'Sau ăn';
+      case MealTiming.withMeal: return 'Trong bữa ăn';
+      case MealTiming.none: return 'Không quan trọng';
+      default: return '';
+    }
+  }
 
   IconData _getIconForShape(MedicineShape? shape) {
     switch (shape) {
@@ -105,152 +123,186 @@ class MedicineCard extends ConsumerWidget {
     final bool isLowStock = (medicine.quantity ?? 0) < 3;
     final iconColor = AppColors.primary;
 
-    return Card(
-      elevation: 0,
-      margin: EdgeInsets.zero,
-      color: theme.colorScheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppConstants.radiusCard),
-        side: BorderSide(
-          color: isLowStock ? AppColors.error : AppColors.border,
-          width: isLowStock ? 1.5 : 1.0,
+    return Container(
+      decoration: BoxDecoration(
+        color: isLowStock ? const Color(0xFFFFF8F8) : theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isLowStock 
+              ? AppColors.error.withValues(alpha: 0.4) 
+              : AppColors.border.withValues(alpha: 0.7),
+          width: 1.0,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppConstants.radiusCard),
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: iconColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  _getIconForShape(medicine.shape),
-                  color: iconColor,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      medicine.name,
-                      style: theme.textTheme.titleLarge,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // ── Sleek Squircle Icon ──
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        iconColor.withValues(alpha: 0.12),
+                        iconColor.withValues(alpha: 0.04),
+                      ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Đơn vị: ${medicine.unit ?? 'Viên'}',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    if (medicine.dosage != null && medicine.dosage!.isNotEmpty) ...[
-                      const SizedBox(height: 2),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(
+                    _getIconForShape(medicine.shape),
+                    color: iconColor,
+                    size: 22,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                
+                // ── Info Column ──
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                       Text(
-                        'Liều dùng: ${medicine.dosage!}${medicine.frequency != null && medicine.frequency!.isNotEmpty ? ' (${medicine.frequency} lần/ngày)' : ''}',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                        medicine.name,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
                         ),
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(width: 16),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (medicine.reminderTimes != null && medicine.reminderTimes!.isNotEmpty) ...[
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Container(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: iconColor.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.access_time_rounded, size: 12, color: iconColor),
-                            const SizedBox(width: 4),
-                            Text(
-                              medicine.reminderTimes!.first,
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: iconColor,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                  // Custom styled inventory stepper pill
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.background,
-                        borderRadius: BorderRadius.circular(100),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+                      const SizedBox(height: 5),
+                      
+                      // ── Clean Separated Subtext (Unit, Dosage, Meal Timing & Frequency) ──
+                      Row(
                         children: [
-                          GestureDetector(
-                            onTap: () {
-                              if ((medicine.quantity ?? 0) > 0) {
-                                _confirmUpdateQuantity(context, ref, -1);
-                              }
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.all(6),
-                              child: const Icon(Icons.remove_rounded, size: 14, color: AppColors.textSecondary),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
                           Flexible(
                             child: Text(
-                              '${medicine.quantity ?? 0}',
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: isLowStock ? AppColors.error : AppColors.textPrimary,
-                                fontSize: 13,
+                              'Liều dùng: ${medicine.dosage ?? '1'} ${medicine.unit?.toLowerCase() ?? 'viên'}${medicine.mealTiming != null && medicine.mealTiming != MealTiming.none ? '  •  ${_formatMealTiming(medicine.mealTiming)}' : ''}',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: AppColors.textSecondary,
+                                fontSize: 12,
                               ),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          GestureDetector(
-                            onTap: () {
-                              _confirmUpdateQuantity(context, ref, 1);
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.all(6),
-                              child: const Icon(Icons.add_rounded, size: 14, color: AppColors.primary),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
                       ),
-                    ),
+                      if (medicine.frequency != null && medicine.frequency!.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                'Tần suất: ${_formatFrequency(medicine.frequency)}',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 11.5,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
                   ),
-                ],
-              ),
-            ],
+                ),
+                const SizedBox(width: 12),
+                
+                // ── Stepper Column ──
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    
+                    // ── Minimal flat stepper ──
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Minus button — ghost style
+                        GestureDetector(
+                          onTap: () {
+                            if ((medicine.quantity ?? 0) > 0) {
+                              _confirmUpdateQuantity(context, ref, -1);
+                            }
+                          },
+                          child: Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: (medicine.quantity ?? 0) > 0
+                                    ? AppColors.border
+                                    : AppColors.border.withValues(alpha: 0.4),
+                                width: 1.2,
+                              ),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Icon(
+                              Icons.remove_rounded,
+                              size: 13,
+                              color: (medicine.quantity ?? 0) > 0
+                                  ? AppColors.textPrimary
+                                  : AppColors.textSecondary.withValues(alpha: 0.3),
+                            ),
+                          ),
+                        ),
+                        // Quantity display
+                        Container(
+                          constraints: const BoxConstraints(minWidth: 34),
+                          alignment: Alignment.center,
+                          child: Text(
+                            '${medicine.quantity ?? 0}',
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: isLowStock ? AppColors.error : AppColors.textPrimary,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                        // Plus button — filled style
+                        GestureDetector(
+                          onTap: () => _confirmUpdateQuantity(context, ref, 1),
+                          child: Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              color: AppColors.primary,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Icon(
+                              Icons.add_rounded,
+                              size: 13,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

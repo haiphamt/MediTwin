@@ -63,13 +63,13 @@ class MedicineTimeline extends ConsumerWidget {
 
   Widget _buildSessionSection(BuildContext context, WidgetRef ref, TimeOfDaySession session, List<ReminderModel> sessionReminders) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16.0),
+      padding: const EdgeInsets.only(bottom: 20.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Section Header
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0),
+            padding: const EdgeInsets.symmetric(horizontal: 20.0),
             child: Row(
               children: [
                 Text(
@@ -80,13 +80,15 @@ class MedicineTimeline extends ConsumerWidget {
                 Flexible(
                   child: Text(
                     session.label,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.textPrimary,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w600,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Container(
                     height: 1,
@@ -96,11 +98,11 @@ class MedicineTimeline extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           // Medicine Cards
           ...sessionReminders.map((reminder) {
             return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 6.0),
+              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
               child: _TimelineItemCard(reminder: reminder),
             );
           }),
@@ -132,19 +134,20 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
   @override
   Widget build(BuildContext context) {
     final reminder = widget.reminder;
+    final isTaken = reminder.isTaken;
     final timeStr = '${reminder.time.hour.toString().padLeft(2, '0')}:${reminder.time.minute.toString().padLeft(2, '0')}';
 
     return GestureDetector(
       onTap: _toggleExpand,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.border.withAlpha(150), width: 1),
+          border: Border.all(color: AppColors.border.withValues(alpha: 0.8), width: 1),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
+              color: Colors.black.withValues(alpha: 0.03),
               blurRadius: 16,
               offset: const Offset(0, 4),
             ),
@@ -155,101 +158,128 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // Icon
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: reminder.isTaken ? AppColors.success.withAlpha(20) : AppColors.primary.withAlpha(20),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    reminder.isPrescription ? Icons.receipt_long_rounded : Icons.medication_rounded,
-                    color: reminder.isTaken ? AppColors.success : AppColors.primary,
-                    size: 24,
-                  ),
+                // Icon and optional prescription badge underneath
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: isTaken 
+                            ? AppColors.success.withValues(alpha: 0.12)
+                            : AppColors.primary.withValues(alpha: 0.15),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        reminder.isPrescription ? Icons.receipt_long_rounded : Icons.medication_rounded,
+                        color: isTaken ? AppColors.success : AppColors.primary,
+                        size: 22,
+                      ),
+                    ),
+                    if (reminder.isPrescription) ...[
+                      const SizedBox(height: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: isTaken
+                              ? AppColors.success.withValues(alpha: 0.12)
+                              : AppColors.primary.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          'Đơn thuốc',
+                          style: TextStyle(
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                            color: isTaken ? const Color(0xFF059669) : AppColors.primary,
+                            letterSpacing: 0.1,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 12),
                 // Info
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
+                      // Title row: name + arrow
                       Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Expanded(
                             child: Text(
-                              reminder.medicineName,
-                              style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.textPrimary,
+                              reminder.displayMedicineName,
+                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                color: AppColors.textPrimary,
+                                fontWeight: FontWeight.bold,
+                                height: 1.3,
                               ),
-                              maxLines: 2,
+                              // Prescription names must show in full — allow wrap
+                              maxLines: reminder.isPrescription ? 2 : 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          if (reminder.isPrescription) ...[
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: AnimatedRotation(
-                                  turns: _isExpanded ? 0.5 : 0.0,
-                                  duration: const Duration(milliseconds: 300),
-                                  child: Icon(
-                                    Icons.keyboard_arrow_down_rounded,
-                                    color: AppColors.textSecondary,
-                                    size: 20,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
                         ],
                       ),
+
                       const SizedBox(height: 4),
                       Text(
                         reminder.dosage,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                // Time and Action
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                      Text(
-                        timeStr,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(color: AppColors.textPrimary,
+                          fontSize: 13,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 8),
-                      if (reminder.isTaken)
+
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                // Right side: time + action
+                IntrinsicWidth(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8.0),
+                        child: Text(
+                          timeStr,
+                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      if (isTaken)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          height: 32,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
                           decoration: BoxDecoration(
-                            color: AppColors.success.withValues(alpha: 0.1),
+                            color: AppColors.success.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          child: Row(
+                          child: const Row(
                             mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(Icons.check_rounded, size: 14, color: AppColors.success),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  'Đã uống',
-                                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                    color: AppColors.success,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                              Icon(Icons.check_rounded,
+                                  size: 14, color: Color(0xFF059669)),
+                              SizedBox(width: 4),
+                              Text(
+                                'Đã uống',
+                                style: TextStyle(
+                                  color: Color(0xFF059669),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
                                 ),
                               ),
                             ],
@@ -257,30 +287,37 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                         )
                       else
                         SizedBox(
-                          height: 36,
+                          height: 32,
                           child: ElevatedButton(
                             onPressed: () {
-                              ref.read(homeRemindersProvider.notifier).markAsTaken(reminder.id);
+                              ref
+                                  .read(homeRemindersProvider.notifier)
+                                  .markAsTaken(reminder.id);
                             },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,
                               foregroundColor: AppColors.onPrimary,
                               elevation: 0,
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14),
+                              minimumSize: const Size(90, 32),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(20),
                               ),
                             ),
-                            child: const FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text('Uống ngay', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                            child: const Text(
+                              'Uống ngay',
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold, fontSize: 13),
                             ),
                           ),
                         ),
                     ],
                   ),
-              ],
-            ),
+                ),
+            ],
+          ),
+
             if (reminder.isPrescription && reminder.subMedicines != null)
               AnimatedSize(
                 duration: const Duration(milliseconds: 300),

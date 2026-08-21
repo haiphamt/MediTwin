@@ -13,7 +13,7 @@ class AppColors {
   
   // State Colors
   static const Color error = Color(0xFFEF8B8B); // Soft red
-  static const Color success = Color(0xFF81C784); // Soft green
+  static const Color success = Color(0xFF66BB6A); // Fresh vibrant green
   static const Color warning = Color(0xFFFFB74D); // Soft orange
   static const Color offlineIndicator = Color(0xFF94A3B8); // Slate 400
   

@@ -21,7 +21,6 @@ class VaccinesScreen extends ConsumerStatefulWidget {
 class _VaccinesScreenState extends ConsumerState<VaccinesScreen> {
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final vaccinesAsync = ref.watch(vaccinesProvider);
 
     return Scaffold(

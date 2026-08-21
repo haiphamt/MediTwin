@@ -533,9 +533,11 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.border),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+
             CircleAvatar(
               radius: 24,
               backgroundColor: AppColors.accent,
@@ -596,8 +598,10 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
+
 
   // ── Specialty Category Card ───────────────────────────
 
@@ -615,9 +619,12 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: AppColors.border),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+        child: SingleChildScrollView(
+          physics: const NeverScrollableScrollPhysics(),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
@@ -641,8 +648,11 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
+
+
 
   Widget _buildDoctorCard(
     BuildContext context,
@@ -1092,7 +1102,7 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
           Switch(
             value: value,
             onChanged: onChanged,
-            activeColor: AppColors.primary,
+            activeThumbColor: AppColors.primary,
           ),
         ],
       ),

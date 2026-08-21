@@ -1,99 +1,110 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
-// Note: Dynamic HTTP fetching of Google Fonts is disabled globally in main.dart
-// to avoid startup latency and frame drop during UI rendering under slow networks.
 class AppTypography {
   static const String fontFamily = 'Manrope';
 
-  static TextStyle get h1 => GoogleFonts.manrope(
-    fontSize: 28,
+  static TextStyle get h1 => const TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 24,
     fontWeight: FontWeight.bold,
     color: AppColors.textPrimary,
     letterSpacing: -0.5,
   );
 
-  static TextStyle get h2 => GoogleFonts.manrope(
-    fontSize: 22,
+  static TextStyle get h2 => const TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 20,
     fontWeight: FontWeight.bold,
     color: AppColors.textPrimary,
     letterSpacing: -0.3,
   );
 
-  static TextStyle get h3 => GoogleFonts.manrope(
-    fontSize: 18,
+  static TextStyle get h3 => const TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
   );
 
-  static TextStyle get body => GoogleFonts.manrope(
+  static TextStyle get body => const TextStyle(
+    fontFamily: fontFamily,
     fontSize: 14,
     fontWeight: FontWeight.normal,
     color: AppColors.textPrimary,
   );
 
-  static TextStyle get bodyBold => GoogleFonts.manrope(
+  static TextStyle get bodyBold => const TextStyle(
+    fontFamily: fontFamily,
     fontSize: 14,
     fontWeight: FontWeight.bold,
     color: AppColors.textPrimary,
   );
 
-  static TextStyle get caption => GoogleFonts.manrope(
+  static TextStyle get caption => const TextStyle(
+    fontFamily: fontFamily,
     fontSize: 12,
     fontWeight: FontWeight.normal,
     color: AppColors.textSecondary,
   );
 
-  static TextStyle get label => GoogleFonts.manrope(
+  static TextStyle get label => const TextStyle(
+    fontFamily: fontFamily,
     fontSize: 12,
     fontWeight: FontWeight.w600,
     color: AppColors.textSecondary,
     letterSpacing: 0.2,
   );
 
-  static TextStyle get button => GoogleFonts.manrope(
-    fontSize: 16,
+  static TextStyle get button => const TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 15,
     fontWeight: FontWeight.bold,
     color: Colors.white,
   );
 
   static TextTheme get textTheme {
-    return GoogleFonts.manropeTextTheme().copyWith(
+    return TextTheme(
       displayLarge: h1,
-      displayMedium: h1.copyWith(fontSize: 26),
-      displaySmall: h1.copyWith(fontSize: 24),
-      headlineLarge: h2.copyWith(fontSize: 24),
-      headlineMedium: h2.copyWith(fontSize: 20),
-      headlineSmall: h2,
-      titleLarge: h3,
-      titleMedium: GoogleFonts.manrope(
+      displayMedium: h1.copyWith(fontSize: 22),
+      displaySmall: h1.copyWith(fontSize: 20),
+      headlineLarge: h2.copyWith(fontSize: 22),
+      headlineMedium: h2,
+      headlineSmall: h2.copyWith(fontSize: 18),
+      titleLarge: h3.copyWith(fontSize: 18),
+      titleMedium: TextStyle(
+        fontFamily: fontFamily,
         fontSize: 16,
         fontWeight: FontWeight.w600,
         color: AppColors.textPrimary,
       ),
-      titleSmall: GoogleFonts.manrope(
+      titleSmall: TextStyle(
+        fontFamily: fontFamily,
         fontSize: 14,
         fontWeight: FontWeight.w600,
         color: AppColors.textPrimary,
       ),
-      bodyLarge: GoogleFonts.manrope(
+      bodyLarge: TextStyle(
+        fontFamily: fontFamily,
         fontSize: 16,
         fontWeight: FontWeight.w500,
         color: AppColors.textPrimary,
       ),
       bodyMedium: body,
       bodySmall: caption,
-      labelLarge: GoogleFonts.manrope(
-        fontSize: 15,
+      labelLarge: TextStyle(
+        fontFamily: fontFamily,
+        fontSize: 14,
         fontWeight: FontWeight.bold,
       ),
       labelMedium: label,
-      labelSmall: GoogleFonts.manrope(
-        fontSize: 10,
+      labelSmall: TextStyle(
+        fontFamily: fontFamily,
+        fontSize: 11,
         fontWeight: FontWeight.w500,
         color: AppColors.textSecondary,
       ),
     );
   }
 }
+

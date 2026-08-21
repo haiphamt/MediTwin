@@ -34,7 +34,6 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final familyListAsync = ref.watch(familyListProvider);
     final membersAsync = ref.watch(familyMembersProvider(widget.familyId));
 
@@ -509,7 +508,7 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                         onChanged: (val) {
                           setSheetState(() => canViewMedicine = val);
                         },
-                        activeColor: AppColors.primary,
+                        activeThumbColor: AppColors.primary,
                         activeTrackColor: AppColors.primary.withAlpha(40),
                       ),
                       SwitchListTile(
@@ -520,7 +519,7 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                         onChanged: (val) {
                           setSheetState(() => canViewLabs = val);
                         },
-                        activeColor: AppColors.primary,
+                        activeThumbColor: AppColors.primary,
                         activeTrackColor: AppColors.primary.withAlpha(40),
                       ),
                       const SizedBox(height: 16),
@@ -775,7 +774,7 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
             subtitle: const Text('Cho phép xem thuốc bạn đang dùng', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
             value: _shareMedicine,
             onChanged: (val) => setState(() => _shareMedicine = val),
-            activeColor: AppColors.primary,
+            activeThumbColor: AppColors.primary,
             activeTrackColor: AppColors.primary.withAlpha(40),
             inactiveThumbColor: AppColors.textSecondary.withAlpha(150),
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -786,7 +785,7 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
             subtitle: const Text('Cho phép xem hồ sơ xét nghiệm', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
             value: _shareLabResults,
             onChanged: (val) => setState(() => _shareLabResults = val),
-            activeColor: AppColors.primary,
+            activeThumbColor: AppColors.primary,
             activeTrackColor: AppColors.primary.withAlpha(40),
             inactiveThumbColor: AppColors.textSecondary.withAlpha(150),
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),

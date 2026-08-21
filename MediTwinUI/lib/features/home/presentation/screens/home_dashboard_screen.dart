@@ -164,7 +164,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                         ),
                       ),
                       loading: () => const SizedBox(),
-                      error: (_, __) => const SizedBox(),
+                      error: (_, _) => const SizedBox(),
                     ),
                   ],
                 ),

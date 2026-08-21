@@ -14,7 +14,8 @@ class MockHomeRepositoryImpl implements HomeRepository {
     ),
     ReminderModel(
       id: '2',
-      medicineName: 'Đơn thuốc viêm họng',
+      medicineName: 'Điều trị viêm họng',
+
       dosage: '3 loại thuốc',
       time: DateTime.now().copyWith(hour: 12, minute: 0),
       isTaken: false,

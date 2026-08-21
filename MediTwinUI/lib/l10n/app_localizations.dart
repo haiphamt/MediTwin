@@ -475,6 +475,96 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thành viên'**
   String get roleMember;
+
+  /// No description provided for @appSettings.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài đặt ứng dụng'**
+  String get appSettings;
+
+  /// No description provided for @textSize.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kích thước chữ'**
+  String get textSize;
+
+  /// No description provided for @textSizeSmall.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhỏ'**
+  String get textSizeSmall;
+
+  /// No description provided for @textSizeMedium.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vừa'**
+  String get textSizeMedium;
+
+  /// No description provided for @textSizeLarge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớn'**
+  String get textSizeLarge;
+
+  /// No description provided for @language.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngôn ngữ'**
+  String get language;
+
+  /// No description provided for @messagesTab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tin nhắn'**
+  String get messagesTab;
+
+  /// No description provided for @doctorsTab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bác sĩ'**
+  String get doctorsTab;
+
+  /// No description provided for @postsTab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài viết'**
+  String get postsTab;
+
+  /// No description provided for @addPrescriptionTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm đơn thuốc'**
+  String get addPrescriptionTitle;
+
+  /// No description provided for @prescriptionName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên đơn thuốc'**
+  String get prescriptionName;
+
+  /// No description provided for @doctorName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên bác sĩ'**
+  String get doctorName;
+
+  /// No description provided for @diagnosis.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chẩn đoán'**
+  String get diagnosis;
+
+  /// No description provided for @examDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày khám'**
+  String get examDate;
+
+  /// No description provided for @takeNow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Uống ngay'**
+  String get takeNow;
 }
 
 class _AppLocalizationsDelegate

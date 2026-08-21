@@ -114,6 +114,42 @@ class PrescriptionListNotifier extends AsyncNotifier<List<PrescriptionModel>> {
       loadPrescriptions();
     }
   }
+
+  Future<void> deletePrescription(String id) async {
+    try {
+      await _repository.deletePrescription(id);
+      if (state.hasValue) {
+        final List<PrescriptionModel> currentList = List.from(state.value!);
+        currentList.removeWhere((p) => p.id == id);
+        state = AsyncData(currentList);
+      }
+      // Reload medicine list because prescription medicines were deleted
+      ref.read(medicineListProvider.notifier).loadMedicines();
+    } catch (e) {
+      loadPrescriptions();
+    }
+  }
+
+  Future<void> updatePrescriptionQuantity(String id, int delta) async {
+    try {
+      await _repository.updatePrescriptionQuantity(id, delta);
+      if (state.hasValue) {
+        final List<PrescriptionModel> currentList = List.from(state.value!);
+        final index = currentList.indexWhere((p) => p.id == id);
+        if (index != -1) {
+          final current = currentList[index];
+          currentList[index] = current.copyWith(
+            quantity: (current.quantity + delta) < 1 ? 1 : (current.quantity + delta),
+          );
+          state = AsyncData(currentList);
+        }
+      }
+      // Reload medicine list to sync child medicines stock
+      ref.read(medicineListProvider.notifier).loadMedicines();
+    } catch (e) {
+      loadPrescriptions();
+    }
+  }
 }
 
 final prescriptionListProvider = AsyncNotifierProvider<PrescriptionListNotifier, List<PrescriptionModel>>(() {

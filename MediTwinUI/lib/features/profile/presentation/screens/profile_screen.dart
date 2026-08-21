@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/providers/user_provider.dart';
+import '../../../../core/providers/app_settings_provider.dart';
 import '../../../health_profile/presentation/providers/health_profile_provider.dart';
 import '../../../health_profile/presentation/widgets/vitals_summary_card.dart';
 
@@ -17,12 +18,17 @@ class ProfileScreen extends ConsumerWidget {
         children: [
           Icon(icon, size: 20, color: AppColors.primary),
           const SizedBox(width: 12),
-          Text(
-            title,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textSecondary,
-                ),
+          Flexible(
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
+
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -158,10 +164,12 @@ class ProfileScreen extends ConsumerWidget {
               error: (err, stack) =>
                   const Center(child: Text('Lỗi tải dữ liệu')),
             ),
+            const SizedBox(height: 24),
 
+            // Accessibility & Language Settings Card
+            _buildSettingsSection(context, ref),
+            const SizedBox(height: 24),
 
-
-            // Change Password
             GestureDetector(
               onTap: () => _showChangePasswordDialog(context),
               child: Container(
@@ -356,4 +364,144 @@ class ProfileScreen extends ConsumerWidget {
   }
 
 
+  Widget _buildSettingsSection(BuildContext context, WidgetRef ref) {
+    final textScale = ref.watch(textScaleProvider);
+    final locale = ref.watch(appLocaleProvider);
+    final theme = Theme.of(context);
+    final isVi = locale.languageCode == 'vi';
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.settings_outlined, color: AppColors.primary, size: 22),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  isVi ? 'Cài đặt ứng dụng' : 'App Settings',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+
+            ],
+          ),
+          const SizedBox(height: 16),
+          const Divider(height: 1, color: AppColors.border),
+          const SizedBox(height: 16),
+
+          // Text Size option
+          Text(
+            isVi ? 'Kích thước chữ' : 'Text Size',
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: TextScaleOption.values.map((option) {
+              final isSelected = textScale == option;
+              final label = isVi ? option.labelVi : option.labelEn;
+              return Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                  child: ChoiceChip(
+                    label: Text(label),
+                    selected: isSelected,
+                    onSelected: (selected) {
+                      if (selected) {
+                        ref.read(textScaleProvider.notifier).setScale(option);
+                      }
+                    },
+                    selectedColor: AppColors.primary.withAlpha(40),
+                    labelStyle: TextStyle(
+                      fontFamily: 'Manrope',
+                      color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      fontSize: option == TextScaleOption.small ? 12 : (option == TextScaleOption.large ? 15 : 13),
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: BorderSide(
+                        color: isSelected ? AppColors.primary : AppColors.border,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 16),
+
+          // Language option
+          Text(
+            isVi ? 'Ngôn ngữ' : 'Language',
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: ChoiceChip(
+                  label: const Text('Tiếng Việt'),
+                  selected: isVi,
+                  onSelected: (selected) {
+                    if (selected) {
+                      ref.read(appLocaleProvider.notifier).setLocale(const Locale('vi'));
+                    }
+                  },
+                  selectedColor: AppColors.primary.withAlpha(40),
+                  labelStyle: TextStyle(
+                    fontFamily: 'Manrope',
+                    color: isVi ? AppColors.primary : AppColors.textSecondary,
+                    fontWeight: isVi ? FontWeight.bold : FontWeight.normal,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: BorderSide(color: isVi ? AppColors.primary : AppColors.border),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: ChoiceChip(
+                  label: const Text('English'),
+                  selected: !isVi,
+                  onSelected: (selected) {
+                    if (selected) {
+                      ref.read(appLocaleProvider.notifier).setLocale(const Locale('en'));
+                    }
+                  },
+                  selectedColor: AppColors.primary.withAlpha(40),
+                  labelStyle: TextStyle(
+                    fontFamily: 'Manrope',
+                    color: !isVi ? AppColors.primary : AppColors.textSecondary,
+                    fontWeight: !isVi ? FontWeight.bold : FontWeight.normal,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: BorderSide(color: !isVi ? AppColors.primary : AppColors.border),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }

@@ -20,6 +20,7 @@ class AppTextField extends StatelessWidget {
   final AutovalidateMode? autovalidateMode;
   final FocusNode? focusNode;
   final VoidCallback? onEditingComplete;
+  final bool floatingLabel;
 
   const AppTextField({
     super.key,
@@ -39,30 +40,31 @@ class AppTextField extends StatelessWidget {
     this.autovalidateMode,
     this.focusNode,
     this.onEditingComplete,
+    this.floatingLabel = false,
   });
 
   @override
   Widget build(BuildContext context) {
     // Customizing the border for Premium Look
     final OutlineInputBorder defaultBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(16),
       borderSide: const BorderSide(color: AppColors.border, width: 1),
     );
     
     final OutlineInputBorder focusedBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(16),
       borderSide: const BorderSide(color: AppColors.primary, width: 2),
     );
     
     final OutlineInputBorder errorBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(16),
       borderSide: const BorderSide(color: AppColors.error, width: 1),
     );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (label.isNotEmpty) ...[
+        if (label.isNotEmpty && !floatingLabel) ...[
           Text(
             label,
             style: AppTypography.textTheme.titleSmall?.copyWith(
@@ -82,6 +84,7 @@ class AppTextField extends StatelessWidget {
           onEditingComplete: onEditingComplete,
           style: AppTypography.textTheme.bodyLarge,
           decoration: InputDecoration(
+            labelText: (label.isNotEmpty && floatingLabel) ? label : null,
             hintText: hintText,
             hintStyle: AppTypography.textTheme.bodyMedium?.copyWith(
               color: AppColors.textSecondary.withValues(alpha: 0.6),

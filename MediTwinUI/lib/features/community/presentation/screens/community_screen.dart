@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/constants/app_constants.dart';
 import '../../../health_profile/presentation/screens/doctor_center_view.dart';
 import '../providers/community_provider.dart';
 import '../../domain/models/community_post_model.dart';
@@ -18,26 +17,11 @@ class CommunityScreen extends ConsumerStatefulWidget {
 class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTickerProviderStateMixin {
   final TextEditingController _searchController = TextEditingController();
   late TabController _tabController;
-  bool _isSearching = false;
   String _searchQuery = '';
   String _selectedFilter = 'all';
+  int _currentSection = 0; // 0 = Tin nhắn, 1 = Bài viết
+  bool _showDoctorExplore = false; // toggles doctor explore overlay in messages
 
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 3, vsync: this);
-    _tabController.addListener(() {
-      if (!_tabController.indexIsChanging) {
-        setState(() {
-          if (_tabController.index != 0) {
-            _isSearching = false;
-            _searchQuery = '';
-            _searchController.clear();
-          }
-        });
-      }
-    });
-  }
 
   @override
   void dispose() {
@@ -45,6 +29,348 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
     _searchController.dispose();
     super.dispose();
   }
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 3, vsync: this, initialIndex: 0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    // Section label for dropdown
+    final sectionLabels = ['Tin nhắn', 'Bài viết'];
+    final sectionIcons = [Icons.chat_bubble_outline_rounded, Icons.article_outlined];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Cộng đồng', style: TextStyle(fontWeight: FontWeight.w600)),
+        centerTitle: true,
+        scrolledUnderElevation: 0,
+        elevation: 0,
+        actions: [
+          // Section dropdown
+          PopupMenuButton<int>(
+            icon: Icon(sectionIcons[_currentSection], color: theme.colorScheme.primary),
+            tooltip: sectionLabels[_currentSection],
+            onSelected: (index) {
+              setState(() {
+                _currentSection = index;
+                _showDoctorExplore = false;
+                _searchQuery = '';
+                _searchController.clear();
+              });
+            },
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            elevation: 8,
+            itemBuilder: (context) => List.generate(sectionLabels.length, (index) {
+              final isSelected = _currentSection == index;
+              return PopupMenuItem<int>(
+                value: index,
+                child: Row(
+                  children: [
+                    Icon(
+                      sectionIcons[index],
+                      size: 20,
+                      color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        sectionLabels[index],
+                        style: TextStyle(
+                          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                          color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                    if (isSelected)
+                      Icon(Icons.check_rounded, size: 18, color: theme.colorScheme.primary),
+                  ],
+                ),
+              );
+            }),
+          ),
+        ],
+      ),
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 200),
+        child: _currentSection == 0
+            ? _buildMessagesSection(context)
+            : KeyedSubtree(key: const ValueKey('posts'), child: _buildPostListTab(context)),
+      ),
+      // FAB for creating group (messages) or post (bài viết)
+      floatingActionButton: _currentSection == 0
+          ? FloatingActionButton.small(
+              heroTag: 'create_group',
+              onPressed: () => _showCreateGroupDialog(context),
+              backgroundColor: theme.colorScheme.primary,
+              foregroundColor: Colors.white,
+              tooltip: 'Tạo nhóm mới',
+              child: const Icon(Icons.group_add_rounded),
+            )
+          : null,
+    );
+  }
+
+  /// Messages section: search bar + doctor explore toggle + conversations list
+  Widget _buildMessagesSection(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      key: const ValueKey('messages_section'),
+      children: [
+        // ── Inline search bar (Zalo-style) ──
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+          child: Container(
+            height: 44,
+            decoration: BoxDecoration(
+              color: theme.colorScheme.onSurface.withAlpha(10),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: AppColors.border.withAlpha(80)),
+            ),
+            child: Row(
+              children: [
+                const SizedBox(width: 12),
+                Icon(Icons.search_rounded, size: 20, color: AppColors.textSecondary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    controller: _searchController,
+                    onChanged: (val) {
+                      setState(() {
+                        _searchQuery = val.trim().toLowerCase();
+                      });
+                    },
+                    style: theme.textTheme.bodyMedium,
+                    decoration: InputDecoration(
+                      hintText: 'Tìm bác sĩ hoặc tin nhắn...',
+                      hintStyle: TextStyle(
+                        color: AppColors.textSecondary.withAlpha(160),
+                        fontSize: 14,
+                      ),
+                      border: InputBorder.none,
+                      isDense: true,
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                ),
+                if (_searchQuery.isNotEmpty)
+                  GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _searchQuery = '';
+                        _searchController.clear();
+                      });
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Icon(Icons.close_rounded, size: 18, color: AppColors.textSecondary),
+                    ),
+                  )
+                else
+                  const SizedBox(width: 12),
+              ],
+            ),
+          ),
+        ),
+        // ── Doctor explore toggle banner ──
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          child: GestureDetector(
+            onTap: () {
+              setState(() {
+                _showDoctorExplore = !_showDoctorExplore;
+              });
+            },
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: _showDoctorExplore
+                    ? theme.colorScheme.primary.withAlpha(15)
+                    : theme.colorScheme.onSurface.withAlpha(8),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: _showDoctorExplore
+                      ? theme.colorScheme.primary.withAlpha(60)
+                      : AppColors.border.withAlpha(100),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    _showDoctorExplore ? Icons.chat_rounded : Icons.person_search_rounded,
+                    size: 20,
+                    color: _showDoctorExplore ? theme.colorScheme.primary : AppColors.textSecondary,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _showDoctorExplore ? 'Quay lại danh sách tin nhắn' : 'Tìm bác sĩ để kết nối & tư vấn',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: _showDoctorExplore ? theme.colorScheme.primary : AppColors.textSecondary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Icon(
+                    _showDoctorExplore ? Icons.arrow_back_rounded : Icons.arrow_forward_ios_rounded,
+                    size: 16,
+                    color: _showDoctorExplore ? theme.colorScheme.primary : AppColors.textSecondary,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        // ── Content ──
+        Expanded(
+          child: _showDoctorExplore
+              ? const DoctorCenterView(key: ValueKey('doctor_explore'), isNested: true, showExploreOnly: true)
+              : const DoctorCenterView(key: ValueKey('conversations'), isNested: true, showConversationsOnly: true),
+        ),
+      ],
+    );
+  }
+
+  /// Create group dialog (Messenger-like)
+  void _showCreateGroupDialog(BuildContext context) {
+    final groupNameController = TextEditingController();
+    final theme = Theme.of(context);
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+            left: 20,
+            right: 20,
+            top: 20,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.border,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Tạo nhóm mới',
+                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Tạo nhóm trao đổi với bác sĩ và thành viên gia đình',
+                  style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: 20),
+                TextField(
+                  controller: groupNameController,
+                  decoration: InputDecoration(
+                    labelText: 'Tên nhóm *',
+                    hintText: 'VD: Tư vấn sức khỏe gia đình',
+                    prefixIcon: const Icon(Icons.group_rounded),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Thêm thành viên',
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                // Mock member chips
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _buildMemberChip('BS. Nguyễn Văn An', Icons.verified, true),
+                    _buildMemberChip('BS. Trần Thị Mai', Icons.verified, false),
+                    _buildMemberChip('Tiền Lê', Icons.person, true),
+                    ActionChip(
+                      avatar: const Icon(Icons.add_rounded, size: 18),
+                      label: const Text('Thêm'),
+                      onPressed: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Chức năng thêm thành viên sẽ sớm được cập nhật')),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      final name = groupNameController.text.trim();
+                      if (name.isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Vui lòng nhập tên nhóm')),
+                        );
+                        return;
+                      }
+                      Navigator.pop(context);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Đã tạo nhóm "$name" thành công!', style: const TextStyle(color: Colors.white)),
+                          backgroundColor: Colors.green,
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.group_add_rounded),
+                    label: const Text('Tạo nhóm', style: TextStyle(fontWeight: FontWeight.bold)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: theme.colorScheme.primary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildMemberChip(String name, IconData icon, bool isSelected) {
+    return FilterChip(
+      avatar: Icon(icon, size: 16),
+      label: Text(name, style: const TextStyle(fontSize: 12)),
+      selected: isSelected,
+      selectedColor: AppColors.primary.withAlpha(30),
+      checkmarkColor: AppColors.primary,
+      onSelected: (val) {},
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    );
+  }
+
+
+
 
   void _showCreatePostDialog(BuildContext context, String defaultTag) {
     final titleController = TextEditingController();
@@ -242,80 +568,69 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Scaffold(
-      appBar: AppBar(
-        title: _isSearching
-            ? TextField(
-                controller: _searchController,
-                autofocus: true,
-                decoration: const InputDecoration(
-                  hintText: 'Tìm kiếm bài viết...',
-                  border: InputBorder.none,
-                ),
-                onChanged: (val) {
-                  setState(() {
-                    _searchQuery = val.trim().toLowerCase();
-                  });
-                },
-              )
-            : const Text('Cộng đồng', style: TextStyle(fontWeight: FontWeight.w600)),
-        centerTitle: true,
-        scrolledUnderElevation: 0,
-        elevation: 0,
-        bottom: TabBar(
-          controller: _tabController,
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
-          labelColor: theme.colorScheme.primary,
-          unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
-          indicatorColor: theme.colorScheme.primary,
-          indicatorSize: TabBarIndicatorSize.label,
-          tabs: const [
-            Tab(text: 'Bài viết'),
-            Tab(text: 'Tin nhắn'),
-            Tab(text: 'Bác sĩ'),
-          ],
-        ),
-        actions: [
-          if (_tabController.index == 0)
-            IconButton(
-              icon: Icon(_isSearching ? Icons.close_rounded : Icons.search_rounded),
-              onPressed: () {
-                setState(() {
-                  if (_isSearching) {
-                    _isSearching = false;
-                    _searchQuery = '';
-                    _searchController.clear();
-                  } else {
-                    _isSearching = true;
-                  }
-                });
-              },
-            ),
-        ],
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          _buildPostListTab(context),
-          const DoctorCenterView(isNested: true, showConversationsOnly: true),
-          const DoctorCenterView(isNested: true, showExploreOnly: true),
-        ],
-      ),
-    );
-  }
-
   Widget _buildPostListTab(BuildContext context) {
+    final theme = Theme.of(context);
     final postsAsync = ref.watch(communityPostsProvider);
 
     return RefreshIndicator(
       onRefresh: () => ref.read(communityPostsProvider.notifier).loadPosts(),
       child: Column(
         children: [
+          // ── Inline search bar (Zalo-style) for posts ──
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+            child: Container(
+              height: 44,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.onSurface.withAlpha(10),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: AppColors.border.withAlpha(80)),
+              ),
+              child: Row(
+                children: [
+                  const SizedBox(width: 12),
+                  Icon(Icons.search_rounded, size: 20, color: AppColors.textSecondary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      onChanged: (val) {
+                        setState(() {
+                          _searchQuery = val.trim().toLowerCase();
+                        });
+                      },
+                      style: theme.textTheme.bodyMedium,
+                      decoration: InputDecoration(
+                        hintText: 'Tìm kiếm bài viết...',
+                        hintStyle: TextStyle(
+                          color: AppColors.textSecondary.withAlpha(160),
+                          fontSize: 14,
+                        ),
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                  ),
+                  if (_searchQuery.isNotEmpty)
+                    GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _searchQuery = '';
+                          _searchController.clear();
+                        });
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Icon(Icons.close_rounded, size: 18, color: AppColors.textSecondary),
+                      ),
+                    )
+                  else
+                    const SizedBox(width: 12),
+                ],
+              ),
+            ),
+          ),
           _buildFilterBar(),
           Expanded(
             child: postsAsync.when(

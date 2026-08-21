@@ -69,5 +69,21 @@
   "editMember": "Edit Member",
   "deleteMember": "Delete Member",
   "roleManager": "Manager",
-  "roleMember": "Member"
+  "roleMember": "Member",
+  "appSettings": "App Settings",
+  "textSize": "Text Size",
+  "textSizeSmall": "Small",
+  "textSizeMedium": "Medium",
+  "textSizeLarge": "Large",
+  "language": "Language",
+  "messagesTab": "Messages",
+  "doctorsTab": "Doctors",
+  "postsTab": "Posts",
+  "addPrescriptionTitle": "Add Prescription",
+  "prescriptionName": "Prescription Name",
+  "doctorName": "Doctor Name",
+  "diagnosis": "Diagnosis",
+  "examDate": "Examination Date",
+  "takeNow": "Take Now"
 }
+

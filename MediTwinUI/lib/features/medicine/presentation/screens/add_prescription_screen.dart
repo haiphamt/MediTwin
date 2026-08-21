@@ -108,7 +108,7 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
                   ),
                   SizedBox(height: 16),
                   Text('Tên đơn thuốc:', style: TextStyle(fontWeight: FontWeight.bold)),
-                  Text('Đơn thuốc khám cảm cúm'),
+                  Text('Khám cảm cúm mùa'),
                   SizedBox(height: 8),
                   Text('Bác sĩ:', style: TextStyle(fontWeight: FontWeight.bold)),
                   Text('Bác sĩ Nguyễn Văn A'),
@@ -137,7 +137,7 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
                 onPressed: () {
                   Navigator.pop(context);
                   setState(() {
-                    _prescriptionNameController.text = 'Đơn thuốc khám cảm cúm';
+                    _prescriptionNameController.text = 'Khám cảm cúm mùa';
                     _doctorNameController.text = 'Bác sĩ Nguyễn Văn A';
                     _diagnosisController.text = 'Cảm cúm & Viêm họng cấp';
                     _medicines.clear();
@@ -243,6 +243,7 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
     final id = 'Rx-${DateTime.now().millisecondsSinceEpoch}';
     final prescription = PrescriptionModel(
       id: id,
+      title: _prescriptionNameController.text.trim(),
       doctorName: _doctorNameController.text.trim(),
       date: _date,
       diagnosis: _diagnosisController.text.trim(),
@@ -251,6 +252,7 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
         familyId: widget.familyId,
       )).toList(),
     );
+
 
     ref.read(prescriptionListProvider.notifier).addPrescription(prescription);
 
@@ -319,7 +321,8 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
                       const SizedBox(height: 16),
                       TextFormField(
                         controller: _prescriptionNameController,
-                        decoration: _filledDecoration('Tên đơn thuốc (VD: Đơn khám tổng quát) *'),
+                        decoration: _filledDecoration('Tên đơn thuốc (VD: Khám tổng quát) *'),
+
                         validator: (val) => val == null || val.trim().isEmpty ? 'Bắt buộc' : null,
                       ),
                       const SizedBox(height: 16),
@@ -349,25 +352,27 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
                             children: [
                               Icon(Icons.calendar_today_rounded, color: theme.colorScheme.primary),
                               const SizedBox(width: 12),
-                              Text(
-                                'Ngày khám: ${_dateFormat.format(_date)}',
-                                style: theme.textTheme.bodyLarge,
+                              Expanded(
+                                child: Text(
+                                  'Ngày khám: ${_dateFormat.format(_date)}',
+                                  style: theme.textTheme.bodyLarge,
+                                ),
                               ),
+
                             ],
                           ),
                         ),
                       ),
                       const SizedBox(height: 32),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        runSpacing: 8,
                         children: [
-                          Flexible(
-                            child: Text(
-                              'Danh sách thuốc (${_medicines.length})',
-                              style: theme.textTheme.titleLarge,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                          Text(
+                            'Danh sách thuốc (${_medicines.length})',
+                            style: theme.textTheme.titleLarge,
                           ),
                           TextButton.icon(
                             onPressed: _addMedicine,
@@ -376,6 +381,7 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
                           ),
                         ],
                       ),
+
                       const SizedBox(height: 8),
                       if (_medicines.isEmpty)
                         Container(

@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/shared_widgets/app_text_field.dart';
 import '../../../../core/shared_widgets/primary_button.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/app_validators.dart';
 
 class RegisterScreen extends StatefulWidget {

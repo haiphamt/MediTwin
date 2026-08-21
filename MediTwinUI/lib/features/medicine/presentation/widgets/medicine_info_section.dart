@@ -59,22 +59,23 @@ class MedicineInfoSection extends ConsumerWidget {
             child: AppTextField(
               controller: formNotifier.prescriptionNameController,
               label: 'Tên đơn thuốc *',
+              floatingLabel: true,
               autovalidateMode: AutovalidateMode.onUserInteraction,
               validator: (val) => AppValidators.required(val, message: 'Vui lòng nhập tên đơn thuốc.'),
               onChanged: (_) => formNotifier.notifyListeners(),
             ),
           ),
           
-        if (isAddingToPrescription || formState.selectedType == MedicineType.prescription)
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Tôi không biết tên thuốc'),
-            controlAffinity: ListTileControlAffinity.leading,
-            value: formState.isUnknownName,
-            onChanged: (val) {
-              formNotifier.toggleUnknownName(val ?? false);
-            },
-          ),
+        CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Tôi không biết tên thuốc'),
+          controlAffinity: ListTileControlAffinity.leading,
+          value: formState.isUnknownName,
+          onChanged: (val) {
+            formNotifier.toggleUnknownName(val ?? false);
+          },
+        ),
+
         
         AnimatedSize(
           duration: const Duration(milliseconds: 300),
@@ -85,6 +86,7 @@ class MedicineInfoSection extends ConsumerWidget {
                   child: AppTextField(
                     controller: formNotifier.nameController,
                     label: 'Tên thuốc *',
+                    floatingLabel: true,
                     autovalidateMode: AutovalidateMode.onUserInteraction,
                     validator: (val) => AppValidators.required(val, message: 'Vui lòng nhập tên thuốc.'),
                     onChanged: (_) => formNotifier.notifyListeners(),
@@ -100,6 +102,7 @@ class MedicineInfoSection extends ConsumerWidget {
               child: AppTextField(
                 controller: formNotifier.quantityController,
                 label: 'Số lượng *',
+                floatingLabel: true,
                 keyboardType: TextInputType.number,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
                 validator: (val) => AppValidators.positiveNumber(val, name: 'Số lượng'),
@@ -112,6 +115,7 @@ class MedicineInfoSection extends ConsumerWidget {
               child: AppTextField(
                 controller: formNotifier.unitController,
                 label: 'Đơn vị (viên, lọ...) *',
+                floatingLabel: true,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
                 validator: (val) => AppValidators.required(val, message: 'Vui lòng nhập đơn vị.'),
                 onChanged: (_) => formNotifier.notifyListeners(),
@@ -128,6 +132,7 @@ class MedicineInfoSection extends ConsumerWidget {
               child: AppTextField(
                 controller: formNotifier.dosageController,
                 label: 'Liều dùng *',
+                floatingLabel: true,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 autovalidateMode: AutovalidateMode.onUserInteraction,
                 validator: (val) => AppValidators.positiveNumber(val, name: 'Liều lượng'),
@@ -140,6 +145,7 @@ class MedicineInfoSection extends ConsumerWidget {
               child: AppTextField(
                 controller: formNotifier.frequencyController,
                 label: 'Tần suất (lần/ngày) *',
+                floatingLabel: true,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
                 validator: (val) => AppValidators.positiveNumber(val, name: 'Tần suất'),
                 onChanged: (_) => formNotifier.notifyListeners(),
@@ -152,6 +158,7 @@ class MedicineInfoSection extends ConsumerWidget {
         AppTextField(
           controller: formNotifier.durationController,
           label: 'Thời gian dùng (số ngày) *',
+          floatingLabel: true,
           keyboardType: TextInputType.number,
           autovalidateMode: AutovalidateMode.onUserInteraction,
           validator: (val) => AppValidators.positiveNumber(val, name: 'Thời gian dùng'),
@@ -161,6 +168,7 @@ class MedicineInfoSection extends ConsumerWidget {
         AppTextField(
           controller: formNotifier.medicineNoteController,
           label: 'Ghi chú cho thuốc',
+          floatingLabel: true,
           hintText: 'Ví dụ: Thuốc gây buồn ngủ...',
           maxLines: 3,
           onChanged: (_) => formNotifier.notifyListeners(),

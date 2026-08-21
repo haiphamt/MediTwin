@@ -722,7 +722,7 @@ class DoctorProfileScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: 16),
-          Switch(value: value, onChanged: onChanged, activeColor: AppColors.primary),
+          Switch(value: value, onChanged: onChanged, activeThumbColor: AppColors.primary),
         ],
       ),
     );

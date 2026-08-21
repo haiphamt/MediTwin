@@ -6,6 +6,7 @@ import '../../../medicine/domain/models/medicine_model.dart';
 import '../../../medicine/presentation/widgets/medicine_card.dart';
 import '../../../medicine/presentation/widgets/prescription_card.dart';
 import '../widgets/health_dropdown_menu.dart';
+import '../../../../core/theme/app_colors.dart';
 
 
 class MedicineCabinetView extends ConsumerStatefulWidget {
@@ -102,19 +103,33 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
     return ListView(
       padding: const EdgeInsets.all(16).copyWith(bottom: 120),
       children: [
+        // ── Prescription Section Header ──
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Flexible(
-              child: Text(
-                'Đơn thuốc',
-                style: theme.textTheme.titleLarge,
-                overflow: TextOverflow.ellipsis,
+            Expanded(
+              child: Row(
+                children: [
+                  Text(
+                    'Đơn thuốc',
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '(${prescriptions.length})',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ],
               ),
             ),
             IconButton(
               icon: const Icon(Icons.add_rounded, size: 28, weight: 700),
-              color: theme.colorScheme.primary,
+              color: AppColors.primary,
               onPressed: () => context.push(
                 '/add-prescription',
                 extra: isFamily ? {'familyId': widget.familyId} : null,
@@ -124,10 +139,10 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         if (prescriptions.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16.0),
+            padding: const EdgeInsets.symmetric(vertical: 24.0),
             child: Center(
               child: Text(
                 'Chưa có đơn thuốc nào',
@@ -139,7 +154,7 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
           )
         else
           ...prescriptions.map((p) => Padding(
-            padding: const EdgeInsets.only(bottom: 12.0),
+            padding: const EdgeInsets.only(bottom: 16.0),
             child: PrescriptionCard(
               key: ValueKey('prescription_${p.id}'),
               prescription: p,
@@ -147,21 +162,38 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
               onTap: () => context.push('/prescription-detail/${p.id}'),
             ),
           )),
-        const SizedBox(height: 24),
+        const SizedBox(height: 28),
         
+        // ── OTC Section Header ──
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Flexible(
-              child: Text(
-                'Thuốc bổ & Không kê đơn',
-                style: theme.textTheme.titleLarge,
-                overflow: TextOverflow.ellipsis,
+            Expanded(
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      'Thuốc bổ & Không kê đơn',
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '(${personalMeds.length})',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ],
               ),
             ),
             IconButton(
               icon: const Icon(Icons.add_rounded, size: 28, weight: 700),
-              color: theme.colorScheme.primary,
+              color: AppColors.primary,
               onPressed: () async {
                 final newMed = await context.push<MedicineModel>(
                   '/add-medicine',
@@ -179,10 +211,10 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         if (personalMeds.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16.0),
+            padding: const EdgeInsets.symmetric(vertical: 24.0),
             child: Center(
               child: Text(
                 'Chưa có thuốc không kê đơn nào',
@@ -194,7 +226,7 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
           )
         else
           ...personalMeds.map((m) => Padding(
-            padding: const EdgeInsets.only(bottom: 12.0),
+            padding: const EdgeInsets.only(bottom: 16.0),
             child: MedicineCard(
               key: ValueKey('medicine_${m.id}'),
               medicine: m,

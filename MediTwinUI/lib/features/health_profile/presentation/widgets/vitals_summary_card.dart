@@ -70,10 +70,13 @@ class VitalsSummaryCard extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Chỉ số cơ thể',
-                style: Theme.of(context).textTheme.titleLarge,
+              Expanded(
+                child: Text(
+                  'Chỉ số cơ thể',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
               ),
+
               GestureDetector(
                 onTap: () => _showEditVitalsDialog(context, ref),
                 child: const Icon(Icons.edit_rounded, color: AppColors.textSecondary, size: 20),

@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/constants/app_constants.dart';
 import '../../../auth/presentation/providers/user_provider.dart';
 import '../providers/ai_chat_provider.dart';
 import '../../../../core/shared_widgets/primary_button.dart';
@@ -160,36 +159,48 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
     final query = text.toLowerCase();
     
     if (query.contains('xét nghiệm') || query.contains('glucose') || query.contains('máu')) {
-      aiResponseText = 'Dựa trên kết quả xét nghiệm máu gần nhất của bạn:\n'
-          '* **Glucose (Đường huyết lúc đói)**: **6.4 mmol/L** (Cao hơn mức bình thường 3.9 - 5.6 mmol/L). Đây là dấu hiệu của giai đoạn *tiền tiểu đường*.\n'
-          '* **Khuyến nghị lối sống**:\n'
-          '  1. Hạn chế tinh bột tinh chế (cơm trắng, bánh mì), đồ uống có đường.\n'
-          '  2. Tăng cường rau xanh, protein sạch và chất xơ.\n'
-          '  3. Tập thể dục nhẹ nhàng ít nhất 30 phút mỗi ngày.\n'
-          '  4. Đo lại Glucose máu sau 3 tháng để đánh giá tiến triển.\n\n'
-          '```\n'
-          'Glucose: 6.4 mmol/L (Normal: 3.9 - 5.6)\n'
-          '```';
+      if (!_shareLabs) {
+        aiResponseText = 'Chào bạn, bạn chưa chia sẻ dữ liệu xét nghiệm của mình. Để tôi phân tích chỉ số xét nghiệm, vui lòng chọn cấp quyền truy cập "Kết quả xét nghiệm" trong bảng cài đặt riêng tư.';
+      } else {
+        aiResponseText = 'Dựa trên kết quả xét nghiệm máu gần nhất của bạn:\n'
+            '* **Glucose (Đường huyết lúc đói)**: **6.4 mmol/L** (Cao hơn mức bình thường 3.9 - 5.6 mmol/L). Đây là dấu hiệu của giai đoạn *tiền tiểu đường*.\n'
+            '* **Khuyến nghị lối sống**:\n'
+            '  1. Hạn chế tinh bột tinh chế (cơm trắng, bánh mì), đồ uống có đường.\n'
+            '  2. Tăng cường rau xanh, protein sạch và chất xơ.\n'
+            '  3. Tập thể dục nhẹ nhàng ít nhất 30 phút mỗi ngày.\n'
+            '  4. Đo lại Glucose máu sau 3 tháng để đánh giá tiến triển.\n\n'
+            '```\n'
+            'Glucose: 6.4 mmol/L (Normal: 3.9 - 5.6)\n'
+            '```';
+      }
     } else if (query.contains('thuốc cúm') || query.contains('huyết áp')) {
-      aiResponseText = 'Việc kết hợp thuốc cảm cúm với thuốc điều trị tăng huyết áp cần đặc biệt thận trọng:\n'
-          '* **Cảnh báo tương tác**: Các dòng thuốc cảm cúm (như Panadol cảm cúm, Decolgen) thường chứa hoạt chất co mạch **Phenylephrine** hoặc **Pseudoephedrine**. Các chất này có thể làm **co mạch máu** gây tăng huyết áp đột ngột và giảm hiệu lực của thuốc huyết áp bạn đang uống.\n'
-          '* **Giải pháp khuyên dùng**:\n'
-          '  1. Nên chọn Paracetamol đơn chất để hạ sốt/giảm đau đầu thông thường.\n'
-          '  2. Tránh các chế phẩm cảm cúm phối hợp có nhãn chứa chữ "Co-congestant" hoặc "chất co mạch".\n'
-          '  3. Kiểm tra huyết áp thường xuyên hơn trong thời gian cảm cúm.\n\n'
-          '```\n'
-          'Phenylephrine / Pseudoephedrine + Anti-hypertensives = Risk of hypertensive crisis\n'
-          '```';
+      if (!_shareMeds) {
+        aiResponseText = 'Chào bạn, bạn chưa chia sẻ dữ liệu thuốc của mình. Để tôi kiểm tra tương tác thuốc, vui lòng chọn cấp quyền truy cập "Thuốc đang dùng" trong bảng cài đặt riêng tư.';
+      } else {
+        aiResponseText = 'Việc kết hợp thuốc cảm cúm với thuốc điều trị tăng huyết áp cần đặc biệt thận trọng:\n'
+            '* **Cảnh báo tương tác**: Các dòng thuốc cảm cúm (như Panadol cảm cúm, Decolgen) thường chứa hoạt chất co mạch **Phenylephrine** hoặc **Pseudoephedrine**. Các chất này có thể làm **co mạch máu** gây tăng huyết áp đột ngột và giảm hiệu lực của thuốc huyết áp bạn đang uống.\n'
+            '* **Giải pháp khuyên dùng**:\n'
+            '  1. Nên chọn Paracetamol đơn chất để hạ sốt/giảm đau đầu thông thường.\n'
+            '  2. Tránh các chế phẩm cảm cúm phối hợp có nhãn chứa chữ "Co-congestant" hoặc "chất co mạch".\n'
+            '  3. Kiểm tra huyết áp thường xuyên hơn trong thời gian cảm cúm.\n\n'
+            '```\n'
+            'Phenylephrine / Pseudoephedrine + Anti-hypertensives = Risk of hypertensive crisis\n'
+            '```';
+      }
     } else if (query.contains('ăn kiêng') || query.contains('tiểu đường')) {
-      aiResponseText = 'Chế độ dinh dưỡng lành mạnh cho người bệnh tiểu đường/tiền tiểu đường:\n'
-          '* **Nguyên tắc ăn uống**:\n'
-          '  1. Ăn đúng giờ, không bỏ bữa để tránh hạ đường huyết.\n'
-          '  2. Chia nhỏ khẩu phần ăn thành nhiều bữa phụ trong ngày.\n'
-          '  3. Thay thế tinh bột nhanh bằng tinh bột hấp thu chậm (gạo lứt, yến mạch).\n'
-          '  4. Ăn trái cây ít ngọt (bưởi, ổi, táo) và tránh hoa quả sấy khô.\n\n'
-          '```\n'
-          'Ăn uống khoa học = Kiểm soát đường huyết hiệu quả\n'
-          '```';
+      if (!_shareLabs && !_shareMeds) {
+        aiResponseText = 'Chào bạn, chế độ ăn kiêng cho bệnh tiểu đường cần dựa trên chỉ số đường huyết và các thuốc bạn đang dùng. Vui lòng cấp quyền truy cập "Thuốc đang dùng" hoặc "Kết quả xét nghiệm" để tôi tư vấn chính xác nhất.';
+      } else {
+        aiResponseText = 'Chế độ dinh dưỡng lành mạnh cho người bệnh tiểu đường/tiền tiểu đường:\n'
+            '* **Nguyên tắc ăn uống**:\n'
+            '  1. Ăn đúng giờ, không bỏ bữa để tránh hạ đường huyết.\n'
+            '  2. Chia nhỏ khẩu phần ăn thành nhiều bữa phụ trong ngày.\n'
+            '  3. Thay thế tinh bột nhanh bằng tinh bột hấp thu chậm (gạo lứt, yến mạch).\n'
+            '  4. Ăn trái cây ít ngọt (bưởi, ổi, táo) và tránh hoa quả sấy khô.\n\n'
+            '```\n'
+            'Ăn uống khoa học = Kiểm soát đường huyết hiệu quả\n'
+            '```';
+      }
     } else {
       aiResponseText = 'Chào bạn! Tôi là Trợ lý AI chăm sóc sức khỏe của bạn. Tôi có thể hỗ trợ các thông tin sau:\n'
           '* **Nhắc nhở uống thuốc**: Hướng dẫn dùng thuốc an toàn.\n'

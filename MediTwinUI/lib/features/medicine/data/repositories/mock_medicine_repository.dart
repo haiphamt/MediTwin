@@ -200,6 +200,7 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
   final List<PrescriptionModel> _mockPrescriptions = [
     PrescriptionModel(
       id: 'Rx-12345',
+      title: 'Điều trị Viêm họng cấp',
       doctorName: 'BS. Trần Văn A',
       date: DateTime.now().subtract(const Duration(days: 2)),
       diagnosis: 'Viêm họng cấp',
@@ -207,6 +208,7 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
     ),
     PrescriptionModel(
       id: 'Rx-99999',
+      title: 'Cảm cúm mùa',
       doctorName: 'BS. Mai Anh Tuấn',
       date: DateTime.now().subtract(const Duration(days: 1)),
       diagnosis: 'Cảm cúm mùa',
@@ -214,6 +216,7 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
     ),
     PrescriptionModel(
       id: 'Rx-56789',
+      title: 'Điều trị Tăng huyết áp',
       doctorName: 'BS. Nguyễn Văn Hùng',
       date: DateTime.now().subtract(const Duration(days: 5)),
       diagnosis: 'Tăng huyết áp vô căn',
@@ -221,12 +224,14 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
     ),
     PrescriptionModel(
       id: 'Rx-11223',
+      title: 'Thoái hóa khớp gối',
       doctorName: 'BS. Lê Thị Mai',
       date: DateTime.now().subtract(const Duration(days: 10)),
       diagnosis: 'Thoái hóa khớp gối',
       medicines: [],
     ),
   ];
+
 
   @override
   Future<List<MedicineModel>> getMedicines() async {
@@ -330,6 +335,59 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
         createdAt: DateTime.now(),
         notes: 'Thêm theo đơn thuốc: ${prescription.diagnosis}',
       ));
+    }
+  }
+
+  @override
+  Future<void> deletePrescription(String id) async {
+    await Future.delayed(const Duration(milliseconds: 200));
+    
+    // Find medicines belonging to this prescription to remove their transactions
+    final medsToRemove = _mockData.where((m) => m.prescriptionId == id).map((m) => m.id).toList();
+    _mockTransactions.removeWhere((tx) => medsToRemove.contains(tx.medicineId));
+    
+    // Remove the medicines
+    _mockData.removeWhere((m) => m.prescriptionId == id);
+    
+    // Remove the prescription
+    _mockPrescriptions.removeWhere((p) => p.id == id);
+  }
+
+  int _parseDosage(String? dosageStr) {
+    if (dosageStr == null || dosageStr.trim().isEmpty) return 1;
+    final cleanStr = dosageStr.replaceAll(RegExp(r'[^0-9.]'), '');
+    final parsed = double.tryParse(cleanStr);
+    if (parsed != null) {
+      return parsed.round();
+    }
+    return 1;
+  }
+
+  @override
+  Future<void> updatePrescriptionQuantity(String id, int delta) async {
+    await Future.delayed(const Duration(milliseconds: 200));
+    final index = _mockPrescriptions.indexWhere((p) => p.id == id);
+    if (index != -1) {
+      final p = _mockPrescriptions[index];
+      final currentPrescriptionQty = p.quantity;
+      final newPrescriptionQty = currentPrescriptionQty + delta;
+      if (newPrescriptionQty >= 1) {
+        _mockPrescriptions[index] = p.copyWith(quantity: newPrescriptionQty);
+        
+        // Update each medicine inside this prescription by its dosage
+        for (final med in _mockData.where((m) => m.prescriptionId == id).toList()) {
+          final medIndex = _mockData.indexWhere((m) => m.id == med.id);
+          if (medIndex != -1) {
+            final currentMed = _mockData[medIndex];
+            final dosageValue = _parseDosage(currentMed.dosage);
+            final newMedQty = (currentMed.quantity ?? 0) + delta * dosageValue;
+            
+            _mockData[medIndex] = currentMed.copyWith(
+              quantity: newMedQty < 0 ? 0 : newMedQty,
+            );
+          }
+        }
+      }
     }
   }
 

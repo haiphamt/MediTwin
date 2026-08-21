@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'dart:math' as math;
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/constants/app_constants.dart';
 import '../providers/community_provider.dart';
 import '../../domain/models/community_post_model.dart';
 
@@ -247,7 +246,6 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
   }
 
   Widget _buildCommentItem(BuildContext context, String commentContent) {
-    final theme = Theme.of(context);
     // Simple parsing for comment structure if it is mocked
     String name = 'Thành viên';
     String text = commentContent;

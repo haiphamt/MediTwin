@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/constants/app_constants.dart';
 import '../../../../core/shared_widgets/primary_button.dart';
 import '../../../../core/shared_widgets/app_text_field.dart';
 import '../../../../core/utils/app_validators.dart';
@@ -102,8 +101,6 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Thêm lịch tiêm chủng', style: TextStyle(fontWeight: FontWeight.w600)),
@@ -154,7 +151,7 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
                         title: const Text('Đây là lịch hẹn tiêm dự kiến (Chưa tiêm)'),
                         subtitle: const Text('Bật nếu chưa tiêm chủng và muốn nhận nhắc nhở lịch hẹn'),
                         value: _isScheduled,
-                        activeColor: AppColors.primary,
+                        activeThumbColor: AppColors.primary,
                         contentPadding: EdgeInsets.zero,
                         onChanged: (val) {
                           setState(() {

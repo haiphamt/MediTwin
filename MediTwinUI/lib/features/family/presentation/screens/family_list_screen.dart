@@ -261,10 +261,13 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Đơn thuốc',
-              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            Expanded(
+              child: Text(
+                'Đơn thuốc',
+                style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              ),
             ),
+
             IconButton(
               icon: const Icon(Icons.add_rounded, size: 28, weight: 700),
               color: theme.colorScheme.primary,

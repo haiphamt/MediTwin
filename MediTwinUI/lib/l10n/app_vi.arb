@@ -69,5 +69,21 @@
   "editMember": "Sửa thành viên",
   "deleteMember": "Xóa thành viên",
   "roleManager": "Quản lý",
-  "roleMember": "Thành viên"
+  "roleMember": "Thành viên",
+  "appSettings": "Cài đặt ứng dụng",
+  "textSize": "Kích thước chữ",
+  "textSizeSmall": "Nhỏ",
+  "textSizeMedium": "Vừa",
+  "textSizeLarge": "Lớn",
+  "language": "Ngôn ngữ",
+  "messagesTab": "Tin nhắn",
+  "doctorsTab": "Bác sĩ",
+  "postsTab": "Bài viết",
+  "addPrescriptionTitle": "Thêm đơn thuốc",
+  "prescriptionName": "Tên đơn thuốc",
+  "doctorName": "Tên bác sĩ",
+  "diagnosis": "Chẩn đoán",
+  "examDate": "Ngày khám",
+  "takeNow": "Uống ngay"
 }
+

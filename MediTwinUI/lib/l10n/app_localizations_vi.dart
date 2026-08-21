@@ -201,4 +201,49 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get roleMember => 'Thành viên';
+
+  @override
+  String get appSettings => 'Cài đặt ứng dụng';
+
+  @override
+  String get textSize => 'Kích thước chữ';
+
+  @override
+  String get textSizeSmall => 'Nhỏ';
+
+  @override
+  String get textSizeMedium => 'Vừa';
+
+  @override
+  String get textSizeLarge => 'Lớn';
+
+  @override
+  String get language => 'Ngôn ngữ';
+
+  @override
+  String get messagesTab => 'Tin nhắn';
+
+  @override
+  String get doctorsTab => 'Bác sĩ';
+
+  @override
+  String get postsTab => 'Bài viết';
+
+  @override
+  String get addPrescriptionTitle => 'Thêm đơn thuốc';
+
+  @override
+  String get prescriptionName => 'Tên đơn thuốc';
+
+  @override
+  String get doctorName => 'Tên bác sĩ';
+
+  @override
+  String get diagnosis => 'Chẩn đoán';
+
+  @override
+  String get examDate => 'Ngày khám';
+
+  @override
+  String get takeNow => 'Uống ngay';
 }

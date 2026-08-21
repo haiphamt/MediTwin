@@ -183,6 +183,6 @@ class AddMedicineFormNotifier extends Notifier<AddMedicineFormState> {
   }
 }
 
-final addMedicineFormProvider = NotifierProvider<AddMedicineFormNotifier, AddMedicineFormState>(() {
+final addMedicineFormProvider = NotifierProvider.autoDispose<AddMedicineFormNotifier, AddMedicineFormState>(() {
   return AddMedicineFormNotifier();
 });

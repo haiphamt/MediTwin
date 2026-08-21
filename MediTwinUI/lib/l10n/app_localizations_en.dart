@@ -201,4 +201,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roleMember => 'Member';
+
+  @override
+  String get appSettings => 'App Settings';
+
+  @override
+  String get textSize => 'Text Size';
+
+  @override
+  String get textSizeSmall => 'Small';
+
+  @override
+  String get textSizeMedium => 'Medium';
+
+  @override
+  String get textSizeLarge => 'Large';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get messagesTab => 'Messages';
+
+  @override
+  String get doctorsTab => 'Doctors';
+
+  @override
+  String get postsTab => 'Posts';
+
+  @override
+  String get addPrescriptionTitle => 'Add Prescription';
+
+  @override
+  String get prescriptionName => 'Prescription Name';
+
+  @override
+  String get doctorName => 'Doctor Name';
+
+  @override
+  String get diagnosis => 'Diagnosis';
+
+  @override
+  String get examDate => 'Examination Date';
+
+  @override
+  String get takeNow => 'Take Now';
 }

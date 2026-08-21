@@ -10,6 +10,8 @@ abstract class MedicineRepository {
   Future<void> updateQuantity(String id, int delta);
   Future<void> deleteMedicine(String id);
   Future<void> addPrescription(PrescriptionModel prescription);
+  Future<void> deletePrescription(String id);
+  Future<void> updatePrescriptionQuantity(String id, int delta);
   Future<List<CabinetItemTransaction>> getTransactions(String medicineId);
   Future<void> addTransaction(CabinetItemTransaction tx);
 }

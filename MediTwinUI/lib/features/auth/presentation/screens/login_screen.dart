@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/shared_widgets/app_text_field.dart';
-import '../../../../core/shared_widgets/primary_button.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/app_validators.dart';
@@ -17,7 +16,8 @@ class LoginScreen extends ConsumerStatefulWidget {
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends ConsumerState<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen>
+    with SingleTickerProviderStateMixin {
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
@@ -29,13 +29,35 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _hasAttemptedSubmit = false;
   bool _rememberMe = true;
 
+  late final AnimationController _animController;
+  late final Animation<double> _fadeAnim;
+  late final Animation<Offset> _slideAnim;
+
   bool get _isFormValid {
     return AppValidators.phone(_phoneController.text) == null && 
            AppValidators.required(_passwordController.text) == null;
   }
 
   @override
+  void initState() {
+    super.initState();
+    _animController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 650),
+    );
+    _fadeAnim =
+        CurvedAnimation(parent: _animController, curve: Curves.easeOut);
+    _slideAnim = Tween<Offset>(
+      begin: const Offset(0, 0.1),
+      end: Offset.zero,
+    ).animate(
+        CurvedAnimation(parent: _animController, curve: Curves.easeOutCubic));
+    _animController.forward();
+  }
+
+  @override
   void dispose() {
+    _animController.dispose();
     _phoneController.dispose();
     _passwordController.dispose();
     _phoneFocus.dispose();
@@ -181,269 +203,447 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final topPadding = MediaQuery.of(context).padding.top;
     return Scaffold(
-      backgroundColor: AppColors.background, // Slate 50 background to make card pop
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        actions: [
-          TextButton(
-            onPressed: () => _showHelpDialog(),
-            child: Text(
-              'Trợ giúp',
-              style: AppTypography.textTheme.labelLarge?.copyWith(
-                color: Colors.white,
+      backgroundColor: AppColors.background,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: constraints.maxHeight,
               ),
-            ),
-          ),
-          const SizedBox(width: 12),
-        ],
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            // Top Blue Header with Curve (Doctor UI alignment, User style)
-            Container(
-              width: double.infinity,
-              height: 260,
-              decoration: const BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(36),
-                  bottomRight: Radius.circular(36),
-                ),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const SizedBox(height: 32),
-                  // Logo container (kept from MediTwinUI)
-                  Container(
-                    width: 72,
-                    height: 72,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.accent,
-                      border: Border.all(color: AppColors.primary.withValues(alpha: 0.1), width: 2),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          blurRadius: 20,
-                          offset: const Offset(0, 10),
+              child: IntrinsicHeight(
+                child: Column(
+                  children: [
+                    // ── Gradient Header ──────────────────────────────────────────
+                    Container(
+                      width: double.infinity,
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [Color(0xFF4A7EF7), Color(0xFF5B8DEF)],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
                         ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.health_and_safety_rounded,
-                      size: 36,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Đăng nhập',
-                    style: AppTypography.textTheme.displayLarge?.copyWith(
-                      fontSize: 26,
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Chào mừng bạn trở lại với MediTwin',
-                    style: AppTypography.textTheme.bodyLarge?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.8),
-                      fontSize: 13,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-            ),
-
-            // Login Card overlapping header
-            Transform.translate(
-              offset: const Offset(0, -32),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(24),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.08),
-                        blurRadius: 24,
-                        offset: const Offset(0, 10),
+                        borderRadius: BorderRadius.only(
+                          bottomLeft: Radius.circular(36),
+                          bottomRight: Radius.circular(36),
+                        ),
                       ),
-                    ],
-                  ),
-                  padding: const EdgeInsets.all(24),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Phone input
-                        AppTextField(
-                          enabled: !_isLoading,
-                          controller: _phoneController,
-                          focusNode: _phoneFocus,
-                          label: 'Số điện thoại',
-                          hintText: 'Nhập số điện thoại',
-                          keyboardType: TextInputType.phone,
-                          prefixIcon: const Icon(Icons.phone_rounded),
-                          autovalidateMode: _hasAttemptedSubmit 
-                              ? AutovalidateMode.always 
-                              : AutovalidateMode.onUserInteraction,
-                          validator: AppValidators.phone,
-                          onChanged: (_) => setState(() {}),
-                          onEditingComplete: () => _passwordFocus.requestFocus(),
-                        ),
-                        const SizedBox(height: 20),
-                        // Password input
-                        AppTextField(
-                          enabled: !_isLoading,
-                          controller: _passwordController,
-                          focusNode: _passwordFocus,
-                          label: 'Mật khẩu',
-                          hintText: 'Nhập mật khẩu',
-                          obscureText: _obscurePassword,
-                          prefixIcon: const Icon(Icons.lock_rounded),
-                          autovalidateMode: _hasAttemptedSubmit 
-                              ? AutovalidateMode.always 
-                              : AutovalidateMode.onUserInteraction,
-                          validator: (val) => AppValidators.required(val, message: 'Vui lòng nhập mật khẩu.'),
-                          onChanged: (_) => setState(() {}),
-                          onEditingComplete: () => _handleLogin(),
-                          suffixIcon: IconButton(
-                            tooltip: _obscurePassword ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
-                            icon: Icon(
-                              _obscurePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
-                              color: AppColors.textSecondary,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          // Decorative soft circles
+                          Positioned(
+                            top: -20,
+                            right: -30,
+                            child: Container(
+                              width: 160,
+                              height: 160,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.white.withValues(alpha: 0.08),
+                              ),
                             ),
-                            onPressed: () {
-                              setState(() {
-                                _obscurePassword = !_obscurePassword;
-                              });
-                            },
                           ),
-                        ),
-                        
-                        const SizedBox(height: 16),
-                        
-                        // Remember & Forgot
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          Positioned(
+                            bottom: 30,
+                            left: -50,
+                            child: Container(
+                              width: 120,
+                              height: 120,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.white.withValues(alpha: 0.06),
+                              ),
+                            ),
+                          ),
+                          // Help button – text-only style without circular box border
+                          Positioned(
+                            top: topPadding + 12,
+                            right: 16,
+                            child: TextButton.icon(
+                              onPressed: _showHelpDialog,
+                              icon: const Icon(Icons.help_outline_rounded,
+                                  size: 16, color: Colors.white),
+                              label: const Text(
+                                'Trợ giúp',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              style: TextButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 4),
+                              ),
+                            ),
+                          ),
+                          // Logo + Title — centered
+                          SizedBox(
+                            width: double.infinity,
+                            child: Padding(
+                              padding: EdgeInsets.fromLTRB(20, topPadding + 80, 20, 68),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  // Logo circle with white glow
+                                  Container(
+                                    width: 76,
+                                    height: 76,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: Colors.white.withValues(alpha: 0.2),
+                                      border: Border.all(
+                                          color: Colors.white.withValues(alpha: 0.5),
+                                          width: 1.5),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.white.withValues(alpha: 0.25),
+                                          blurRadius: 20,
+                                          spreadRadius: 1,
+                                        ),
+                                      ],
+                                    ),
+                                    child: const Icon(
+                                      Icons.health_and_safety_rounded,
+                                      size: 36,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  Text(
+                                    'Đăng nhập',
+                                    style: AppTypography.textTheme.displayLarge?.copyWith(
+                                      fontSize: 32,
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      letterSpacing: -0.5,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  const SizedBox(height: 5),
+                                  Text(
+                                    'Chào mừng bạn trở lại với MediTwin',
+                                    style: TextStyle(
+                                      color: Colors.white.withValues(alpha: 0.82),
+                                      fontSize: 15,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+            // ── Animated Login Card — overlaps header ────────────────────
+            Transform.translate(
+              offset: const Offset(0, -36),
+              child: FadeTransition(
+                opacity: _fadeAnim,
+                child: SlideTransition(
+                  position: _slideAnim,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF4A7EF7).withValues(alpha: 0.12),
+                            blurRadius: 28,
+                            offset: const Offset(0, 10),
+                          ),
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.05),
+                            blurRadius: 6,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      padding: const EdgeInsets.all(24),
+                      child: Form(
+                        key: _formKey,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            // Phone input
+                            AppTextField(
+                              enabled: !_isLoading,
+                              controller: _phoneController,
+                              focusNode: _phoneFocus,
+                              label: 'Số điện thoại',
+                              hintText: 'Nhập số điện thoại',
+                              keyboardType: TextInputType.phone,
+                              prefixIcon: const Icon(Icons.phone_rounded),
+                              autovalidateMode: _hasAttemptedSubmit
+                                  ? AutovalidateMode.always
+                                  : AutovalidateMode.onUserInteraction,
+                              validator: AppValidators.phone,
+                              onChanged: (_) => setState(() {}),
+                              onEditingComplete: () =>
+                                  _passwordFocus.requestFocus(),
+                            ),
+                            const SizedBox(height: 20),
+                            // Password input
+                            AppTextField(
+                              enabled: !_isLoading,
+                              controller: _passwordController,
+                              focusNode: _passwordFocus,
+                              label: 'Mật khẩu',
+                              hintText: 'Nhập mật khẩu',
+                              obscureText: _obscurePassword,
+                              prefixIcon: const Icon(Icons.lock_rounded),
+                              autovalidateMode: _hasAttemptedSubmit
+                                  ? AutovalidateMode.always
+                                  : AutovalidateMode.onUserInteraction,
+                              validator: (val) => AppValidators.required(val,
+                                  message: 'Vui lòng nhập mật khẩu.'),
+                              onChanged: (_) => setState(() {}),
+                              onEditingComplete: () => _handleLogin(),
+                              suffixIcon: IconButton(
+                                tooltip: _obscurePassword
+                                    ? 'Hiện mật khẩu'
+                                    : 'Ẩn mật khẩu',
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_off_rounded
+                                      : Icons.visibility_rounded,
+                                  color: AppColors.textSecondary,
+                                ),
+                                onPressed: () => setState(
+                                    () => _obscurePassword = !_obscurePassword),
+                              ),
+                            ),
+
+                            const SizedBox(height: 16),
+
+                            // Remember & Forgot
                             Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                SizedBox(
-                                  width: 22,
-                                  height: 22,
-                                  child: Checkbox(
-                                    value: _rememberMe,
-                                    onChanged: (val) => setState(() => _rememberMe = val ?? false),
-                                    activeColor: AppColors.primary,
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                                Flexible(
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      SizedBox(
+                                        width: 22,
+                                        height: 22,
+                                        child: Checkbox(
+                                          value: _rememberMe,
+                                          onChanged: (val) => setState(
+                                              () => _rememberMe = val ?? false),
+                                          activeColor: AppColors.primary,
+                                          shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(6)),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Flexible(
+                                        child: Text(
+                                          'Ghi nhớ',
+                                          style: AppTypography
+                                              .textTheme.bodyMedium
+                                              ?.copyWith(
+                                            color: AppColors.textSecondary,
+                                            fontSize: 13,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                                 const SizedBox(width: 8),
-                                Text(
-                                  'Ghi nhớ',
-                                  style: AppTypography.textTheme.bodyMedium?.copyWith(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 13,
+                                Flexible(
+                                  child: TextButton(
+                                    onPressed: () =>
+                                        context.push('/forgot-password'),
+                                    style: TextButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 4, vertical: 4),
+                                      minimumSize: Size.zero,
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                    child: Text(
+                                      'Quên mật khẩu?',
+                                      style: AppTypography
+                                          .textTheme.labelLarge
+                                          ?.copyWith(
+                                        color: AppColors.primary,
+                                        fontSize: 13,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
-                            TextButton(
-                              onPressed: () => context.push('/forgot-password'),
-                              style: TextButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                minimumSize: Size.zero,
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              ),
-                              child: Text(
-                                'Quên mật khẩu?',
-                                style: AppTypography.textTheme.labelLarge?.copyWith(
-                                  color: AppColors.primary,
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ),
+
+                            const SizedBox(height: 24),
+
+                            // Gradient CTA
+                            _buildLoginButton(),
                           ],
                         ),
-                        
-                        const SizedBox(height: 24),
-                        
-                        // CTA
-                        PrimaryButton(
-                          text: 'Đăng nhập',
-                          isLoading: _isLoading,
-                          icon: Icons.arrow_forward_rounded,
-                          onPressed: (_isFormValid && !_isLoading) ? _handleLogin : null,
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
 
-            // Bottom Links (Register & Security Badges)
+            // ── Bottom Section (Register + Badges) ───────────────────────
             Transform.translate(
-              offset: const Offset(0, -16),
-              child: Column(
-                children: [
-                  // Register Link (Centered)
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'Chưa có tài khoản?',
-                        style: AppTypography.textTheme.bodyMedium,
-                      ),
-                      TextButton(
-                        onPressed: () => context.push('/register'),
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              offset: const Offset(0, -20),
+              child: FadeTransition(
+                opacity: _fadeAnim,
+                child: Column(
+                  children: [
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          'Chưa có tài khoản?',
+                          style: AppTypography.textTheme.bodyMedium,
                         ),
-                        child: Text(
-                          'Đăng ký ngay',
-                          style: AppTypography.textTheme.labelLarge?.copyWith(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.bold,
+                        TextButton(
+                          onPressed: () => context.push('/register'),
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Text(
+                            'Đăng ký ngay',
+                            style: AppTypography.textTheme.labelLarge?.copyWith(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  // Security Badges (Centered)
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      _buildSecurityBadge(Icons.verified_user_outlined, 'Bảo mật Y tế'),
-                      const SizedBox(width: 12),
-                      _buildSecurityBadge(Icons.lock_outline_rounded, 'Mã hóa 256-bit'),
-                    ],
-                  ),
-                  const SizedBox(height: 32),
-                  const Text(
-                    '© 2026 MediTwin Vietnam',
-                    style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-                  ),
-                  const SizedBox(height: 24),
-                ],
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 12,
+                      runSpacing: 8,
+                      children: [
+                        _buildSecurityBadge(
+                            Icons.verified_user_outlined, 'Bảo mật Y tế'),
+                        _buildSecurityBadge(
+                            Icons.lock_outline_rounded, 'Mã hóa 256-bit'),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const Spacer(),
+            FadeTransition(
+              opacity: _fadeAnim,
+              child: const Padding(
+                padding: EdgeInsets.only(bottom: 24),
+                child: Text(
+                  '© 2026 MediTwin Vietnam',
+                  style: TextStyle(
+                      color: AppColors.textSecondary, fontSize: 12),
+                ),
               ),
             ),
           ],
+        ),
+      ),
+    ),
+  );
+}
+      ),
+    );
+  }
+
+
+
+  Widget _buildLoginButton() {
+    final isEnabled = _isFormValid && !_isLoading;
+    return SizedBox(
+      width: double.infinity,
+      height: 54,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        decoration: BoxDecoration(
+          gradient: isEnabled
+              ? const LinearGradient(
+                  colors: [Color(0xFF3A72E8), Color(0xFF5B8DEF)],
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                )
+              : LinearGradient(
+                  colors: [AppColors.border, AppColors.border],
+                ),
+          borderRadius: BorderRadius.circular(27),
+          boxShadow: isEnabled
+              ? [
+                  BoxShadow(
+                    color: const Color(0xFF3A72E8).withValues(alpha: 0.35),
+                    blurRadius: 18,
+                    offset: const Offset(0, 6),
+                  )
+                ]
+              : [],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(27),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(27),
+            onTap: isEnabled ? _handleLogin : null,
+            child: Center(
+              child: _isLoading
+                  ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2.5, color: Colors.white),
+                    )
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 20,
+                          color: isEnabled
+                              ? Colors.white
+                              : AppColors.textSecondary,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Đăng nhập',
+                          style: TextStyle(
+                            color: isEnabled
+                                ? Colors.white
+                                : AppColors.textSecondary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 15,
+                            letterSpacing: 0.2,
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
+          ),
         ),
       ),
     );
@@ -453,21 +653,32 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border.withValues(alpha: 0.8)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, color: AppColors.primary, size: 15),
           const SizedBox(width: 6),
-          Text(
-            text,
-            style: const TextStyle(
-              fontSize: 11.5,
-              color: AppColors.textSecondary,
-              fontWeight: FontWeight.w500,
+          Flexible(
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: 11.5,
+                color: AppColors.textSecondary,
+                fontWeight: FontWeight.w500,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
