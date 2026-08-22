@@ -123,21 +123,40 @@ class MedicineCard extends ConsumerWidget {
     final bool isLowStock = (medicine.quantity ?? 0) < 3;
     final iconColor = AppColors.primary;
 
+    // Subtitle composition: e.g. "1 gói · Khi cần"
+    final subtitleParts = <String>[];
+    final String dose = medicine.dosage ?? '1';
+    final String u = medicine.unit?.toLowerCase() ?? 'viên';
+    String dosageText = '$dose $u';
+    if (dose.toLowerCase().contains(u.toLowerCase())) {
+      dosageText = dose;
+    }
+    subtitleParts.add(dosageText);
+
+    if (medicine.frequency != null && medicine.frequency!.trim().isNotEmpty) {
+      subtitleParts.add(_formatFrequency(medicine.frequency));
+    } else if (medicine.mealTiming != null && medicine.mealTiming != MealTiming.none) {
+      subtitleParts.add(_formatMealTiming(medicine.mealTiming));
+    }
+    final subtitleText = subtitleParts.join(' · ');
+
     return Container(
       decoration: BoxDecoration(
-        color: isLowStock ? const Color(0xFFFFF8F8) : theme.colorScheme.surface,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isLowStock 
-              ? AppColors.error.withValues(alpha: 0.4) 
-              : AppColors.border.withValues(alpha: 0.7),
-          width: 1.0,
+              ? AppColors.error.withValues(alpha: 0.7) 
+              : AppColors.primary.withValues(alpha: 0.25),
+          width: isLowStock ? 1.5 : 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+            color: isLowStock 
+                ? AppColors.error.withValues(alpha: 0.05)
+                : AppColors.primary.withValues(alpha: 0.05),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -190,40 +209,16 @@ class MedicineCard extends ConsumerWidget {
                       ),
                       const SizedBox(height: 5),
                       
-                      // ── Clean Separated Subtext (Unit, Dosage, Meal Timing & Frequency) ──
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              'Liều dùng: ${medicine.dosage ?? '1'} ${medicine.unit?.toLowerCase() ?? 'viên'}${medicine.mealTiming != null && medicine.mealTiming != MealTiming.none ? '  •  ${_formatMealTiming(medicine.mealTiming)}' : ''}',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: AppColors.textSecondary,
-                                fontSize: 12,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (medicine.frequency != null && medicine.frequency!.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                'Tần suất: ${_formatFrequency(medicine.frequency)}',
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 11.5,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
+                      // ── Compact Subtext ──
+                      Text(
+                        subtitleText,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textSecondary,
+                          fontSize: 12.5,
                         ),
-                      ],
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ],
                   ),
                 ),
@@ -234,70 +229,65 @@ class MedicineCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    
-                    // ── Minimal flat stepper ──
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Minus button — ghost style
-                        GestureDetector(
-                          onTap: () {
-                            if ((medicine.quantity ?? 0) > 0) {
-                              _confirmUpdateQuantity(context, ref, -1);
-                            }
-                          },
-                          child: Container(
-                            width: 28,
-                            height: 28,
-                            decoration: BoxDecoration(
-                              border: Border.all(
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(100),
+                        border: Border.all(
+                          color: AppColors.border.withValues(alpha: 0.8),
+                          width: 1.0,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // Minus button
+                          GestureDetector(
+                            onTap: () {
+                              if ((medicine.quantity ?? 0) > 0) {
+                                _confirmUpdateQuantity(context, ref, -1);
+                              }
+                            },
+                            behavior: HitTestBehavior.opaque,
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(12, 7, 6, 7),
+                              child: Icon(
+                                Icons.remove_rounded,
+                                size: 16,
                                 color: (medicine.quantity ?? 0) > 0
-                                    ? AppColors.border
-                                    : AppColors.border.withValues(alpha: 0.4),
-                                width: 1.2,
+                                    ? AppColors.textPrimary
+                                    : AppColors.textSecondary.withValues(alpha: 0.3),
                               ),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Icon(
-                              Icons.remove_rounded,
-                              size: 13,
-                              color: (medicine.quantity ?? 0) > 0
-                                  ? AppColors.textPrimary
-                                  : AppColors.textSecondary.withValues(alpha: 0.3),
                             ),
                           ),
-                        ),
-                        // Quantity display
-                        Container(
-                          constraints: const BoxConstraints(minWidth: 34),
-                          alignment: Alignment.center,
-                          child: Text(
-                            '${medicine.quantity ?? 0}',
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: isLowStock ? AppColors.error : AppColors.textPrimary,
-                              fontSize: 13,
+                          // Quantity display
+                          Container(
+                            constraints: const BoxConstraints(minWidth: 28),
+                            alignment: Alignment.center,
+                            child: Text(
+                              '${medicine.quantity ?? 0}',
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: isLowStock ? AppColors.error : AppColors.textPrimary,
+                                fontSize: 14,
+                              ),
                             ),
                           ),
-                        ),
-                        // Plus button — filled style
-                        GestureDetector(
-                          onTap: () => _confirmUpdateQuantity(context, ref, 1),
-                          child: Container(
-                            width: 28,
-                            height: 28,
-                            decoration: BoxDecoration(
-                              color: AppColors.primary,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: const Icon(
-                              Icons.add_rounded,
-                              size: 13,
-                              color: Colors.white,
+                          // Plus button
+                          GestureDetector(
+                            onTap: () => _confirmUpdateQuantity(context, ref, 1),
+                            behavior: HitTestBehavior.opaque,
+                            child: const Padding(
+                              padding: EdgeInsets.fromLTRB(6, 7, 12, 7),
+                              child: Icon(
+                                Icons.add_rounded,
+                                size: 16,
+                                color: AppColors.primary,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),

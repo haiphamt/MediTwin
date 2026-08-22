@@ -20,38 +20,33 @@ class PrescriptionCard extends StatelessWidget {
     this.showBadge = false,
   });
 
-  bool get _isActive {
-    return prescription.medicines.any((m) {
-      if (m.reminderTimes != null && m.reminderTimes!.isNotEmpty) return true;
-      if (m.duration != null) {
-        final endDate = prescription.date.add(Duration(days: m.duration!));
-        if (endDate.isAfter(DateTime.now())) return true;
-      }
-      return false;
-    });
+  bool get _hasLowStock {
+    return prescription.medicines.any((m) => (m.quantity ?? 0) < 3);
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final dateFormat = DateFormat('dd/MM/yyyy');
-    final isActive = _isActive;
+    final hasLowStock = _hasLowStock;
 
     return Container(
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isActive
-              ? AppColors.primary.withValues(alpha: 0.35)
-              : AppColors.border,
-          width: 1.0,
+          color: hasLowStock
+              ? AppColors.error.withValues(alpha: 0.7)
+              : AppColors.primary.withValues(alpha: 0.25),
+          width: hasLowStock ? 1.5 : 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+            color: hasLowStock
+                ? AppColors.error.withValues(alpha: 0.05)
+                : AppColors.primary.withValues(alpha: 0.05),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -99,16 +94,20 @@ class PrescriptionCard extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(height: 5),
+                        const SizedBox(height: 6),
                         Row(
                           children: [
                             const Icon(Icons.calendar_today_outlined,
                                 size: 12, color: AppColors.textSecondary),
                             const SizedBox(width: 4),
-                            Text(
-                              'Ngày cấp: ${dateFormat.format(prescription.date)}',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: AppColors.textSecondary,
+                            Flexible(
+                              child: Text(
+                                '${dateFormat.format(prescription.date)}',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: AppColors.textSecondary,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                           ],
@@ -154,69 +153,69 @@ class PrescriptionCard extends StatelessWidget {
                   // Stepper for prescription packages quantity
                   Consumer(
                     builder: (context, ref, _) {
-                      return Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          GestureDetector(
-                            onTap: () {
-                              if (prescription.quantity > 1) {
-                                ref.read(prescriptionListProvider.notifier)
-                                    .updatePrescriptionQuantity(prescription.id, -1);
-                              }
-                            },
-                            child: Container(
-                              width: 26,
-                              height: 26,
-                              decoration: BoxDecoration(
-                                border: Border.all(
+                      return Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(100),
+                          border: Border.all(
+                            color: AppColors.border.withValues(alpha: 0.8),
+                            width: 1.0,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Minus button
+                            GestureDetector(
+                              onTap: () {
+                                if (prescription.quantity > 1) {
+                                  ref.read(prescriptionListProvider.notifier)
+                                      .updatePrescriptionQuantity(prescription.id, -1);
+                                }
+                              },
+                              behavior: HitTestBehavior.opaque,
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(12, 7, 6, 7),
+                                child: Icon(
+                                  Icons.remove_rounded,
+                                  size: 16,
                                   color: prescription.quantity > 1
-                                      ? AppColors.border
-                                      : AppColors.border.withValues(alpha: 0.4),
-                                  width: 1.2,
+                                      ? AppColors.textPrimary
+                                      : AppColors.textSecondary.withValues(alpha: 0.3),
                                 ),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Icon(
-                                Icons.remove_rounded,
-                                size: 12,
-                                color: prescription.quantity > 1
-                                    ? AppColors.textPrimary
-                                    : AppColors.textSecondary.withValues(alpha: 0.3),
                               ),
                             ),
-                          ),
-                          Container(
-                            constraints: const BoxConstraints(minWidth: 28),
-                            alignment: Alignment.center,
-                            child: Text(
-                              '${prescription.quantity}',
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.textPrimary,
-                                fontSize: 13,
+                            // Quantity display
+                            Container(
+                              constraints: const BoxConstraints(minWidth: 28),
+                              alignment: Alignment.center,
+                              child: Text(
+                                '${prescription.quantity}',
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.textPrimary,
+                                  fontSize: 14,
+                                ),
                               ),
                             ),
-                          ),
-                          GestureDetector(
-                            onTap: () {
-                              ref.read(prescriptionListProvider.notifier)
-                                  .updatePrescriptionQuantity(prescription.id, 1);
-                            },
-                            child: Container(
-                              width: 26,
-                              height: 26,
-                              decoration: BoxDecoration(
-                                color: AppColors.primary,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: const Icon(
-                                Icons.add_rounded,
-                                size: 12,
-                                color: Colors.white,
+                            // Plus button
+                            GestureDetector(
+                              onTap: () {
+                                ref.read(prescriptionListProvider.notifier)
+                                    .updatePrescriptionQuantity(prescription.id, 1);
+                              },
+                              behavior: HitTestBehavior.opaque,
+                              child: const Padding(
+                                padding: EdgeInsets.fromLTRB(6, 7, 12, 7),
+                                child: Icon(
+                                  Icons.add_rounded,
+                                  size: 16,
+                                  color: AppColors.primary,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       );
                     },
                   ),
@@ -230,10 +229,26 @@ class PrescriptionCard extends StatelessWidget {
             Container(
               margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
               decoration: BoxDecoration(
-                color: AppColors.background,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    AppColors.primary.withValues(alpha: 0.04),
+                    AppColors.primary.withValues(alpha: 0.01),
+                  ],
+                ),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                    color: AppColors.border.withValues(alpha: 0.6)),
+                  color: AppColors.primary.withValues(alpha: 0.12),
+                  width: 1.0,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.04),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
               child: Column(
                 children: [
@@ -300,6 +315,23 @@ class _MedicineRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    // Subtitle composition: e.g. "1 viên · Sau ăn · 2 lần/ngày"
+    final subtitleParts = <String>[];
+    final String dose = medicine.dosage ?? '1';
+    final String u = medicine.unit?.toLowerCase() ?? 'viên';
+    String dosageText = '$dose $u';
+    if (dose.toLowerCase().contains(u.toLowerCase())) {
+      dosageText = dose;
+    }
+    subtitleParts.add(dosageText);
+
+    if (medicine.frequency != null && medicine.frequency!.trim().isNotEmpty) {
+      subtitleParts.add(_formatFrequency(medicine.frequency));
+    } else if (medicine.mealTiming != null && medicine.mealTiming != MealTiming.none) {
+      subtitleParts.add(_formatMealTiming(medicine.mealTiming));
+    }
+    final subtitleText = subtitleParts.join(' · ');
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
@@ -334,42 +366,16 @@ class _MedicineRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 6),
-                  // Line 1: Dosage & Meal timing
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          'Liều dùng: ${medicine.dosage ?? '1'} ${medicine.unit?.toLowerCase() ?? 'viên'}${medicine.mealTiming != null && medicine.mealTiming != MealTiming.none ? '  •  ${_formatMealTiming(medicine.mealTiming)}' : ''}',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: AppColors.textSecondary,
-                            fontWeight: FontWeight.w500,
-                            fontSize: 11.5,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                  // Line 2: Frequency
-                  if (medicine.frequency != null && medicine.frequency!.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            'Tần suất: ${_formatFrequency(medicine.frequency)}',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: AppColors.textSecondary,
-                              fontSize: 11,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
+                  // Compact subtext row
+                  Text(
+                    subtitleText,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                      fontSize: 11.5,
                     ),
-                  ],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ],
               ),
             ),
