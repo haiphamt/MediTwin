@@ -200,7 +200,7 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
   final List<PrescriptionModel> _mockPrescriptions = [
     PrescriptionModel(
       id: 'Rx-12345',
-      title: 'Điều trị Viêm họng cấp',
+      title: 'Viêm họng cấp',
       doctorName: 'BS. Trần Văn A',
       date: DateTime.now().subtract(const Duration(days: 2)),
       diagnosis: 'Viêm họng cấp',
