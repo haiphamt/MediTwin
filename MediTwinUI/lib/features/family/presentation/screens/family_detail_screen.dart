@@ -22,9 +22,6 @@ class FamilyDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
-  bool _shareMedicine = true;
-  bool _shareLabResults = false;
-
   Color _parseHexColor(String hex) {
     final buffer = StringBuffer();
     if (hex.length == 6 || hex.length == 7) buffer.write('ff');
@@ -84,7 +81,7 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                     const SizedBox(height: 20),
                     _buildSectionHeader('Chia sẻ của bạn'),
                     const SizedBox(height: 12),
-                    _buildPrivacyCard(),
+                    _buildPrivacyCard(members),
                   ],
                 ),
               ),
@@ -148,9 +145,6 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                     onPressed: () => Navigator.pop(context),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: AppColors.border),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                     child: const Text(
@@ -189,9 +183,6 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.red.shade600,
                       elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                     child: Text(
@@ -548,9 +539,6 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                           },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
                             elevation: 0,
                           ),
                           child: const Text(
@@ -753,13 +741,20 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                 );
               }
             },
+            onViewCabinetTap: member.hasSharedMedicine ? () {
+              context.push('/shared-cabinet?familyId=${widget.familyId}', extra: member);
+            } : null,
           ),
         );
       }),
     );
   }
 
-  Widget _buildPrivacyCard() {
+  Widget _buildPrivacyCard(List<FamilyMemberModel> members) {
+    final meIndex = members.indexWhere((m) => m.isMe);
+    if (meIndex == -1) return const SizedBox.shrink();
+    final me = members[meIndex];
+
     return Material(
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
@@ -772,8 +767,15 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
           SwitchListTile(
             title: const Text('Tủ thuốc & Đơn thuốc', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppColors.textPrimary)),
             subtitle: const Text('Cho phép xem thuốc bạn đang dùng', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-            value: _shareMedicine,
-            onChanged: (val) => setState(() => _shareMedicine = val),
+            value: me.canViewMedicine,
+            onChanged: (val) async {
+              await ref.read(familyRepositoryProvider).updateMember(
+                widget.familyId,
+                meIndex,
+                me.copyWith(canViewMedicine: val),
+              );
+              ref.invalidate(familyMembersProvider(widget.familyId));
+            },
             activeThumbColor: AppColors.primary,
             activeTrackColor: AppColors.primary.withAlpha(40),
             inactiveThumbColor: AppColors.textSecondary.withAlpha(150),
@@ -783,8 +785,15 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
           SwitchListTile(
             title: const Text('Kết quả xét nghiệm', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppColors.textPrimary)),
             subtitle: const Text('Cho phép xem hồ sơ xét nghiệm', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-            value: _shareLabResults,
-            onChanged: (val) => setState(() => _shareLabResults = val),
+            value: me.canViewLabs,
+            onChanged: (val) async {
+              await ref.read(familyRepositoryProvider).updateMember(
+                widget.familyId,
+                meIndex,
+                me.copyWith(canViewLabs: val),
+              );
+              ref.invalidate(familyMembersProvider(widget.familyId));
+            },
             activeThumbColor: AppColors.primary,
             activeTrackColor: AppColors.primary.withAlpha(40),
             inactiveThumbColor: AppColors.textSecondary.withAlpha(150),

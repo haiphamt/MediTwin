@@ -5,11 +5,13 @@ import '../../domain/models/family_member_model.dart';
 class FamilyMemberCard extends StatelessWidget {
   final FamilyMemberModel member;
   final VoidCallback onMoreTap;
+  final VoidCallback? onViewCabinetTap;
 
   const FamilyMemberCard({
     super.key,
     required this.member,
     required this.onMoreTap,
+    this.onViewCabinetTap,
   });
 
   Color _parseHexColor(String hex) {
@@ -93,6 +95,48 @@ class FamilyMemberCard extends StatelessWidget {
                   member.role,
                   style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
                 ),
+                if (!member.isMe && member.hasSharedMedicine) ...[
+                  const SizedBox(height: 8),
+                  InkWell(
+                    onTap: onViewCabinetTap,
+                    borderRadius: BorderRadius.circular(8),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.medication_outlined, size: 16, color: AppColors.primary),
+                          const SizedBox(width: 4),
+                          Text(
+                            'Xem tủ thuốc',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ] else if (!member.isMe && !member.hasSharedMedicine) ...[
+                  const SizedBox(height: 8),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.medication_outlined, size: 16, color: AppColors.textSecondary.withAlpha(120)),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Chưa chia sẻ tủ thuốc',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: AppColors.textSecondary.withAlpha(120),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

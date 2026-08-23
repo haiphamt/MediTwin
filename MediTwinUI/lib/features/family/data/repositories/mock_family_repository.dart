@@ -33,6 +33,7 @@ class MockFamilyRepositoryImpl implements FamilyRepository {
         isMe: true,
         canViewMedicine: true,
         canViewLabs: true,
+        canReceiveReminders: true,
       ),
       const FamilyMemberModel(
         name: 'Trần Thị B',
@@ -41,6 +42,10 @@ class MockFamilyRepositoryImpl implements FamilyRepository {
         isMe: false,
         canViewMedicine: true,
         canViewLabs: false,
+        canReceiveReminders: true,
+        hasSharedMedicine: true,
+        hasSharedReminders: true,
+        isRemindersEnabled: false,
       ),
     ],
     'f2': [

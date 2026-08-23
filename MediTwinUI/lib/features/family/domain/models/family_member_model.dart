@@ -5,6 +5,10 @@ class FamilyMemberModel {
   final bool isMe;
   final bool canViewMedicine;
   final bool canViewLabs;
+  final bool canReceiveReminders;
+  final bool hasSharedMedicine;
+  final bool hasSharedReminders;
+  final bool isRemindersEnabled;
 
   const FamilyMemberModel({
     required this.name,
@@ -13,6 +17,10 @@ class FamilyMemberModel {
     required this.isMe,
     this.canViewMedicine = true,
     this.canViewLabs = false,
+    this.canReceiveReminders = true,
+    this.hasSharedMedicine = false,
+    this.hasSharedReminders = false,
+    this.isRemindersEnabled = false,
   });
 
   FamilyMemberModel copyWith({
@@ -22,6 +30,10 @@ class FamilyMemberModel {
     bool? isMe,
     bool? canViewMedicine,
     bool? canViewLabs,
+    bool? canReceiveReminders,
+    bool? hasSharedMedicine,
+    bool? hasSharedReminders,
+    bool? isRemindersEnabled,
   }) {
     return FamilyMemberModel(
       name: name ?? this.name,
@@ -30,6 +42,10 @@ class FamilyMemberModel {
       isMe: isMe ?? this.isMe,
       canViewMedicine: canViewMedicine ?? this.canViewMedicine,
       canViewLabs: canViewLabs ?? this.canViewLabs,
+      canReceiveReminders: canReceiveReminders ?? this.canReceiveReminders,
+      hasSharedMedicine: hasSharedMedicine ?? this.hasSharedMedicine,
+      hasSharedReminders: hasSharedReminders ?? this.hasSharedReminders,
+      isRemindersEnabled: isRemindersEnabled ?? this.isRemindersEnabled,
     );
   }
 }

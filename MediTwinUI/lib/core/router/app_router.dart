@@ -10,6 +10,8 @@ import '../../features/health_profile/presentation/screens/add_vaccine_screen.da
 import '../../features/health_profile/presentation/screens/medicine_cabinet_view.dart';
 import '../../features/family/presentation/screens/family_list_screen.dart';
 import '../../features/family/presentation/screens/family_detail_screen.dart';
+import '../../features/family/presentation/screens/shared_medicine_cabinet_screen.dart';
+import '../../features/family/domain/models/family_member_model.dart';
 import '../../features/community/presentation/screens/community_screen.dart';
 import '../../features/community/presentation/screens/post_detail_screen.dart';
 import '../../features/ai_assistant/presentation/screens/ai_assistant_screen.dart';
@@ -139,6 +141,15 @@ class AppRouter {
         builder: (context, state) => FamilyDetailScreen(familyId: state.pathParameters['id']!),
       ),
       GoRoute(
+        path: '/shared-cabinet',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final member = state.extra as FamilyMemberModel;
+          final familyId = state.uri.queryParameters['familyId'] ?? '';
+          return SharedMedicineCabinetScreen(member: member, familyId: familyId);
+        },
+      ),
+      GoRoute(
         path: '/medicine-cabinet',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
@@ -177,12 +188,26 @@ class AppRouter {
       GoRoute(
         path: '/medicine-detail/:id',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => MedicineDetailScreen(medicineId: state.pathParameters['id']!),
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          final isReadOnly = extra?['isReadOnly'] as bool? ?? false;
+          return MedicineDetailScreen(
+            medicineId: state.pathParameters['id']!,
+            isReadOnly: isReadOnly,
+          );
+        },
       ),
       GoRoute(
         path: '/prescription-detail/:id',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => PrescriptionDetailScreen(prescriptionId: state.pathParameters['id']!),
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          final isReadOnly = extra?['isReadOnly'] as bool? ?? false;
+          return PrescriptionDetailScreen(
+            prescriptionId: state.pathParameters['id']!,
+            isReadOnly: isReadOnly,
+          );
+        },
       ),
       GoRoute(
         path: '/add-lab-result',
