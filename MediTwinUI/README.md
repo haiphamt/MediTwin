@@ -61,6 +61,7 @@ Tài liệu này đặc tả và hướng dẫn phát triển phần **Giao di�
 * **Tủ thuốc chung:** Quản lý chung tủ thuốc gia đình với 2 tab riêng biệt (Cá nhân / Gia đình) ngay trên màn hình thuốc chính.
 * **Hồ sơ người phụ thuộc:** Hỗ trợ quản lý thông tin sức khỏe cho trẻ em hoặc người cao tuổi không sử dụng điện thoại thông minh.
 * **Phân quyền chi tiết:** Bật/tắt quyền xem tủ thuốc hoặc xem hồ sơ xét nghiệm cho từng thành viên trong gia đình thông qua các thẻ Toggle tiện lợi.
+* **Chia sẻ Tủ thuốc cá nhân:** Cho phép thành viên chia sẻ tủ thuốc cá nhân (chế độ chỉ xem VIEW_ONLY) cho thành viên khác trong Family. Người được chia sẻ có thể xem danh sách thuốc/đơn thuốc và chủ động bật/tắt nhận thông báo nhắc uống thuốc của người chia sẻ.
 
 ### 🌍 7. Cộng đồng & Kết nối Bác sĩ (Community & Chats)
 * **Feed thảo luận:** Đăng bài viết hỏi đáp, chia sẻ kiến thức sức khỏe, theo dõi các bài viết chuyên môn của bác sĩ.

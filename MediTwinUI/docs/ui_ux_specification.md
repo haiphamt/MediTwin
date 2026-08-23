@@ -206,6 +206,7 @@ graph TD
 - **Purpose**: Manage family members and shared data.
 - **Components**:
   - **Permissions**: Toggles for "Share Medicine Cabinet", "Share Lab Results". Family members only see what is shared.
+  - **Shared Medicine Cabinet**: Allows members to share their personal medicine cabinet (prescriptions & OTC list in `VIEW_ONLY` mode) with others. Viewers can check the shared cabinet and toggle medication reminders for the sharing member.
 
 ### 6.10 State Management & Offline Handling
 - **Offline First**: Reads/Writes handled via local SQLite. Online sync happens in background.

@@ -73,6 +73,7 @@ Các quy tắc dưới đây áp dụng cho **toàn bộ mã nguồn**, **mọi 
 * Một người dùng được tham gia/quản lý nhiều gia đình.
 * Tủ thuốc chung của gia đình được thiết kế và hiển thị dưới dạng màn hình/mô-đun riêng biệt để phục vụ tốt cho việc phân tách dữ liệu, không gộp chung vào tab tủ thuốc cá nhân.
 * Hồ sơ sức khỏe của thành viên gia đình chỉ được hiển thị khi chủ sở hữu bật quyền chia sẻ tương ứng.
+* Chia sẻ Tủ thuốc cá nhân: Thành viên có thể chia sẻ tủ thuốc cá nhân cho thành viên khác (chế độ chỉ xem VIEW_ONLY). Người nhận chia sẻ chỉ được xem danh sách thuốc/đơn thuốc và có thể bật/tắt nhận nhắc nhở uống thuốc của người chia sẻ.
 
 ## Trợ lý ảo AI (AI Assistant)
 * AI không được tự ý truy cập dữ liệu. Mỗi lần AI sử dụng dữ liệu bệnh án phải hiển thị Bottom Sheet yêu cầu người dùng tích chọn cấp quyền cụ thể.
