@@ -1,0 +1,57 @@
+name: Flutter CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, master, dev ]
+  pull_request:
+    branches: [ main, master, dev ]
+
+jobs:
+  analyze_and_test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Setup Java
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: MediTwinUI - Get Dependencies
+        run: |
+          cd MediTwinUI
+          flutter pub get
+
+      - name: MediTwinUI - Analyze Code
+        run: |
+          cd MediTwinUI
+          flutter analyze
+
+      - name: MediTwinUI - Run Tests
+        run: |
+          cd MediTwinUI
+          flutter test
+
+      - name: AdminDoctorUI - Get Dependencies
+        run: |
+          cd AdminDoctorUI
+          flutter pub get
+
+      - name: AdminDoctorUI - Analyze Code
+        run: |
+          cd AdminDoctorUI
+          flutter analyze
+
+      - name: AdminDoctorUI - Run Tests
+        run: |
+          cd AdminDoctorUI
+          flutter test

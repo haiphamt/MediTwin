@@ -1,15 +1,28 @@
+<<<<<<< HEAD
+# Miscellaneous & OS files
+=======
 # Miscellaneous
+>>>>>>> user-ui
 *.class
 *.log
 *.pyc
 *.swp
 .DS_Store
 Thumbs.db
+<<<<<<< HEAD
+
+# Secrets & Environment files
+=======
+>>>>>>> user-ui
 .env
 .env.*
 !.env.example
 *.keystore
 *.jks
+<<<<<<< HEAD
+
+# IDE & Editor files
+=======
 .atom/
 .build/
 .buildlog/
@@ -19,10 +32,49 @@ Thumbs.db
 migrate_working_dir/
 
 # IntelliJ related
+>>>>>>> user-ui
 *.iml
 *.ipr
 *.iws
 .idea/
+<<<<<<< HEAD
+.vscode/
+.history
+.atom/
+
+# Flutter / Dart / Pub build & cache artifacts
+**/build/
+**/.dart_tool/
+**/.pub/
+**/.pub-cache/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/doc/api/
+**/coverage/
+app.*.symbols
+app.*.map.json
+
+# Android Studio & Gradle build artifacts
+**/android/.gradle/
+**/android/app/debug
+**/android/app/profile
+**/android/app/release
+**/android/local.properties
+**/android/hs_err_pid*.log
+**/android/replay_pid*.log
+
+# iOS / macOS build artifacts
+**/ios/Flutter/.last_build_id
+**/ios/Flutter/ephemeral/
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/Runner/GeneratedPluginRegistrant.h
+**/ios/Runner/GeneratedPluginRegistrant.m
+**/macos/Flutter/ephemeral/
+
+# Desktop ephemeral build artifacts
+**/windows/flutter/ephemeral/
+**/linux/flutter/ephemeral/
+=======
 
 # The .vscode folder contains launch configuration and tasks you configure in
 # VS Code which you may wish to be included in version control, so this line
@@ -49,3 +101,4 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+>>>>>>> user-ui
