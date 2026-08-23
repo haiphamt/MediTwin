@@ -66,11 +66,11 @@ class _VaccinesScreenState extends ConsumerState<VaccinesScreen> {
               padding: const EdgeInsets.all(16),
               children: [
                 _buildSectionHeader(context, 'Lịch hẹn tiêm chủng'),
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
                 _buildVaccineList(context, schedules),
-                const SizedBox(height: 24),
+                const SizedBox(height: 16),
                 _buildSectionHeader(context, 'Lịch sử tiêm chủng'),
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
                 _buildVaccineList(context, history),
               ],
             );
@@ -216,7 +216,6 @@ class _VaccinesScreenState extends ConsumerState<VaccinesScreen> {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.error,
                       side: const BorderSide(color: AppColors.error),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
                     icon: const Icon(Icons.delete_outline_rounded),

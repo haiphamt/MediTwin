@@ -1,6 +1,9 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/providers/user_provider.dart';
 import '../../../../core/providers/app_settings_provider.dart';
@@ -18,7 +21,8 @@ class ProfileScreen extends ConsumerWidget {
         children: [
           Icon(icon, size: 20, color: AppColors.primary),
           const SizedBox(width: 12),
-          Flexible(
+          SizedBox(
+            width: 110, // Fixed width to prevent wrapping and shifting
             child: Text(
               title,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -28,7 +32,6 @@ class ProfileScreen extends ConsumerWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -38,6 +41,7 @@ class ProfileScreen extends ConsumerWidget {
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -74,24 +78,33 @@ class ProfileScreen extends ConsumerWidget {
             Center(
               child: Stack(
                 children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                          color: AppColors.primary.withAlpha(50), width: 6),
-                    ),
-                    child: const CircleAvatar(
-                      radius: 48,
-                      backgroundColor: AppColors.primary,
-                      child:
-                          Icon(Icons.person, color: AppColors.onPrimary, size: 56),
+                  GestureDetector(
+                    onTap: () => _pickAvatar(context, ref),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                            color: AppColors.primary.withAlpha(50), width: 6),
+                      ),
+                      child: CircleAvatar(
+                        radius: 48,
+                        backgroundColor: AppColors.primary,
+                        backgroundImage: (user?.avatarUrl.isNotEmpty ?? false)
+                            ? (user!.avatarUrl.startsWith('http') || user.avatarUrl.startsWith('blob:') || kIsWeb)
+                                ? NetworkImage(user.avatarUrl)
+                                : FileImage(File(user.avatarUrl)) as ImageProvider
+                            : null,
+                        child: (user?.avatarUrl.isEmpty ?? true)
+                            ? const Icon(Icons.person, color: AppColors.onPrimary, size: 56)
+                            : null,
+                      ),
                     ),
                   ),
                   Positioned(
                     bottom: 0,
                     right: 4,
                     child: GestureDetector(
-                      onTap: () => _showEditProfileDialog(context, ref, user),
+                      onTap: () => _showEditOptions(context, ref, user),
                       child: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
@@ -115,15 +128,7 @@ class ProfileScreen extends ConsumerWidget {
                     fontWeight: FontWeight.bold,
                   ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              'Thành viên cao cấp',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
-            ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
 
             // Personal Info Frame
             Container(
@@ -141,7 +146,10 @@ class ProfileScreen extends ConsumerWidget {
                     style: Theme.of(context)
                         .textTheme
                         .titleMedium
-                        ?.copyWith(color: AppColors.primary),
+                        ?.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
                   ),
                   const SizedBox(height: 16),
                   _buildInfoRow(context, Icons.cake_outlined, 'Tuổi',
@@ -197,6 +205,74 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
+  Future<void> _pickAvatar(BuildContext context, WidgetRef ref) async {
+    final ImagePicker picker = ImagePicker();
+    try {
+      final XFile? image = await picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 512,
+        maxHeight: 512,
+        imageQuality: 85,
+      );
+      if (image != null) {
+        final user = ref.read(userProvider);
+        if (user != null) {
+          final updated = user.copyWith(avatarUrl: image.path);
+          ref.read(userProvider.notifier).state = updated;
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Đã cập nhật ảnh đại diện!'),
+              backgroundColor: AppColors.success,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Lỗi chọn ảnh: $e'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  }
+
+  void _showEditOptions(BuildContext context, WidgetRef ref, UserModel? user) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.photo_library_outlined, color: AppColors.primary),
+                title: const Text('Thay đổi ảnh đại diện'),
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickAvatar(context, ref);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.edit_outlined, color: AppColors.primary),
+                title: const Text('Chỉnh sửa thông tin cơ bản'),
+                onTap: () {
+                  Navigator.pop(context);
+                  _showEditProfileDialog(context, ref, user);
+                },
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   void _showEditProfileDialog(
       BuildContext context, WidgetRef ref, UserModel? user) {
     if (user == null) return;
@@ -213,79 +289,231 @@ class ProfileScreen extends ConsumerWidget {
           builder: (context, setState) {
             return AlertDialog(
               backgroundColor: Theme.of(context).colorScheme.surface,
-              title: const Text('Chỉnh sửa thông tin'),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+              title: const Text(
+                'Chỉnh sửa thông tin',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+              ),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    TextField(
-                      controller: nameController,
-                      decoration: const InputDecoration(labelText: 'Họ và tên'),
+                    Center(
+                      child: TextButton.icon(
+                        icon: const Icon(Icons.photo_camera_outlined, color: AppColors.primary, size: 18),
+                        label: const Text(
+                          'Đổi ảnh đại diện',
+                          style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
+                        ),
+                        onPressed: () {
+                          Navigator.pop(context);
+                          _pickAvatar(context, ref);
+                        },
+                      ),
                     ),
-                    TextField(
+                    const SizedBox(height: 12),
+                    _buildDialogTextField(
+                      controller: nameController,
+                      label: 'Họ và tên',
+                      icon: Icons.person_outline_rounded,
+                    ),
+                    const SizedBox(height: 16),
+                    _buildDialogTextField(
                       controller: ageController,
-                      decoration: const InputDecoration(labelText: 'Tuổi'),
+                      label: 'Tuổi',
+                      icon: Icons.cake_outlined,
                       keyboardType: TextInputType.number,
                     ),
-                    DropdownButtonFormField<String>(
-                      initialValue: selectedGender,
-                      decoration: const InputDecoration(labelText: 'Giới tính'),
-                      items: const [
-                        DropdownMenuItem(value: 'Nam', child: Text('Nam')),
-                        DropdownMenuItem(value: 'Nữ', child: Text('Nữ')),
-                        DropdownMenuItem(value: 'Khác', child: Text('Khác')),
-                      ],
-                      onChanged: (val) {
-                        if (val != null) {
-                          setState(() {
-                            selectedGender = val;
-                          });
-                        }
-                      },
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Giới tính',
+                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppColors.textSecondary),
                     ),
-                    TextField(
+                    const SizedBox(height: 8),
+                    Row(
+                      children: ['Nam', 'Nữ', 'Khác'].map((gender) {
+                        final isSelected = selectedGender == gender;
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8.0),
+                          child: ChoiceChip(
+                            label: Text(gender),
+                            selected: isSelected,
+                            onSelected: (selected) {
+                              if (selected) {
+                                setState(() {
+                                  selectedGender = gender;
+                                });
+                              }
+                            },
+                            selectedColor: AppColors.primary.withAlpha(40),
+                            labelStyle: TextStyle(
+                              color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              side: BorderSide(
+                                color: isSelected ? AppColors.primary : AppColors.border,
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 16),
+                    _buildDialogTextField(
                       controller: phoneController,
-                      decoration:
-                          const InputDecoration(labelText: 'Số điện thoại'),
+                      label: 'Số điện thoại',
+                      icon: Icons.phone_outlined,
                       keyboardType: TextInputType.phone,
                     ),
-                    TextField(
+                    const SizedBox(height: 16),
+                    _buildDialogTextField(
                       controller: emailController,
-                      decoration: const InputDecoration(labelText: 'Email'),
+                      label: 'Email',
+                      icon: Icons.email_outlined,
                       keyboardType: TextInputType.emailAddress,
                     ),
                   ],
                 ),
               ),
+              actionsPadding: const EdgeInsets.only(left: 20, right: 20, bottom: 20),
               actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Hủy'),
-                ),
-                TextButton(
-                  onPressed: () {
-                    final updated = user.copyWith(
-                      fullName: nameController.text.trim(),
-                      age: int.tryParse(ageController.text) ?? user.age,
-                      phone: phoneController.text.trim(),
-                      email: emailController.text.trim(),
-                      gender: selectedGender,
-                    );
-                    ref.read(userProvider.notifier).state = updated;
-                    Navigator.pop(context);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text('Đã cập nhật thông tin cá nhân!'),
-                          backgroundColor: Colors.green),
-                    );
-                  },
-                  child: const Text('Lưu'),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.pop(context),
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: AppColors.border),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                        child: const Text(
+                          'Hủy',
+                          style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          final name = nameController.text.trim();
+                          final ageStr = ageController.text.trim();
+                          final phone = phoneController.text.trim();
+                          final email = emailController.text.trim();
+
+                          if (name.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Họ và tên không được để trống'),
+                                backgroundColor: AppColors.error,
+                              ),
+                            );
+                            return;
+                          }
+
+                          final age = int.tryParse(ageStr);
+                          if (age == null || age <= 0 || age > 120) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Tuổi phải là số nguyên từ 1 đến 120'),
+                                backgroundColor: AppColors.error,
+                              ),
+                            );
+                            return;
+                          }
+
+                          final cleanPhone = phone.replaceAll(RegExp(r'\s+'), '');
+                          final phoneRegex = RegExp(r'^0[35789][0-9]{8}$');
+                          if (!phoneRegex.hasMatch(cleanPhone)) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Số điện thoại không hợp lệ (nhập 10 số bắt đầu bằng 0)'),
+                                backgroundColor: AppColors.error,
+                              ),
+                            );
+                            return;
+                          }
+
+                          final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+                          if (!emailRegex.hasMatch(email)) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Email không đúng định dạng'),
+                                backgroundColor: AppColors.error,
+                              ),
+                            );
+                            return;
+                          }
+
+                          final updated = user.copyWith(
+                            fullName: name,
+                            age: age,
+                            phone: cleanPhone,
+                            email: email,
+                            gender: selectedGender,
+                          );
+                          ref.read(userProvider.notifier).state = updated;
+                          Navigator.pop(context);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Đã cập nhật thông tin cá nhân!'),
+                              backgroundColor: AppColors.success,
+                            ),
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                        child: const Text(
+                          'Lưu',
+                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             );
           },
         );
       },
+    );
+  }
+
+  Widget _buildDialogTextField({
+    required TextEditingController controller,
+    required String label,
+    required IconData icon,
+    TextInputType keyboardType = TextInputType.text,
+    bool obscureText = false,
+  }) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: keyboardType,
+      obscureText: obscureText,
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: Icon(icon, color: AppColors.textSecondary, size: 20),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+      ),
     );
   }
 
@@ -299,63 +527,100 @@ class ProfileScreen extends ConsumerWidget {
       builder: (context) {
         return AlertDialog(
           backgroundColor: Theme.of(context).colorScheme.surface,
-          title: const Text('Đổi mật khẩu'),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          title: const Text(
+            'Đổi mật khẩu',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+          ),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextField(
+                _buildDialogTextField(
                   controller: oldPasswordController,
+                  label: 'Mật khẩu cũ',
+                  icon: Icons.lock_outline_rounded,
                   obscureText: true,
-                  decoration: const InputDecoration(labelText: 'Mật khẩu cũ'),
                 ),
-                TextField(
+                const SizedBox(height: 16),
+                _buildDialogTextField(
                   controller: newPasswordController,
+                  label: 'Mật khẩu mới',
+                  icon: Icons.lock_outline_rounded,
                   obscureText: true,
-                  decoration:
-                      const InputDecoration(labelText: 'Mật khẩu mới'),
                 ),
-                TextField(
+                const SizedBox(height: 16),
+                _buildDialogTextField(
                   controller: confirmPasswordController,
+                  label: 'Xác nhận mật khẩu mới',
+                  icon: Icons.lock_clock_outlined,
                   obscureText: true,
-                  decoration: const InputDecoration(
-                      labelText: 'Xác nhận mật khẩu mới'),
                 ),
               ],
             ),
           ),
+          actionsPadding: const EdgeInsets.only(left: 20, right: 20, bottom: 20),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Hủy'),
-            ),
-            TextButton(
-              onPressed: () {
-                final old = oldPasswordController.text;
-                final newP = newPasswordController.text;
-                final confirm = confirmPasswordController.text;
-                if (old.isEmpty || newP.isEmpty || confirm.isEmpty) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                        content: Text('Vui lòng điền đầy đủ các trường')),
-                  );
-                  return;
-                }
-                if (newP != confirm) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                        content: Text('Mật khẩu mới xác nhận không khớp')),
-                  );
-                  return;
-                }
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                      content: Text('Đổi mật khẩu thành công!'),
-                      backgroundColor: Colors.green),
-                );
-              },
-              child: const Text('Đổi mật khẩu'),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(context),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: AppColors.border),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    child: const Text(
+                      'Hủy',
+                      style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      final old = oldPasswordController.text;
+                      final newP = newPasswordController.text;
+                      final confirm = confirmPasswordController.text;
+                      if (old.isEmpty || newP.isEmpty || confirm.isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Vui lòng điền đầy đủ các trường'),
+                            backgroundColor: AppColors.error,
+                          ),
+                        );
+                        return;
+                      }
+                      if (newP != confirm) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Mật khẩu mới xác nhận không khớp'),
+                            backgroundColor: AppColors.error,
+                          ),
+                        );
+                        return;
+                      }
+                      Navigator.pop(context);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Đổi mật khẩu thành công!'),
+                          backgroundColor: AppColors.success,
+                        ),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    child: const Text(
+                      'Đổi mật khẩu',
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         );

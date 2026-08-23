@@ -119,7 +119,6 @@ class SpecialtyDoctorsScreen extends ConsumerWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: AppColors.onPrimary,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                   elevation: 0,
                 ),
                 child: const Text('Quay lại', style: TextStyle(fontWeight: FontWeight.bold)),
@@ -310,7 +309,6 @@ class SpecialtyDoctorsScreen extends ConsumerWidget {
             foregroundColor: AppColors.onPrimary,
             elevation: 0,
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
           ),
         ),
       );
@@ -332,7 +330,6 @@ class SpecialtyDoctorsScreen extends ConsumerWidget {
           side: const BorderSide(color: AppColors.border),
           foregroundColor: AppColors.textPrimary,
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         ),
         child: const Text('Xem hồ sơ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
       ),

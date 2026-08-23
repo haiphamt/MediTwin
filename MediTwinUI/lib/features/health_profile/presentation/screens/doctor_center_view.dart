@@ -584,8 +584,6 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                 minimumSize: const Size(80, 28),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8)),
               ),
               child: Text(
                 connState == doc_conn.DoctorConnectionStatus.requested
@@ -856,7 +854,6 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                 foregroundColor: AppColors.onPrimary,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
             ),
             const SizedBox(width: 8),
@@ -868,7 +865,6 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                 side: const BorderSide(color: AppColors.border),
                 foregroundColor: AppColors.textPrimary,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
               child: const Text('Quyền'),
             ),
@@ -917,7 +913,6 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
             side: BorderSide(color: connState == doc_conn.DoctorConnectionStatus.blocked ? AppColors.border : AppColors.primary),
             foregroundColor: connState == doc_conn.DoctorConnectionStatus.blocked ? AppColors.textSecondary : AppColors.primary,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
         );
     }
@@ -1025,7 +1020,6 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                                 side: const BorderSide(color: AppColors.error),
                                 foregroundColor: AppColors.error,
                                 padding: const EdgeInsets.symmetric(vertical: 14),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                               ),
                               child: const Text('Ngắt kết nối'),
                             ),
@@ -1053,7 +1047,6 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                                 foregroundColor: AppColors.onPrimary,
                                 elevation: 0,
                                 padding: const EdgeInsets.symmetric(vertical: 14),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                               ),
                               child: const Text('Lưu thay đổi'),
                             ),

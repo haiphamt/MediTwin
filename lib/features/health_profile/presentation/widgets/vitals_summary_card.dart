@@ -76,11 +76,11 @@ class VitalsSummaryCard extends ConsumerWidget {
               ),
               GestureDetector(
                 onTap: () => _showEditVitalsDialog(context, ref),
-                child: const Icon(Icons.edit_rounded, color: AppColors.textSecondary, size: 20),
+                child: const Icon(Icons.edit_rounded, color: AppColors.textSecondary, size: 16),
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
