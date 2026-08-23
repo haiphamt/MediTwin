@@ -69,7 +69,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
 
     final unreadForum = homeState.data?.unansweredForumQuestions ?? 0;
     final unreadChat = homeState.data?.unreadChatMessages ?? 0;
-    final totalActivities = homeState.data?.recentActivities.length ?? 0;
 
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,

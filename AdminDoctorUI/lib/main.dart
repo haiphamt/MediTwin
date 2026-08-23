@@ -8,7 +8,7 @@ void main() {
 }
 
 class MediTwinApp extends ConsumerWidget {
-  const MediTwinApp({Key? key}) : super(key: key);
+  const MediTwinApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

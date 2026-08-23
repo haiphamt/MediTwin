@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import '../../../../app/theme/colors.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -11,7 +10,7 @@ import '../widgets/forum_comment_item.dart';
 
 class ForumDetailScreen extends ConsumerStatefulWidget {
   final String postID;
-  const ForumDetailScreen({Key? key, required this.postID}) : super(key: key);
+  const ForumDetailScreen({super.key, required this.postID});
 
   @override
   ConsumerState<ForumDetailScreen> createState() => _ForumDetailScreenState();

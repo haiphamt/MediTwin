@@ -151,8 +151,6 @@ class ChatDetailNotifier extends StateNotifier<ChatDetailState> {
     if (AppConstants.useMockData) {
       Future.delayed(const Duration(seconds: 3), () async {
         if (!mounted) return;
-        final currentCount = state.messages?.length ?? 0;
-        final repo = ref.read(chatRepoProvider);
         // Force refresh from mock database (which might not have anything new, 
         // but if it did, this would fetch it. Since we want to inject a mock reply:)
         if (state.conversation != null) {

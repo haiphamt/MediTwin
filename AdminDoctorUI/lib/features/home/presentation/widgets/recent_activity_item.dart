@@ -6,7 +6,7 @@ class RecentActivityItemWidget extends StatelessWidget {
   final RecentActivity activity;
   final VoidCallback? onTap;
   
-  const RecentActivityItemWidget({Key? key, required this.activity, this.onTap}) : super(key: key);
+  const RecentActivityItemWidget({super.key, required this.activity, this.onTap});
 
   String _formatTime(DateTime time) {
     final diff = DateTime.now().difference(time);

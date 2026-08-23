@@ -8,7 +8,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../providers/profile_provider.dart';
 
 class PersonalInfoScreen extends ConsumerStatefulWidget {
-  const PersonalInfoScreen({Key? key}) : super(key: key);
+  const PersonalInfoScreen({super.key});
 
   @override
   ConsumerState<PersonalInfoScreen> createState() => _PersonalInfoScreenState();

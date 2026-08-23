@@ -6,10 +6,10 @@ class ForumFilterChips extends StatelessWidget {
   final Function(String) onFilterChanged;
 
   const ForumFilterChips({
-    Key? key,
+    super.key,
     required this.currentFilter,
     required this.onFilterChanged,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

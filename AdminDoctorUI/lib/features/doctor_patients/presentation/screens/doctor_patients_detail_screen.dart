@@ -5,7 +5,7 @@ import '../../../../app/theme/colors.dart';
 class DoctorPatientsDetailScreen extends StatelessWidget {
   final String patientId;
 
-  const DoctorPatientsDetailScreen({Key? key, required this.patientId}) : super(key: key);
+  const DoctorPatientsDetailScreen({super.key, required this.patientId});
 
   @override
   Widget build(BuildContext context) {

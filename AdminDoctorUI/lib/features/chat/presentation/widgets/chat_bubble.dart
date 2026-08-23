@@ -7,10 +7,10 @@ class ChatBubble extends StatefulWidget {
   final bool isMe;
 
   const ChatBubble({
-    Key? key,
+    super.key,
     required this.message,
     required this.isMe,
-  }) : super(key: key);
+  });
 
   @override
   State<ChatBubble> createState() => _ChatBubbleState();

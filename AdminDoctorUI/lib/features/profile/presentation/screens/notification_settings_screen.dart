@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import '../../../../app/theme/colors.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -8,7 +7,7 @@ import '../../domain/entities/profile_entities.dart';
 import '../providers/profile_provider.dart';
 
 class NotificationSettingsScreen extends ConsumerWidget {
-  const NotificationSettingsScreen({Key? key}) : super(key: key);
+  const NotificationSettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

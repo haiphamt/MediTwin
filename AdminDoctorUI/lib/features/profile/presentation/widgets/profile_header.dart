@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/colors.dart';
 class ProfileHeader extends StatelessWidget {
   final String name; final String email;
-  const ProfileHeader({Key? key, required this.name, required this.email}) : super(key: key);
+  const ProfileHeader({super.key, required this.name, required this.email});
   @override
   Widget build(BuildContext context) {
     return Column(children: [

@@ -6,7 +6,7 @@ class VerificationStatusCard extends StatelessWidget {
   final String status;
   final String? reason;
   
-  const VerificationStatusCard({Key? key, required this.status, this.reason}) : super(key: key);
+  const VerificationStatusCard({super.key, required this.status, this.reason});
 
   @override
   Widget build(BuildContext context) {

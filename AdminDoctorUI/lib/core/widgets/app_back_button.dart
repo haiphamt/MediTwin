@@ -12,12 +12,12 @@ class AppBackButton extends StatefulWidget {
   final double size;
 
   const AppBackButton({
-    Key? key,
+    super.key,
     this.onPressed,
     this.variant = AppBackButtonVariant.dark,
     this.iconColor,
     this.size = 40.0,
-  }) : super(key: key);
+  });
 
   @override
   State<AppBackButton> createState() => _AppBackButtonState();
@@ -89,7 +89,6 @@ class _AppBackButtonState extends State<AppBackButton> with SingleTickerProvider
         defaultIconColor = AppColors.textPrimary;
         break;
       case AppBackButtonVariant.dark:
-      default:
         // Dùng trên nền sáng (ScaffoldBg)
         bgColor = AppColors.primary.withValues(alpha: 0.08);
         defaultIconColor = AppColors.primary;

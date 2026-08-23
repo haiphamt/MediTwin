@@ -4,7 +4,7 @@ import '../providers/auth_provider.dart';
 import '../../../../app/theme/colors.dart';
 
 class LoginForm extends ConsumerStatefulWidget {
-  const LoginForm({Key? key}) : super(key: key);
+  const LoginForm({super.key});
 
   @override
   ConsumerState<LoginForm> createState() => _LoginFormState();

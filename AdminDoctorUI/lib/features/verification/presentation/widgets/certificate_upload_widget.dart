@@ -5,7 +5,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../providers/verification_provider.dart';
 
 class CertificateUploadWidget extends ConsumerStatefulWidget {
-  const CertificateUploadWidget({Key? key}) : super(key: key);
+  const CertificateUploadWidget({super.key});
 
   @override
   ConsumerState<CertificateUploadWidget> createState() => _CertificateUploadWidgetState();

@@ -11,7 +11,7 @@ import '../widgets/chat_bubble.dart';
 
 class ChatDetailScreen extends ConsumerStatefulWidget {
   final String conversationID;
-  const ChatDetailScreen({Key? key, required this.conversationID}) : super(key: key);
+  const ChatDetailScreen({super.key, required this.conversationID});
 
   @override
   ConsumerState<ChatDetailScreen> createState() => _ChatDetailScreenState();

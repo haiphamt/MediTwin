@@ -7,7 +7,7 @@ class QuickActionButton extends StatelessWidget {
   final IconData icon;
   final Color iconColor;
   final VoidCallback onTap;
-  const QuickActionButton({Key? key, required this.title, required this.subtitle, required this.icon, required this.iconColor, required this.onTap}) : super(key: key);
+  const QuickActionButton({super.key, required this.title, required this.subtitle, required this.icon, required this.iconColor, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

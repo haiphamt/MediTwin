@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import '../../../../app/theme/colors.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/loading_widget.dart';
@@ -9,7 +8,7 @@ import '../widgets/verification_status_card.dart';
 import '../widgets/certificate_upload_widget.dart';
 
 class VerificationScreen extends ConsumerWidget {
-  const VerificationScreen({Key? key}) : super(key: key);
+  const VerificationScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -4,7 +4,7 @@ import '../providers/auth_provider.dart';
 import '../../../../app/theme/colors.dart';
 
 class RegisterForm extends ConsumerStatefulWidget {
-  const RegisterForm({Key? key}) : super(key: key);
+  const RegisterForm({super.key});
 
   @override
   ConsumerState<RegisterForm> createState() => _RegisterFormState();

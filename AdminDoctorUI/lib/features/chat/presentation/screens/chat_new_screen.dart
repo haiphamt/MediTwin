@@ -7,7 +7,7 @@ import '../../domain/entities/chat_entities.dart';
 import '../providers/chat_provider.dart';
 
 class ChatNewScreen extends ConsumerStatefulWidget {
-  const ChatNewScreen({Key? key}) : super(key: key);
+  const ChatNewScreen({super.key});
 
   @override
   ConsumerState<ChatNewScreen> createState() => _ChatNewScreenState();

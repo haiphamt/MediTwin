@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../app/theme/colors.dart';
-import 'app_button.dart';
 import 'app_fade_slide.dart';
 
 /// Reusable Error State Widget

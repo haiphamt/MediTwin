@@ -6,7 +6,7 @@ class AppSidebar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
 
-  const AppSidebar({Key? key, required this.selectedIndex, required this.onDestinationSelected}) : super(key: key);
+  const AppSidebar({super.key, required this.selectedIndex, required this.onDestinationSelected});
 
   @override
   Widget build(BuildContext context) {

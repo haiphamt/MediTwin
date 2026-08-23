@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import '../../../../app/theme/colors.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -9,7 +8,7 @@ import '../providers/profile_provider.dart';
 import '../widgets/verification_status_badge.dart';
 
 class CertificateScreen extends ConsumerStatefulWidget {
-  const CertificateScreen({Key? key}) : super(key: key);
+  const CertificateScreen({super.key});
 
   @override
   ConsumerState<CertificateScreen> createState() => _CertificateScreenState();

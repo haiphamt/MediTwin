@@ -8,11 +8,11 @@ class ForumCommentItem extends StatefulWidget {
   final Function(Comment) onReply;
 
   const ForumCommentItem({
-    Key? key,
+    super.key,
     required this.comment,
     this.depth = 0,
     required this.onReply,
-  }) : super(key: key);
+  });
 
   @override
   State<ForumCommentItem> createState() => _ForumCommentItemState();

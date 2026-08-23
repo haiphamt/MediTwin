@@ -5,7 +5,7 @@ import '../../app/theme/colors.dart';
 class AppHeaderCapsule extends StatelessWidget {
   final Widget child;
 
-  const AppHeaderCapsule({Key? key, required this.child}) : super(key: key);
+  const AppHeaderCapsule({super.key, required this.child});
 
   @override
   Widget build(BuildContext context) {

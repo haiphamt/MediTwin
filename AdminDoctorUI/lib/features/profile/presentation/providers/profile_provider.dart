@@ -84,7 +84,7 @@ class ProfileNotifier extends Notifier<ProfileState> {
       state = state.copyWith(isSaving: false, profile: updated);
     } catch (e) {
       state = state.copyWith(isSaving: false, error: e.toString().replaceAll('Exception: ', ''));
-      throw e; // rethrow for UI to show snackbar
+      rethrow; // rethrow for UI to show snackbar
     }
   }
 
@@ -110,7 +110,7 @@ class ProfileNotifier extends Notifier<ProfileState> {
       state = state.copyWith(isSaving: false, profile: updated);
     } catch (e) {
       state = state.copyWith(isSaving: false, error: e.toString().replaceAll('Exception: ', ''));
-      throw e;
+      rethrow;
     }
   }
 

@@ -9,13 +9,13 @@ class KpiCard extends StatefulWidget {
   final VoidCallback onTap;
 
   const KpiCard({
-    Key? key,
+    super.key,
     required this.title,
     required this.value,
     required this.icon,
     required this.color,
     required this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   State<KpiCard> createState() => _KpiCardState();

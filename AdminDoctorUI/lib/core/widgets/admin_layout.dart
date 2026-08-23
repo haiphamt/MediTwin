@@ -3,7 +3,7 @@ import '../../core/widgets/app_sidebar.dart';
 
 class AdminLayout extends StatefulWidget {
   final Widget child;
-  const AdminLayout({Key? key, required this.child}) : super(key: key);
+  const AdminLayout({super.key, required this.child});
 
   @override
   State<AdminLayout> createState() => _AdminLayoutState();

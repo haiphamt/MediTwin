@@ -7,10 +7,10 @@ class ChatListItem extends StatelessWidget {
   final VoidCallback onTap;
 
   const ChatListItem({
-    Key? key,
+    super.key,
     required this.conversation,
     required this.onTap,
-  }) : super(key: key);
+  });
 
   String _formatTime(DateTime? time) {
     if (time == null) return '';

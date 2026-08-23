@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/theme/colors.dart';
-import '../../../../app/theme/spacing.dart';
 import '../../../../core/widgets/skeleton_widget.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_fade_slide.dart';

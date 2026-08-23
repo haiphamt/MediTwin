@@ -4,7 +4,7 @@ import '../../domain/entities/doctor_patient.dart';
 
 class DoctorPatientCard extends StatelessWidget {
   final DoctorPatient patient;
-  const DoctorPatientCard({Key? key, required this.patient}) : super(key: key);
+  const DoctorPatientCard({super.key, required this.patient});
 
   @override
   Widget build(BuildContext context) {

@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import '../../../../app/theme/colors.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/app_card.dart';
 
 /// Màn hình Hướng dẫn sử dụng ứng dụng MediTwin dành cho Bác sĩ
 class DoctorGuideScreen extends StatelessWidget {
-  const DoctorGuideScreen({Key? key}) : super(key: key);
+  const DoctorGuideScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

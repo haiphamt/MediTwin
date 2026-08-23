@@ -56,10 +56,12 @@ class _AppButtonState extends State<AppButton> {
         if (isEnabled) setState(() => _isHovered = true);
       },
       onExit: (_) {
-        if (mounted) setState(() {
+        if (mounted) {
+          setState(() {
           _isHovered = false;
           _isPressed = false;
         });
+        }
       },
       child: GestureDetector(
         onTapDown: (_) {

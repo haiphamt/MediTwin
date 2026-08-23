@@ -15,7 +15,7 @@ class AppInput extends StatelessWidget {
   final ValueChanged<String>? onChanged;
 
   const AppInput({
-    Key? key,
+    super.key,
     this.controller,
     this.label,
     this.hint,
@@ -26,7 +26,7 @@ class AppInput extends StatelessWidget {
     this.keyboardType,
     this.maxLines = 1,
     this.onChanged,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
