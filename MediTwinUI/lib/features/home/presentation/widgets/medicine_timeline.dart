@@ -186,13 +186,19 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                               : AppColors.primary.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: Text(
-                          'Đơn thuốc',
-                          style: TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.bold,
-                            color: isTaken ? const Color(0xFF059669) : AppColors.primary,
-                            letterSpacing: 0.1,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 60),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              'Đơn thuốc',
+                              style: TextStyle(
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                                color: isTaken ? const Color(0xFF059669) : AppColors.primary,
+                                letterSpacing: 0.1,
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -242,7 +248,8 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                 ),
                 const SizedBox(width: 12),
                 // Right side: time + action
-                IntrinsicWidth(
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 95),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -250,11 +257,14 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                     children: [
                       Padding(
                         padding: const EdgeInsets.only(right: 8.0),
-                        child: Text(
-                          timeStr,
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: AppColors.textPrimary,
-                            fontWeight: FontWeight.bold,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            timeStr,
+                            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              color: AppColors.textPrimary,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ),
@@ -267,22 +277,25 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                             color: AppColors.success.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.check_rounded,
-                                  size: 14, color: Color(0xFF059669)),
-                              SizedBox(width: 4),
-                              Text(
-                                'Đã uống',
-                                style: TextStyle(
-                                  color: Color(0xFF059669),
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13,
+                          child: const FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.check_rounded,
+                                    size: 14, color: Color(0xFF059669)),
+                                SizedBox(width: 4),
+                                Text(
+                                  'Đã uống',
+                                  style: TextStyle(
+                                    color: Color(0xFF059669),
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         )
                       else
@@ -305,10 +318,13 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                                 borderRadius: BorderRadius.circular(20),
                               ),
                             ),
-                            child: const Text(
-                              'Uống ngay',
-                              style: TextStyle(
-                                  fontWeight: FontWeight.bold, fontSize: 13),
+                            child: const FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                'Uống ngay',
+                                style: TextStyle(
+                                    fontWeight: FontWeight.bold, fontSize: 13),
+                              ),
                             ),
                           ),
                         ),

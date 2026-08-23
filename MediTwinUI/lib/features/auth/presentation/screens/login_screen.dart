@@ -618,29 +618,32 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                       child: CircularProgressIndicator(
                           strokeWidth: 2.5, color: Colors.white),
                     )
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 20,
-                          color: isEnabled
-                              ? Colors.white
-                              : AppColors.textSecondary,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Đăng nhập',
-                          style: TextStyle(
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 20,
                             color: isEnabled
                                 ? Colors.white
                                 : AppColors.textSecondary,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 15,
-                            letterSpacing: 0.2,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 8),
+                          Text(
+                            'Đăng nhập',
+                            style: TextStyle(
+                              color: isEnabled
+                                  ? Colors.white
+                                  : AppColors.textSecondary,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 15,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
             ),
           ),

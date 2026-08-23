@@ -12,7 +12,7 @@ class AppColors {
   static const Color surface = Color(0xFFFFFFFF); // Pure white for cards
   
   // State Colors
-  static const Color error = Color(0xFFEF8B8B); // Soft red
+  static const Color error = Color(0xFFEE5E5E); // More vibrant coral red
   static const Color success = Color(0xFF66BB6A); // Fresh vibrant green
   static const Color warning = Color(0xFFFFB74D); // Soft orange
   static const Color offlineIndicator = Color(0xFF94A3B8); // Slate 400

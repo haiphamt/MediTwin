@@ -4,7 +4,15 @@ import '../../domain/models/user_model.dart';
 class UserNotifier extends Notifier<UserModel?> {
   @override
   UserModel? build() {
-    return null;
+    return const UserModel(
+      id: '1',
+      fullName: 'Tiền Lê',
+      avatarUrl: '',
+      age: 28,
+      phone: '0987 654 321',
+      email: 'user@gmail.com',
+      gender: 'Nam',
+    );
   }
 
   @override

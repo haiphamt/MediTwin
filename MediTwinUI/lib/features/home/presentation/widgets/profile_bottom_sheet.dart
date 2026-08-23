@@ -1,3 +1,5 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -35,10 +37,17 @@ class ProfileBottomSheet extends ConsumerWidget {
           ),
           
           // Basic Info
-          const CircleAvatar(
+          CircleAvatar(
             radius: 40,
             backgroundColor: AppColors.primary,
-            child: Icon(Icons.person, color: AppColors.onPrimary, size: 48),
+            backgroundImage: (user?.avatarUrl.isNotEmpty ?? false)
+                ? (user!.avatarUrl.startsWith('http') || user.avatarUrl.startsWith('blob:') || kIsWeb)
+                    ? NetworkImage(user.avatarUrl)
+                    : FileImage(File(user.avatarUrl)) as ImageProvider
+                : null,
+            child: (user?.avatarUrl.isEmpty ?? true)
+                ? const Icon(Icons.person, color: AppColors.onPrimary, size: 48)
+                : null,
           ),
           const SizedBox(height: 16),
           Text(

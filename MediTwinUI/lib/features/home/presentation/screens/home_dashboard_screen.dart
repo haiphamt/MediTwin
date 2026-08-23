@@ -1,3 +1,5 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,6 +19,7 @@ class HomeDashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final remindersAsync = ref.watch(homeRemindersProvider);
+    final user = ref.watch(userProvider);
     final now = DateTime.now();
     final dateString = 'Hôm nay, ${now.day} tháng ${now.month}, ${now.year}';
 
@@ -64,7 +67,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Chào buổi sáng, ${ref.watch(userProvider)?.fullName ?? "Khách"}',
+                                  'Chào buổi sáng, ${user?.fullName ?? "Khách"}',
                                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                                     color: AppColors.onPrimary,
                                     height: 1.2,
@@ -112,10 +115,17 @@ class HomeDashboardScreen extends ConsumerWidget {
                                       shape: BoxShape.circle,
                                       color: AppColors.onPrimary.withAlpha(50),
                                     ),
-                                    child: const CircleAvatar(
+                                    child: CircleAvatar(
                                       radius: 24,
                                       backgroundColor: AppColors.onPrimary,
-                                      child: Icon(Icons.person, color: AppColors.primary, size: 28),
+                                      backgroundImage: (user?.avatarUrl.isNotEmpty ?? false)
+                                          ? (user!.avatarUrl.startsWith('http') || user.avatarUrl.startsWith('blob:') || kIsWeb)
+                                              ? NetworkImage(user.avatarUrl)
+                                              : FileImage(File(user.avatarUrl)) as ImageProvider
+                                          : null,
+                                      child: (user?.avatarUrl.isEmpty ?? true)
+                                          ? const Icon(Icons.person, color: AppColors.primary, size: 28)
+                                          : null,
                                     ),
                                   ),
                                 ),
