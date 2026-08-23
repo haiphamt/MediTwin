@@ -12,10 +12,10 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Setup Java
-        uses: actions/setup-java@v3
+        uses: actions/setup-java@v5
         with:
           distribution: 'zulu'
           java-version: '17'
@@ -55,3 +55,13 @@ jobs:
         run: |
           cd AdminDoctorUI
           flutter test
+
+      - name: AdminDoctorUI/admin_web - Get Dependencies
+        run: |
+          cd AdminDoctorUI/admin_web
+          flutter pub get
+
+      - name: AdminDoctorUI/admin_web - Analyze Code
+        run: |
+          cd AdminDoctorUI/admin_web
+          flutter analyze
