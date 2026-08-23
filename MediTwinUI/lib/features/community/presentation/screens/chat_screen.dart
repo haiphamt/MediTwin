@@ -795,8 +795,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                               foregroundColor: AppColors.error,
                               padding:
                                   const EdgeInsets.symmetric(vertical: 13),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8)),
                             ),
                             child: const Text('Ngắt kết nối'),
                           ),
@@ -827,8 +825,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                               elevation: 0,
                               padding:
                                   const EdgeInsets.symmetric(vertical: 13),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8)),
                             ),
                             child: const Text('Lưu'),
                           ),

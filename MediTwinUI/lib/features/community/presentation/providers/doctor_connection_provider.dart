@@ -95,6 +95,14 @@ class DoctorModel {
   final String verifiedInfo;
   final bool isVerified;
   final String avatar; // Single character for initials avatar
+  final int yearsOfExperience;
+  final List<String> education;
+  final List<String> experienceTimeline;
+  final String workingHours;
+  final String clinicAddress;
+  final List<String> languages;
+  final List<String> achievements;
+  final String? avatarUrl;
 
   const DoctorModel({
     required this.id,
@@ -106,6 +114,14 @@ class DoctorModel {
     required this.verifiedInfo,
     this.isVerified = true,
     required this.avatar,
+    required this.yearsOfExperience,
+    required this.education,
+    required this.experienceTimeline,
+    required this.workingHours,
+    required this.clinicAddress,
+    required this.languages,
+    required this.achievements,
+    this.avatarUrl,
   });
 }
 
@@ -250,12 +266,29 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
         specialty: 'Nội tổng quát',
         hospital: 'Bệnh viện Bạch Mai',
         bio:
-            'Bác sĩ Trần Văn A chuyên ngành Nội khoa tổng quát, có kinh nghiệm chẩn đoán và theo dõi các bệnh lý mãn tính. Ông là bác sĩ uy tín đã được xác minh trên MediTwin.',
+            'Bác sĩ Trần Văn A chuyên ngành Nội khoa tổng quát, có hơn 10 năm kinh nghiệm chẩn đoán và theo dõi các bệnh lý mãn tính. Ông là bác sĩ uy tín đã được xác minh trên MediTwin.',
         expertise:
             'Điều trị nội khoa tổng quát, tăng huyết áp, gout, tiểu đường.',
         verifiedInfo:
             'Giấy phép hành nghề số 012938/BYT cấp ngày 12/04/2018.',
         avatar: 'A',
+        yearsOfExperience: 10,
+        education: [
+          'Bác sĩ Đa khoa - Đại học Y Hà Nội (2012)',
+          'Thạc sĩ Y khoa chuyên ngành Nội khoa - Đại học Y Hà Nội (2015)'
+        ],
+        experienceTimeline: [
+          '2015 - 2018: Bác sĩ Nội trú - Bệnh viện Bạch Mai',
+          '2018 - Nay: Bác sĩ điều trị, Khoa Nội tổng hợp - Bệnh viện Bạch Mai'
+        ],
+        workingHours: 'Thứ 2 - Thứ 6: 08:00 - 17:00 | Thứ 7: 08:00 - 12:00',
+        clinicAddress: 'Phòng khám số 102, Tòa nhà Việt Nhật, Bệnh viện Bạch Mai, 78 Giải Phóng, Phương Mai, Đống Đa, Hà Nội',
+        languages: ['Tiếng Việt', 'Tiếng Anh'],
+        achievements: [
+          'Bằng khen Thầy thuốc trẻ tiêu biểu Bệnh viện Bạch Mai (2020)',
+          'Tác giả 3 bài báo khoa học về quản lý bệnh đái tháo đường'
+        ],
+        avatarUrl: null,
       ),
       const DoctorModel(
         id: 'doc_02',
@@ -269,6 +302,23 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
         verifiedInfo:
             'Giấy phép hành nghề số 048293/BYT cấp ngày 20/09/2015.',
         avatar: 'B',
+        yearsOfExperience: 12,
+        education: [
+          'Bác sĩ Y khoa - Đại học Y Dược TP.HCM (2010)',
+          'Bác sĩ chuyên khoa I chuyên ngành Tim mạch - Đại học Y Dược TP.HCM (2014)'
+        ],
+        experienceTimeline: [
+          '2011 - 2015: Bác sĩ Tim mạch - Bệnh viện Chợ Rẫy',
+          '2015 - Nay: Bác sĩ điều trị - Viện Tim mạch Quốc gia'
+        ],
+        workingHours: 'Thứ 2 - Thứ 6: 08:30 - 16:30',
+        clinicAddress: 'Khoa Tim mạch Lâm sàng, Viện Tim mạch Quốc gia, 78 Giải Phóng, Phương Mai, Đống Đa, Hà Nội',
+        languages: ['Tiếng Việt', 'Tiếng Pháp'],
+        achievements: [
+          'Thành viên Hội Tim mạch học Việt Nam (VNHA)',
+          'Chứng chỉ Điện tâm đồ nâng cao từ Hiệp hội Tim mạch Hoa Kỳ (AHA)'
+        ],
+        avatarUrl: null,
       ),
       const DoctorModel(
         id: 'doc_03',
@@ -282,6 +332,23 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
         verifiedInfo:
             'Giấy phép hành nghề số 092837/BYT cấp ngày 05/11/2020.',
         avatar: 'C',
+        yearsOfExperience: 8,
+        education: [
+          'Bác sĩ chuyên khoa Nhi - Đại học Y Hà Nội (2014)',
+          'Chứng chỉ đào tạo chuyên sâu Nhi khoa - Bệnh viện Nhi Trung ương (2017)'
+        ],
+        experienceTimeline: [
+          '2015 - 2018: Bác sĩ lâm sàng - Khoa Nhi, Bệnh viện Xanh Pôn',
+          '2018 - Nay: Bác sĩ chuyên khoa - Bệnh viện Nhi Trung ương'
+        ],
+        workingHours: 'Thứ 2 - Thứ 6: 08:00 - 17:00 | Chủ nhật: 08:30 - 11:30',
+        clinicAddress: 'Phòng khám Nhi tự nguyện, Khoa Khám bệnh, Bệnh viện Nhi Trung ương, 18/879 La Thành, Đống Đa, Hà Nội',
+        languages: ['Tiếng Việt', 'Tiếng Anh'],
+        achievements: [
+          'Bằng khen hoàn thành xuất sắc nhiệm vụ y tế cộng đồng (2021)',
+          'Tư vấn tiêm chủng phòng chống dịch bệnh trẻ em quốc gia'
+        ],
+        avatarUrl: null,
       ),
       const DoctorModel(
         id: 'doc_04',
@@ -295,6 +362,23 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
         verifiedInfo:
             'Giấy phép hành nghề số 039847/BYT cấp ngày 15/06/2012.',
         avatar: 'D',
+        yearsOfExperience: 15,
+        education: [
+          'Bác sĩ Đa khoa - Học viện Quân y (2007)',
+          'Bác sĩ chuyên khoa II chuyên ngành Da liễu - Học viện Quân y (2011)'
+        ],
+        experienceTimeline: [
+          '2008 - 2012: Bác sĩ Da liễu - Bệnh viện Quân y 103',
+          '2012 - Nay: Bác sĩ điều trị - Bệnh viện Da liễu Trung ương'
+        ],
+        workingHours: 'Thứ 3, Thứ 5: 09:00 - 17:00 | Thứ 7: 08:00 - 16:00',
+        clinicAddress: 'Khoa Laser và Săn sóc da, Bệnh viện Da liễu Trung ương, 15A Phương Mai, Đống Đa, Hà Nội',
+        languages: ['Tiếng Việt', 'Tiếng Anh'],
+        achievements: [
+          'Hội viên Hội Da liễu Việt Nam',
+          'Chứng chỉ công nghệ Laser thẩm mỹ quốc tế'
+        ],
+        avatarUrl: null,
       ),
       const DoctorModel(
         id: 'doc_05',
@@ -308,6 +392,23 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
         verifiedInfo:
             'Giấy phép hành nghề số 083749/BYT cấp ngày 28/02/2017.',
         avatar: 'E',
+        yearsOfExperience: 9,
+        education: [
+          'Bác sĩ Răng Hàm Mặt - Đại học Y Hà Nội (2013)',
+          'Chứng chỉ Chỉnh nha lâm sàng nâng cao (2016)'
+        ],
+        experienceTimeline: [
+          '2014 - 2017: Bác sĩ nha khoa - Nha khoa thẩm mỹ quốc tế',
+          '2017 - Nay: Bác sĩ khoa Răng hàm mặt - Bệnh viện Răng Hàm Mặt Trung ương'
+        ],
+        workingHours: 'Thứ 2 - Thứ 6: 08:00 - 16:30 | Thứ 7: 08:30 - 11:30',
+        clinicAddress: 'Khoa Nắn chỉnh răng, Bệnh viện Răng Hàm Mặt Trung ương, 40 Tràng Thi, Hoàn Kiếm, Hà Nội',
+        languages: ['Tiếng Việt', 'Tiếng Anh'],
+        achievements: [
+          'Hội viên Hội nắn chỉnh răng Việt Nam (VAO)',
+          'Tham gia báo cáo chuyên đề tại Hội nghị Nha khoa Quốc tế VIDEC'
+        ],
+        avatarUrl: null,
       ),
       const DoctorModel(
         id: 'doc_06',
@@ -321,6 +422,23 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
         verifiedInfo:
             'Giấy phép hành nghề số 054928/BYT cấp ngày 19/10/2019.',
         avatar: 'F',
+        yearsOfExperience: 7,
+        education: [
+          'Bác sĩ Đa khoa - Đại học Y Dược Thái Bình (2015)',
+          'Bác sĩ định hướng chuyên khoa Mắt - Đại học Y Hà Nội (2017)'
+        ],
+        experienceTimeline: [
+          '2017 - 2019: Bác sĩ Mắt - Khoa Mắt Bệnh viện Hà Đông',
+          '2019 - Nay: Bác sĩ điều trị - Bệnh viện Mắt Trung ương'
+        ],
+        workingHours: 'Thứ 2 - Thứ 6: 08:00 - 17:00',
+        clinicAddress: 'Khoa Khám bệnh chất lượng cao, Bệnh viện Mắt Trung ương, 85 Bà Triệu, Nguyễn Du, Hai Bà Trưng, Hà Nội',
+        languages: ['Tiếng Việt', 'Tiếng Anh'],
+        achievements: [
+          'Chứng chỉ Phẫu thuật Phaco điều trị đục thuỷ tinh thể',
+          'Nhiều bài giảng chăm sóc mắt học đường cộng đồng'
+        ],
+        avatarUrl: null,
       ),
     ];
 
