@@ -55,3 +55,13 @@ jobs:
         run: |
           cd AdminDoctorUI
           flutter test
+
+      - name: AdminDoctorUI/admin_web - Get Dependencies
+        run: |
+          cd AdminDoctorUI/admin_web
+          flutter pub get
+
+      - name: AdminDoctorUI/admin_web - Analyze Code
+        run: |
+          cd AdminDoctorUI/admin_web
+          flutter analyze

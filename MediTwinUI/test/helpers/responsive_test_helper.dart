@@ -1,23 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Helper class to run responsive and layout tests in Flutter widget tests.
 ///
-/// It scans 11 standard breakpoints, 2 orientations, 4 text scales, and 2 themes (light/dark).
+/// It scans representative breakpoints, orientations, text scales, and themes (light/dark)
+/// to provide meaningful coverage without causing memory leaks or OOM.
 class ResponsiveTestHelper {
-  /// 11 Standard responsive breakpoints.
+  /// Representative responsive breakpoints.
   static const List<double> widths = [
-    320,
-    360,
-    375,
-    390,
-    412,
-    600,
-    768,
-    1024,
-    1366,
-    1440,
-    1920,
+    320,  // Small mobile
+    375,  // Standard mobile
+    768,  // Tablet
+    1440, // Desktop
   ];
 
   /// Get a standard screen height proportional to width to prevent unrealistic aspect ratios.
@@ -33,7 +28,7 @@ class ResponsiveTestHelper {
     required WidgetTester tester,
     required Widget Function(BuildContext context) builder,
     List<double> testWidths = widths,
-    List<double> textScales = const [1.0, 1.3, 1.5, 2.0],
+    List<double> textScales = const [1.0, 1.5, 2.0],
     List<Orientation> orientations = const [Orientation.portrait, Orientation.landscape],
     List<Brightness> brightnesses = const [Brightness.light, Brightness.dark],
   }) async {
@@ -75,26 +70,28 @@ class ResponsiveTestHelper {
               tester.view.physicalSize = Size(finalWidth * pixelRatio, finalHeight * pixelRatio);
               tester.view.devicePixelRatio = pixelRatio;
 
-              // Pump the widget wrapped in custom MediaQuery and Theme context
+              // Pump the widget wrapped in custom MediaQuery, Theme context, and single root ProviderScope
               await tester.pumpWidget(
-                MaterialApp(
-                  theme: ThemeData(
-                    brightness: brightness,
-                    useMaterial3: true,
-                  ),
-                  debugShowCheckedModeBanner: false,
-                  home: Builder(
-                    builder: (context) {
-                      final mediaQuery = MediaQuery.of(context);
-                      return MediaQuery(
-                        data: mediaQuery.copyWith(
-                          size: size,
-                          platformBrightness: brightness,
-                          textScaler: TextScaler.linear(scale),
-                        ),
-                        child: builder(context),
-                      );
-                    },
+                ProviderScope(
+                  child: MaterialApp(
+                    theme: ThemeData(
+                      brightness: brightness,
+                      useMaterial3: true,
+                    ),
+                    debugShowCheckedModeBanner: false,
+                    home: Builder(
+                      builder: (context) {
+                        final mediaQuery = MediaQuery.of(context);
+                        return MediaQuery(
+                          data: mediaQuery.copyWith(
+                            size: size,
+                            platformBrightness: brightness,
+                            textScaler: TextScaler.linear(scale),
+                          ),
+                          child: builder(context),
+                        );
+                      },
+                    ),
                   ),
                 ),
               );

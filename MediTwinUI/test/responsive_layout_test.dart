@@ -30,113 +30,112 @@ void main() {
     testWidgets('OnboardingScreen - responsive sweep', (WidgetTester tester) async {
       await ResponsiveTestHelper.runResponsiveSweep(
         tester: tester,
-        builder: (context) => const ProviderScope(child: OnboardingScreen()),
+        builder: (context) => const OnboardingScreen(),
       );
     });
 
     testWidgets('LoginScreen - responsive sweep', (WidgetTester tester) async {
       await ResponsiveTestHelper.runResponsiveSweep(
         tester: tester,
-        builder: (context) => const ProviderScope(child: LoginScreen()),
+        builder: (context) => const LoginScreen(),
       );
     });
 
     testWidgets('RegisterScreen - responsive sweep', (WidgetTester tester) async {
       await ResponsiveTestHelper.runResponsiveSweep(
         tester: tester,
-        builder: (context) => const ProviderScope(child: RegisterScreen()),
+        builder: (context) => const RegisterScreen(),
       );
     });
 
     testWidgets('HomeDashboardScreen - responsive sweep', (WidgetTester tester) async {
       await ResponsiveTestHelper.runResponsiveSweep(
         tester: tester,
-        builder: (context) => const ProviderScope(child: HomeDashboardScreen()),
+        builder: (context) => const HomeDashboardScreen(),
       );
     });
 
     testWidgets('HealthScreen - responsive sweep', (WidgetTester tester) async {
       await ResponsiveTestHelper.runResponsiveSweep(
         tester: tester,
-        builder: (context) => const ProviderScope(child: HealthScreen()),
+        builder: (context) => const HealthScreen(),
       );
     });
 
     testWidgets('DoctorCenterView - responsive sweep', (WidgetTester tester) async {
       await ResponsiveTestHelper.runResponsiveSweep(
         tester: tester,
-        builder: (context) => const ProviderScope(child: DoctorCenterView()),
+        builder: (context) => const DoctorCenterView(),
       );
     });
 
     testWidgets('VaccinesScreen - responsive sweep', (WidgetTester tester) async {
       await ResponsiveTestHelper.runResponsiveSweep(
         tester: tester,
-        builder: (context) => ProviderScope(child: VaccinesScreen(onSwitchView: (_) {})),
+        builder: (context) => VaccinesScreen(onSwitchView: (_) {}),
       );
     });
 
     testWidgets('LabResultsScreen - responsive sweep', (WidgetTester tester) async {
       await ResponsiveTestHelper.runResponsiveSweep(
         tester: tester,
-        builder: (context) => ProviderScope(child: LabResultsScreen(onSwitchView: (_) {})),
+        builder: (context) => LabResultsScreen(onSwitchView: (_) {}),
       );
     });
 
     testWidgets('MedicineCabinetView - responsive sweep', (WidgetTester tester) async {
       await ResponsiveTestHelper.runResponsiveSweep(
         tester: tester,
-        builder: (context) => ProviderScope(child: MedicineCabinetView(onSwitchView: (_) {})),
+        builder: (context) => MedicineCabinetView(onSwitchView: (_) {}),
       );
     });
 
     testWidgets('AddMedicineScreen - responsive sweep', (WidgetTester tester) async {
       await ResponsiveTestHelper.runResponsiveSweep(
         tester: tester,
-        builder: (context) => ProviderScope(child: AddMedicineScreen()),
+        builder: (context) => AddMedicineScreen(),
       );
     });
 
     testWidgets('AddPrescriptionScreen - responsive sweep', (WidgetTester tester) async {
       await ResponsiveTestHelper.runResponsiveSweep(
         tester: tester,
-        builder: (context) => const ProviderScope(child: AddPrescriptionScreen()),
+        builder: (context) => const AddPrescriptionScreen(),
       );
     });
 
     testWidgets('PrescriptionDetailScreen - responsive sweep', (WidgetTester tester) async {
       await ResponsiveTestHelper.runResponsiveSweep(
         tester: tester,
-        builder: (context) => const ProviderScope(child: PrescriptionDetailScreen(prescriptionId: 'Rx-12345')),
+        builder: (context) => const PrescriptionDetailScreen(prescriptionId: 'Rx-12345'),
       );
     });
-
 
     testWidgets('FamilyListScreen - responsive sweep', (WidgetTester tester) async {
       await ResponsiveTestHelper.runResponsiveSweep(
         tester: tester,
-        builder: (context) => const ProviderScope(child: FamilyListScreen()),
+        builder: (context) => const FamilyListScreen(),
       );
     });
 
     testWidgets('CommunityScreen - responsive sweep', (WidgetTester tester) async {
       await ResponsiveTestHelper.runResponsiveSweep(
         tester: tester,
-        builder: (context) => const ProviderScope(child: CommunityScreen()),
+        builder: (context) => const CommunityScreen(),
       );
     });
 
     testWidgets('AiAssistantScreen - responsive sweep', (WidgetTester tester) async {
       await ResponsiveTestHelper.runResponsiveSweep(
         tester: tester,
-        builder: (context) => const ProviderScope(child: AiAssistantScreen()),
+        builder: (context) => const AiAssistantScreen(),
       );
     });
 
     testWidgets('ProfileScreen - responsive sweep', (WidgetTester tester) async {
       await ResponsiveTestHelper.runResponsiveSweep(
         tester: tester,
-        builder: (context) => const ProviderScope(child: ProfileScreen()),
+        builder: (context) => const ProfileScreen(),
       );
     });
   });
