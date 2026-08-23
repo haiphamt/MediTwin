@@ -9,6 +9,7 @@ class PrescriptionModel {
   final String diagnosis;
   final List<MedicineModel> medicines;
   final int quantity;
+  final String? ownerName;
 
   const PrescriptionModel({
     required this.id,
@@ -18,6 +19,7 @@ class PrescriptionModel {
     required this.diagnosis,
     required this.medicines,
     this.quantity = 1,
+    this.ownerName,
   });
 
   String get displayTitle {
@@ -42,6 +44,7 @@ class PrescriptionModel {
     String? diagnosis,
     List<MedicineModel>? medicines,
     int? quantity,
+    String? ownerName,
   }) {
     return PrescriptionModel(
       id: id ?? this.id,
@@ -51,6 +54,7 @@ class PrescriptionModel {
       diagnosis: diagnosis ?? this.diagnosis,
       medicines: medicines ?? this.medicines,
       quantity: quantity ?? this.quantity,
+      ownerName: ownerName ?? this.ownerName,
     );
   }
 }

@@ -53,11 +53,11 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
                     data: (prescriptions) {
                       final meds = isFamilyView
                           ? medicines.where((m) => m.familyId == widget.familyId && m.prescriptionId == null).toList()
-                          : medicines.where((m) => m.familyId == null && m.prescriptionId == null).toList();
+                          : medicines.where((m) => m.familyId == null && m.prescriptionId == null && (m.ownerName == null || m.ownerName == 'Nguyễn Văn A')).toList();
 
                       final familyPrescriptions = isFamilyView
                           ? prescriptions.where((p) => p.medicines.any((m) => m.familyId == widget.familyId)).toList()
-                          : prescriptions.where((p) => p.medicines.every((m) => m.familyId == null)).toList();
+                          : prescriptions.where((p) => p.medicines.every((m) => m.familyId == null) && (p.ownerName == null || p.ownerName == 'Nguyễn Văn A')).toList();
 
                       return _buildPersonalTab(context, meds, familyPrescriptions);
                     },
@@ -107,11 +107,12 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
         Row(
           children: [
             Expanded(
-              child: Row(
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
                     'Đơn thuốc',
-                    style: theme.textTheme.headlineSmall?.copyWith(
+                    style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),
@@ -120,7 +121,7 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.1),
+                      color: AppColors.primary.withAlpha(25),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
@@ -146,10 +147,10 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 8),
         if (prescriptions.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24.0),
+            padding: const EdgeInsets.symmetric(vertical: 8.0),
             child: Center(
               child: Text(
                 'Chưa có đơn thuốc nào',
@@ -169,7 +170,7 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
               onTap: () => context.push('/prescription-detail/${p.id}'),
             ),
           )),
-        const SizedBox(height: 28),
+        const SizedBox(height: 16),
         
         // ── OTC Section Header ──
         Row(
@@ -177,10 +178,10 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
             Expanded(
               child: Row(
                 children: [
-                  Flexible(
+                   Flexible(
                     child: Text(
-                      'Thuốc bổ & Không kê đơn',
-                      style: theme.textTheme.headlineSmall?.copyWith(
+                      'Thuốc không kê đơn',
+                      style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
                       ),
@@ -191,7 +192,7 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.1),
+                      color: AppColors.primary.withAlpha(25),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
@@ -225,10 +226,10 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 8),
         if (personalMeds.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24.0),
+            padding: const EdgeInsets.symmetric(vertical: 8.0),
             child: Center(
               child: Text(
                 'Chưa có thuốc không kê đơn nào',

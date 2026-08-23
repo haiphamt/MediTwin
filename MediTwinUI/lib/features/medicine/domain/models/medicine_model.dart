@@ -27,6 +27,7 @@ class MedicineModel {
   final MealTiming? mealTiming;
   final List<String>? reminderTimes;
   final String? indication; // Công dụng / Chỉ định
+  final String? ownerName;
 
   const MedicineModel({
     required this.id,
@@ -49,6 +50,7 @@ class MedicineModel {
     this.mealTiming,
     this.reminderTimes,
     this.indication,
+    this.ownerName,
   });
 
   MedicineModel copyWith({
@@ -72,6 +74,7 @@ class MedicineModel {
     MealTiming? mealTiming,
     List<String>? reminderTimes,
     String? indication,
+    String? ownerName,
   }) {
     return MedicineModel(
       id: id ?? this.id,
@@ -94,6 +97,7 @@ class MedicineModel {
       mealTiming: mealTiming ?? this.mealTiming,
       reminderTimes: reminderTimes ?? this.reminderTimes,
       indication: indication ?? this.indication,
+      ownerName: ownerName ?? this.ownerName,
     );
   }
 }

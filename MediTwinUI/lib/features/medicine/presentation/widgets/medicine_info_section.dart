@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -253,7 +254,9 @@ class MedicineInfoSection extends ConsumerWidget {
                 child: formState.imageFile != null
                     ? ClipRRect(
                         borderRadius: BorderRadius.circular(16),
-                        child: Image.file(File(formState.imageFile!.path), fit: BoxFit.cover, width: double.infinity),
+                        child: kIsWeb
+                            ? Image.network(formState.imageFile!.path, fit: BoxFit.cover, width: double.infinity)
+                            : Image.file(File(formState.imageFile!.path), fit: BoxFit.cover, width: double.infinity),
                       )
                     : Column(
                         mainAxisAlignment: MainAxisAlignment.center,

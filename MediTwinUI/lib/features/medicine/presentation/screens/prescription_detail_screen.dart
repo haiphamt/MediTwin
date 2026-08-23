@@ -10,10 +10,12 @@ import '../providers/medicine_list_provider.dart';
 
 class PrescriptionDetailScreen extends ConsumerWidget {
   final String prescriptionId;
+  final bool isReadOnly;
 
   const PrescriptionDetailScreen({
     super.key,
     required this.prescriptionId,
+    this.isReadOnly = false,
   });
 
   IconData _getIconForShape(MedicineShape? shape) {
@@ -168,7 +170,7 @@ class PrescriptionDetailScreen extends ConsumerWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        actions: [
+        actions: isReadOnly ? null : [
           IconButton(
             icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error),
             onPressed: () => _confirmDeletePrescription(context, ref, prescription),
@@ -181,6 +183,32 @@ class PrescriptionDetailScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (isReadOnly) ...[
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+                margin: const EdgeInsets.only(bottom: 16),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withAlpha(20),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.primary.withAlpha(50)),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.info_outline_rounded, color: AppColors.primary, size: 18),
+                    SizedBox(width: 8),
+                    Text(
+                      'Đơn thuốc chia sẻ - Chế độ Chỉ xem',
+                      style: TextStyle(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             // Header card with doctor & diagnosis
             Container(
               width: double.infinity,
