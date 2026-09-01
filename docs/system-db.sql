@@ -400,6 +400,24 @@ CREATE TABLE ai_conversations (
     created_at             timestamptz NOT NULL DEFAULT now()
 );
 
+-- Bảng quản lý cấp quyền dữ liệu tạm thời theo phiên 24h cho Trợ lý AI (BR-AI-001)
+CREATE TABLE ai_consents (
+    id                     uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id                uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    session_id             varchar(100) NOT NULL,
+    scope_medicines        boolean NOT NULL DEFAULT false,
+    scope_prescriptions    boolean NOT NULL DEFAULT false,
+    scope_lab_results      boolean NOT NULL DEFAULT false,
+    scope_conditions       boolean NOT NULL DEFAULT false,
+    scope_allergies        boolean NOT NULL DEFAULT false,
+    status                 varchar(10) NOT NULL DEFAULT 'active'
+                           CHECK (status IN ('active', 'revoked', 'expired')),
+    granted_at             timestamptz NOT NULL DEFAULT now(),
+    expires_at             timestamptz NOT NULL DEFAULT (now() + interval '24 hours')
+);
+
+CREATE INDEX idx_ai_consents_lookup ON ai_consents (user_id, session_id, status, expires_at);
+
 CREATE TABLE ai_messages (
     id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     conversation_id  uuid NOT NULL REFERENCES ai_conversations(id) ON DELETE CASCADE,
@@ -422,6 +440,7 @@ CREATE TABLE doctor_verifications (
     evidence_file_id      uuid REFERENCES uploaded_files(id),
     status                varchar(10) NOT NULL DEFAULT 'pending'
                           CHECK (status IN ('pending', 'approved', 'rejected')),
+    reject_reason         text,
     reviewed_by_admin_id  uuid REFERENCES users(id),
     submitted_at          timestamptz NOT NULL DEFAULT now(),
     reviewed_at           timestamptz

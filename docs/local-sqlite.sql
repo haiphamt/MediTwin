@@ -336,3 +336,23 @@ CREATE TABLE notifications (
     sent_at            TEXT NOT NULL
 );
 CREATE INDEX idx_notifications_unread ON notifications (is_read, sent_at DESC);
+
+-- ============================================================
+-- 7. QUYỀN TRUY CẬP AI THEO PHIÊN 24H (Cache cục bộ)
+-- ============================================================
+
+CREATE TABLE ai_consents (
+    id                     TEXT PRIMARY KEY,
+    user_id                TEXT NOT NULL,
+    session_id             TEXT NOT NULL,
+    scope_medicines        INTEGER NOT NULL DEFAULT 0,
+    scope_prescriptions    INTEGER NOT NULL DEFAULT 0,
+    scope_lab_results      INTEGER NOT NULL DEFAULT 0,
+    scope_conditions       INTEGER NOT NULL DEFAULT 0,
+    scope_allergies        INTEGER NOT NULL DEFAULT 0,
+    status                 TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'revoked', 'expired')),
+    granted_at             TEXT NOT NULL,
+    expires_at             TEXT NOT NULL
+);
+CREATE INDEX idx_local_ai_consents ON ai_consents (user_id, session_id, status);
+

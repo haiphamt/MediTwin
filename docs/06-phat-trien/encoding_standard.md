@@ -1,6 +1,7 @@
 # Tiêu chuẩn Encoding & Line Ending của Dự án (Encoding Standard)
 
-Tài liệu này quy định các tiêu chuẩn về mã hóa ký tự (encoding) và ký tự xuống dòng (line endings) áp dụng cho toàn bộ dự án MediTwin. Tất cả thành viên trong nhóm phát triển bắt buộc phải tuân thủ các quy định này.
+> [!NOTE]
+> Tài liệu này quy định các tiêu chuẩn về mã hóa ký tự (encoding) và ký tự xuống dòng (line endings) áp dụng cho toàn bộ dự án MediTwin. Tất cả thành viên trong nhóm phát triển bắt buộc phải tuân thủ các quy định này.
 
 ---
 
