@@ -4,19 +4,33 @@ class AppChoiceChip extends StatelessWidget {
   final String label;
   final bool isSelected;
   final ValueChanged<bool> onSelected;
+  final Widget? avatar;
+  final IconData? icon;
 
   const AppChoiceChip({
     super.key,
     required this.label,
     required this.isSelected,
     required this.onSelected,
+    this.avatar,
+    this.icon,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    Widget? chipAvatar = avatar;
+    if (chipAvatar == null && icon != null) {
+      chipAvatar = Icon(
+        icon,
+        size: 16,
+        color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
+      );
+    }
+
     return ChoiceChip(
-      label: Text(label),
+      avatar: chipAvatar,
+      label: Text(label, overflow: TextOverflow.ellipsis),
       selected: isSelected,
       onSelected: onSelected,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -27,7 +41,7 @@ class AppChoiceChip extends StatelessWidget {
         fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
       ),
       showCheckmark: false,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       side: BorderSide.none,
     );
   }
