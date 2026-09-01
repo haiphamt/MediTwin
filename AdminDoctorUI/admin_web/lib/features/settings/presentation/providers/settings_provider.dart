@@ -74,10 +74,11 @@ class TopicsNotifier extends StateNotifier<TopicsState> {
   }
 }
 
-final topicsProvider = StateNotifierProvider<TopicsNotifier, TopicsState>((ref) {
+final topicsProvider = StateNotifierProvider<TopicsNotifier, TopicsState>((
+  ref,
+) {
   return TopicsNotifier(ref.watch(adminSettingsRepositoryProvider));
 });
-
 
 // --- PROFILE PROVIDER ---
 class ProfileState {
@@ -87,7 +88,11 @@ class ProfileState {
 
   ProfileState({this.isLoading = false, this.error, this.profile});
 
-  ProfileState copyWith({bool? isLoading, String? error, AdminProfile? profile}) {
+  ProfileState copyWith({
+    bool? isLoading,
+    String? error,
+    AdminProfile? profile,
+  }) {
     return ProfileState(
       isLoading: isLoading ?? this.isLoading,
       error: error, // overwrite with null or value
@@ -138,10 +143,10 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
   }
 }
 
-final adminProfileProvider = StateNotifierProvider<ProfileNotifier, ProfileState>((ref) {
-  return ProfileNotifier(ref.watch(adminSettingsRepositoryProvider));
-});
-
+final adminProfileProvider =
+    StateNotifierProvider<ProfileNotifier, ProfileState>((ref) {
+      return ProfileNotifier(ref.watch(adminSettingsRepositoryProvider));
+    });
 
 // --- NOTIFICATIONS PROVIDER ---
 class NotificationsState {
@@ -149,9 +154,17 @@ class NotificationsState {
   final String? error;
   final List<NotificationSetting> settings;
 
-  NotificationsState({this.isLoading = false, this.error, this.settings = const []});
+  NotificationsState({
+    this.isLoading = false,
+    this.error,
+    this.settings = const [],
+  });
 
-  NotificationsState copyWith({bool? isLoading, String? error, List<NotificationSetting>? settings}) {
+  NotificationsState copyWith({
+    bool? isLoading,
+    String? error,
+    List<NotificationSetting>? settings,
+  }) {
     return NotificationsState(
       isLoading: isLoading ?? this.isLoading,
       error: error ?? this.error,
@@ -182,9 +195,11 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
     final currentSettings = List<NotificationSetting>.from(state.settings);
     final index = currentSettings.indexWhere((s) => s.key == key);
     if (index != -1) {
-      currentSettings[index] = currentSettings[index].copyWith(isEnabled: value);
+      currentSettings[index] = currentSettings[index].copyWith(
+        isEnabled: value,
+      );
       state = state.copyWith(settings: currentSettings);
-      
+
       try {
         await _repo.toggleNotification(key, value);
       } catch (e) {
@@ -195,6 +210,7 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
   }
 }
 
-final notificationsSettingsProvider = StateNotifierProvider<NotificationsNotifier, NotificationsState>((ref) {
-  return NotificationsNotifier(ref.watch(adminSettingsRepositoryProvider));
-});
+final notificationsSettingsProvider =
+    StateNotifierProvider<NotificationsNotifier, NotificationsState>((ref) {
+      return NotificationsNotifier(ref.watch(adminSettingsRepositoryProvider));
+    });

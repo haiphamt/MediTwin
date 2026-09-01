@@ -56,15 +56,13 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
         dailyRegistrations: results[2] as List<DailyRegistrationCount>,
       );
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
 }
 
-final dashboardProvider = StateNotifierProvider<DashboardNotifier, DashboardState>((ref) {
-  final repository = ref.watch(adminDashboardRepositoryProvider);
-  return DashboardNotifier(repository);
-});
+final dashboardProvider =
+    StateNotifierProvider<DashboardNotifier, DashboardState>((ref) {
+      final repository = ref.watch(adminDashboardRepositoryProvider);
+      return DashboardNotifier(repository);
+    });

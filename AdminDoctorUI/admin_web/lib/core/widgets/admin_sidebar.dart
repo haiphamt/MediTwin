@@ -25,29 +25,14 @@ class _AdminSidebarState extends State<AdminSidebar>
   late Animation<double> _widthAnimation;
 
   final List<Map<String, dynamic>> _menuItems = [
-    {
-      'title': 'Dashboard',
-      'icon': Icons.grid_view_rounded,
-    },
-    {
-      'title': 'Quản lý bác sĩ',
-      'icon': Icons.medical_services_outlined,
-    },
-    {
-      'title': 'Kiểm duyệt Forum',
-      'icon': Icons.shield_outlined,
-    },
-    {
-      'title': 'Quản lý người dùng',
-      'icon': Icons.people_outline_rounded,
-    },
+    {'title': 'Dashboard', 'icon': Icons.grid_view_rounded},
+    {'title': 'Quản lý bác sĩ', 'icon': Icons.medical_services_outlined},
+    {'title': 'Kiểm duyệt Forum', 'icon': Icons.shield_outlined},
+    {'title': 'Quản lý người dùng', 'icon': Icons.people_outline_rounded},
     {
       'title': 'Cài đặt',
       'icon': Icons.tune_outlined,
-      'subItems': [
-        'Chuyên mục forum',
-        'Thông báo hệ thống',
-      ],
+      'subItems': ['Chuyên mục forum', 'Thông báo hệ thống'],
     },
   ];
 
@@ -88,7 +73,8 @@ class _AdminSidebarState extends State<AdminSidebar>
       child: AnimatedBuilder(
         animation: _widthAnimation,
         builder: (context, child) {
-          final w = AppSpacing.sidebarWidth +
+          final w =
+              AppSpacing.sidebarWidth +
               (AppSpacing.sidebarWidthExpanded - AppSpacing.sidebarWidth) *
                   _widthAnimation.value;
           return Container(
@@ -125,8 +111,7 @@ class _AdminSidebarState extends State<AdminSidebar>
                 Expanded(
                   child: ListView.builder(
                     padding: EdgeInsets.symmetric(
-                      horizontal:
-                          _isExpanded ? AppSpacing.md : AppSpacing.sm,
+                      horizontal: _isExpanded ? AppSpacing.md : AppSpacing.sm,
                     ),
                     itemCount: _menuItems.length,
                     itemBuilder: (context, index) =>
@@ -262,9 +247,7 @@ class _AdminSidebarState extends State<AdminSidebar>
             vertical: AppSpacing.md,
           ),
           decoration: BoxDecoration(
-            color: isSelected
-                ? AppColors.primaryMuted
-                : Colors.transparent,
+            color: isSelected ? AppColors.primaryMuted : Colors.transparent,
             borderRadius: BorderRadius.circular(AppSpacing.radiusMD),
             border: isSelected
                 ? Border.all(
@@ -301,8 +284,9 @@ class _AdminSidebarState extends State<AdminSidebar>
                     item['title'] as String,
                     style: TextStyle(
                       fontSize: 13.5,
-                      fontWeight:
-                          isSelected ? FontWeight.w600 : FontWeight.w500,
+                      fontWeight: isSelected
+                          ? FontWeight.w600
+                          : FontWeight.w500,
                       color: isSelected
                           ? AppColors.primary
                           : AppColors.onSurfaceVariant,
@@ -316,9 +300,7 @@ class _AdminSidebarState extends State<AdminSidebar>
                         ? Icons.expand_more_rounded
                         : Icons.chevron_right_rounded,
                     size: 16,
-                    color: isSelected
-                        ? AppColors.primary
-                        : AppColors.outline,
+                    color: isSelected ? AppColors.primary : AppColors.outline,
                   ),
               ],
             ],
@@ -340,77 +322,73 @@ class _AdminSidebarState extends State<AdminSidebar>
         tile,
         // Sub-items
         if (isSelected && hasSubItems && _isExpanded)
-          ...List.generate(
-            (item['subItems'] as List).length,
-            (subIndex) {
-              final subItem = (item['subItems'] as List)[subIndex];
-              return Consumer(
-                builder: (context, ref, child) {
-                  final activeSubIndex =
-                      ref.watch(settingsSubTabIndexProvider);
-                  final mappedSubIndex = subIndex == 0 ? 0 : 2;
-                  final isSubSelected = activeSubIndex == mappedSubIndex;
-                  return MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                    child: GestureDetector(
-                      onTap: () {
-                        ref
-                            .read(settingsSubTabIndexProvider.notifier)
-                            .state = mappedSubIndex;
-                        widget.onItemSelected(index);
-                      },
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 140),
-                        margin: const EdgeInsets.only(
-                          left: AppSpacing.xxl,
-                          right: AppSpacing.xs,
-                          bottom: AppSpacing.xs,
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.md,
-                          vertical: AppSpacing.sm,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isSubSelected
-                              ? AppColors.primaryMuted
-                              : Colors.transparent,
-                          borderRadius:
-                              BorderRadius.circular(AppSpacing.radiusSM),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 5,
-                              height: 5,
-                              decoration: BoxDecoration(
-                                color: isSubSelected
-                                    ? AppColors.primary
-                                    : AppColors.outline,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Text(
-                              subItem as String,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                color: isSubSelected
-                                    ? AppColors.primary
-                                    : AppColors.onSurfaceVariant,
-                                fontWeight: isSubSelected
-                                    ? FontWeight.w600
-                                    : FontWeight.w400,
-                              ),
-                            ),
-                          ],
+          ...List.generate((item['subItems'] as List).length, (subIndex) {
+            final subItem = (item['subItems'] as List)[subIndex];
+            return Consumer(
+              builder: (context, ref, child) {
+                final activeSubIndex = ref.watch(settingsSubTabIndexProvider);
+                final mappedSubIndex = subIndex == 0 ? 0 : 2;
+                final isSubSelected = activeSubIndex == mappedSubIndex;
+                return MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    onTap: () {
+                      ref.read(settingsSubTabIndexProvider.notifier).state =
+                          mappedSubIndex;
+                      widget.onItemSelected(index);
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 140),
+                      margin: const EdgeInsets.only(
+                        left: AppSpacing.xxl,
+                        right: AppSpacing.xs,
+                        bottom: AppSpacing.xs,
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.sm,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isSubSelected
+                            ? AppColors.primaryMuted
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.radiusSM,
                         ),
                       ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 5,
+                            height: 5,
+                            decoration: BoxDecoration(
+                              color: isSubSelected
+                                  ? AppColors.primary
+                                  : AppColors.outline,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(
+                            subItem as String,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: isSubSelected
+                                  ? AppColors.primary
+                                  : AppColors.onSurfaceVariant,
+                              fontWeight: isSubSelected
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  );
-                },
-              );
-            },
-          ),
+                  ),
+                );
+              },
+            );
+          }),
       ],
     );
   }

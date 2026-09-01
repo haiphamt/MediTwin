@@ -52,7 +52,11 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
 
     final headerWidget = Padding(
       padding: const EdgeInsets.fromLTRB(
-          AppSpacing.xxl, AppSpacing.xl, AppSpacing.xxl, 0),
+        AppSpacing.xxl,
+        AppSpacing.xl,
+        AppSpacing.xxl,
+        0,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -69,10 +73,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           const SizedBox(height: 6),
           Text(
             'Có ${kpi?.pendingDoctors ?? 3} hồ sơ bác sĩ đang chờ xét duyệt trong hôm nay.',
-            style: const TextStyle(
-              color: AppColors.outline,
-              fontSize: 13,
-            ),
+            style: const TextStyle(color: AppColors.outline, fontSize: 13),
           ),
         ],
       ),
@@ -90,8 +91,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               headerWidget,
               const SizedBox(height: AppSpacing.xl),
               Padding(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xxl),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
                 child: _buildKpiRow(kpi, isDesktop),
               ),
               const SizedBox(height: AppSpacing.xxl),
@@ -110,11 +110,14 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                             flex: 7,
                             child: Column(
                               children: [
-                                RegistrationChart(data: state.dailyRegistrations),
+                                RegistrationChart(
+                                  data: state.dailyRegistrations,
+                                ),
                                 const SizedBox(height: AppSpacing.xxl),
                                 RecentDoctorList(
                                   doctors: state.recentDoctors,
-                                  onNavigateToDoctors: widget.onNavigateToDoctors,
+                                  onNavigateToDoctors:
+                                      widget.onNavigateToDoctors,
                                 ),
                               ],
                             ),
@@ -259,8 +262,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 ],
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: AppColors.warningContainer,
                   borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
@@ -319,7 +321,9 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppSpacing.radiusMD),
-        border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.5)),
+        border: Border.all(
+          color: AppColors.outlineVariant.withValues(alpha: 0.5),
+        ),
       ),
       child: Row(
         children: [
@@ -361,8 +365,10 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             child: GestureDetector(
               onTap: onTap,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.primaryMuted,
                   borderRadius: BorderRadius.circular(AppSpacing.radiusSM),
@@ -386,14 +392,42 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
   // ── System Activity Card ──────────────────────────────────────────────
   Widget _buildSystemActivityCard() {
     final activities = [
-      {'icon': Icons.person_add_rounded, 'color': AppColors.primary, 'bg': AppColors.primaryMuted,
-       'title': 'Bác sĩ mới đăng ký', 'sub': 'BS. Nguyễn Văn A · Tim mạch', 'time': '5 phút trước', 'isNew': true},
-      {'icon': Icons.verified_rounded, 'color': AppColors.success, 'bg': AppColors.successContainer,
-       'title': 'Hồ sơ được xét duyệt', 'sub': 'BS. Trần Thị B · Nhi khoa', 'time': '32 phút trước', 'isNew': false},
-      {'icon': Icons.flag_rounded, 'color': AppColors.error, 'bg': AppColors.errorContainer,
-       'title': 'Báo cáo vi phạm mới', 'sub': 'Bài viết spam · Forum', 'time': '1 giờ trước', 'isNew': true},
-      {'icon': Icons.lock_person_rounded, 'color': AppColors.warning, 'bg': AppColors.warningContainer,
-       'title': 'Tài khoản bị khóa', 'sub': 'user_spam_01@gmail.com', 'time': '2 giờ trước', 'isNew': false},
+      {
+        'icon': Icons.person_add_rounded,
+        'color': AppColors.primary,
+        'bg': AppColors.primaryMuted,
+        'title': 'Bác sĩ mới đăng ký',
+        'sub': 'BS. Nguyễn Văn A · Tim mạch',
+        'time': '5 phút trước',
+        'isNew': true,
+      },
+      {
+        'icon': Icons.verified_rounded,
+        'color': AppColors.success,
+        'bg': AppColors.successContainer,
+        'title': 'Hồ sơ được xét duyệt',
+        'sub': 'BS. Trần Thị B · Nhi khoa',
+        'time': '32 phút trước',
+        'isNew': false,
+      },
+      {
+        'icon': Icons.flag_rounded,
+        'color': AppColors.error,
+        'bg': AppColors.errorContainer,
+        'title': 'Báo cáo vi phạm mới',
+        'sub': 'Bài viết spam · Forum',
+        'time': '1 giờ trước',
+        'isNew': true,
+      },
+      {
+        'icon': Icons.lock_person_rounded,
+        'color': AppColors.warning,
+        'bg': AppColors.warningContainer,
+        'title': 'Tài khoản bị khóa',
+        'sub': 'user_spam_01@gmail.com',
+        'time': '2 giờ trước',
+        'isNew': false,
+      },
     ];
     return _AppCard(
       child: Column(
@@ -403,10 +437,15 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             children: [
               Icon(Icons.timeline_rounded, color: AppColors.primary, size: 18),
               SizedBox(width: 8),
-              Text('Hoạt động gần đây', style: TextStyle(
-                fontFamily: 'PlusJakartaSans', fontSize: 15,
-                fontWeight: FontWeight.w700, color: AppColors.onSurface,
-              )),
+              Text(
+                'Hoạt động gần đây',
+                style: TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.onSurface,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -420,36 +459,60 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               return Row(
                 children: [
                   Container(
-                    width: 34, height: 34,
+                    width: 34,
+                    height: 34,
                     decoration: BoxDecoration(
                       color: a['bg'] as Color,
                       borderRadius: BorderRadius.circular(AppSpacing.radiusSM),
                     ),
-                    child: Icon(a['icon'] as IconData, color: a['color'] as Color, size: 17),
+                    child: Icon(
+                      a['icon'] as IconData,
+                      color: a['color'] as Color,
+                      size: 17,
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(a['title'] as String,
-                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.onSurface)),
-                        Text(a['sub'] as String,
-                          style: const TextStyle(fontSize: 11, color: AppColors.outline)),
+                        Text(
+                          a['title'] as String,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.onSurface,
+                          ),
+                        ),
+                        Text(
+                          a['sub'] as String,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.outline,
+                          ),
+                        ),
                       ],
                     ),
                   ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text(a['time'] as String,
-                        style: const TextStyle(fontSize: 10.5, color: AppColors.outline)),
+                      Text(
+                        a['time'] as String,
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          color: AppColors.outline,
+                        ),
+                      ),
                       if (a['isNew'] as bool) ...[
                         const SizedBox(height: 3),
                         Container(
-                          width: 7, height: 7,
+                          width: 7,
+                          height: 7,
                           decoration: const BoxDecoration(
-                            color: AppColors.error, shape: BoxShape.circle),
+                            color: AppColors.error,
+                            shape: BoxShape.circle,
+                          ),
                         ),
                       ],
                     ],
@@ -462,7 +525,6 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       ),
     );
   }
-
 
   Widget _buildErrorState(String error) {
     return Container(

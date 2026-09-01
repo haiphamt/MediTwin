@@ -3,7 +3,7 @@ import '../../data/admin_user_repository.dart';
 
 class UserListState {
   final bool isLoading;
-  final bool isProcessing; 
+  final bool isProcessing;
   final String? error;
   final UserKpi? kpis;
   final List<AdminUser> users;
@@ -60,11 +60,13 @@ class UserListNotifier extends StateNotifier<UserListState> {
     state = state.copyWith(isLoading: true, error: null);
     try {
       final kpis = await _repository.getUserKpis();
-      
+
       int estimatedTotal = kpis.totalUsers;
       if (state.currentTab == 'active') estimatedTotal = kpis.activeUsers;
-      if (state.currentTab == 'disabled') estimatedTotal = kpis.totalUsers - kpis.activeUsers;
-      if (state.currentTab == 'verified') estimatedTotal = kpis.totalUsers ~/ 5; // mock estimate
+      if (state.currentTab == 'disabled')
+        estimatedTotal = kpis.totalUsers - kpis.activeUsers;
+      if (state.currentTab == 'verified')
+        estimatedTotal = kpis.totalUsers ~/ 5; // mock estimate
 
       final users = await _repository.getUsers(
         tab: state.currentTab,
@@ -114,7 +116,12 @@ class UserListNotifier extends StateNotifier<UserListState> {
     }
   }
 
-  Future<bool> editUser(String userId, String name, String email, String phone) async {
+  Future<bool> editUser(
+    String userId,
+    String name,
+    String email,
+    String phone,
+  ) async {
     state = state.copyWith(isProcessing: true);
     try {
       await _repository.editUser(userId, name, email, phone);
@@ -158,6 +165,8 @@ class UserListNotifier extends StateNotifier<UserListState> {
   }
 }
 
-final userListProvider = StateNotifierProvider<UserListNotifier, UserListState>((ref) {
-  return UserListNotifier(ref.watch(adminUserRepositoryProvider));
-});
+final userListProvider = StateNotifierProvider<UserListNotifier, UserListState>(
+  (ref) {
+    return UserListNotifier(ref.watch(adminUserRepositoryProvider));
+  },
+);

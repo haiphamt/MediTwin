@@ -23,23 +23,26 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
   void _submit() {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
-      
-      ref.read(userListProvider.notifier).addUser(
-        fullName: _name,
-        email: _email,
-        phoneNumber: _phone,
-        role: _role,
-        licenseNumber: _role == 'doctor' ? _cchn : null,
-        specialty: _role == 'doctor' ? _specialty : null,
-        workplace: _role == 'doctor' ? _workplace : null,
-      ).then((success) {
-        if (success && mounted) {
-          Navigator.of(context).pop();
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Thêm người dùng mới thành công')),
-          );
-        }
-      });
+
+      ref
+          .read(userListProvider.notifier)
+          .addUser(
+            fullName: _name,
+            email: _email,
+            phoneNumber: _phone,
+            role: _role,
+            licenseNumber: _role == 'doctor' ? _cchn : null,
+            specialty: _role == 'doctor' ? _specialty : null,
+            workplace: _role == 'doctor' ? _workplace : null,
+          )
+          .then((success) {
+            if (success && mounted) {
+              Navigator.of(context).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Thêm người dùng mới thành công')),
+              );
+            }
+          });
     }
   }
 
@@ -65,7 +68,9 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppColors.primaryContainer.withValues(alpha: 0.15),
+                        color: AppColors.primaryContainer.withValues(
+                          alpha: 0.15,
+                        ),
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: const Icon(
@@ -90,13 +95,19 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
                           SizedBox(height: 2),
                           Text(
                             'Tạo tài khoản Bệnh nhân, Bác sĩ hoặc Quản trị viên',
-                            style: TextStyle(fontSize: 13, color: AppColors.outline),
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColors.outline,
+                            ),
                           ),
                         ],
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close_rounded, color: AppColors.outline),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: AppColors.outline,
+                      ),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -104,47 +115,99 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
                 const SizedBox(height: 20),
                 const Divider(height: 1),
                 const SizedBox(height: 24),
-                
+
                 _buildSectionHeader('Thông tin cá nhân', Icons.badge_outlined),
                 const SizedBox(height: 16),
-                _buildTextField('Họ và tên *', Icons.person_outline, (v) => _name = v!),
+                _buildTextField(
+                  'Họ và tên *',
+                  Icons.person_outline,
+                  (v) => _name = v!,
+                ),
                 const SizedBox(height: 16),
                 Row(
                   children: [
-                    Expanded(child: _buildTextField('Email *', Icons.email_outlined, (v) => _email = v!, keyboardType: TextInputType.emailAddress)),
+                    Expanded(
+                      child: _buildTextField(
+                        'Email *',
+                        Icons.email_outlined,
+                        (v) => _email = v!,
+                        keyboardType: TextInputType.emailAddress,
+                      ),
+                    ),
                     const SizedBox(width: 16),
-                    Expanded(child: _buildTextField('Số điện thoại *', Icons.phone_outlined, (v) => _phone = v!, keyboardType: TextInputType.phone)),
+                    Expanded(
+                      child: _buildTextField(
+                        'Số điện thoại *',
+                        Icons.phone_outlined,
+                        (v) => _phone = v!,
+                        keyboardType: TextInputType.phone,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 20),
 
-                _buildSectionHeader('Vai trò trong hệ thống', Icons.admin_panel_settings_outlined),
+                _buildSectionHeader(
+                  'Vai trò trong hệ thống',
+                  Icons.admin_panel_settings_outlined,
+                ),
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    _buildRoleChip('patient', 'Bệnh nhân', Icons.person_rounded),
+                    _buildRoleChip(
+                      'patient',
+                      'Bệnh nhân',
+                      Icons.person_rounded,
+                    ),
                     const SizedBox(width: 12),
-                    _buildRoleChip('doctor', 'Bác sĩ', Icons.medical_services_rounded),
+                    _buildRoleChip(
+                      'doctor',
+                      'Bác sĩ',
+                      Icons.medical_services_rounded,
+                    ),
                     const SizedBox(width: 12),
-                    _buildRoleChip('admin', 'Quản trị viên', Icons.shield_rounded),
+                    _buildRoleChip(
+                      'admin',
+                      'Quản trị viên',
+                      Icons.shield_rounded,
+                    ),
                   ],
                 ),
-                
+
                 if (_role == 'doctor') ...[
                   const SizedBox(height: 24),
-                  _buildSectionHeader('Thông tin Chuyên môn (Tự động duyệt)', Icons.local_hospital_outlined),
+                  _buildSectionHeader(
+                    'Thông tin Chuyên môn (Tự động duyệt)',
+                    Icons.local_hospital_outlined,
+                  ),
                   const SizedBox(height: 16),
                   Row(
                     children: [
-                      Expanded(child: _buildTextField('Chuyên khoa *', Icons.category_outlined, (v) => _specialty = v!)),
+                      Expanded(
+                        child: _buildTextField(
+                          'Chuyên khoa *',
+                          Icons.category_outlined,
+                          (v) => _specialty = v!,
+                        ),
+                      ),
                       const SizedBox(width: 16),
-                      Expanded(child: _buildTextField('Số CCHN *', Icons.verified_user_outlined, (v) => _cchn = v!)),
+                      Expanded(
+                        child: _buildTextField(
+                          'Số CCHN *',
+                          Icons.verified_user_outlined,
+                          (v) => _cchn = v!,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  _buildTextField('Nơi công tác *', Icons.domain_outlined, (v) => _workplace = v!),
+                  _buildTextField(
+                    'Nơi công tác *',
+                    Icons.domain_outlined,
+                    (v) => _workplace = v!,
+                  ),
                 ],
-                
+
                 const SizedBox(height: 32),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
@@ -152,8 +215,13 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
                     OutlinedButton(
                       onPressed: () => Navigator.of(context).pop(),
                       style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 14,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
                         enabledMouseCursor: SystemMouseCursors.click,
                       ),
                       child: const Text('Hủy'),
@@ -162,12 +230,20 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
                     ElevatedButton.icon(
                       onPressed: _submit,
                       icon: const Icon(Icons.check_rounded, size: 18),
-                      label: const Text('Tạo người dùng', style: TextStyle(fontWeight: FontWeight.bold)),
+                      label: const Text(
+                        'Tạo người dùng',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 14,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
                         elevation: 0,
                         enabledMouseCursor: SystemMouseCursors.click,
                       ),
@@ -189,7 +265,11 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
         const SizedBox(width: 8),
         Text(
           title,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.primary),
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 14,
+            color: AppColors.primary,
+          ),
         ),
       ],
     );
@@ -201,7 +281,11 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
       label: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: isSelected ? Colors.white : AppColors.onSurfaceVariant),
+          Icon(
+            icon,
+            size: 16,
+            color: isSelected ? Colors.white : AppColors.onSurfaceVariant,
+          ),
           const SizedBox(width: 6),
           Text(label),
         ],
@@ -222,7 +306,12 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
     );
   }
 
-  Widget _buildTextField(String label, IconData icon, FormFieldSetter<String> onSaved, {TextInputType? keyboardType}) {
+  Widget _buildTextField(
+    String label,
+    IconData icon,
+    FormFieldSetter<String> onSaved, {
+    TextInputType? keyboardType,
+  }) {
     return TextFormField(
       decoration: InputDecoration(
         labelText: label,
@@ -232,13 +321,18 @@ class _AddUserDialogState extends ConsumerState<AddUserDialog> {
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+          borderSide: BorderSide(
+            color: AppColors.outlineVariant.withValues(alpha: 0.6),
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
       ),
       keyboardType: keyboardType,
       validator: (v) => v!.trim().isEmpty ? 'Bắt buộc nhập' : null,

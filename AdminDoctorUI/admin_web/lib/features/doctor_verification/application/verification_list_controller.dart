@@ -2,9 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/repositories/verification_repository.dart';
 import 'verification_list_state.dart';
 
-final adminVerificationRepoProvider = Provider((ref) => AdminVerificationRepository());
+final adminVerificationRepoProvider = Provider(
+  (ref) => AdminVerificationRepository(),
+);
 
-final verificationListControllerProvider = NotifierProvider<VerificationListController, VerificationListState>(VerificationListController.new);
+final verificationListControllerProvider =
+    NotifierProvider<VerificationListController, VerificationListState>(
+      VerificationListController.new,
+    );
 
 class VerificationListController extends Notifier<VerificationListState> {
   late final AdminVerificationRepository _repository;
@@ -26,11 +31,15 @@ class VerificationListController extends Notifier<VerificationListState> {
     }
   }
 
-  Future<void> processRequest(String id, String status, {String? reason}) async {
+  Future<void> processRequest(
+    String id,
+    String status, {
+    String? reason,
+  }) async {
     if (state is! VerificationListLoaded) return;
-    
+
     final currentRequests = (state as VerificationListLoaded).requests;
-    
+
     try {
       await _repository.updateVerificationStatus(id, status, reason: reason);
       final updatedList = currentRequests.where((r) => r.id != id).toList();

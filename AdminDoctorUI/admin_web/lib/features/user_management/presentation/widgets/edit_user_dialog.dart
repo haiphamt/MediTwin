@@ -30,17 +30,18 @@ class _EditUserDialogState extends ConsumerState<EditUserDialog> {
   void _submit() {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
-      
-      ref.read(userListProvider.notifier).editUser(
-        widget.user.userId, _name, _email, _phone
-      ).then((success) {
-        if (success && mounted) {
-          Navigator.of(context).pop();
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Cập nhật thông tin thành công')),
-          );
-        }
-      });
+
+      ref
+          .read(userListProvider.notifier)
+          .editUser(widget.user.userId, _name, _email, _phone)
+          .then((success) {
+            if (success && mounted) {
+              Navigator.of(context).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Cập nhật thông tin thành công')),
+              );
+            }
+          });
     }
   }
 
@@ -91,13 +92,19 @@ class _EditUserDialogState extends ConsumerState<EditUserDialog> {
                           SizedBox(height: 2),
                           Text(
                             'Cập nhật thông tin cơ bản của tài khoản',
-                            style: TextStyle(fontSize: 13, color: AppColors.outline),
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColors.outline,
+                            ),
                           ),
                         ],
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close_rounded, color: AppColors.outline),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: AppColors.outline,
+                      ),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -105,26 +112,38 @@ class _EditUserDialogState extends ConsumerState<EditUserDialog> {
                 const SizedBox(height: 20),
                 const Divider(height: 1),
                 const SizedBox(height: 24),
-                
+
                 TextFormField(
                   initialValue: _name,
                   decoration: InputDecoration(
                     labelText: 'Họ và tên',
                     hintText: 'Nhập họ và tên...',
-                    prefixIcon: const Icon(Icons.person_outline_rounded, size: 20, color: AppColors.outline),
+                    prefixIcon: const Icon(
+                      Icons.person_outline_rounded,
+                      size: 20,
+                      color: AppColors.outline,
+                    ),
                     filled: true,
                     fillColor: AppColors.surfaceContainerLow,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                      borderSide: BorderSide(
+                        color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                      ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                      borderSide: const BorderSide(
+                        color: AppColors.primary,
+                        width: 1.5,
+                      ),
                     ),
                   ),
-                  validator: (v) => v!.trim().isEmpty ? 'Bắt buộc nhập họ tên' : null,
+                  validator: (v) =>
+                      v!.trim().isEmpty ? 'Bắt buộc nhập họ tên' : null,
                   onSaved: (v) => _name = v!,
                 ),
                 const SizedBox(height: 16),
@@ -133,21 +152,33 @@ class _EditUserDialogState extends ConsumerState<EditUserDialog> {
                   decoration: InputDecoration(
                     labelText: 'Email',
                     hintText: 'Nhập email...',
-                    prefixIcon: const Icon(Icons.email_outlined, size: 20, color: AppColors.outline),
+                    prefixIcon: const Icon(
+                      Icons.email_outlined,
+                      size: 20,
+                      color: AppColors.outline,
+                    ),
                     filled: true,
                     fillColor: AppColors.surfaceContainerLow,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                      borderSide: BorderSide(
+                        color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                      ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                      borderSide: const BorderSide(
+                        color: AppColors.primary,
+                        width: 1.5,
+                      ),
                     ),
                   ),
                   keyboardType: TextInputType.emailAddress,
-                  validator: (v) => v!.trim().isEmpty ? 'Bắt buộc nhập email' : null,
+                  validator: (v) =>
+                      v!.trim().isEmpty ? 'Bắt buộc nhập email' : null,
                   onSaved: (v) => _email = v!,
                 ),
                 const SizedBox(height: 16),
@@ -156,24 +187,36 @@ class _EditUserDialogState extends ConsumerState<EditUserDialog> {
                   decoration: InputDecoration(
                     labelText: 'Số điện thoại',
                     hintText: 'Nhập số điện thoại...',
-                    prefixIcon: const Icon(Icons.phone_outlined, size: 20, color: AppColors.outline),
+                    prefixIcon: const Icon(
+                      Icons.phone_outlined,
+                      size: 20,
+                      color: AppColors.outline,
+                    ),
                     filled: true,
                     fillColor: AppColors.surfaceContainerLow,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                      borderSide: BorderSide(
+                        color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                      ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                      borderSide: const BorderSide(
+                        color: AppColors.primary,
+                        width: 1.5,
+                      ),
                     ),
                   ),
                   keyboardType: TextInputType.phone,
-                  validator: (v) => v!.trim().isEmpty ? 'Bắt buộc nhập số điện thoại' : null,
+                  validator: (v) =>
+                      v!.trim().isEmpty ? 'Bắt buộc nhập số điện thoại' : null,
                   onSaved: (v) => _phone = v!,
                 ),
-                
+
                 const SizedBox(height: 32),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
@@ -181,8 +224,13 @@ class _EditUserDialogState extends ConsumerState<EditUserDialog> {
                     OutlinedButton(
                       onPressed: () => Navigator.of(context).pop(),
                       style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 14,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
                         enabledMouseCursor: SystemMouseCursors.click,
                       ),
                       child: const Text('Hủy'),
@@ -193,12 +241,20 @@ class _EditUserDialogState extends ConsumerState<EditUserDialog> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 14,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
                         elevation: 0,
                         enabledMouseCursor: SystemMouseCursors.click,
                       ),
-                      child: const Text('Lưu thay đổi', style: TextStyle(fontWeight: FontWeight.bold)),
+                      child: const Text(
+                        'Lưu thay đổi',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ],
                 ),

@@ -53,13 +53,13 @@ class _AdminMainLayoutState extends State<AdminMainLayout>
       parent: _pageAnimController,
       curve: Curves.easeOut,
     );
-    _pageSlideAnim = Tween<Offset>(
-      begin: const Offset(0, 0.04),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _pageAnimController,
-      curve: Curves.easeOutCubic,
-    ));
+    _pageSlideAnim =
+        Tween<Offset>(begin: const Offset(0, 0.04), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _pageAnimController,
+            curve: Curves.easeOutCubic,
+          ),
+        );
     _pageAnimController.forward();
   }
 
@@ -113,7 +113,8 @@ class _AdminMainLayoutState extends State<AdminMainLayout>
                 Container(
                   height: 1,
                   margin: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xxl),
+                    horizontal: AppSpacing.xxl,
+                  ),
                   color: AppColors.outlineVariant,
                 ),
                 // Page content with fade+slide transition

@@ -19,59 +19,70 @@ class VerificationListScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: state.kpis == null 
-        ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
-        : RefreshIndicator(
-            onRefresh: () => ref.read(doctorListProvider.notifier).loadData(),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // KPI Cards
-                  _buildKpiGrid(state.kpis!, isDesktop, isTablet),
-                  const SizedBox(height: 24),
-                  
-                  // Main Table Container
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(24),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF0F172A).withValues(alpha: 0.03),
-                          blurRadius: 20,
-                          offset: const Offset(0, 4),
+      body: state.kpis == null
+          ? const Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            )
+          : RefreshIndicator(
+              onRefresh: () => ref.read(doctorListProvider.notifier).loadData(),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24.0,
+                  vertical: 16.0,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // KPI Cards
+                    _buildKpiGrid(state.kpis!, isDesktop, isTablet),
+                    const SizedBox(height: 24),
+
+                    // Main Table Container
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(
+                              0xFF0F172A,
+                            ).withValues(alpha: 0.03),
+                            blurRadius: 20,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                        border: Border.all(
+                          color: AppColors.outlineVariant.withValues(
+                            alpha: 0.6,
+                          ),
                         ),
-                      ],
-                      border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                      ),
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          DoctorListFilter(
+                            pendingCount: state.kpis!.pendingDoctors,
+                          ),
+                          const SizedBox(height: 520, child: DoctorListTable()),
+                        ],
+                      ),
                     ),
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        DoctorListFilter(pendingCount: state.kpis!.pendingDoctors),
-                        const SizedBox(
-                          height: 520,
-                          child: DoctorListTable(),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
     );
   }
 
   Widget _buildKpiGrid(DoctorKpi kpiData, bool isDesktop, bool isTablet) {
     int crossAxisCount = isDesktop ? 3 : (isTablet ? 2 : 1);
-    
+
     return LayoutBuilder(
       builder: (context, constraints) {
-        final cardWidth = (constraints.maxWidth - (crossAxisCount - 1) * 20) / crossAxisCount;
-        
+        final cardWidth =
+            (constraints.maxWidth - (crossAxisCount - 1) * 20) / crossAxisCount;
+
         return Wrap(
           spacing: 20,
           runSpacing: 20,

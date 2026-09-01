@@ -9,7 +9,7 @@ import 'app_colors.dart';
 class AppTypography {
   // ─── Font Families ───────────────────────────────────────────────────
   static const String display = 'PlusJakartaSans';
-  static const String body    = 'Inter';
+  static const String body = 'Inter';
 
   // ─── Type Scale ───────────────────────────────────────────────────────
   // headingXL  — Dashboard hero title, page banner
@@ -178,7 +178,9 @@ class AppTheme {
           foregroundColor: AppColors.onPrimary,
           elevation: 0,
           shadowColor: Colors.transparent,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           textStyle: const TextStyle(
             fontFamily: AppTypography.body,
@@ -194,7 +196,9 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.primary,
           side: const BorderSide(color: AppColors.outlineVariant, width: 1.5),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           textStyle: const TextStyle(
             fontFamily: AppTypography.body,
@@ -249,7 +253,10 @@ class AppTheme {
           borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(color: AppColors.error),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
         isDense: true,
       ),
 

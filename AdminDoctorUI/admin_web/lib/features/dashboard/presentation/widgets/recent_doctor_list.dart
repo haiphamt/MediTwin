@@ -52,10 +52,7 @@ class RecentDoctorList extends StatelessWidget {
                   SizedBox(height: 2),
                   Text(
                     'Bác sĩ mới đăng ký đang chờ xét duyệt',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.outline,
-                    ),
+                    style: TextStyle(fontSize: 12, color: AppColors.outline),
                   ),
                 ],
               ),
@@ -64,11 +61,16 @@ class RecentDoctorList extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
                 mouseCursor: SystemMouseCursors.click,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.pastelBlueBg,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.pastelBlueBorder.withValues(alpha: 0.8)),
+                    border: Border.all(
+                      color: AppColors.pastelBlueBorder.withValues(alpha: 0.8),
+                    ),
                   ),
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
@@ -82,7 +84,11 @@ class RecentDoctorList extends StatelessWidget {
                         ),
                       ),
                       SizedBox(width: 4),
-                      Icon(Icons.arrow_forward_rounded, size: 14, color: AppColors.primary),
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 14,
+                        color: AppColors.primary,
+                      ),
                     ],
                   ),
                 ),
@@ -94,7 +100,10 @@ class RecentDoctorList extends StatelessWidget {
             const Center(
               child: Padding(
                 padding: EdgeInsets.all(32.0),
-                child: Text('Không có hồ sơ nào đang chờ duyệt', style: TextStyle(color: AppColors.outline)),
+                child: Text(
+                  'Không có hồ sơ nào đang chờ duyệt',
+                  style: TextStyle(color: AppColors.outline),
+                ),
               ),
             )
           else
@@ -121,10 +130,7 @@ class _DoctorListItem extends StatefulWidget {
   final NewDoctorRegistration doctor;
   final VoidCallback? onNavigateToDoctors;
 
-  const _DoctorListItem({
-    required this.doctor,
-    this.onNavigateToDoctors,
-  });
+  const _DoctorListItem({required this.doctor, this.onNavigateToDoctors});
 
   @override
   State<_DoctorListItem> createState() => _DoctorListItemState();
@@ -136,7 +142,9 @@ class _DoctorListItemState extends State<_DoctorListItem> {
   @override
   Widget build(BuildContext context) {
     final isPending = widget.doctor.status == 'pending';
-    final dateFormatted = DateFormat('dd/MM/yyyy').format(widget.doctor.submittedAt);
+    final dateFormatted = DateFormat(
+      'dd/MM/yyyy',
+    ).format(widget.doctor.submittedAt);
 
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovering = true),
@@ -148,7 +156,9 @@ class _DoctorListItemState extends State<_DoctorListItem> {
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: _isHovering ? AppColors.pastelBlueBg.withValues(alpha: 0.5) : AppColors.surfaceContainerLow,
+            color: _isHovering
+                ? AppColors.pastelBlueBg.withValues(alpha: 0.5)
+                : AppColors.surfaceContainerLow,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
               color: _isHovering
@@ -207,7 +217,10 @@ class _DoctorListItemState extends State<_DoctorListItem> {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: isPending
                       ? AppColors.pastelAmberBg
@@ -222,14 +235,20 @@ class _DoctorListItemState extends State<_DoctorListItem> {
                 child: Text(
                   isPending ? 'Chờ duyệt' : 'Đã duyệt',
                   style: TextStyle(
-                    color: isPending ? AppColors.pastelAmberText : AppColors.pastelGreenText,
+                    color: isPending
+                        ? AppColors.pastelAmberText
+                        : AppColors.pastelGreenText,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
               const SizedBox(width: 8),
-              const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.outline, size: 14),
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                color: AppColors.outline,
+                size: 14,
+              ),
             ],
           ),
         ),

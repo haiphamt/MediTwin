@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/repositories/admin_dashboard_repository.dart';
 import '../data/models/admin_dashboard_model.dart';
 
-final adminDashboardRepoProvider = Provider((ref) => AdminDashboardRepository());
+final adminDashboardRepoProvider = Provider(
+  (ref) => AdminDashboardRepository(),
+);
 
 class AdminDashboardState {
   final bool isLoading;
@@ -12,7 +14,10 @@ class AdminDashboardState {
   AdminDashboardState({this.isLoading = true, this.summary, this.error});
 }
 
-final adminDashboardControllerProvider = NotifierProvider<AdminDashboardController, AdminDashboardState>(AdminDashboardController.new);
+final adminDashboardControllerProvider =
+    NotifierProvider<AdminDashboardController, AdminDashboardState>(
+      AdminDashboardController.new,
+    );
 
 class AdminDashboardController extends Notifier<AdminDashboardState> {
   late final AdminDashboardRepository _repo;

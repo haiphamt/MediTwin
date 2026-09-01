@@ -7,13 +7,15 @@ class AdminSettingsProfileScreen extends ConsumerStatefulWidget {
   const AdminSettingsProfileScreen({super.key});
 
   @override
-  ConsumerState<AdminSettingsProfileScreen> createState() => _AdminSettingsProfileScreenState();
+  ConsumerState<AdminSettingsProfileScreen> createState() =>
+      _AdminSettingsProfileScreenState();
 }
 
-class _AdminSettingsProfileScreenState extends ConsumerState<AdminSettingsProfileScreen> {
+class _AdminSettingsProfileScreenState
+    extends ConsumerState<AdminSettingsProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameCtrl = TextEditingController();
-  
+
   @override
   void dispose() {
     _nameCtrl.dispose();
@@ -42,12 +44,20 @@ class _AdminSettingsProfileScreenState extends ConsumerState<AdminSettingsProfil
                 color: AppColors.primary.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.lock_reset_rounded, color: AppColors.primary, size: 22),
+              child: const Icon(
+                Icons.lock_reset_rounded,
+                color: AppColors.primary,
+                size: 22,
+              ),
             ),
             const SizedBox(width: 14),
             const Text(
               'Đổi mật khẩu',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.onSurface),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+                color: AppColors.onSurface,
+              ),
             ),
           ],
         ),
@@ -65,23 +75,35 @@ class _AdminSettingsProfileScreenState extends ConsumerState<AdminSettingsProfil
                   decoration: InputDecoration(
                     labelText: 'Mật khẩu cũ *',
                     hintText: 'Nhập mật khẩu hiện tại...',
-                    prefixIcon: const Icon(Icons.lock_open_rounded, size: 20, color: AppColors.outline),
+                    prefixIcon: const Icon(
+                      Icons.lock_open_rounded,
+                      size: 20,
+                      color: AppColors.outline,
+                    ),
                     filled: true,
                     fillColor: AppColors.surfaceContainerLow,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                      borderSide: BorderSide(
+                        color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                      ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                      borderSide: BorderSide(
+                        color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                      ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                      borderSide: const BorderSide(
+                        color: AppColors.primary,
+                        width: 1.5,
+                      ),
                     ),
                   ),
-                  validator: (v) => v!.isEmpty ? 'Bắt buộc nhập mật khẩu cũ' : null,
+                  validator: (v) =>
+                      v!.isEmpty ? 'Bắt buộc nhập mật khẩu cũ' : null,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
@@ -90,23 +112,35 @@ class _AdminSettingsProfileScreenState extends ConsumerState<AdminSettingsProfil
                   decoration: InputDecoration(
                     labelText: 'Mật khẩu mới *',
                     hintText: 'Nhập mật khẩu mới...',
-                    prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20, color: AppColors.outline),
+                    prefixIcon: const Icon(
+                      Icons.lock_outline_rounded,
+                      size: 20,
+                      color: AppColors.outline,
+                    ),
                     filled: true,
                     fillColor: AppColors.surfaceContainerLow,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                      borderSide: BorderSide(
+                        color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                      ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                      borderSide: BorderSide(
+                        color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                      ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                      borderSide: const BorderSide(
+                        color: AppColors.primary,
+                        width: 1.5,
+                      ),
                     ),
                   ),
-                  validator: (v) => v!.length < 6 ? 'Mật khẩu tối thiểu 6 ký tự' : null,
+                  validator: (v) =>
+                      v!.length < 6 ? 'Mật khẩu tối thiểu 6 ký tự' : null,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
@@ -115,25 +149,37 @@ class _AdminSettingsProfileScreenState extends ConsumerState<AdminSettingsProfil
                   decoration: InputDecoration(
                     labelText: 'Xác nhận mật khẩu mới *',
                     hintText: 'Nhập lại mật khẩu mới...',
-                    prefixIcon: const Icon(Icons.verified_user_outlined, size: 20, color: AppColors.outline),
+                    prefixIcon: const Icon(
+                      Icons.verified_user_outlined,
+                      size: 20,
+                      color: AppColors.outline,
+                    ),
                     filled: true,
                     fillColor: AppColors.surfaceContainerLow,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                      borderSide: BorderSide(
+                        color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                      ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                      borderSide: BorderSide(
+                        color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                      ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                      borderSide: const BorderSide(
+                        color: AppColors.primary,
+                        width: 1.5,
+                      ),
                     ),
                   ),
                   validator: (v) {
                     if (v!.isEmpty) return 'Bắt buộc nhập xác nhận';
-                    if (v != newCtrl.text) return 'Mật khẩu xác nhận không khớp';
+                    if (v != newCtrl.text)
+                      return 'Mật khẩu xác nhận không khớp';
                     return null;
                   },
                 ),
@@ -145,7 +191,9 @@ class _AdminSettingsProfileScreenState extends ConsumerState<AdminSettingsProfil
           OutlinedButton(
             onPressed: () => Navigator.pop(ctx),
             style: OutlinedButton.styleFrom(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
             ),
             child: const Text('Hủy'),
@@ -153,14 +201,20 @@ class _AdminSettingsProfileScreenState extends ConsumerState<AdminSettingsProfil
           ElevatedButton(
             onPressed: () async {
               if (formKey.currentState!.validate()) {
-                final success = await ref.read(adminProfileProvider.notifier).changePassword(oldCtrl.text, newCtrl.text);
+                final success = await ref
+                    .read(adminProfileProvider.notifier)
+                    .changePassword(oldCtrl.text, newCtrl.text);
                 if (ctx.mounted) {
                   Navigator.pop(ctx);
                   if (success) {
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đổi mật khẩu thành công!')));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Đổi mật khẩu thành công!')),
+                    );
                   } else {
                     final error = ref.read(adminProfileProvider).error;
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error ?? 'Lỗi khi đổi mật khẩu')));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(error ?? 'Lỗi khi đổi mật khẩu')),
+                    );
                   }
                 }
               }
@@ -168,11 +222,16 @@ class _AdminSettingsProfileScreenState extends ConsumerState<AdminSettingsProfil
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
               elevation: 0,
             ),
-            child: const Text('Xác nhận đổi', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Xác nhận đổi',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -184,7 +243,9 @@ class _AdminSettingsProfileScreenState extends ConsumerState<AdminSettingsProfil
     final state = ref.watch(adminProfileProvider);
 
     if (state.isLoading && state.profile == null) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      );
     }
 
     if (state.profile == null) {
@@ -207,7 +268,9 @@ class _AdminSettingsProfileScreenState extends ConsumerState<AdminSettingsProfil
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+              border: Border.all(
+                color: AppColors.outlineVariant.withValues(alpha: 0.6),
+              ),
               boxShadow: [
                 BoxShadow(
                   color: const Color(0xFF0F172A).withValues(alpha: 0.03),
@@ -236,7 +299,7 @@ class _AdminSettingsProfileScreenState extends ConsumerState<AdminSettingsProfil
                     style: TextStyle(fontSize: 13, color: AppColors.outline),
                   ),
                   const SizedBox(height: 28),
-                  
+
                   // Avatar with camera badge
                   Center(
                     child: Stack(
@@ -244,7 +307,8 @@ class _AdminSettingsProfileScreenState extends ConsumerState<AdminSettingsProfil
                         CircleAvatar(
                           radius: 52,
                           backgroundImage: NetworkImage(profile.avatarUrl),
-                          backgroundColor: AppColors.primaryContainer.withValues(alpha: 0.2),
+                          backgroundColor: AppColors.primaryContainer
+                              .withValues(alpha: 0.2),
                         ),
                         Positioned(
                           bottom: 0,
@@ -259,7 +323,11 @@ class _AdminSettingsProfileScreenState extends ConsumerState<AdminSettingsProfil
                                 color: AppColors.primary,
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(Icons.camera_alt_rounded, color: Colors.white, size: 18),
+                              child: const Icon(
+                                Icons.camera_alt_rounded,
+                                color: Colors.white,
+                                size: 18,
+                              ),
                             ),
                           ),
                         ),
@@ -267,82 +335,151 @@ class _AdminSettingsProfileScreenState extends ConsumerState<AdminSettingsProfil
                     ),
                   ),
                   const SizedBox(height: 32),
-                  
-                  const Text('Họ và tên', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.onSurface)),
+
+                  const Text(
+                    'Họ và tên',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.onSurface,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _nameCtrl,
                     decoration: InputDecoration(
                       hintText: 'Nhập họ và tên...',
-                      prefixIcon: const Icon(Icons.person_outline_rounded, size: 20, color: AppColors.outline),
+                      prefixIcon: const Icon(
+                        Icons.person_outline_rounded,
+                        size: 20,
+                        color: AppColors.outline,
+                      ),
                       filled: true,
                       fillColor: AppColors.surfaceContainerLow,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                        borderSide: BorderSide(
+                          color: AppColors.outlineVariant.withValues(
+                            alpha: 0.6,
+                          ),
+                        ),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                        borderSide: BorderSide(
+                          color: AppColors.outlineVariant.withValues(
+                            alpha: 0.6,
+                          ),
+                        ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                        borderSide: const BorderSide(
+                          color: AppColors.primary,
+                          width: 1.5,
+                        ),
                       ),
                     ),
-                    validator: (v) => v!.trim().isEmpty ? 'Bắt buộc nhập họ tên' : null,
+                    validator: (v) =>
+                        v!.trim().isEmpty ? 'Bắt buộc nhập họ tên' : null,
                   ),
                   const SizedBox(height: 20),
-                  
-                  const Text('Email quản trị', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.onSurface)),
+
+                  const Text(
+                    'Email quản trị',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.onSurface,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   TextFormField(
                     initialValue: profile.email,
                     enabled: false,
                     decoration: InputDecoration(
-                      prefixIcon: const Icon(Icons.email_outlined, size: 20, color: AppColors.outline),
+                      prefixIcon: const Icon(
+                        Icons.email_outlined,
+                        size: 20,
+                        color: AppColors.outline,
+                      ),
                       filled: true,
-                      fillColor: AppColors.surfaceContainerLow.withValues(alpha: 0.5),
+                      fillColor: AppColors.surfaceContainerLow.withValues(
+                        alpha: 0.5,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.3)),
+                        borderSide: BorderSide(
+                          color: AppColors.outlineVariant.withValues(
+                            alpha: 0.3,
+                          ),
+                        ),
                       ),
                       disabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.3)),
+                        borderSide: BorderSide(
+                          color: AppColors.outlineVariant.withValues(
+                            alpha: 0.3,
+                          ),
+                        ),
                       ),
                     ),
                   ),
                   const SizedBox(height: 32),
-                  
+
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       OutlinedButton.icon(
-                        onPressed: () => _showChangePasswordDialog(context, ref),
+                        onPressed: () =>
+                            _showChangePasswordDialog(context, ref),
                         icon: const Icon(Icons.lock_outline_rounded, size: 18),
-                        label: const Text('Đổi mật khẩu', style: TextStyle(fontWeight: FontWeight.bold)),
+                        label: const Text(
+                          'Đổi mật khẩu',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                         style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 14,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(24),
+                          ),
                         ),
                       ),
                       ElevatedButton(
                         onPressed: () async {
                           if (_formKey.currentState!.validate()) {
-                            final success = await ref.read(adminProfileProvider.notifier).updateProfile(_nameCtrl.text);
+                            final success = await ref
+                                .read(adminProfileProvider.notifier)
+                                .updateProfile(_nameCtrl.text);
                             if (success && context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Cập nhật thông tin thành công!')));
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Cập nhật thông tin thành công!',
+                                  ),
+                                ),
+                              );
                             }
                           }
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                            vertical: 14,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(24),
+                          ),
                         ),
-                        child: const Text('Lưu thay đổi', style: TextStyle(fontWeight: FontWeight.bold)),
+                        child: const Text(
+                          'Lưu thay đổi',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ],
                   ),
@@ -377,43 +514,86 @@ class _AdminSettingsProfileScreenState extends ConsumerState<AdminSettingsProfil
             const SizedBox(height: 16),
             const Text(
               'Thay đổi ảnh đại diện',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.onSurface),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: AppColors.onSurface,
+              ),
             ),
             const SizedBox(height: 16),
             ListTile(
               leading: Container(
                 padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(color: AppColors.primaryContainer.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(10)),
-                child: const Icon(Icons.photo_library_rounded, color: AppColors.primary, size: 20),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryContainer.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.photo_library_rounded,
+                  color: AppColors.primary,
+                  size: 20,
+                ),
               ),
-              title: const Text('Chọn từ thư viện ảnh', style: TextStyle(fontWeight: FontWeight.w600)),
+              title: const Text(
+                'Chọn từ thư viện ảnh',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
               onTap: () {
                 Navigator.pop(ctx);
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã chọn ảnh mới từ thư viện')));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Đã chọn ảnh mới từ thư viện')),
+                );
               },
             ),
             ListTile(
               leading: Container(
                 padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(color: AppColors.primaryContainer.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(10)),
-                child: const Icon(Icons.camera_alt_rounded, color: AppColors.primary, size: 20),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryContainer.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.camera_alt_rounded,
+                  color: AppColors.primary,
+                  size: 20,
+                ),
               ),
-              title: const Text('Chụp ảnh mới bằng máy ảnh', style: TextStyle(fontWeight: FontWeight.w600)),
+              title: const Text(
+                'Chụp ảnh mới bằng máy ảnh',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
               onTap: () {
                 Navigator.pop(ctx);
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã chụp ảnh mới thành công')));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Đã chụp ảnh mới thành công')),
+                );
               },
             ),
             ListTile(
               leading: Container(
                 padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(color: AppColors.errorContainer.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(10)),
-                child: const Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 20),
+                decoration: BoxDecoration(
+                  color: AppColors.errorContainer.withValues(alpha: 0.3),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.delete_outline_rounded,
+                  color: AppColors.error,
+                  size: 20,
+                ),
               ),
-              title: const Text('Xóa ảnh đại diện', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),
+              title: const Text(
+                'Xóa ảnh đại diện',
+                style: TextStyle(
+                  color: AppColors.error,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               onTap: () {
                 Navigator.pop(ctx);
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã gỡ ảnh đại diện')));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Đã gỡ ảnh đại diện')),
+                );
               },
             ),
           ],

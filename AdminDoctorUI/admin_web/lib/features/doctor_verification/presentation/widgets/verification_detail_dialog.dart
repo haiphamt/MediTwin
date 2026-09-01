@@ -15,10 +15,12 @@ class VerificationDetailDialog extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<VerificationDetailDialog> createState() => _VerificationDetailDialogState();
+  ConsumerState<VerificationDetailDialog> createState() =>
+      _VerificationDetailDialogState();
 }
 
-class _VerificationDetailDialogState extends ConsumerState<VerificationDetailDialog> {
+class _VerificationDetailDialogState
+    extends ConsumerState<VerificationDetailDialog> {
   bool _isRejecting = false;
   final _reasonController = TextEditingController();
   bool _isProcessing = false;
@@ -31,7 +33,9 @@ class _VerificationDetailDialogState extends ConsumerState<VerificationDetailDia
 
   void _onApprove() async {
     setState(() => _isProcessing = true);
-    await ref.read(verificationListControllerProvider.notifier).processRequest(widget.request.id, 'verified');
+    await ref
+        .read(verificationListControllerProvider.notifier)
+        .processRequest(widget.request.id, 'verified');
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -44,7 +48,9 @@ class _VerificationDetailDialogState extends ConsumerState<VerificationDetailDia
       return;
     }
     setState(() => _isProcessing = true);
-    await ref.read(verificationListControllerProvider.notifier).processRequest(widget.request.id, 'rejected', reason: reason);
+    await ref
+        .read(verificationListControllerProvider.notifier)
+        .processRequest(widget.request.id, 'rejected', reason: reason);
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -70,7 +76,11 @@ class _VerificationDetailDialogState extends ConsumerState<VerificationDetailDia
                     color: AppColors.primaryContainer.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.badge_outlined, color: AppColors.primary, size: 24),
+                  child: const Icon(
+                    Icons.badge_outlined,
+                    color: AppColors.primary,
+                    size: 24,
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -82,7 +92,9 @@ class _VerificationDetailDialogState extends ConsumerState<VerificationDetailDia
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.onSurfaceVariant.withValues(alpha: 0.7),
+                          color: AppColors.onSurfaceVariant.withValues(
+                            alpha: 0.7,
+                          ),
                         ),
                       ),
                       Text(
@@ -97,7 +109,10 @@ class _VerificationDetailDialogState extends ConsumerState<VerificationDetailDia
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: AppColors.outline),
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: AppColors.outline,
+                  ),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
@@ -112,16 +127,26 @@ class _VerificationDetailDialogState extends ConsumerState<VerificationDetailDia
               decoration: BoxDecoration(
                 color: AppColors.background,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.3)),
+                border: Border.all(
+                  color: AppColors.outlineVariant.withValues(alpha: 0.3),
+                ),
               ),
               child: Row(
                 children: [
                   CircleAvatar(
                     radius: 28,
-                    backgroundColor: AppColors.primaryContainer.withValues(alpha: 0.2),
+                    backgroundColor: AppColors.primaryContainer.withValues(
+                      alpha: 0.2,
+                    ),
                     child: Text(
-                      widget.request.name.isNotEmpty ? widget.request.name[0].toUpperCase() : 'D',
-                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.primary),
+                      widget.request.name.isNotEmpty
+                          ? widget.request.name[0].toUpperCase()
+                          : 'D',
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -131,12 +156,18 @@ class _VerificationDetailDialogState extends ConsumerState<VerificationDetailDia
                       children: [
                         Text(
                           widget.request.name,
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           'Email: ${widget.request.email}',
-                          style: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 13),
+                          style: const TextStyle(
+                            color: AppColors.onSurfaceVariant,
+                            fontSize: 13,
+                          ),
                         ),
                       ],
                     ),
@@ -152,7 +183,11 @@ class _VerificationDetailDialogState extends ConsumerState<VerificationDetailDia
               children: const [
                 Text(
                   'Giấy chứng chỉ hành nghề (CCHN):',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.onSurface),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                    color: AppColors.onSurface,
+                  ),
                 ),
                 Text(
                   'Tệp đính kèm',
@@ -166,7 +201,9 @@ class _VerificationDetailDialogState extends ConsumerState<VerificationDetailDia
               width: double.infinity,
               decoration: BoxDecoration(
                 color: AppColors.surfaceContainerLow,
-                border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.5)),
+                border: Border.all(
+                  color: AppColors.outlineVariant.withValues(alpha: 0.5),
+                ),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: ClipRRect(
@@ -178,9 +215,19 @@ class _VerificationDetailDialogState extends ConsumerState<VerificationDetailDia
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: const [
-                        Icon(Icons.description_outlined, size: 48, color: AppColors.outline),
+                        Icon(
+                          Icons.description_outlined,
+                          size: 48,
+                          color: AppColors.outline,
+                        ),
                         SizedBox(height: 8),
-                        Text('Tệp bằng cấp chứng chỉ (Ảnh/PDF)', style: TextStyle(color: AppColors.outline, fontSize: 13)),
+                        Text(
+                          'Tệp bằng cấp chứng chỉ (Ảnh/PDF)',
+                          style: TextStyle(
+                            color: AppColors.outline,
+                            fontSize: 13,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -197,10 +244,15 @@ class _VerificationDetailDialogState extends ConsumerState<VerificationDetailDia
                   labelText: 'Lý do từ chối hồ sơ (*)',
                   hintText: 'Nhập chi tiết lý do hồ sơ chưa đạt tiêu chuẩn...',
                   alignLabelWithHint: true,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: AppColors.error, width: 1.5),
+                    borderSide: const BorderSide(
+                      color: AppColors.error,
+                      width: 1.5,
+                    ),
                   ),
                 ),
                 maxLines: 3,
@@ -217,31 +269,60 @@ class _VerificationDetailDialogState extends ConsumerState<VerificationDetailDia
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 14,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                       enabledMouseCursor: SystemMouseCursors.click,
                     ),
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.check_rounded, size: 18),
-                    label: const Text('Đóng', style: TextStyle(fontWeight: FontWeight.bold)),
+                    label: const Text(
+                      'Đóng',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
                   )
                 else ...[
                   if (!_isRejecting)
                     OutlinedButton.icon(
-                      onPressed: _isProcessing ? null : () => setState(() => _isRejecting = true),
-                      icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.error),
-                      label: const Text('Từ chối hồ sơ', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),
+                      onPressed: _isProcessing
+                          ? null
+                          : () => setState(() => _isRejecting = true),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        size: 18,
+                        color: AppColors.error,
+                      ),
+                      label: const Text(
+                        'Từ chối hồ sơ',
+                        style: TextStyle(
+                          color: AppColors.error,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(color: AppColors.errorContainer),
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 14,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                         enabledMouseCursor: SystemMouseCursors.click,
                       ),
                     )
                   else
                     TextButton(
-                      onPressed: _isProcessing ? null : () => setState(() => _isRejecting = false),
-                      style: TextButton.styleFrom(enabledMouseCursor: SystemMouseCursors.click),
+                      onPressed: _isProcessing
+                          ? null
+                          : () => setState(() => _isRejecting = false),
+                      style: TextButton.styleFrom(
+                        enabledMouseCursor: SystemMouseCursors.click,
+                      ),
                       child: const Text('Hủy thao tác từ chối'),
                     ),
                   const SizedBox(width: 12),
@@ -250,30 +331,60 @@ class _VerificationDetailDialogState extends ConsumerState<VerificationDetailDia
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.error,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 14,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                         enabledMouseCursor: SystemMouseCursors.click,
                       ),
                       onPressed: _isProcessing ? null : _onReject,
                       icon: _isProcessing
-                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
                           : const Icon(Icons.check_rounded, size: 18),
-                      label: const Text('Xác nhận Từ chối', style: TextStyle(fontWeight: FontWeight.bold)),
+                      label: const Text(
+                        'Xác nhận Từ chối',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     )
                   else
                     ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.success,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 14,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                         enabledMouseCursor: SystemMouseCursors.click,
                       ),
                       onPressed: _isProcessing ? null : _onApprove,
                       icon: _isProcessing
-                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
                           : const Icon(Icons.verified_rounded, size: 18),
-                      label: const Text('Duyệt hồ sơ Bác sĩ', style: TextStyle(fontWeight: FontWeight.bold)),
+                      label: const Text(
+                        'Duyệt hồ sơ Bác sĩ',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                 ],
               ],

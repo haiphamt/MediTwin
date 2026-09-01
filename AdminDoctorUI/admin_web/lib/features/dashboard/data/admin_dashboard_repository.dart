@@ -77,7 +77,8 @@ class MockAdminDashboardRepository implements AdminDashboardRepository {
         id: 'doc1',
         name: 'BS. Nguyễn Văn A',
         specialty: 'Tim mạch',
-        avatarUrl: 'https://ui-avatars.com/api/?background=0D8ABC&color=fff&name=BS+A',
+        avatarUrl:
+            'https://ui-avatars.com/api/?background=0D8ABC&color=fff&name=BS+A',
         status: 'pending',
         submittedAt: DateTime.now().subtract(const Duration(hours: 2)),
       ),
@@ -85,7 +86,8 @@ class MockAdminDashboardRepository implements AdminDashboardRepository {
         id: 'doc2',
         name: 'BS. Trần Thị B',
         specialty: 'Nhi khoa',
-        avatarUrl: 'https://ui-avatars.com/api/?background=0D8ABC&color=fff&name=BS+B',
+        avatarUrl:
+            'https://ui-avatars.com/api/?background=0D8ABC&color=fff&name=BS+B',
         status: 'pending',
         submittedAt: DateTime.now().subtract(const Duration(hours: 5)),
       ),
@@ -93,7 +95,8 @@ class MockAdminDashboardRepository implements AdminDashboardRepository {
         id: 'doc3',
         name: 'BS. Lê Văn C',
         specialty: 'Da liễu',
-        avatarUrl: 'https://ui-avatars.com/api/?background=0D8ABC&color=fff&name=BS+C',
+        avatarUrl:
+            'https://ui-avatars.com/api/?background=0D8ABC&color=fff&name=BS+C',
         status: 'pending',
         submittedAt: DateTime.now().subtract(const Duration(days: 1)),
       ),
@@ -101,7 +104,8 @@ class MockAdminDashboardRepository implements AdminDashboardRepository {
         id: 'doc4',
         name: 'BS. Phạm Thị D',
         specialty: 'Răng Hàm Mặt',
-        avatarUrl: 'https://ui-avatars.com/api/?background=0D8ABC&color=fff&name=BS+D',
+        avatarUrl:
+            'https://ui-avatars.com/api/?background=0D8ABC&color=fff&name=BS+D',
         status: 'approved',
         submittedAt: DateTime.now().subtract(const Duration(days: 2)),
       ),
@@ -143,7 +147,9 @@ class RealAdminDashboardRepository implements AdminDashboardRepository {
 }
 
 // Provider
-final adminDashboardRepositoryProvider = Provider<AdminDashboardRepository>((ref) {
+final adminDashboardRepositoryProvider = Provider<AdminDashboardRepository>((
+  ref,
+) {
   if (AppConstants.useMockData) {
     return MockAdminDashboardRepository();
   } else {

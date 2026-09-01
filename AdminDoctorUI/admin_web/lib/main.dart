@@ -8,11 +8,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('vi', null);
 
-  runApp(
-    const ProviderScope(
-      child: AdminWebApp(),
-    ),
-  );
+  runApp(const ProviderScope(child: AdminWebApp()));
 }
 
 class AdminWebApp extends StatelessWidget {

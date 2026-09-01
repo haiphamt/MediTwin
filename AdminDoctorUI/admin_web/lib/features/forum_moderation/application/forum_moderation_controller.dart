@@ -2,17 +2,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/repositories/forum_moderation_repository.dart';
 import '../data/models/reported_post_model.dart';
 
-final forumModerationRepoProvider = Provider((ref) => ForumModerationRepository());
+final forumModerationRepoProvider = Provider(
+  (ref) => ForumModerationRepository(),
+);
 
 class ForumModerationState {
   final bool isLoading;
   final List<ReportedPostModel> reports;
   final String? error;
 
-  ForumModerationState({this.isLoading = true, this.reports = const [], this.error});
+  ForumModerationState({
+    this.isLoading = true,
+    this.reports = const [],
+    this.error,
+  });
 }
 
-final forumModerationControllerProvider = NotifierProvider<ForumModerationController, ForumModerationState>(ForumModerationController.new);
+final forumModerationControllerProvider =
+    NotifierProvider<ForumModerationController, ForumModerationState>(
+      ForumModerationController.new,
+    );
 
 class ForumModerationController extends Notifier<ForumModerationState> {
   late final ForumModerationRepository _repo;

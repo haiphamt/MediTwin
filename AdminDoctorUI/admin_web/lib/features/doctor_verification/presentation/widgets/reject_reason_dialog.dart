@@ -33,15 +33,18 @@ class _RejectReasonDialogState extends ConsumerState<RejectReasonDialog> {
       setState(() => _isError = true);
       return;
     }
-    
-    ref.read(doctorListProvider.notifier).rejectDoctor(widget.verificationId, reason).then((success) {
-      if (success && mounted) {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Đã từ chối hồ sơ thành công')),
-        );
-      }
-    });
+
+    ref
+        .read(doctorListProvider.notifier)
+        .rejectDoctor(widget.verificationId, reason)
+        .then((success) {
+          if (success && mounted) {
+            Navigator.of(context).pop();
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Đã từ chối hồ sơ thành công')),
+            );
+          }
+        });
   }
 
   @override
@@ -61,13 +64,21 @@ class _RejectReasonDialogState extends ConsumerState<RejectReasonDialog> {
               shape: BoxShape.circle,
               border: Border.all(color: AppColors.pastelRoseBorder),
             ),
-            child: const Icon(Icons.warning_amber_rounded, color: AppColors.pastelRoseText, size: 22),
+            child: const Icon(
+              Icons.warning_amber_rounded,
+              color: AppColors.pastelRoseText,
+              size: 22,
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
             child: Text(
               'Từ chối hồ sơ',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.onSurface),
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+                color: AppColors.onSurface,
+              ),
             ),
           ),
         ],
@@ -80,31 +91,53 @@ class _RejectReasonDialogState extends ConsumerState<RejectReasonDialog> {
           children: [
             Text(
               'Bác sĩ: ${widget.doctorName}',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.onSurface),
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+                color: AppColors.onSurface,
+              ),
             ),
             const SizedBox(height: 8),
             const Text(
               'Vui lòng nhập lý do từ chối để bác sĩ có thể bổ sung hồ sơ:',
-              style: TextStyle(color: AppColors.onSurfaceVariant, fontSize: 13, height: 1.4),
+              style: TextStyle(
+                color: AppColors.onSurfaceVariant,
+                fontSize: 13,
+                height: 1.4,
+              ),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _controller,
               maxLines: 4,
               decoration: InputDecoration(
-                hintText: 'Nhập lý do chi tiết (ví dụ: Thiếu chứng chỉ hành nghề, ảnh mờ...)...',
-                errorText: _isError ? 'Lý do từ chối không được để trống' : null,
+                hintText:
+                    'Nhập lý do chi tiết (ví dụ: Thiếu chứng chỉ hành nghề, ảnh mờ...)...',
+                errorText: _isError
+                    ? 'Lý do từ chối không được để trống'
+                    : null,
                 filled: true,
                 fillColor: AppColors.surfaceContainerLow,
-                prefixIcon: const Icon(Icons.comment_outlined, size: 20, color: AppColors.outline),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                prefixIcon: const Icon(
+                  Icons.comment_outlined,
+                  size: 20,
+                  color: AppColors.outline,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                  borderSide: BorderSide(
+                    color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                  ),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.error, width: 1.5),
+                  borderSide: const BorderSide(
+                    color: AppColors.error,
+                    width: 1.5,
+                  ),
                 ),
               ),
               onChanged: (val) {
@@ -120,7 +153,9 @@ class _RejectReasonDialogState extends ConsumerState<RejectReasonDialog> {
         OutlinedButton(
           onPressed: () => Navigator.of(context).pop(),
           style: OutlinedButton.styleFrom(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           ),
           child: const Text('Hủy'),
@@ -130,12 +165,17 @@ class _RejectReasonDialogState extends ConsumerState<RejectReasonDialog> {
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.pastelRoseBg,
             foregroundColor: AppColors.pastelRoseText,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
             elevation: 0,
             side: const BorderSide(color: AppColors.pastelRoseBorder),
           ),
-          child: const Text('Từ chối', style: TextStyle(fontWeight: FontWeight.bold)),
+          child: const Text(
+            'Từ chối',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
         ),
       ],
     );

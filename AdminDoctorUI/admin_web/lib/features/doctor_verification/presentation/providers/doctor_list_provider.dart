@@ -60,12 +60,16 @@ class DoctorListNotifier extends StateNotifier<DoctorListState> {
     state = state.copyWith(isLoading: true, error: null);
     try {
       final kpis = await _repository.getDoctorKpis();
-      
+
       // Calculate total count based on active tab for pagination
       int estimatedTotal = kpis.totalDoctors;
-      if (state.currentStatusTab == 'pending') estimatedTotal = kpis.pendingDoctors;
-      if (state.currentStatusTab == 'verified') estimatedTotal = kpis.verifiedDoctors;
-      if (state.currentStatusTab == 'rejected') estimatedTotal = kpis.totalDoctors - kpis.pendingDoctors - kpis.verifiedDoctors;
+      if (state.currentStatusTab == 'pending')
+        estimatedTotal = kpis.pendingDoctors;
+      if (state.currentStatusTab == 'verified')
+        estimatedTotal = kpis.verifiedDoctors;
+      if (state.currentStatusTab == 'rejected')
+        estimatedTotal =
+            kpis.totalDoctors - kpis.pendingDoctors - kpis.verifiedDoctors;
 
       final doctors = await _repository.getDoctors(
         status: state.currentStatusTab,
@@ -128,7 +132,14 @@ class DoctorListNotifier extends StateNotifier<DoctorListState> {
     }
   }
 
-  Future<bool> addVerifiedDoctor(String name, String email, String phone, String cchn, String specialty, String workplace) async {
+  Future<bool> addVerifiedDoctor(
+    String name,
+    String email,
+    String phone,
+    String cchn,
+    String specialty,
+    String workplace,
+  ) async {
     state = state.copyWith(isProcessing: true);
     try {
       await _repository.addVerifiedDoctor(
@@ -151,6 +162,7 @@ class DoctorListNotifier extends StateNotifier<DoctorListState> {
   }
 }
 
-final doctorListProvider = StateNotifierProvider<DoctorListNotifier, DoctorListState>((ref) {
-  return DoctorListNotifier(ref.watch(adminDoctorRepositoryProvider));
-});
+final doctorListProvider =
+    StateNotifierProvider<DoctorListNotifier, DoctorListState>((ref) {
+      return DoctorListNotifier(ref.watch(adminDoctorRepositoryProvider));
+    });

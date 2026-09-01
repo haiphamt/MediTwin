@@ -35,12 +35,23 @@ class AdminSettingsTopicsScreen extends ConsumerWidget {
                   ElevatedButton.icon(
                     onPressed: () => _showAddTopicDialog(context, ref),
                     icon: const Icon(Icons.add_rounded, size: 20),
-                    label: const Text('Thêm chuyên mục mới', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                    label: const Text(
+                      'Thêm chuyên mục mới',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 22,
+                        vertical: 14,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                      ),
                       elevation: 0,
                       enabledMouseCursor: SystemMouseCursors.click,
                     ),
@@ -48,120 +59,241 @@ class AdminSettingsTopicsScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            
+
             // Content Table
             state.isLoading && state.topics.isEmpty
-                ? const Center(child: Padding(padding: EdgeInsets.all(40), child: CircularProgressIndicator(color: AppColors.primary)))
+                ? const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(40),
+                      child: CircularProgressIndicator(
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  )
                 : state.topics.isEmpty
-                    ? Container(
-                        padding: const EdgeInsets.all(40),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                ? Container(
+                    padding: const EdgeInsets.all(40),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                      ),
+                    ),
+                    child: const Center(
+                      child: Text(
+                        'Chưa có chuyên mục nào',
+                        style: TextStyle(color: AppColors.outline),
+                      ),
+                    ),
+                  )
+                : Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(
+                            0xFF0F172A,
+                          ).withValues(alpha: 0.03),
+                          blurRadius: 20,
+                          offset: const Offset(0, 4),
                         ),
-                        child: const Center(child: Text('Chưa có chuyên mục nào', style: TextStyle(color: AppColors.outline))),
-                      )
-                    : Container(
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(24),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF0F172A).withValues(alpha: 0.03),
-                              blurRadius: 20,
-                              offset: const Offset(0, 4),
+                      ],
+                      border: Border.all(
+                        color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                      ),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(24),
+                      child: DataTable(
+                        headingRowColor: WidgetStateProperty.all(
+                          AppColors.surfaceContainerLow,
+                        ),
+                        dataRowMinHeight: 68,
+                        dataRowMaxHeight: 68,
+                        columns: const [
+                          DataColumn(
+                            label: Text(
+                              'STT',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.onSurface,
+                              ),
                             ),
-                          ],
-                          border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(24),
-                          child: DataTable(
-                            headingRowColor: WidgetStateProperty.all(AppColors.surfaceContainerLow),
-                            dataRowMinHeight: 68,
-                            dataRowMaxHeight: 68,
-                            columns: const [
-                              DataColumn(label: Text('STT', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.onSurface))),
-                              DataColumn(label: Text('Tên chuyên mục', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.onSurface))),
-                              DataColumn(label: Text('Số bài viết', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.onSurface))),
-                              DataColumn(label: Text('Ngày tạo', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.onSurface))),
-                              DataColumn(label: Text('Thao tác', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.onSurface))),
-                            ],
-                            rows: state.topics.asMap().entries.map((entry) {
-                              final index = entry.key;
-                              final topic = entry.value;
-                              return DataRow(
-                                cells: [
-                                  DataCell(Text((index + 1).toString().padLeft(2, '0'), style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.outline))),
-                                  DataCell(
-                                    Row(
-                                      children: [
-                                        Container(
-                                          width: 36,
-                                          height: 36,
-                                          decoration: BoxDecoration(
-                                            color: AppColors.pastelBlueBg,
-                                            borderRadius: BorderRadius.circular(12),
-                                            border: Border.all(color: AppColors.pastelBlueBorder),
-                                          ),
-                                          child: const Icon(Icons.category_rounded, size: 18, color: AppColors.primary),
-                                        ),
-                                        const SizedBox(width: 14),
-                                        Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: [
-                                            Text(topic.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.onSurface)),
-                                            if (topic.description.isNotEmpty)
-                                              Text(topic.description, style: const TextStyle(fontSize: 12, color: AppColors.outline)),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
+                          ),
+                          DataColumn(
+                            label: Text(
+                              'Tên chuyên mục',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.onSurface,
+                              ),
+                            ),
+                          ),
+                          DataColumn(
+                            label: Text(
+                              'Số bài viết',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.onSurface,
+                              ),
+                            ),
+                          ),
+                          DataColumn(
+                            label: Text(
+                              'Ngày tạo',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.onSurface,
+                              ),
+                            ),
+                          ),
+                          DataColumn(
+                            label: Text(
+                              'Thao tác',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.onSurface,
+                              ),
+                            ),
+                          ),
+                        ],
+                        rows: state.topics.asMap().entries.map((entry) {
+                          final index = entry.key;
+                          final topic = entry.value;
+                          return DataRow(
+                            cells: [
+                              DataCell(
+                                Text(
+                                  (index + 1).toString().padLeft(2, '0'),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.outline,
                                   ),
-                                  DataCell(
+                                ),
+                              ),
+                              DataCell(
+                                Row(
+                                  children: [
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                      width: 36,
+                                      height: 36,
                                       decoration: BoxDecoration(
                                         color: AppColors.pastelBlueBg,
-                                        borderRadius: BorderRadius.circular(16),
-                                        border: Border.all(color: AppColors.pastelBlueBorder),
+                                        borderRadius: BorderRadius.circular(12),
+                                        border: Border.all(
+                                          color: AppColors.pastelBlueBorder,
+                                        ),
                                       ),
-                                      child: Text('${topic.postCount} bài', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.primary)),
+                                      child: const Icon(
+                                        Icons.category_rounded,
+                                        size: 18,
+                                        color: AppColors.primary,
+                                      ),
                                     ),
-                                  ),
-                                  DataCell(Text(DateFormat('dd/MM/yyyy').format(topic.createdAt), style: const TextStyle(color: AppColors.outline, fontSize: 13))),
-                                  DataCell(
-                                    Row(
+                                    const SizedBox(width: 14),
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
-                                        _buildCircleActionButton(
-                                          tooltip: 'Chỉnh sửa chuyên mục',
-                                          icon: Icons.edit_outlined,
-                                          iconColor: AppColors.primary,
-                                          backgroundColor: AppColors.pastelBlueBg,
-                                          borderColor: AppColors.pastelBlueBorder,
-                                          onTap: () => _showEditTopicDialog(context, ref, topic.id, topic.name, topic.description),
+                                        Text(
+                                          topic.name,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 14,
+                                            color: AppColors.onSurface,
+                                          ),
                                         ),
-                                        const SizedBox(width: 8),
-                                        _buildCircleActionButton(
-                                          tooltip: 'Xóa chuyên mục',
-                                          icon: Icons.delete_outline_rounded,
-                                          iconColor: AppColors.pastelRoseText,
-                                          backgroundColor: AppColors.pastelRoseBg,
-                                          borderColor: AppColors.pastelRoseBorder,
-                                          onTap: () => _showDeleteDialog(context, ref, topic.id),
-                                        ),
+                                        if (topic.description.isNotEmpty)
+                                          Text(
+                                            topic.description,
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: AppColors.outline,
+                                            ),
+                                          ),
                                       ],
                                     ),
+                                  ],
+                                ),
+                              ),
+                              DataCell(
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
                                   ),
-                                ],
-                              );
-                            }).toList(),
-                          ),
-                        ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.pastelBlueBg,
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(
+                                      color: AppColors.pastelBlueBorder,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '${topic.postCount} bài',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 12,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              DataCell(
+                                Text(
+                                  DateFormat(
+                                    'dd/MM/yyyy',
+                                  ).format(topic.createdAt),
+                                  style: const TextStyle(
+                                    color: AppColors.outline,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ),
+                              DataCell(
+                                Row(
+                                  children: [
+                                    _buildCircleActionButton(
+                                      tooltip: 'Chỉnh sửa chuyên mục',
+                                      icon: Icons.edit_outlined,
+                                      iconColor: AppColors.primary,
+                                      backgroundColor: AppColors.pastelBlueBg,
+                                      borderColor: AppColors.pastelBlueBorder,
+                                      onTap: () => _showEditTopicDialog(
+                                        context,
+                                        ref,
+                                        topic.id,
+                                        topic.name,
+                                        topic.description,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    _buildCircleActionButton(
+                                      tooltip: 'Xóa chuyên mục',
+                                      icon: Icons.delete_outline_rounded,
+                                      iconColor: AppColors.pastelRoseText,
+                                      backgroundColor: AppColors.pastelRoseBg,
+                                      borderColor: AppColors.pastelRoseBorder,
+                                      onTap: () => _showDeleteDialog(
+                                        context,
+                                        ref,
+                                        topic.id,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          );
+                        }).toList(),
                       ),
+                    ),
+                  ),
           ],
         ),
       ),
@@ -190,13 +322,11 @@ class AdminSettingsTopicsScreen extends ConsumerWidget {
             decoration: BoxDecoration(
               color: backgroundColor,
               shape: BoxShape.circle,
-              border: borderColor != null ? Border.all(color: borderColor) : null,
+              border: borderColor != null
+                  ? Border.all(color: borderColor)
+                  : null,
             ),
-            child: Icon(
-              icon,
-              size: 18,
-              color: iconColor,
-            ),
+            child: Icon(icon, size: 18, color: iconColor),
           ),
         ),
       ),
@@ -224,12 +354,20 @@ class AdminSettingsTopicsScreen extends ConsumerWidget {
                 color: AppColors.primary.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.category_rounded, color: AppColors.primary, size: 22),
+              child: const Icon(
+                Icons.category_rounded,
+                color: AppColors.primary,
+                size: 22,
+              ),
             ),
             const SizedBox(width: 14),
             const Text(
               'Thêm chuyên mục mới',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.onSurface),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+                color: AppColors.onSurface,
+              ),
             ),
           ],
         ),
@@ -246,23 +384,35 @@ class AdminSettingsTopicsScreen extends ConsumerWidget {
                   decoration: InputDecoration(
                     labelText: 'Tên chuyên mục *',
                     hintText: 'Nhập tên chuyên mục...',
-                    prefixIcon: const Icon(Icons.label_outline_rounded, size: 20, color: AppColors.outline),
+                    prefixIcon: const Icon(
+                      Icons.label_outline_rounded,
+                      size: 20,
+                      color: AppColors.outline,
+                    ),
                     filled: true,
                     fillColor: AppColors.surfaceContainerLow,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                      borderSide: BorderSide(
+                        color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                      ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                      borderSide: BorderSide(
+                        color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                      ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                      borderSide: const BorderSide(
+                        color: AppColors.primary,
+                        width: 1.5,
+                      ),
                     ),
                   ),
-                  validator: (v) => v!.trim().isEmpty ? 'Bắt buộc nhập tên chuyên mục' : null,
+                  validator: (v) =>
+                      v!.trim().isEmpty ? 'Bắt buộc nhập tên chuyên mục' : null,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
@@ -271,20 +421,31 @@ class AdminSettingsTopicsScreen extends ConsumerWidget {
                   decoration: InputDecoration(
                     labelText: 'Mô tả chuyên mục',
                     hintText: 'Nhập mô tả chi tiết chuyên mục...',
-                    prefixIcon: const Icon(Icons.description_outlined, size: 20, color: AppColors.outline),
+                    prefixIcon: const Icon(
+                      Icons.description_outlined,
+                      size: 20,
+                      color: AppColors.outline,
+                    ),
                     filled: true,
                     fillColor: AppColors.surfaceContainerLow,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                      borderSide: BorderSide(
+                        color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                      ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                      borderSide: BorderSide(
+                        color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                      ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                      borderSide: const BorderSide(
+                        color: AppColors.primary,
+                        width: 1.5,
+                      ),
                     ),
                   ),
                 ),
@@ -296,7 +457,9 @@ class AdminSettingsTopicsScreen extends ConsumerWidget {
           OutlinedButton(
             onPressed: () => Navigator.pop(ctx),
             style: OutlinedButton.styleFrom(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
             ),
             child: const Text('Hủy'),
@@ -304,28 +467,45 @@ class AdminSettingsTopicsScreen extends ConsumerWidget {
           ElevatedButton(
             onPressed: () async {
               if (formKey.currentState!.validate()) {
-                final success = await ref.read(topicsProvider.notifier).addTopic(nameCtrl.text, descCtrl.text);
+                final success = await ref
+                    .read(topicsProvider.notifier)
+                    .addTopic(nameCtrl.text, descCtrl.text);
                 if (success && ctx.mounted) {
                   Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Thêm chuyên mục thành công!')));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Thêm chuyên mục thành công!'),
+                    ),
+                  );
                 }
               }
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
               elevation: 0,
             ),
-            child: const Text('Lưu chuyên mục', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Lưu chuyên mục',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
     );
   }
 
-  void _showEditTopicDialog(BuildContext context, WidgetRef ref, String id, String initialName, String initialDesc) {
+  void _showEditTopicDialog(
+    BuildContext context,
+    WidgetRef ref,
+    String id,
+    String initialName,
+    String initialDesc,
+  ) {
     final nameCtrl = TextEditingController(text: initialName);
     final descCtrl = TextEditingController(text: initialDesc);
     final formKey = GlobalKey<FormState>();
@@ -346,12 +526,20 @@ class AdminSettingsTopicsScreen extends ConsumerWidget {
                 color: AppColors.primary.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.mode_edit_outline_rounded, color: AppColors.primary, size: 22),
+              child: const Icon(
+                Icons.mode_edit_outline_rounded,
+                color: AppColors.primary,
+                size: 22,
+              ),
             ),
             const SizedBox(width: 14),
             const Text(
               'Chỉnh sửa chuyên mục',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.onSurface),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+                color: AppColors.onSurface,
+              ),
             ),
           ],
         ),
@@ -368,23 +556,35 @@ class AdminSettingsTopicsScreen extends ConsumerWidget {
                   decoration: InputDecoration(
                     labelText: 'Tên chuyên mục *',
                     hintText: 'Nhập tên chuyên mục...',
-                    prefixIcon: const Icon(Icons.label_outline_rounded, size: 20, color: AppColors.outline),
+                    prefixIcon: const Icon(
+                      Icons.label_outline_rounded,
+                      size: 20,
+                      color: AppColors.outline,
+                    ),
                     filled: true,
                     fillColor: AppColors.surfaceContainerLow,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                      borderSide: BorderSide(
+                        color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                      ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                      borderSide: BorderSide(
+                        color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                      ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                      borderSide: const BorderSide(
+                        color: AppColors.primary,
+                        width: 1.5,
+                      ),
                     ),
                   ),
-                  validator: (v) => v!.trim().isEmpty ? 'Bắt buộc nhập tên chuyên mục' : null,
+                  validator: (v) =>
+                      v!.trim().isEmpty ? 'Bắt buộc nhập tên chuyên mục' : null,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
@@ -393,20 +593,31 @@ class AdminSettingsTopicsScreen extends ConsumerWidget {
                   decoration: InputDecoration(
                     labelText: 'Mô tả chuyên mục',
                     hintText: 'Nhập mô tả chi tiết chuyên mục...',
-                    prefixIcon: const Icon(Icons.description_outlined, size: 20, color: AppColors.outline),
+                    prefixIcon: const Icon(
+                      Icons.description_outlined,
+                      size: 20,
+                      color: AppColors.outline,
+                    ),
                     filled: true,
                     fillColor: AppColors.surfaceContainerLow,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                      borderSide: BorderSide(
+                        color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                      ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                      borderSide: BorderSide(
+                        color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                      ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                      borderSide: const BorderSide(
+                        color: AppColors.primary,
+                        width: 1.5,
+                      ),
                     ),
                   ),
                 ),
@@ -418,7 +629,9 @@ class AdminSettingsTopicsScreen extends ConsumerWidget {
           OutlinedButton(
             onPressed: () => Navigator.pop(ctx),
             style: OutlinedButton.styleFrom(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
             ),
             child: const Text('Hủy'),
@@ -426,21 +639,32 @@ class AdminSettingsTopicsScreen extends ConsumerWidget {
           ElevatedButton(
             onPressed: () async {
               if (formKey.currentState!.validate()) {
-                final success = await ref.read(topicsProvider.notifier).updateTopic(id, nameCtrl.text, descCtrl.text);
+                final success = await ref
+                    .read(topicsProvider.notifier)
+                    .updateTopic(id, nameCtrl.text, descCtrl.text);
                 if (success && ctx.mounted) {
                   Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Cập nhật chuyên mục thành công!')));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Cập nhật chuyên mục thành công!'),
+                    ),
+                  );
                 }
               }
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
               elevation: 0,
             ),
-            child: const Text('Lưu thay đổi', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Lưu thay đổi',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -465,12 +689,20 @@ class AdminSettingsTopicsScreen extends ConsumerWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.pastelRoseBorder),
               ),
-              child: const Icon(Icons.warning_amber_rounded, color: AppColors.pastelRoseText, size: 22),
+              child: const Icon(
+                Icons.warning_amber_rounded,
+                color: AppColors.pastelRoseText,
+                size: 22,
+              ),
             ),
             const SizedBox(width: 14),
             const Text(
               'Xóa chuyên mục',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.onSurface),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+                color: AppColors.onSurface,
+              ),
             ),
           ],
         ),
@@ -478,40 +710,57 @@ class AdminSettingsTopicsScreen extends ConsumerWidget {
           width: 420,
           child: const Text(
             'Bạn có chắc chắn muốn xóa chuyên mục này không? Thao tác này không thể hoàn tác và các bài viết liên quan có thể bị ảnh hưởng.',
-            style: TextStyle(color: AppColors.onSurfaceVariant, fontSize: 14, height: 1.5),
+            style: TextStyle(
+              color: AppColors.onSurfaceVariant,
+              fontSize: 14,
+              height: 1.5,
+            ),
           ),
         ),
         actions: [
           OutlinedButton(
             onPressed: () => Navigator.pop(ctx),
             style: OutlinedButton.styleFrom(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
             ),
             child: const Text('Hủy'),
           ),
           ElevatedButton(
             onPressed: () async {
-              final success = await ref.read(topicsProvider.notifier).deleteTopic(id);
+              final success = await ref
+                  .read(topicsProvider.notifier)
+                  .deleteTopic(id);
               if (ctx.mounted) {
                 Navigator.pop(ctx);
                 if (success) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã xóa chuyên mục')));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Đã xóa chuyên mục')),
+                  );
                 } else {
                   final error = ref.read(topicsProvider).error;
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error ?? 'Lỗi khi xóa')));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(error ?? 'Lỗi khi xóa')),
+                  );
                 }
               }
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.pastelRoseBg,
               foregroundColor: AppColors.pastelRoseText,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
               elevation: 0,
               side: const BorderSide(color: AppColors.pastelRoseBorder),
             ),
-            child: const Text('Xóa ngay', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Xóa ngay',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),

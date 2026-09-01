@@ -56,10 +56,7 @@ class _RegistrationChartState extends State<RegistrationChart> {
                   const SizedBox(height: 4),
                   Text(
                     'Số lượng tài khoản Bác sĩ & Bệnh nhân gia nhập hệ thống',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.outline,
-                    ),
+                    style: TextStyle(fontSize: 12, color: AppColors.outline),
                   ),
                 ],
               ),
@@ -68,7 +65,9 @@ class _RegistrationChartState extends State<RegistrationChart> {
                 decoration: BoxDecoration(
                   color: AppColors.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                  border: Border.all(
+                    color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -101,10 +100,16 @@ class _RegistrationChartState extends State<RegistrationChart> {
                         touchTooltipData: BarTouchTooltipData(
                           getTooltipColor: (group) => AppColors.onSurface,
                           getTooltipItem: (group, groupIndex, rod, rodIndex) {
-                            String type = rodIndex == 0 ? 'Bác sĩ' : 'Bệnh nhân';
+                            String type = rodIndex == 0
+                                ? 'Bác sĩ'
+                                : 'Bệnh nhân';
                             return BarTooltipItem(
                               '$type: ${rod.toY.toInt()}',
-                              const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                              const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
                             );
                           },
                         ),
@@ -115,7 +120,8 @@ class _RegistrationChartState extends State<RegistrationChart> {
                           sideTitles: SideTitles(
                             showTitles: true,
                             getTitlesWidget: (value, meta) {
-                              if (value.toInt() < 0 || value.toInt() >= widget.data.length) {
+                              if (value.toInt() < 0 ||
+                                  value.toInt() >= widget.data.length) {
                                 return const SizedBox.shrink();
                               }
                               final date = widget.data[value.toInt()].date;
@@ -123,7 +129,11 @@ class _RegistrationChartState extends State<RegistrationChart> {
                                 padding: const EdgeInsets.only(top: 10.0),
                                 child: Text(
                                   DateFormat('dd/MM').format(date),
-                                  style: const TextStyle(color: AppColors.outline, fontSize: 11, fontWeight: FontWeight.w600),
+                                  style: const TextStyle(
+                                    color: AppColors.outline,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               );
                             },
@@ -134,24 +144,34 @@ class _RegistrationChartState extends State<RegistrationChart> {
                           sideTitles: SideTitles(
                             showTitles: true,
                             getTitlesWidget: (value, meta) {
-                              if (value % 5 != 0) return const SizedBox.shrink();
+                              if (value % 5 != 0)
+                                return const SizedBox.shrink();
                               return Text(
                                 value.toInt().toString(),
-                                style: const TextStyle(color: AppColors.outline, fontSize: 11),
+                                style: const TextStyle(
+                                  color: AppColors.outline,
+                                  fontSize: 11,
+                                ),
                               );
                             },
                             reservedSize: 32,
                           ),
                         ),
-                        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                        rightTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
+                        topTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
                       ),
                       gridData: FlGridData(
                         show: true,
                         drawVerticalLine: false,
                         horizontalInterval: 5,
                         getDrawingHorizontalLine: (value) => FlLine(
-                          color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                          color: AppColors.outlineVariant.withValues(
+                            alpha: 0.6,
+                          ),
                           strokeWidth: 1,
                           dashArray: [4, 4],
                         ),
@@ -213,7 +233,11 @@ class _RegistrationChartState extends State<RegistrationChart> {
         const SizedBox(width: 8),
         Text(
           label,
-          style: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 13, fontWeight: FontWeight.w500),
+          style: const TextStyle(
+            color: AppColors.onSurfaceVariant,
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ],
     );

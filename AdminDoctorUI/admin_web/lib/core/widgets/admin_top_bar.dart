@@ -66,7 +66,9 @@ class AdminTopBar extends ConsumerWidget implements PreferredSizeWidget {
                     'MediTwin',
                     style: TextStyle(
                       fontSize: 12,
-                      color: isInverse ? Colors.white.withValues(alpha: 0.6) : AppColors.outline,
+                      color: isInverse
+                          ? Colors.white.withValues(alpha: 0.6)
+                          : AppColors.outline,
                       fontWeight: FontWeight.w400,
                     ),
                   ),
@@ -74,14 +76,18 @@ class AdminTopBar extends ConsumerWidget implements PreferredSizeWidget {
                   Icon(
                     Icons.chevron_right_rounded,
                     size: 14,
-                    color: isInverse ? Colors.white.withValues(alpha: 0.6) : AppColors.outline,
+                    color: isInverse
+                        ? Colors.white.withValues(alpha: 0.6)
+                        : AppColors.outline,
                   ),
                   const SizedBox(width: 4),
                   Text(
                     subtitle,
                     style: TextStyle(
                       fontSize: 12,
-                      color: isInverse ? Colors.white.withValues(alpha: 0.9) : AppColors.primary,
+                      color: isInverse
+                          ? Colors.white.withValues(alpha: 0.9)
+                          : AppColors.primary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -97,10 +103,14 @@ class AdminTopBar extends ConsumerWidget implements PreferredSizeWidget {
             height: 40,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             decoration: BoxDecoration(
-              color: isInverse ? Colors.white.withValues(alpha: 0.12) : AppColors.surface,
+              color: isInverse
+                  ? Colors.white.withValues(alpha: 0.12)
+                  : AppColors.surface,
               borderRadius: BorderRadius.circular(AppSpacing.radiusLG),
               border: Border.all(
-                color: isInverse ? Colors.white.withValues(alpha: 0.15) : AppColors.outlineVariant,
+                color: isInverse
+                    ? Colors.white.withValues(alpha: 0.15)
+                    : AppColors.outlineVariant,
               ),
               boxShadow: isInverse
                   ? []
@@ -126,7 +136,9 @@ class AdminTopBar extends ConsumerWidget implements PreferredSizeWidget {
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w500,
-                    color: isInverse ? Colors.white.withValues(alpha: 0.9) : AppColors.onSurfaceVariant,
+                    color: isInverse
+                        ? Colors.white.withValues(alpha: 0.9)
+                        : AppColors.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -258,7 +270,7 @@ class _NotificationButtonState extends State<NotificationButton> {
           },
         ];
 
-        final currentList = _showAll 
+        final currentList = _showAll
             ? [...initialNotifications, ...extraNotifications]
             : initialNotifications;
 
@@ -304,12 +316,14 @@ class _NotificationButtonState extends State<NotificationButton> {
                                 color: AppColors.onSurface,
                               ),
                             ),
-                            _UnreadBadge('${initialNotifications.where((n) => n['isNew'] as bool).length} mới'),
+                            _UnreadBadge(
+                              '${initialNotifications.where((n) => n['isNew'] as bool).length} mới',
+                            ),
                           ],
                         ),
                       ),
                       const Divider(height: 1, color: AppColors.outlineVariant),
-                      
+
                       ConstrainedBox(
                         constraints: BoxConstraints(
                           maxHeight: _showAll ? 320 : 240,
@@ -318,9 +332,14 @@ class _NotificationButtonState extends State<NotificationButton> {
                           thumbVisibility: true,
                           child: ListView.separated(
                             shrinkWrap: true,
-                            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AppSpacing.sm,
+                            ),
                             itemCount: currentList.length,
-                            separatorBuilder: (context, index) => const Divider(height: 1, color: AppColors.outlineVariant),
+                            separatorBuilder: (context, index) => const Divider(
+                              height: 1,
+                              color: AppColors.outlineVariant,
+                            ),
                             itemBuilder: (context, index) {
                               final item = currentList[index];
                               return InkWell(
@@ -331,32 +350,45 @@ class _NotificationButtonState extends State<NotificationButton> {
                                     vertical: AppSpacing.md,
                                   ),
                                   child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Container(
                                         width: 36,
                                         height: 36,
                                         decoration: BoxDecoration(
                                           color: item['iconBg'] as Color,
-                                          borderRadius: BorderRadius.circular(AppSpacing.radiusSM),
+                                          borderRadius: BorderRadius.circular(
+                                            AppSpacing.radiusSM,
+                                          ),
                                         ),
-                                        child: Icon(item['icon'] as IconData, color: item['iconColor'] as Color, size: 18),
+                                        child: Icon(
+                                          item['icon'] as IconData,
+                                          color: item['iconColor'] as Color,
+                                          size: 18,
+                                        ),
                                       ),
                                       const SizedBox(width: AppSpacing.md),
                                       Expanded(
                                         child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Row(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
                                               children: [
                                                 Expanded(
                                                   child: Text(
                                                     item['title'] as String,
                                                     style: TextStyle(
-                                                      fontWeight: item['isNew'] as bool ? FontWeight.w600 : FontWeight.w400,
+                                                      fontWeight:
+                                                          item['isNew'] as bool
+                                                          ? FontWeight.w600
+                                                          : FontWeight.w400,
                                                       fontSize: 13,
-                                                      color: AppColors.onSurface,
+                                                      color:
+                                                          AppColors.onSurface,
                                                     ),
                                                   ),
                                                 ),
@@ -365,10 +397,13 @@ class _NotificationButtonState extends State<NotificationButton> {
                                                   Container(
                                                     width: 7,
                                                     height: 7,
-                                                    decoration: const BoxDecoration(
-                                                      color: AppColors.primary,
-                                                      shape: BoxShape.circle,
-                                                    ),
+                                                    decoration:
+                                                        const BoxDecoration(
+                                                          color:
+                                                              AppColors.primary,
+                                                          shape:
+                                                              BoxShape.circle,
+                                                        ),
                                                   ),
                                                 ],
                                               ],
@@ -401,7 +436,9 @@ class _NotificationButtonState extends State<NotificationButton> {
                               _showAll = true;
                             });
                           },
-                          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(AppSpacing.radiusXL)),
+                          borderRadius: const BorderRadius.vertical(
+                            bottom: Radius.circular(AppSpacing.radiusXL),
+                          ),
                           child: Container(
                             height: 48,
                             alignment: Alignment.center,
@@ -458,7 +495,9 @@ class _NotificationButtonState extends State<NotificationButton> {
               children: [
                 Icon(
                   Icons.notifications_none_rounded,
-                  color: widget.isInverse ? Colors.white : AppColors.onSurfaceVariant,
+                  color: widget.isInverse
+                      ? Colors.white
+                      : AppColors.onSurfaceVariant,
                   size: 20,
                 ),
                 Positioned(
@@ -550,217 +589,255 @@ class ProfileChipState extends State<ProfileChip> {
     return OverlayPortal(
       controller: _overlayCtrl,
       overlayChildBuilder: (context) {
-          // Compute position from button key
-          final box = _buttonKey.currentContext?.findRenderObject() as RenderBox?;
-          final offset = box?.localToGlobal(Offset.zero) ?? Offset.zero;
-          final size = box?.size ?? Size.zero;
-          final screenWidth = MediaQuery.of(context).size.width;
-          final rightEdge = screenWidth - offset.dx - size.width;
+        // Compute position from button key
+        final box = _buttonKey.currentContext?.findRenderObject() as RenderBox?;
+        final offset = box?.localToGlobal(Offset.zero) ?? Offset.zero;
+        final size = box?.size ?? Size.zero;
+        final screenWidth = MediaQuery.of(context).size.width;
+        final rightEdge = screenWidth - offset.dx - size.width;
 
-          return Stack(
-            children: [
-              // Invisible full-screen barrier to catch outside taps
-              Positioned.fill(
-                child: GestureDetector(
-                  onTap: _close,
-                  behavior: HitTestBehavior.translucent,
-                  child: const SizedBox.expand(),
-                ),
+        return Stack(
+          children: [
+            // Invisible full-screen barrier to catch outside taps
+            Positioned.fill(
+              child: GestureDetector(
+                onTap: _close,
+                behavior: HitTestBehavior.translucent,
+                child: const SizedBox.expand(),
               ),
-              // The actual dropdown menu
-              Positioned(
-                top: offset.dy + size.height + 8,
-                right: rightEdge,
-                child: Material(
-                  elevation: 20,
-                  shadowColor: Colors.black.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusXL),
-                  color: AppColors.surface,
-                  child: Container(
-                    width: 220,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(AppSpacing.radiusXL),
-                      border: Border.all(color: AppColors.outlineVariant),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // User Header
-                        Padding(
-                          padding: const EdgeInsets.all(AppSpacing.lg),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 36,
-                                height: 36,
-                                decoration: const BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [AppColors.primaryLight, AppColors.primary],
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                  ),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Center(
-                                  child: Text('AD',
-                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
-                                ),
-                              ),
-                              const SizedBox(width: AppSpacing.md),
-                              const Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text('Admin MediTwin',
-                                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.onSurface)),
-                                      Text('admin@meditwin.vn',
-                                        style: TextStyle(fontSize: 10.5, color: AppColors.outline)),
-                                    ],
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                        const Divider(height: 1, color: AppColors.outlineVariant),
-
-                        _buildDropdownItem(
-                          icon: Icons.person_outline_rounded,
-                          label: 'Hồ sơ cá nhân',
-                          iconColor: AppColors.primary,
-                          bgColor: AppColors.primaryMuted,
-                          onTap: () {
-                            _close();
-                            widget.onSelectTab?.call(5);
-                          },
-                        ),
-
-                        _buildDropdownItem(
-                          icon: Icons.logout_rounded,
-                          label: 'Đăng xuất',
-                          iconColor: AppColors.error,
-                          bgColor: AppColors.errorContainer,
-                          onTap: () {
-                            _close();
-                            // TODO: hook to auth provider logout()
-                          },
-                        ),
-                      ],
-                    ),
+            ),
+            // The actual dropdown menu
+            Positioned(
+              top: offset.dy + size.height + 8,
+              right: rightEdge,
+              child: Material(
+                elevation: 20,
+                shadowColor: Colors.black.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusXL),
+                color: AppColors.surface,
+                child: Container(
+                  width: 220,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusXL),
+                    border: Border.all(color: AppColors.outlineVariant),
                   ),
-                ),
-              ),
-            ],
-          );
-        },
-        child: MouseRegion(
-          key: _buttonKey,
-          onEnter: (_) => setState(() => _hovered = true),
-          onExit: (_) => setState(() => _hovered = false),
-          cursor: SystemMouseCursors.click,
-          child: GestureDetector(
-            onTap: _toggle,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 150),
-              height: 40,
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: 2,
-              ),
-              decoration: BoxDecoration(
-                color: widget.isInverse
-                    ? (_hovered ? Colors.white.withValues(alpha: 0.22) : Colors.white.withValues(alpha: 0.12))
-                    : (_hovered ? AppColors.surfaceContainer : AppColors.surface),
-                borderRadius: BorderRadius.circular(AppSpacing.radiusLG),
-                border: Border.all(
-                  color: widget.isInverse
-                      ? (_hovered ? Colors.white.withValues(alpha: 0.35) : Colors.white.withValues(alpha: 0.15))
-                      : (_hovered ? AppColors.primary.withValues(alpha: 0.3) : AppColors.outlineVariant),
-                ),
-                boxShadow: widget.isInverse
-                    ? []
-                    : [
-                        BoxShadow(
-                          color: AppColors.onBackground.withValues(alpha: 0.03),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Stack(
-                    alignment: Alignment.bottomRight,
-                    children: [
-                      Container(
-                        width: 28,
-                        height: 28,
-                        decoration: const BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [AppColors.primaryLight, AppColors.primary],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Center(
-                          child: Text('AD',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
-                        ),
-                      ),
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: AppColors.success,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: widget.isInverse ? const Color(0xFF1E293B) : Colors.white,
-                            width: 1.5,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        'Admin MediTwin',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: widget.isInverse ? Colors.white : AppColors.onSurface,
+                      // User Header
+                      Padding(
+                        padding: const EdgeInsets.all(AppSpacing.lg),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 36,
+                              height: 36,
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [
+                                    AppColors.primaryLight,
+                                    AppColors.primary,
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Center(
+                                child: Text(
+                                  'AD',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.md),
+                            const Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Admin MediTwin',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 13,
+                                      color: AppColors.onSurface,
+                                    ),
+                                  ),
+                                  Text(
+                                    'admin@meditwin.vn',
+                                    style: TextStyle(
+                                      fontSize: 10.5,
+                                      color: AppColors.outline,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      Text(
-                        'Super Admin',
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: widget.isInverse
-                              ? Colors.white.withValues(alpha: 0.7)
-                              : AppColors.outline,
-                        ),
+                      const Divider(height: 1, color: AppColors.outlineVariant),
+
+                      _buildDropdownItem(
+                        icon: Icons.person_outline_rounded,
+                        label: 'Hồ sơ cá nhân',
+                        iconColor: AppColors.primary,
+                        bgColor: AppColors.primaryMuted,
+                        onTap: () {
+                          _close();
+                          widget.onSelectTab?.call(5);
+                        },
+                      ),
+
+                      _buildDropdownItem(
+                        icon: Icons.logout_rounded,
+                        label: 'Đăng xuất',
+                        iconColor: AppColors.error,
+                        bgColor: AppColors.errorContainer,
+                        onTap: () {
+                          _close();
+                          // TODO: hook to auth provider logout()
+                        },
                       ),
                     ],
                   ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Icon(
-                    _isOpen
-                        ? Icons.expand_less_rounded
-                        : Icons.expand_more_rounded,
-                    size: 16,
-                    color: widget.isInverse ? Colors.white.withValues(alpha: 0.8) : AppColors.outline,
-                  ),
-                ],
+                ),
               ),
+            ),
+          ],
+        );
+      },
+      child: MouseRegion(
+        key: _buttonKey,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: _toggle,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            height: 40,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: 2,
+            ),
+            decoration: BoxDecoration(
+              color: widget.isInverse
+                  ? (_hovered
+                        ? Colors.white.withValues(alpha: 0.22)
+                        : Colors.white.withValues(alpha: 0.12))
+                  : (_hovered ? AppColors.surfaceContainer : AppColors.surface),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusLG),
+              border: Border.all(
+                color: widget.isInverse
+                    ? (_hovered
+                          ? Colors.white.withValues(alpha: 0.35)
+                          : Colors.white.withValues(alpha: 0.15))
+                    : (_hovered
+                          ? AppColors.primary.withValues(alpha: 0.3)
+                          : AppColors.outlineVariant),
+              ),
+              boxShadow: widget.isInverse
+                  ? []
+                  : [
+                      BoxShadow(
+                        color: AppColors.onBackground.withValues(alpha: 0.03),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Stack(
+                  alignment: Alignment.bottomRight,
+                  children: [
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [AppColors.primaryLight, AppColors.primary],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Center(
+                        child: Text(
+                          'AD',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: AppColors.success,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: widget.isInverse
+                              ? const Color(0xFF1E293B)
+                              : Colors.white,
+                          width: 1.5,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Admin MediTwin',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: widget.isInverse
+                            ? Colors.white
+                            : AppColors.onSurface,
+                      ),
+                    ),
+                    Text(
+                      'Super Admin',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: widget.isInverse
+                            ? Colors.white.withValues(alpha: 0.7)
+                            : AppColors.outline,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Icon(
+                  _isOpen
+                      ? Icons.expand_less_rounded
+                      : Icons.expand_more_rounded,
+                  size: 16,
+                  color: widget.isInverse
+                      ? Colors.white.withValues(alpha: 0.8)
+                      : AppColors.outline,
+                ),
+              ],
             ),
           ),
         ),
-      );
+      ),
+    );
   }
 
   Widget _buildDropdownItem({
@@ -794,7 +871,9 @@ class ProfileChipState extends State<ProfileChip> {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
-                color: iconColor == AppColors.error ? AppColors.error : AppColors.onSurface,
+                color: iconColor == AppColors.error
+                    ? AppColors.error
+                    : AppColors.onSurface,
               ),
             ),
           ],

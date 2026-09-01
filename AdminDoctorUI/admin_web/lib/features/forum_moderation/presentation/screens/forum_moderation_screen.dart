@@ -6,7 +6,8 @@ class ForumModerationScreen extends ConsumerStatefulWidget {
   const ForumModerationScreen({super.key});
 
   @override
-  ConsumerState<ForumModerationScreen> createState() => _ForumModerationScreenState();
+  ConsumerState<ForumModerationScreen> createState() =>
+      _ForumModerationScreenState();
 }
 
 class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
@@ -24,11 +25,32 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
             // KPI Cards
             Row(
               children: [
-                Expanded(child: _buildKpiCard('Bài viết chờ duyệt', '12', Icons.assignment_late_outlined, false)),
+                Expanded(
+                  child: _buildKpiCard(
+                    'Bài viết chờ duyệt',
+                    '12',
+                    Icons.assignment_late_outlined,
+                    false,
+                  ),
+                ),
                 const SizedBox(width: 20),
-                Expanded(child: _buildKpiCard('Đã duyệt hôm nay', '45', Icons.check_circle_outline_rounded, false)),
+                Expanded(
+                  child: _buildKpiCard(
+                    'Đã duyệt hôm nay',
+                    '45',
+                    Icons.check_circle_outline_rounded,
+                    false,
+                  ),
+                ),
                 const SizedBox(width: 20),
-                Expanded(child: _buildKpiCard('Báo cáo vi phạm', '8', Icons.warning_amber_rounded, true)),
+                Expanded(
+                  child: _buildKpiCard(
+                    'Báo cáo vi phạm',
+                    '8',
+                    Icons.warning_amber_rounded,
+                    true,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 24),
@@ -49,10 +71,16 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(24),
-                          border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                          border: Border.all(
+                            color: AppColors.outlineVariant.withValues(
+                              alpha: 0.6,
+                            ),
+                          ),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF0F172A).withValues(alpha: 0.02),
+                              color: const Color(
+                                0xFF0F172A,
+                              ).withValues(alpha: 0.02),
                               blurRadius: 10,
                               offset: const Offset(0, 2),
                             ),
@@ -76,9 +104,11 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
                         time: '10 phút trước',
                         specialty: 'Tim mạch',
                         title: 'Đau nhói vùng ngực trái khi hít thở sâu...',
-                        content: 'Chào bác sĩ, dạo gần đây em hay bị đau nhói ở ngực trái mỗi khi hít thở sâu hoặc vận động mạnh. Không biết triệu chứng này có nguy hiểm không ạ? Em xin cảm ơn.',
+                        content:
+                            'Chào bác sĩ, dạo gần đây em hay bị đau nhói ở ngực trái mỗi khi hít thở sâu hoặc vận động mạnh. Không biết triệu chứng này có nguy hiểm không ạ? Em xin cảm ơn.',
                         status: 'pending',
-                        avatarUrl: 'https://ui-avatars.com/api/?background=00418F&color=fff&name=Tran+Van+A',
+                        avatarUrl:
+                            'https://ui-avatars.com/api/?background=00418F&color=fff&name=Tran+Van+A',
                       ),
                       const SizedBox(height: 16),
                       _buildPostCard(
@@ -86,9 +116,11 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
                         time: '45 phút trước',
                         specialty: 'Dinh dưỡng',
                         title: 'Chia sẻ thực đơn giảm cân an toàn...',
-                        content: 'Mọi người tham khảo thực đơn Eat Clean mình đang áp dụng nhé. Rất dễ ăn và hiệu quả. Sáng: 2 lát bánh mì đen + trứng ốp la...',
+                        content:
+                            'Mọi người tham khảo thực đơn Eat Clean mình đang áp dụng nhé. Rất dễ ăn và hiệu quả. Sáng: 2 lát bánh mì đen + trứng ốp la...',
                         status: 'pending',
-                        avatarUrl: 'https://ui-avatars.com/api/?background=0EA5E9&color=fff&name=Le+Thi+B',
+                        avatarUrl:
+                            'https://ui-avatars.com/api/?background=0EA5E9&color=fff&name=Le+Thi+B',
                       ),
                       const SizedBox(height: 16),
                       _buildPostCard(
@@ -96,9 +128,11 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
                         time: '2 giờ trước',
                         specialty: 'Nhi khoa',
                         title: 'Trẻ 2 tuổi sốt cao co giật, xử lý thế nào?',
-                        content: 'Bé nhà em 2 tuổi đang sốt 39.5 độ và có dấu hiệu co giật nhẹ. Em nên làm gì bây giờ ạ?',
+                        content:
+                            'Bé nhà em 2 tuổi đang sốt 39.5 độ và có dấu hiệu co giật nhẹ. Em nên làm gì bây giờ ạ?',
                         status: 'approved',
-                        avatarUrl: 'https://ui-avatars.com/api/?background=10B981&color=fff&name=Nguyen+Van+C',
+                        avatarUrl:
+                            'https://ui-avatars.com/api/?background=10B981&color=fff&name=Nguyen+Van+C',
                       ),
                     ],
                   ),
@@ -127,9 +161,22 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
                         icon: Icons.warning_amber_rounded,
                         child: Column(
                           children: [
-                            _buildWarnUserItem(context, 'Phạm Thị D', '3 cảnh cáo', 'https://ui-avatars.com/api/?background=DC2626&color=fff&name=Pham+Thi+D'),
-                            const Divider(height: 24, color: AppColors.outlineVariant),
-                            _buildWarnUserItem(context, 'Hoàng Văn E', '2 cảnh cáo', 'https://ui-avatars.com/api/?background=F59E0B&color=fff&name=Hoang+Van+E'),
+                            _buildWarnUserItem(
+                              context,
+                              'Phạm Thị D',
+                              '3 cảnh cáo',
+                              'https://ui-avatars.com/api/?background=DC2626&color=fff&name=Pham+Thi+D',
+                            ),
+                            const Divider(
+                              height: 24,
+                              color: AppColors.outlineVariant,
+                            ),
+                            _buildWarnUserItem(
+                              context,
+                              'Hoàng Văn E',
+                              '2 cảnh cáo',
+                              'https://ui-avatars.com/api/?background=F59E0B&color=fff&name=Hoang+Van+E',
+                            ),
                           ],
                         ),
                       ),
@@ -144,7 +191,12 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
     );
   }
 
-  Widget _buildKpiCard(String title, String value, IconData icon, bool isError) {
+  Widget _buildKpiCard(
+    String title,
+    String value,
+    IconData icon,
+    bool isError,
+  ) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
       decoration: BoxDecoration(
@@ -185,7 +237,11 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
                       : AppColors.primaryContainer.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: isError ? AppColors.error : AppColors.primary, size: 20),
+                child: Icon(
+                  icon,
+                  color: isError ? AppColors.error : AppColors.primary,
+                  size: 20,
+                ),
               ),
             ],
           ),
@@ -245,13 +301,17 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
     required String avatarUrl,
   }) {
     final isPending = status == 'pending';
-    final statusColor = isPending ? AppColors.pastelAmberText : AppColors.pastelGreenText;
+    final statusColor = isPending
+        ? AppColors.pastelAmberText
+        : AppColors.pastelGreenText;
 
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+        border: Border.all(
+          color: AppColors.outlineVariant.withValues(alpha: 0.6),
+        ),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF0F172A).withValues(alpha: 0.03),
@@ -266,10 +326,7 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                width: 6,
-                color: statusColor,
-              ),
+              Container(width: 6, color: statusColor),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
@@ -290,30 +347,66 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(author, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.onSurface)),
-                                  Text(time, style: const TextStyle(color: AppColors.outline, fontSize: 12)),
+                                  Text(
+                                    author,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                      color: AppColors.onSurface,
+                                    ),
+                                  ),
+                                  Text(
+                                    time,
+                                    style: const TextStyle(
+                                      color: AppColors.outline,
+                                      fontSize: 12,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ],
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.pastelBlueBg,
                               borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: AppColors.pastelBlueBorder),
+                              border: Border.all(
+                                color: AppColors.pastelBlueBorder,
+                              ),
                             ),
                             child: Text(
                               specialty,
-                              style: const TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.bold),
+                              style: const TextStyle(
+                                color: AppColors.primary,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 16),
-                      Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.onSurface)),
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.onSurface,
+                        ),
+                      ),
                       const SizedBox(height: 8),
-                      Text(content, style: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 14, height: 1.5)),
+                      Text(
+                        content,
+                        style: const TextStyle(
+                          color: AppColors.onSurfaceVariant,
+                          fontSize: 14,
+                          height: 1.5,
+                        ),
+                      ),
                       const SizedBox(height: 20),
                       if (status == 'pending')
                         Row(
@@ -324,11 +417,16 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
                               borderRadius: BorderRadius.circular(18),
                               mouseCursor: SystemMouseCursors.click,
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 18,
+                                  vertical: 10,
+                                ),
                                 decoration: BoxDecoration(
                                   color: AppColors.pastelRoseBg,
                                   borderRadius: BorderRadius.circular(18),
-                                  border: Border.all(color: AppColors.pastelRoseBorder),
+                                  border: Border.all(
+                                    color: AppColors.pastelRoseBorder,
+                                  ),
                                 ),
                                 child: const Text(
                                   'Từ chối',
@@ -346,16 +444,25 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
                               borderRadius: BorderRadius.circular(18),
                               mouseCursor: SystemMouseCursors.click,
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 18,
+                                  vertical: 10,
+                                ),
                                 decoration: BoxDecoration(
                                   color: AppColors.pastelGreenBg,
                                   borderRadius: BorderRadius.circular(18),
-                                  border: Border.all(color: AppColors.pastelGreenBorder),
+                                  border: Border.all(
+                                    color: AppColors.pastelGreenBorder,
+                                  ),
                                 ),
                                 child: const Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.check_rounded, size: 16, color: AppColors.pastelGreenText),
+                                    Icon(
+                                      Icons.check_rounded,
+                                      size: 16,
+                                      color: AppColors.pastelGreenText,
+                                    ),
                                     SizedBox(width: 6),
                                     Text(
                                       'Duyệt bài',
@@ -375,25 +482,43 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
                         Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
                               decoration: BoxDecoration(
                                 color: AppColors.pastelGreenBg,
                                 borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: AppColors.pastelGreenBorder),
+                                border: Border.all(
+                                  color: AppColors.pastelGreenBorder,
+                                ),
                               ),
                               child: const Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.check_circle_rounded, color: AppColors.pastelGreenText, size: 16),
+                                  Icon(
+                                    Icons.check_circle_rounded,
+                                    color: AppColors.pastelGreenText,
+                                    size: 16,
+                                  ),
                                   SizedBox(width: 6),
-                                  Text('Đã duyệt hiển thị', style: TextStyle(color: AppColors.pastelGreenText, fontWeight: FontWeight.bold, fontSize: 12)),
+                                  Text(
+                                    'Đã duyệt hiển thị',
+                                    style: TextStyle(
+                                      color: AppColors.pastelGreenText,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 12,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
                             const Spacer(),
                             TextButton(
                               onPressed: () {},
-                              style: TextButton.styleFrom(foregroundColor: AppColors.outline),
+                              style: TextButton.styleFrom(
+                                foregroundColor: AppColors.outline,
+                              ),
                               child: const Text('Hoàn tác'),
                             ),
                           ],
@@ -409,12 +534,18 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
     );
   }
 
-  Widget _buildSidebarCard({required String title, required IconData icon, required Widget child}) {
+  Widget _buildSidebarCard({
+    required String title,
+    required IconData icon,
+    required Widget child,
+  }) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+        border: Border.all(
+          color: AppColors.outlineVariant.withValues(alpha: 0.6),
+        ),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF0F172A).withValues(alpha: 0.03),
@@ -432,15 +563,19 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
               children: [
                 Icon(icon, color: AppColors.primary, size: 20),
                 const SizedBox(width: 10),
-                Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.onSurface)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.onSurface,
+                  ),
+                ),
               ],
             ),
           ),
           const Divider(height: 1, color: AppColors.outlineVariant),
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: child,
-          ),
+          Padding(padding: const EdgeInsets.all(20), child: child),
         ],
       ),
     );
@@ -458,11 +593,20 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
               value: isChecked,
               onChanged: (val) {},
               activeColor: AppColors.primary,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(6),
+              ),
             ),
           ),
           const SizedBox(width: 12),
-          Text(label, style: const TextStyle(color: AppColors.onSurface, fontSize: 13, fontWeight: FontWeight.w500)),
+          Text(
+            label,
+            style: const TextStyle(
+              color: AppColors.onSurface,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
           const Spacer(),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -470,14 +614,26 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
               color: AppColors.surfaceContainerLow,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Text('$count', style: const TextStyle(color: AppColors.outline, fontSize: 11, fontWeight: FontWeight.bold)),
+            child: Text(
+              '$count',
+              style: const TextStyle(
+                color: AppColors.outline,
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildWarnUserItem(BuildContext context, String name, String warning, String avatarUrl) {
+  Widget _buildWarnUserItem(
+    BuildContext context,
+    String name,
+    String warning,
+    String avatarUrl,
+  ) {
     return Row(
       children: [
         CircleAvatar(backgroundImage: NetworkImage(avatarUrl), radius: 20),
@@ -486,15 +642,30 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.onSurface)),
-              Text(warning, style: const TextStyle(color: AppColors.error, fontSize: 12, fontWeight: FontWeight.bold)),
+              Text(
+                name,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                  color: AppColors.onSurface,
+                ),
+              ),
+              Text(
+                warning,
+                style: const TextStyle(
+                  color: AppColors.error,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ],
           ),
         ),
         IconButton(
           icon: const Icon(Icons.more_vert, color: AppColors.outline, size: 20),
           mouseCursor: SystemMouseCursors.click,
-          onPressed: () => _showWarnUserDetailDialog(context, name, warning, avatarUrl),
+          onPressed: () =>
+              _showWarnUserDetailDialog(context, name, warning, avatarUrl),
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(),
         ),
@@ -502,7 +673,12 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
     );
   }
 
-  void _showWarnUserDetailDialog(BuildContext context, String name, String warning, String avatarUrl) {
+  void _showWarnUserDetailDialog(
+    BuildContext context,
+    String name,
+    String warning,
+    String avatarUrl,
+  ) {
     showDialog(
       context: context,
       builder: (context) => Dialog(
@@ -517,15 +693,31 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
               // Header
               Row(
                 children: [
-                  CircleAvatar(backgroundImage: NetworkImage(avatarUrl), radius: 24),
+                  CircleAvatar(
+                    backgroundImage: NetworkImage(avatarUrl),
+                    radius: 24,
+                  ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.onSurface)),
+                        Text(
+                          name,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.onSurface,
+                          ),
+                        ),
                         const SizedBox(height: 2),
-                        const Text('Vai trò: Bệnh nhân (Patient) • ID: USR-9482', style: TextStyle(fontSize: 12, color: AppColors.outline)),
+                        const Text(
+                          'Vai trò: Bệnh nhân (Patient) • ID: USR-9482',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.outline,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -548,14 +740,30 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
                       decoration: BoxDecoration(
                         color: AppColors.errorContainer.withValues(alpha: 0.5),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
+                        border: Border.all(
+                          color: AppColors.error.withValues(alpha: 0.3),
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Trạng thái cảnh báo', style: TextStyle(fontSize: 12, color: AppColors.error, fontWeight: FontWeight.bold)),
+                          const Text(
+                            'Trạng thái cảnh báo',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.error,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                           const SizedBox(height: 4),
-                          Text(warning, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.error)),
+                          Text(
+                            warning,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.error,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -567,14 +775,32 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
                       decoration: BoxDecoration(
                         color: AppColors.surfaceContainerLow,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                        border: Border.all(
+                          color: AppColors.outlineVariant.withValues(
+                            alpha: 0.6,
+                          ),
+                        ),
                       ),
                       child: const Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Bài đăng vi phạm', style: TextStyle(fontSize: 12, color: AppColors.outline, fontWeight: FontWeight.bold)),
+                          Text(
+                            'Bài đăng vi phạm',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.outline,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                           SizedBox(height: 4),
-                          Text('3 bài viết bị gỡ', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.onSurface)),
+                          Text(
+                            '3 bài viết bị gỡ',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.onSurface,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -584,7 +810,14 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
               const SizedBox(height: 24),
 
               // Activity Detail & Reported Post
-              const Text('Chi tiết hoạt động bị báo cáo gần nhất:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.onSurface)),
+              const Text(
+                'Chi tiết hoạt động bị báo cáo gần nhất:',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                  color: AppColors.onSurface,
+                ),
+              ),
               const SizedBox(height: 10),
               Container(
                 width: double.infinity,
@@ -592,23 +825,46 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                  border: Border.all(
+                    color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                  ),
                 ),
                 child: const Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Tiêu đề: "Tự điều trị triệu chứng ho sốt bằng thuốc lạ"', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.onSurface)),
+                    Text(
+                      'Tiêu đề: "Tự điều trị triệu chứng ho sốt bằng thuốc lạ"',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                        color: AppColors.onSurface,
+                      ),
+                    ),
                     SizedBox(height: 6),
                     Text(
                       'Nội dung: "Tôi mới mua thuốc này dùng thử thấy hết ngay, ai cần thông tin nhắn tin riêng cho tôi..."',
-                      style: TextStyle(fontSize: 13, color: AppColors.onSurfaceVariant),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppColors.onSurfaceVariant,
+                      ),
                     ),
                     SizedBox(height: 10),
                     Row(
                       children: [
-                        Icon(Icons.flag_rounded, size: 14, color: AppColors.error),
+                        Icon(
+                          Icons.flag_rounded,
+                          size: 14,
+                          color: AppColors.error,
+                        ),
                         SizedBox(width: 6),
-                        Text('Lý do báo cáo: Quảng cáo sản phẩm chưa kiểm chứng / Spam', style: TextStyle(fontSize: 12, color: AppColors.error, fontWeight: FontWeight.w600)),
+                        Text(
+                          'Lý do báo cáo: Quảng cáo sản phẩm chưa kiểm chứng / Spam',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.error,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -623,13 +879,25 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
                   OutlinedButton.icon(
                     onPressed: () {
                       Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã gửi thông báo nhắc nhở')));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Đã gửi thông báo nhắc nhở'),
+                        ),
+                      );
                     },
                     icon: const Icon(Icons.mark_email_unread_rounded, size: 16),
-                    label: const Text('Gửi cảnh cáo', style: TextStyle(fontWeight: FontWeight.bold)),
+                    label: const Text(
+                      'Gửi cảnh cáo',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
                     style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 12,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
                       enabledMouseCursor: SystemMouseCursors.click,
                     ),
                   ),
@@ -637,15 +905,27 @@ class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
                   ElevatedButton.icon(
                     onPressed: () {
                       Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã khóa tài khoản vi phạm')));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Đã khóa tài khoản vi phạm'),
+                        ),
+                      );
                     },
                     icon: const Icon(Icons.block_rounded, size: 16),
-                    label: const Text('Tạm khóa tài khoản', style: TextStyle(fontWeight: FontWeight.bold)),
+                    label: const Text(
+                      'Tạm khóa tài khoản',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.error,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 12,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
                       enabledMouseCursor: SystemMouseCursors.click,
                     ),
                   ),

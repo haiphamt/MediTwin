@@ -44,17 +44,18 @@ class _KpiCardState extends State<KpiCard> with SingleTickerProviderStateMixin {
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
-    );
-    _slideAnimation =
-        Tween<Offset>(begin: const Offset(0, 0.12), end: Offset.zero).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
-    );
-    _counterAnimation =
-        IntTween(begin: 0, end: widget.value).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
-    );
+    _fadeAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.12),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+    _counterAnimation = IntTween(
+      begin: 0,
+      end: widget.value,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
     Future.delayed(Duration(milliseconds: widget.delayMs), () {
       if (mounted) _controller.forward();
     });
@@ -64,10 +65,10 @@ class _KpiCardState extends State<KpiCard> with SingleTickerProviderStateMixin {
   void didUpdateWidget(covariant KpiCard oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.value != widget.value) {
-      _counterAnimation =
-          IntTween(begin: oldWidget.value, end: widget.value).animate(
-        CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
-      );
+      _counterAnimation = IntTween(begin: oldWidget.value, end: widget.value)
+          .animate(
+            CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
+          );
       _controller.forward(from: 0);
     }
   }
@@ -87,8 +88,9 @@ class _KpiCardState extends State<KpiCard> with SingleTickerProviderStateMixin {
         child: MouseRegion(
           onEnter: (_) => setState(() => _isHovered = true),
           onExit: (_) => setState(() => _isHovered = false),
-          cursor:
-              widget.onTap != null ? SystemMouseCursors.click : MouseCursor.defer,
+          cursor: widget.onTap != null
+              ? SystemMouseCursors.click
+              : MouseCursor.defer,
           child: GestureDetector(
             onTap: widget.onTap,
             child: AnimatedContainer(
@@ -141,10 +143,12 @@ class _KpiCardState extends State<KpiCard> with SingleTickerProviderStateMixin {
                         duration: const Duration(milliseconds: 180),
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: widget.iconColor
-                              .withValues(alpha: _isHovered ? 0.14 : 0.08),
-                          borderRadius:
-                              BorderRadius.circular(AppSpacing.radiusMD),
+                          color: widget.iconColor.withValues(
+                            alpha: _isHovered ? 0.14 : 0.08,
+                          ),
+                          borderRadius: BorderRadius.circular(
+                            AppSpacing.radiusMD,
+                          ),
                         ),
                         child: Icon(
                           widget.icon,
@@ -185,13 +189,16 @@ class _KpiCardState extends State<KpiCard> with SingleTickerProviderStateMixin {
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 7, vertical: 3),
+                            horizontal: 7,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: widget.isPositive
                                 ? AppColors.success.withValues(alpha: 0.1)
                                 : AppColors.error.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(
-                                AppSpacing.radiusXS),
+                              AppSpacing.radiusXS,
+                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -232,10 +239,7 @@ class _KpiCardState extends State<KpiCard> with SingleTickerProviderStateMixin {
                   else
                     const Text(
                       'Cập nhật thời gian thực',
-                      style: TextStyle(
-                        color: AppColors.outline,
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: AppColors.outline, fontSize: 12),
                     ),
                 ],
               ),

@@ -36,57 +36,78 @@ class DoctorListTable extends ConsumerWidget {
         child: Column(
           children: [
             Expanded(
-              child: state.doctors.isEmpty 
-                ? const Center(child: Text('Không có dữ liệu', style: TextStyle(color: AppColors.outline)))
-                : LayoutBuilder(
-                    builder: (context, constraints) {
-                      return SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(minWidth: constraints.maxWidth),
-                          child: SingleChildScrollView(
-                            child: DataTable(
-                              headingRowColor: WidgetStateProperty.all(AppColors.surfaceContainerLow),
-                              headingTextStyle: const TextStyle(
-                                fontFamily: 'Inter',
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.onSurfaceVariant,
-                                letterSpacing: 0.3,
+              child: state.doctors.isEmpty
+                  ? const Center(
+                      child: Text(
+                        'Không có dữ liệu',
+                        style: TextStyle(color: AppColors.outline),
+                      ),
+                    )
+                  : LayoutBuilder(
+                      builder: (context, constraints) {
+                        return SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minWidth: constraints.maxWidth,
+                            ),
+                            child: SingleChildScrollView(
+                              child: DataTable(
+                                headingRowColor: WidgetStateProperty.all(
+                                  AppColors.surfaceContainerLow,
+                                ),
+                                headingTextStyle: const TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.onSurfaceVariant,
+                                  letterSpacing: 0.3,
+                                ),
+                                dataRowMinHeight: 68,
+                                dataRowMaxHeight: 68,
+                                dividerThickness: 1,
+                                columns: const [
+                                  DataColumn(label: Text('HỌ TÊN BÁC SĨ')),
+                                  DataColumn(label: Text('CHUYÊN KHOA')),
+                                  DataColumn(label: Text('SỐ CCHN')),
+                                  DataColumn(label: Text('NGÀY GỬI')),
+                                  DataColumn(label: Text('TRẠNG THÁI')),
+                                  DataColumn(label: Text('THAO TÁC')),
+                                ],
+                                rows: state.doctors
+                                    .map(
+                                      (doc) => _buildDataRow(context, ref, doc),
+                                    )
+                                    .toList(),
                               ),
-                              dataRowMinHeight: 68,
-                              dataRowMaxHeight: 68,
-                              dividerThickness: 1,
-                              columns: const [
-                                DataColumn(label: Text('HỌ TÊN BÁC SĨ')),
-                                DataColumn(label: Text('CHUYÊN KHOA')),
-                                DataColumn(label: Text('SỐ CCHN')),
-                                DataColumn(label: Text('NGÀY GỬI')),
-                                DataColumn(label: Text('TRẠNG THÁI')),
-                                DataColumn(label: Text('THAO TÁC')),
-                              ],
-                              rows: state.doctors.map((doc) => _buildDataRow(context, ref, doc)).toList(),
                             ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
+                        );
+                      },
+                    ),
             ),
             // Pagination Bar
             Container(
               padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xxl, vertical: AppSpacing.md),
+                horizontal: AppSpacing.xxl,
+                vertical: AppSpacing.md,
+              ),
               decoration: const BoxDecoration(
                 color: AppColors.surfaceContainerLow,
-                border: Border(top: BorderSide(color: AppColors.outlineVariant)),
+                border: Border(
+                  top: BorderSide(color: AppColors.outlineVariant),
+                ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
                     'Hiển thị ${state.doctors.length} hồ sơ',
-                    style: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 13, fontWeight: FontWeight.w500),
+                    style: const TextStyle(
+                      color: AppColors.onSurfaceVariant,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                   Row(
                     children: [
@@ -97,19 +118,34 @@ class DoctorListTable extends ConsumerWidget {
                           border: Border.all(color: AppColors.outlineVariant),
                         ),
                         child: IconButton(
-                          icon: const Icon(Icons.chevron_left_rounded, size: 20),
-                          onPressed: state.currentPage > 1 ? () => notifier.setPage(state.currentPage - 1) : null,
+                          icon: const Icon(
+                            Icons.chevron_left_rounded,
+                            size: 20,
+                          ),
+                          onPressed: state.currentPage > 1
+                              ? () => notifier.setPage(state.currentPage - 1)
+                              : null,
                         ),
                       ),
                       const SizedBox(width: 12),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: AppColors.outlineVariant),
                         ),
-                        child: Text('Trang ${state.currentPage}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.primary)),
+                        child: Text(
+                          'Trang ${state.currentPage}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                            color: AppColors.primary,
+                          ),
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Container(
@@ -119,8 +155,13 @@ class DoctorListTable extends ConsumerWidget {
                           border: Border.all(color: AppColors.outlineVariant),
                         ),
                         child: IconButton(
-                          icon: const Icon(Icons.chevron_right_rounded, size: 20),
-                          onPressed: state.doctors.length == 10 ? () => notifier.setPage(state.currentPage + 1) : null,
+                          icon: const Icon(
+                            Icons.chevron_right_rounded,
+                            size: 20,
+                          ),
+                          onPressed: state.doctors.length == 10
+                              ? () => notifier.setPage(state.currentPage + 1)
+                              : null,
                         ),
                       ),
                     ],
@@ -144,24 +185,66 @@ class DoctorListTable extends ConsumerWidget {
                 radius: 18,
                 backgroundImage: NetworkImage(doc.avatarUrl),
                 onBackgroundImageError: (exception, stackTrace) {},
-                backgroundColor: AppColors.primaryContainer.withValues(alpha: 0.2),
-                child: Text(doc.fullName.isNotEmpty ? doc.fullName[0] : 'D', style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
+                backgroundColor: AppColors.primaryContainer.withValues(
+                  alpha: 0.2,
+                ),
+                child: Text(
+                  doc.fullName.isNotEmpty ? doc.fullName[0] : 'D',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                  ),
+                ),
               ),
               const SizedBox(width: 12),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(doc.fullName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.onSurface)),
-                  Text(doc.email, style: const TextStyle(color: AppColors.outline, fontSize: 12)),
+                  Text(
+                    doc.fullName,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      color: AppColors.onSurface,
+                    ),
+                  ),
+                  Text(
+                    doc.email,
+                    style: const TextStyle(
+                      color: AppColors.outline,
+                      fontSize: 12,
+                    ),
+                  ),
                 ],
               ),
             ],
           ),
         ),
-        DataCell(Text(doc.specialty, style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.primary))),
-        DataCell(Text(doc.licenseNumber, style: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 13))),
-        DataCell(Text(DateFormat('dd/MM/yyyy').format(doc.submittedAt), style: const TextStyle(fontSize: 13, color: AppColors.outline))),
+        DataCell(
+          Text(
+            doc.specialty,
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              color: AppColors.primary,
+            ),
+          ),
+        ),
+        DataCell(
+          Text(
+            doc.licenseNumber,
+            style: const TextStyle(
+              color: AppColors.onSurfaceVariant,
+              fontSize: 13,
+            ),
+          ),
+        ),
+        DataCell(
+          Text(
+            DateFormat('dd/MM/yyyy').format(doc.submittedAt),
+            style: const TextStyle(fontSize: 13, color: AppColors.outline),
+          ),
+        ),
         DataCell(DoctorStatusBadge(status: doc.status)),
         DataCell(_buildActions(context, ref, doc)),
       ],
@@ -188,17 +271,20 @@ class DoctorListTable extends ConsumerWidget {
             backgroundColor: AppColors.pastelGreenBg,
             borderColor: AppColors.pastelGreenBorder,
             onTap: () {
-              ref.read(doctorListProvider.notifier).approveDoctor(doc.verificationId).then((success) {
-                if (success && context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Đã duyệt hồ sơ bác sĩ thành công!'),
-                      behavior: SnackBarBehavior.floating,
-                      backgroundColor: AppColors.success,
-                    ),
-                  );
-                }
-              });
+              ref
+                  .read(doctorListProvider.notifier)
+                  .approveDoctor(doc.verificationId)
+                  .then((success) {
+                    if (success && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Đã duyệt hồ sơ bác sĩ thành công!'),
+                          behavior: SnackBarBehavior.floating,
+                          backgroundColor: AppColors.success,
+                        ),
+                      );
+                    }
+                  });
             },
           ),
           const SizedBox(width: 8),
@@ -228,7 +314,10 @@ class DoctorListTable extends ConsumerWidget {
             onTap: () {
               showDialog(
                 context: context,
-                builder: (context) => VerificationDetailDialog(request: verificationReq, isReadOnly: false),
+                builder: (context) => VerificationDetailDialog(
+                  request: verificationReq,
+                  isReadOnly: false,
+                ),
               );
             },
           ),
@@ -244,7 +333,10 @@ class DoctorListTable extends ConsumerWidget {
         onTap: () {
           showDialog(
             context: context,
-            builder: (context) => VerificationDetailDialog(request: verificationReq, isReadOnly: true),
+            builder: (context) => VerificationDetailDialog(
+              request: verificationReq,
+              isReadOnly: true,
+            ),
           );
         },
       );
@@ -261,7 +353,10 @@ class DoctorListTable extends ConsumerWidget {
             onTap: () {
               showDialog(
                 context: context,
-                builder: (context) => VerificationDetailDialog(request: verificationReq, isReadOnly: true),
+                builder: (context) => VerificationDetailDialog(
+                  request: verificationReq,
+                  isReadOnly: true,
+                ),
               );
             },
           ),
@@ -276,19 +371,33 @@ class DoctorListTable extends ConsumerWidget {
               showDialog(
                 context: context,
                 builder: (context) => AlertDialog(
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
                   title: Row(
                     children: const [
-                      Icon(Icons.report_problem_rounded, color: AppColors.warning),
+                      Icon(
+                        Icons.report_problem_rounded,
+                        color: AppColors.warning,
+                      ),
                       SizedBox(width: 10),
-                      Text('Lý do từ chối hồ sơ', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                      Text(
+                        'Lý do từ chối hồ sơ',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ],
                   ),
                   content: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Bác sĩ: ${doc.fullName}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                      Text(
+                        'Bác sĩ: ${doc.fullName}',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       const SizedBox(height: 12),
                       Container(
                         width: double.infinity,
@@ -296,11 +405,16 @@ class DoctorListTable extends ConsumerWidget {
                         decoration: BoxDecoration(
                           color: AppColors.pastelAmberBg,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppColors.pastelAmberBorder),
+                          border: Border.all(
+                            color: AppColors.pastelAmberBorder,
+                          ),
                         ),
                         child: Text(
                           doc.rejectReason ?? 'Chưa nhập lý do cụ thể.',
-                          style: const TextStyle(color: AppColors.onSurface, height: 1.4),
+                          style: const TextStyle(
+                            color: AppColors.onSurface,
+                            height: 1.4,
+                          ),
                         ),
                       ),
                     ],
@@ -343,13 +457,11 @@ class DoctorListTable extends ConsumerWidget {
             decoration: BoxDecoration(
               color: backgroundColor,
               shape: BoxShape.circle,
-              border: borderColor != null ? Border.all(color: borderColor) : null,
+              border: borderColor != null
+                  ? Border.all(color: borderColor)
+                  : null,
             ),
-            child: Icon(
-              icon,
-              size: 18,
-              color: iconColor,
-            ),
+            child: Icon(icon, size: 18, color: iconColor),
           ),
         ),
       ),
