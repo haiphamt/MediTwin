@@ -3,9 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/shared_widgets/app_text_field.dart';
+import '../../../../core/shared_widgets/language_switcher.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/app_validators.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../providers/user_provider.dart';
 import '../../domain/models/user_model.dart';
 
@@ -66,12 +68,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   }
 
   void _handleLogin() async {
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _hasAttemptedSubmit = true;
     });
     
     if (!_formKey.currentState!.validate()) {
-      if (AppValidators.phone(_phoneController.text) != null) {
+      if (AppValidators.phone(_phoneController.text, context) != null) {
         _phoneFocus.requestFocus();
       } else {
         _passwordFocus.requestFocus();
@@ -94,13 +97,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     // Giả lập lỗi server hoặc sai thông tin (Giữ nguyên các ràng buộc đặc biệt về test connection/block)
     if (cleanPhone == '0000000000') {
       setState(() => _isLoading = false);
-      _showErrorMessage('Không thể kết nối đến máy chủ.\nVui lòng kiểm tra kết nối Internet.');
+      _showErrorMessage(l10n?.serverConnectionError ?? 'Không thể kết nối đến máy chủ.\nVui lòng kiểm tra kết nối Internet.');
       return;
     }
     
     if (cleanPhone == '1111111111') {
       setState(() => _isLoading = false);
-      _showErrorMessage('Tài khoản của bạn đã bị khóa.\nVui lòng liên hệ quản trị viên.');
+      _showErrorMessage(l10n?.accountLockedError ?? 'Tài khoản của bạn đã bị khóa.\nVui lòng liên hệ bộ phận hỗ trợ.');
       return;
     }
 
@@ -164,11 +167,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       setState(() {
         _isLoading = false;
       });
-      _showErrorMessage('Số điện thoại hoặc mật khẩu không chính xác.');
+      _showErrorMessage(l10n?.invalidCredentialsError ?? 'Số điện thoại hoặc mật khẩu không chính xác.');
     }
   }
 
   void _showErrorMessage(String message) {
+    final l10n = AppLocalizations.of(context);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
@@ -189,7 +193,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
         margin: const EdgeInsets.all(16),
         duration: const Duration(seconds: 4),
         action: SnackBarAction(
-          label: 'Đóng',
+          label: l10n?.close ?? 'Đóng',
           textColor: AppColors.surface,
           onPressed: () {
             if (mounted) {
@@ -203,6 +207,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final topPadding = MediaQuery.of(context).padding.top;
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -258,7 +263,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                               ),
                             ),
                           ),
-                          // Help button – text-only style without circular box border
+                          // Language Switcher - top left
+                          Positioned(
+                            top: topPadding + 12,
+                            left: 16,
+                            child: const LanguageSwitcher(),
+                          ),
+                          // Help button - top right
                           Positioned(
                             top: topPadding + 12,
                             right: 16,
@@ -266,9 +277,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                               onPressed: _showHelpDialog,
                               icon: const Icon(Icons.help_outline_rounded,
                                   size: 16, color: Colors.white),
-                              label: const Text(
-                                'Trợ giúp',
-                                style: TextStyle(
+                              label: Text(
+                                l10n?.helpBtn ?? 'Trợ giúp',
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w500,
@@ -315,7 +326,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                   ),
                                   const SizedBox(height: 14),
                                   Text(
-                                    'Đăng nhập',
+                                    l10n?.loginTitle ?? 'Đăng nhập',
                                     style: AppTypography.textTheme.displayLarge?.copyWith(
                                       fontSize: 32,
                                       color: Colors.white,
@@ -326,7 +337,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                   ),
                                   const SizedBox(height: 5),
                                   Text(
-                                    'Chào mừng bạn trở lại với MediTwin',
+                                    l10n?.loginSubtitleHeader ?? 'Chào mừng bạn trở lại với MediTwin',
                                     style: TextStyle(
                                       color: Colors.white.withValues(alpha: 0.82),
                                       fontSize: 15,
@@ -378,14 +389,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                               enabled: !_isLoading,
                               controller: _phoneController,
                               focusNode: _phoneFocus,
-                              label: 'Số điện thoại',
-                              hintText: 'Nhập số điện thoại',
+                              label: l10n?.phoneNumber ?? 'Số điện thoại',
+                              hintText: l10n?.phoneHint ?? 'Nhập số điện thoại',
                               keyboardType: TextInputType.phone,
-                              prefixIcon: const Icon(Icons.phone_rounded),
                               autovalidateMode: _hasAttemptedSubmit
                                   ? AutovalidateMode.always
                                   : AutovalidateMode.onUserInteraction,
-                              validator: AppValidators.phone,
+                              validator: (val) => AppValidators.phone(val, context),
                               onChanged: (_) => setState(() {}),
                               onEditingComplete: () =>
                                   _passwordFocus.requestFocus(),
@@ -396,21 +406,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                               enabled: !_isLoading,
                               controller: _passwordController,
                               focusNode: _passwordFocus,
-                              label: 'Mật khẩu',
-                              hintText: 'Nhập mật khẩu',
+                              label: l10n?.password ?? 'Mật khẩu',
+                              hintText: l10n?.passwordHint ?? 'Nhập mật khẩu',
                               obscureText: _obscurePassword,
-                              prefixIcon: const Icon(Icons.lock_rounded),
                               autovalidateMode: _hasAttemptedSubmit
                                   ? AutovalidateMode.always
                                   : AutovalidateMode.onUserInteraction,
                               validator: (val) => AppValidators.required(val,
-                                  message: 'Vui lòng nhập mật khẩu.'),
+                                  context: context),
                               onChanged: (_) => setState(() {}),
                               onEditingComplete: () => _handleLogin(),
                               suffixIcon: IconButton(
                                 tooltip: _obscurePassword
-                                    ? 'Hiện mật khẩu'
-                                    : 'Ẩn mật khẩu',
+                                    ? (l10n?.showPassword ?? 'Hiện mật khẩu')
+                                    : (l10n?.hidePassword ?? 'Ẩn mật khẩu'),
                                 icon: Icon(
                                   _obscurePassword
                                       ? Icons.visibility_off_rounded
@@ -448,7 +457,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                       const SizedBox(width: 6),
                                       Flexible(
                                         child: Text(
-                                          'Ghi nhớ',
+                                          l10n?.rememberMeShort ?? 'Ghi nhớ',
                                           style: AppTypography
                                               .textTheme.bodyMedium
                                               ?.copyWith(
@@ -475,7 +484,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                           MaterialTapTargetSize.shrinkWrap,
                                     ),
                                     child: Text(
-                                      'Quên mật khẩu?',
+                                      l10n?.forgotPassword ?? 'Quên mật khẩu?',
                                       style: AppTypography
                                           .textTheme.labelLarge
                                           ?.copyWith(
@@ -493,7 +502,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                             const SizedBox(height: 24),
 
                             // Gradient CTA
-                            _buildLoginButton(),
+                            _buildLoginButton(l10n),
                           ],
                         ),
                       ),
@@ -515,7 +524,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
-                          'Chưa có tài khoản?',
+                          l10n?.dontHaveAccount ?? 'Chưa có tài khoản?',
                           style: AppTypography.textTheme.bodyMedium,
                         ),
                         TextButton(
@@ -527,7 +536,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
                           child: Text(
-                            'Đăng ký ngay',
+                            l10n?.registerNow ?? 'Đăng ký ngay',
                             style: AppTypography.textTheme.labelLarge?.copyWith(
                               color: AppColors.primary,
                               fontWeight: FontWeight.bold,
@@ -543,9 +552,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                       runSpacing: 8,
                       children: [
                         _buildSecurityBadge(
-                            Icons.verified_user_outlined, 'Bảo mật Y tế'),
+                            Icons.verified_user_outlined, l10n?.securityBadgeMedical ?? 'Bảo mật Y tế'),
                         _buildSecurityBadge(
-                            Icons.lock_outline_rounded, 'Mã hóa 256-bit'),
+                            Icons.lock_outline_rounded, l10n?.securityBadgeEncryption ?? 'Mã hóa 256-bit'),
                       ],
                     ),
                   ],
@@ -555,11 +564,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             const Spacer(),
             FadeTransition(
               opacity: _fadeAnim,
-              child: const Padding(
-                padding: EdgeInsets.only(bottom: 24),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 24),
                 child: Text(
-                  '© 2026 MediTwin Vietnam',
-                  style: TextStyle(
+                  l10n?.copyrightYear ?? '© 2026 MediTwin Vietnam',
+                  style: const TextStyle(
                       color: AppColors.textSecondary, fontSize: 12),
                 ),
               ),
@@ -574,9 +583,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     );
   }
 
-
-
-  Widget _buildLoginButton() {
+  Widget _buildLoginButton(AppLocalizations? l10n) {
     final isEnabled = _isFormValid && !_isLoading;
     return SizedBox(
       width: double.infinity,
@@ -632,7 +639,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'Đăng nhập',
+                            l10n?.loginButton ?? 'Đăng nhập',
                             style: TextStyle(
                               color: isEnabled
                                   ? Colors.white
@@ -690,42 +697,69 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   }
 
   void _showHelpDialog() {
+    final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
           backgroundColor: AppColors.surface,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: const Row(
+          title: Row(
             children: [
-              Icon(Icons.help_outline_rounded, color: AppColors.primary),
-              SizedBox(width: 8),
-              Text('Hỗ trợ & FAQ', style: TextStyle(fontWeight: FontWeight.bold)),
+              const Icon(Icons.help_outline_rounded, color: AppColors.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n?.helpAndFaq ?? 'Hỗ trợ & FAQ',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
             ],
           ),
-          content: const SingleChildScrollView(
+          content: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('1. MediTwin là gì?', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-                SizedBox(height: 4),
-                Text('MediTwin là ứng dụng chăm sóc sức khỏe thông minh giúp bạn quản lý tủ thuốc cá nhân, lịch tiêm chủng, kết quả xét nghiệm và kết nối với bác sĩ chuyên khoa.', style: TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.4)),
-                SizedBox(height: 16),
-                Text('2. Làm sao để đăng nhập tài khoản?', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-                SizedBox(height: 4),
-                Text('Nhập số điện thoại hợp lệ (độ dài 10 chữ số) và mật khẩu của bạn để đăng nhập hệ thống.', style: TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.4)),
-                SizedBox(height: 16),
-                Text('3. Bảo mật thông tin như thế nào?', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-                SizedBox(height: 4),
-                Text('Thông tin sức khỏe cá nhân của bạn được lưu trữ an toàn. Trợ lý AI và bác sĩ chỉ có thể truy cập khi bạn chủ động cấp quyền.', style: TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.4)),
+                Text(
+                  l10n?.helpFaqQ1 ?? '1. MediTwin là gì?',
+                  style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n?.helpFaqA1 ?? 'MediTwin là ứng dụng chăm sóc sức khỏe thông minh giúp bạn quản lý tủ thuốc cá nhân, lịch tiêm chủng, kết quả xét nghiệm và kết nối với bác sĩ chuyên khoa.',
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.4),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  l10n?.helpFaqQ2 ?? '2. Làm sao để đăng nhập tài khoản?',
+                  style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n?.helpFaqA2 ?? 'Nhập số điện thoại hợp lệ (độ dài 10 chữ số) và mật khẩu của bạn để đăng nhập hệ thống.',
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.4),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  l10n?.helpFaqQ3 ?? '3. Bảo mật thông tin như thế nào?',
+                  style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n?.helpFaqA3 ?? 'Thông tin sức khỏe cá nhân của bạn được lưu trữ an toàn. Trợ lý AI và bác sĩ chỉ có thể truy cập khi bạn chủ động cấp quyền.',
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.4),
+                ),
               ],
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Đóng', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
+              child: Text(
+                l10n?.close ?? 'Đóng',
+                style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary),
+              ),
             ),
           ],
         );

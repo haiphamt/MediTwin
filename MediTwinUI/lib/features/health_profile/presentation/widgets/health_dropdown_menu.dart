@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 
 enum HealthViewType { medicine, lab, vaccine, doctor }
 
@@ -16,9 +17,10 @@ class HealthDropdownMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return PopupMenuButton<HealthViewType>(
       icon: const Icon(Icons.dashboard_customize_rounded),
-      tooltip: 'Tùy chọn y tế',
+      tooltip: l10n?.healthSummary ?? 'Tùy chọn y tế',
       position: PopupMenuPosition.under,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       color: theme.colorScheme.surface,
@@ -37,7 +39,7 @@ class HealthDropdownMenu extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Text(
-                'Tủ thuốc & Đơn thuốc',
+                l10n?.cabinetTitle ?? 'Tủ thuốc & Đơn thuốc',
                 style: TextStyle(
                   color: currentView == HealthViewType.medicine ? AppColors.primary : theme.colorScheme.onSurface,
                   fontWeight: currentView == HealthViewType.medicine ? FontWeight.bold : FontWeight.normal,
@@ -57,7 +59,7 @@ class HealthDropdownMenu extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Text(
-                'Kết quả xét nghiệm',
+                l10n?.labResultsTitle ?? 'Kết quả xét nghiệm',
                 style: TextStyle(
                   color: currentView == HealthViewType.lab ? AppColors.primary : theme.colorScheme.onSurface,
                   fontWeight: currentView == HealthViewType.lab ? FontWeight.bold : FontWeight.normal,
@@ -77,7 +79,7 @@ class HealthDropdownMenu extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Text(
-                'Tiêm chủng',
+                l10n?.vaccinesTitle ?? 'Tiêm chủng',
                 style: TextStyle(
                   color: currentView == HealthViewType.vaccine ? AppColors.primary : theme.colorScheme.onSurface,
                   fontWeight: currentView == HealthViewType.vaccine ? FontWeight.bold : FontWeight.normal,

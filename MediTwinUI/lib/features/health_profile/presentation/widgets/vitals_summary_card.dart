@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/models/health_profile_model.dart';
 import '../providers/health_profile_provider.dart';
 import 'allergy_chip.dart';
@@ -9,8 +10,6 @@ import 'allergy_chip.dart';
 class VitalsSummaryCard extends ConsumerWidget {
   final HealthProfileModel profile;
   const VitalsSummaryCard({super.key, required this.profile});
-
-
 
   Widget _buildVitalItem(BuildContext context, String label, String value, String unit) {
     return Expanded(
@@ -58,6 +57,7 @@ class VitalsSummaryCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -80,7 +80,7 @@ class VitalsSummaryCard extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Chỉ số cơ thể',
+                  l10n?.vitalsTitle ?? 'Chỉ số cơ thể',
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -101,9 +101,9 @@ class VitalsSummaryCard extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildVitalItem(context, 'Cân nặng', profile.weight.toStringAsFixed(1), 'kg'),
-              _buildVitalItem(context, 'Chiều cao', profile.height.toStringAsFixed(0), 'cm'),
-              _buildVitalItem(context, 'Nhóm máu', profile.bloodType, ''),
+              _buildVitalItem(context, l10n?.weight ?? 'Cân nặng', profile.weight.toStringAsFixed(1), 'kg'),
+              _buildVitalItem(context, l10n?.height ?? 'Chiều cao', profile.height.toStringAsFixed(0), 'cm'),
+              _buildVitalItem(context, l10n?.bloodType ?? 'Nhóm máu', profile.bloodType, ''),
               _buildVitalItem(context, 'BMI', profile.bmi.toStringAsFixed(1), ''),
             ],
           ),
@@ -114,7 +114,7 @@ class VitalsSummaryCard extends ConsumerWidget {
               child: Divider(color: AppColors.border, height: 1),
             ),
             Text(
-              'Dị ứng / Chống chỉ định',
+              l10n?.allergies ?? 'Dị ứng / Chống chỉ định',
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
                     color: AppColors.error,
                     fontWeight: FontWeight.bold,
@@ -182,12 +182,13 @@ class _EditSheetState extends State<_EditSheet> {
     return ww / (m * m);
   }
 
-  String _bmiLabel(double b) {
+  String _bmiLabel(BuildContext context, double b) {
+    final isEn = AppLocalizations.of(context)?.localeName == 'en';
     if (b <= 0) return 'N/A';
-    if (b < 18.5) return 'Thiếu cân';
-    if (b < 25) return 'Bình thường';
-    if (b < 30) return 'Thừa cân';
-    return 'Béo phì';
+    if (b < 18.5) return isEn ? 'Underweight' : 'Thiếu cân';
+    if (b < 25) return isEn ? 'Normal' : 'Bình thường';
+    if (b < 30) return isEn ? 'Overweight' : 'Thừa cân';
+    return isEn ? 'Obese' : 'Béo phì';
   }
 
   Color _bmiColor(double b) {
@@ -206,11 +207,12 @@ class _EditSheetState extends State<_EditSheet> {
     return const Color(0xFFFEF2F2);
   }
 
-  String _bmiTip(double b) {
-    if (b < 18.5) return 'Nên tăng cường dinh dưỡng\nvà bổ sung protein.';
-    if (b < 25) return 'Tuyệt vời! Duy trì\nlối sống lành mạnh.';
-    if (b < 30) return 'Cần kiểm soát chế độ\năn uống và tập luyện.';
-    return 'Nên tham khảo bác sĩ\nvề chế độ giảm cân.';
+  String _bmiTip(BuildContext context, double b) {
+    final isEn = AppLocalizations.of(context)?.localeName == 'en';
+    if (b < 18.5) return isEn ? 'Consider increasing\nnutrition & protein.' : 'Nên tăng cường dinh dưỡng\nvà bổ sung protein.';
+    if (b < 25) return isEn ? 'Great! Keep up\na healthy lifestyle.' : 'Tuyệt vời! Duy trì\nlối sống lành mạnh.';
+    if (b < 30) return isEn ? 'Monitor your diet\nand exercise habits.' : 'Cần kiểm soát chế độ\năn uống và tập luyện.';
+    return isEn ? 'Consult a doctor\nfor weight guidance.' : 'Nên tham khảo bác sĩ\nvề chế độ giảm cân.';
   }
 
   double _bmiPercent(double b) {
@@ -222,6 +224,7 @@ class _EditSheetState extends State<_EditSheet> {
   }
 
   void _save() {
+    final l10n = AppLocalizations.of(context);
     final hh = double.tryParse(_h.text) ?? widget.profile.height;
     final ww = double.tryParse(_w.text) ?? widget.profile.weight;
     final str = _allergy.text.trim();
@@ -237,8 +240,8 @@ class _EditSheetState extends State<_EditSheet> {
     );
     if (mounted) {
       Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Đã cập nhật chỉ số cơ thể!'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(l10n?.success ?? 'Đã cập nhật chỉ số cơ thể!'),
         backgroundColor: AppColors.success,
         behavior: SnackBarBehavior.floating,
       ));
@@ -247,9 +250,11 @@ class _EditSheetState extends State<_EditSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isEn = l10n?.localeName == 'en';
     final bmi = _bmi;
     final bc = _bmiColor(bmi);
-    final bl = _bmiLabel(bmi);
+    final bl = _bmiLabel(context, bmi);
     final bg = _bmiBg(bmi);
     final bottom = MediaQuery.of(context).padding.bottom;
 
@@ -284,11 +289,11 @@ class _EditSheetState extends State<_EditSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Cập nhật chỉ số',
+                        Text(l10n?.vitalsTitle ?? 'Cập nhật chỉ số',
                             style: Theme.of(context).textTheme.titleLarge
                                 ?.copyWith(fontWeight: FontWeight.bold)),
-                        const Text('Điền đầy đủ để tính BMI chính xác',
-                            style: TextStyle(
+                        Text(isEn ? 'Fill in to calculate BMI accurately' : 'Điền đầy đủ để tính BMI chính xác',
+                            style: const TextStyle(
                                 fontSize: 12, color: AppColors.textSecondary)),
                       ],
                     ),
@@ -319,13 +324,13 @@ class _EditSheetState extends State<_EditSheet> {
 
                   // ── 1. Thông số đo lường ─────────────────────
                   _Card(
-                    title: 'Thông số đo lường',
+                    title: l10n?.vitalsTitle ?? 'Thông số đo lường',
                     icon: Icons.straighten_rounded,
                     color: AppColors.primary,
                     child: Row(
                       children: [
                         Expanded(child: _Field(
-                          ctrl: _h, label: 'Chiều cao',
+                          ctrl: _h, label: l10n?.height ?? 'Chiều cao',
                           suffix: 'cm', hint: '170',
                           icon: Icons.height_rounded,
                           type: TextInputType.number,
@@ -333,7 +338,7 @@ class _EditSheetState extends State<_EditSheet> {
                         )),
                         const SizedBox(width: 12),
                         Expanded(child: _Field(
-                          ctrl: _w, label: 'Cân nặng',
+                          ctrl: _w, label: l10n?.weight ?? 'Cân nặng',
                           suffix: 'kg', hint: '65.0',
                           icon: Icons.monitor_weight_outlined,
                           type: const TextInputType.numberWithOptions(decimal: true),
@@ -347,7 +352,7 @@ class _EditSheetState extends State<_EditSheet> {
 
                   // ── 2. Nhóm máu ──────────────────────────────
                   _Card(
-                    title: 'Nhóm máu',
+                    title: l10n?.bloodType ?? 'Nhóm máu',
                     icon: Icons.bloodtype_outlined,
                     color: const Color(0xFFEE5E5E),
                     child: Row(
@@ -379,7 +384,7 @@ class _EditSheetState extends State<_EditSheet> {
                                             fontSize: 16,
                                             color: sel ? Colors.white : AppColors.textPrimary)),
                                     const SizedBox(height: 3),
-                                    Text('Nhóm $t',
+                                    Text('${l10n?.bloodType ?? "Nhóm"} $t',
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                             fontSize: 9,
@@ -398,7 +403,7 @@ class _EditSheetState extends State<_EditSheet> {
 
                   // ── 3. BMI live preview ───────────────────────
                   _Card(
-                    title: 'Chỉ số BMI (tự động tính)',
+                    title: isEn ? 'BMI Index (Auto-calculated)' : 'Chỉ số BMI (tự động tính)',
                     icon: Icons.analytics_outlined,
                     color: bmi > 0 ? bc : AppColors.textSecondary,
                     child: bmi > 0 ? Column(
@@ -446,7 +451,7 @@ class _EditSheetState extends State<_EditSheet> {
                                 ],
                               ),
                               const Spacer(),
-                              Text(_bmiTip(bmi),
+                              Text(_bmiTip(context, bmi),
                                   textAlign: TextAlign.right,
                                   style: TextStyle(
                                       fontSize: 10, color: bc,
@@ -458,13 +463,13 @@ class _EditSheetState extends State<_EditSheet> {
                         // range labels
                         Row(
                           children: [
-                            Expanded(flex: 185, child: _RangeLabel('Thiếu cân', '< 18.5', const Color(0xFFD97706))),
+                            Expanded(flex: 185, child: _RangeLabel(isEn ? 'Underweight' : 'Thiếu cân', '< 18.5', const Color(0xFFD97706))),
                             const SizedBox(width: 3),
-                            Expanded(flex: 65, child: _RangeLabel('Bình thường', '18.5–25', const Color(0xFF16A34A))),
+                            Expanded(flex: 65, child: _RangeLabel(isEn ? 'Normal' : 'Bình thường', '18.5–25', const Color(0xFF16A34A))),
                             const SizedBox(width: 3),
-                            Expanded(flex: 50, child: _RangeLabel('Thừa cân', '25–30', const Color(0xFFEA580C))),
+                            Expanded(flex: 50, child: _RangeLabel(isEn ? 'Overweight' : 'Thừa cân', '25–30', const Color(0xFFEA580C))),
                             const SizedBox(width: 3),
-                            Expanded(flex: 100, child: _RangeLabel('Béo phì', '≥ 30', const Color(0xFFDC2626))),
+                            Expanded(flex: 100, child: _RangeLabel(isEn ? 'Obese' : 'Béo phì', '≥ 30', const Color(0xFFDC2626))),
                           ],
                         ),
                         const SizedBox(height: 6),
@@ -502,15 +507,15 @@ class _EditSheetState extends State<_EditSheet> {
                           );
                         }),
                       ],
-                    ) : const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 6),
+                    ) : Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
                       child: Row(children: [
-                        Icon(Icons.info_outline_rounded,
+                        const Icon(Icons.info_outline_rounded,
                             size: 14, color: AppColors.textSecondary),
-                        SizedBox(width: 8),
+                        const SizedBox(width: 8),
                         Expanded(child: Text(
-                          'Nhập chiều cao & cân nặng để xem BMI.',
-                          style: TextStyle(
+                          isEn ? 'Enter height & weight to calculate BMI.' : 'Nhập chiều cao & cân nặng để xem BMI.',
+                          style: const TextStyle(
                               color: AppColors.textSecondary, fontSize: 12),
                         )),
                       ]),
@@ -521,16 +526,16 @@ class _EditSheetState extends State<_EditSheet> {
 
                   // ── 4. Dị ứng ─────────────────────────────────
                   _Card(
-                    title: 'Dị ứng / Chống chỉ định',
+                    title: l10n?.allergies ?? 'Dị ứng / Chống chỉ định',
                     icon: Icons.warning_amber_rounded,
                     color: AppColors.error,
                     child: Column(
                       children: [
                         _Field(
                           ctrl: _allergy,
-                          label: 'Liệt kê dị ứng (cách nhau dấu phẩy)',
+                          label: isEn ? 'List allergies (comma-separated)' : 'Liệt kê dị ứng (cách nhau dấu phẩy)',
                           icon: Icons.format_list_bulleted_rounded,
-                          hint: 'VD: Penicillin, Hải sản...',
+                          hint: 'VD: Penicillin, Seafood...',
                           onChange: null,
                         ),
                         const SizedBox(height: 10),
@@ -545,10 +550,10 @@ class _EditSheetState extends State<_EditSheet> {
                             Icon(Icons.info_outline_rounded,
                                 size: 14, color: AppColors.error.withAlpha(180)),
                             const SizedBox(width: 8),
-                            const Expanded(
+                            Expanded(
                               child: Text(
-                                'Thông tin này hiển thị nổi bật trên hồ sơ để bác sĩ nhận biết khi điều trị.',
-                                style: TextStyle(
+                                isEn ? 'This is highlighted on your profile for doctors to review during care.' : 'Thông tin này hiển thị nổi bật trên hồ sơ để bác sĩ nhận biết khi điều trị.',
+                                style: const TextStyle(
                                     fontSize: 11, color: AppColors.textSecondary),
                               ),
                             ),
@@ -582,8 +587,8 @@ class _EditSheetState extends State<_EditSheet> {
                       side: const BorderSide(color: AppColors.border),
                       padding: const EdgeInsets.symmetric(vertical: 15),
                     ),
-                    child: const Text('Hủy',
-                        style: TextStyle(
+                    child: Text(l10n?.cancel ?? 'Hủy',
+                        style: const TextStyle(
                             color: AppColors.textSecondary,
                             fontWeight: FontWeight.bold)),
                   ),
@@ -598,13 +603,13 @@ class _EditSheetState extends State<_EditSheet> {
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(vertical: 15),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.check_rounded, color: Colors.white, size: 18),
-                        SizedBox(width: 6),
-                        Text('Lưu thay đổi',
-                            style: TextStyle(
+                        const Icon(Icons.check_rounded, color: Colors.white, size: 18),
+                        const SizedBox(width: 6),
+                        Text(l10n?.saveChanges ?? 'Lưu thay đổi',
+                            style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 15)),
@@ -704,25 +709,24 @@ class _Field extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        prefixIcon: Icon(icon, color: AppColors.primary, size: 18),
         suffixText: suffix,
         suffixStyle: const TextStyle(
             color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 13),
         filled: true,
-        fillColor: AppColors.background,
+        fillColor: AppColors.surface,
         border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.border)),
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(color: AppColors.border, width: 1)),
         enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.border)),
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(color: AppColors.border, width: 1)),
         focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.primary, width: 1.5)),
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(color: AppColors.primary, width: 2)),
         contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
-        hintStyle: const TextStyle(color: AppColors.border, fontSize: 12),
+        hintStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
       ),
     );
   }

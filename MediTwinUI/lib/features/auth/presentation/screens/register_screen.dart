@@ -5,6 +5,7 @@ import '../../../../core/shared_widgets/app_text_field.dart';
 import '../../../../core/shared_widgets/primary_button.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_validators.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -35,6 +36,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   void _handleRegister() async {
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _hasAttemptedSubmit = true;
     });
@@ -55,8 +57,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Đăng ký tài khoản thành công! Vui lòng đăng nhập.'),
+      SnackBar(
+        content: Text(l10n?.success ?? 'Đăng ký tài khoản thành công! Vui lòng đăng nhập.'),
         backgroundColor: Colors.green,
       ),
     );
@@ -66,10 +68,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
-        title: const Text('Đăng ký tài khoản', style: TextStyle(fontWeight: FontWeight.w600)),
+        title: Text(l10n?.registerTitle ?? 'Đăng ký tài khoản', style: const TextStyle(fontWeight: FontWeight.w600)),
         centerTitle: true,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
@@ -88,38 +91,30 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 AppTextField(
                   enabled: !_isLoading,
                   controller: _nameController,
-                  label: 'Họ và tên *',
-                  hintText: 'Nhập họ và tên',
-                  prefixIcon: const Icon(Icons.person_rounded),
+                  label: '${l10n?.fullName ?? "Họ và tên"} *',
+                  hintText: l10n?.fullName ?? 'Nhập họ và tên',
                   autovalidateMode: _hasAttemptedSubmit ? AutovalidateMode.always : AutovalidateMode.onUserInteraction,
-                  validator: (val) => AppValidators.required(val, message: 'Vui lòng nhập họ và tên.'),
+                  validator: (val) => AppValidators.required(val, context: context),
                 ),
                 const SizedBox(height: 20),
                 AppTextField(
                   enabled: !_isLoading,
                   controller: _phoneController,
-                  label: 'Số điện thoại *',
-                  hintText: 'Nhập số điện thoại',
+                  label: '${l10n?.phoneNumber ?? "Số điện thoại"} *',
+                  hintText: l10n?.phoneHint ?? 'Nhập số điện thoại',
                   keyboardType: TextInputType.phone,
-                  prefixIcon: const Icon(Icons.phone_rounded),
                   autovalidateMode: _hasAttemptedSubmit ? AutovalidateMode.always : AutovalidateMode.onUserInteraction,
-                  validator: AppValidators.phone,
+                  validator: (val) => AppValidators.phone(val, context),
                 ),
                 const SizedBox(height: 20),
                 AppTextField(
                   enabled: !_isLoading,
                   controller: _passwordController,
-                  label: 'Mật khẩu *',
-                  hintText: 'Nhập mật khẩu (tối thiểu 6 ký tự)',
+                  label: '${l10n?.password ?? "Mật khẩu"} *',
+                  hintText: l10n?.passwordHint ?? 'Nhập mật khẩu',
                   obscureText: _obscurePassword,
-                  prefixIcon: const Icon(Icons.lock_rounded),
                   autovalidateMode: _hasAttemptedSubmit ? AutovalidateMode.always : AutovalidateMode.onUserInteraction,
-                  validator: (val) {
-                    final reqErr = AppValidators.required(val, message: 'Vui lòng nhập mật khẩu.');
-                    if (reqErr != null) return reqErr;
-                    if (val!.length < 6) return 'Mật khẩu phải dài ít nhất 6 ký tự.';
-                    return null;
-                  },
+                  validator: (val) => AppValidators.password(val, context),
                   suffixIcon: IconButton(
                     icon: Icon(
                       _obscurePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
@@ -132,17 +127,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 AppTextField(
                   enabled: !_isLoading,
                   controller: _confirmPasswordController,
-                  label: 'Xác nhận mật khẩu *',
-                  hintText: 'Nhập lại mật khẩu',
+                  label: '${l10n?.confirmPassword ?? "Xác nhận mật khẩu"} *',
+                  hintText: l10n?.confirmPassword ?? 'Nhập lại mật khẩu',
                   obscureText: _obscureConfirmPassword,
-                  prefixIcon: const Icon(Icons.lock_clock_rounded),
                   autovalidateMode: _hasAttemptedSubmit ? AutovalidateMode.always : AutovalidateMode.onUserInteraction,
-                  validator: (val) {
-                    if (val != _passwordController.text) {
-                      return 'Mật khẩu xác nhận không trùng khớp.';
-                    }
-                    return null;
-                  },
+                  validator: (val) => AppValidators.confirmPassword(val, _passwordController.text, context),
                   suffixIcon: IconButton(
                     icon: Icon(
                       _obscureConfirmPassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
@@ -153,7 +142,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 40),
                 PrimaryButton(
-                  text: 'Đăng ký',
+                  text: l10n?.registerNow ?? 'Đăng ký',
                   isLoading: _isLoading,
                   onPressed: _handleRegister,
                 ),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +9,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../auth/presentation/providers/user_provider.dart';
 import '../providers/ai_chat_provider.dart';
 import '../../../../core/shared_widgets/primary_button.dart';
+import '../../../../core/shared_widgets/app_text_field.dart';
 
 class AiAssistantScreen extends ConsumerStatefulWidget {
   const AiAssistantScreen({super.key});
@@ -16,13 +18,32 @@ class AiAssistantScreen extends ConsumerStatefulWidget {
   ConsumerState<AiAssistantScreen> createState() => _AiAssistantScreenState();
 }
 
-class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
+class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
+    with TickerProviderStateMixin {
   final TextEditingController _textController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   bool _isTyping = false;
-  
+
   bool _shareMeds = false;
   bool _shareLabs = false;
+
+  // ── Input bar state ─────────────────────────────────────────────────────
+  /// Simulated attached image name (null = no attachment)
+  String? _attachedImageLabel;
+
+  /// Voice recording state
+  bool _isRecording = false;
+  String _voiceTranscript = ''   ;
+  Timer? _voiceTimer;
+  int _voiceSeconds = 0;
+
+  /// Wave animation controller
+  late AnimationController _waveController;
+
+  bool get _canSend =>
+      _textController.text.trim().isNotEmpty ||
+      _attachedImageLabel != null ||
+      _voiceTranscript.isNotEmpty;
 
   final List<String> _suggestedPrompts = [
     'Phân tích xét nghiệm máu gần nhất của tôi',
@@ -40,6 +61,11 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
   @override
   void initState() {
     super.initState();
+    _waveController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
+    _textController.addListener(() => setState(() {}));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _showPrivacyBottomSheet();
     });
@@ -49,6 +75,8 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
   void dispose() {
     _textController.dispose();
     _scrollController.dispose();
+    _waveController.dispose();
+    _voiceTimer?.cancel();
     super.dispose();
   }
 
@@ -134,14 +162,30 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
   }
 
   void _sendMessage(String text) {
-    if (text.trim().isEmpty) return;
+    final hasContent = text.trim().isNotEmpty ||
+        _attachedImageLabel != null ||
+        _voiceTranscript.isNotEmpty;
+    if (!hasContent) return;
+
+    // Build effective message text
+    final effectiveText = text.trim().isNotEmpty
+        ? text.trim()
+        : (_voiceTranscript.isNotEmpty
+            ? _voiceTranscript
+            : '[Đã gửi ảnh: $_attachedImageLabel]');
+
     _textController.clear();
+    // Reset attachment & voice state
+    setState(() {
+      _attachedImageLabel = null;
+      _voiceTranscript = '';
+    });
     FocusScope.of(context).unfocus();
 
     // 1. Add User Message to Riverpod
     final userMsg = AiMessage(
       id: 'user_${DateTime.now().millisecondsSinceEpoch}',
-      text: text.trim(),
+      text: effectiveText,
       isMe: true,
       time: DateTime.now(),
     );
@@ -293,26 +337,9 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: AppColors.primary.withAlpha(30),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.auto_awesome_rounded, color: AppColors.primary, size: 20),
-            ),
-            const SizedBox(width: 8),
-            const Flexible(
-              child: Text(
-                'Trợ lý AI',
-                style: TextStyle(fontWeight: FontWeight.w600),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
+        title: const Text(
+          'Trợ lý AI',
+          style: TextStyle(fontWeight: FontWeight.w600),
         ),
         centerTitle: true,
         backgroundColor: AppColors.surface,
@@ -758,13 +785,171 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
     return TextSpan(children: spans);
   }
 
+  // ── Camera / Gallery sheet ──────────────────────────────────────────────
+  void _showImageSourceSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (_) => Container(
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // drag handle
+            Center(
+              child: Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.border,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'Đính kèm ảnh',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: _buildImageSourceTile(
+                    icon: Icons.camera_alt_rounded,
+                    label: 'Chụp ảnh mới',
+                    color: AppColors.primary,
+                    onTap: () {
+                      Navigator.pop(context);
+                      setState(() => _attachedImageLabel = 'Ảnh vừa chụp');
+                    },
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: _buildImageSourceTile(
+                    icon: Icons.photo_library_rounded,
+                    label: 'Thư viện ảnh',
+                    color: const Color(0xFF7C3AED),
+                    onTap: () {
+                      Navigator.pop(context);
+                      setState(() => _attachedImageLabel = 'Ảnh xét nghiệm.jpg');
+                    },
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Hỗ trợ: đơn thuốc, kết quả xét nghiệm, hình ảnh triệu chứng',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildImageSourceTile({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 20),
+        decoration: BoxDecoration(
+          color: color.withAlpha(15),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: color.withAlpha(60), width: 1.5),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: color, size: 32),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              style: TextStyle(
+                color: color,
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── Voice / STT ─────────────────────────────────────────────────────────
+  void _toggleVoiceRecording() {
+    if (_isRecording) {
+      // Stop recording → commit transcript
+      _voiceTimer?.cancel();
+      _waveController.stop();
+      final transcript = 'Phân tích kết quả xét nghiệm gần nhất của tôi'; // simulated
+      setState(() {
+        _isRecording = false;
+        _voiceTranscript = transcript;
+        _textController.text = transcript;
+        _textController.selection = TextSelection.collapsed(
+          offset: transcript.length,
+        );
+        _voiceSeconds = 0;
+      });
+    } else {
+      // Start recording
+      _waveController.repeat();
+      _voiceSeconds = 0;
+      _voiceTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) setState(() => _voiceSeconds++);
+      });
+      setState(() {
+        _isRecording = true;
+        _voiceTranscript = '';
+      });
+    }
+  }
+
+  // ── Wave bar widget ─────────────────────────────────────────────────────
+  Widget _buildWaveBar(int index) {
+    return AnimatedBuilder(
+      animation: _waveController,
+      builder: (_, __) {
+        final phase = (_waveController.value + index * 0.15) % 1.0;
+        final height = 6.0 + 14.0 * math.sin(phase * 2 * math.pi).abs();
+        return Container(
+          width: 3,
+          height: height,
+          margin: const EdgeInsets.symmetric(horizontal: 1.5),
+          decoration: BoxDecoration(
+            color: Colors.red.shade400,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildInputArea(List<AiMessage> messages) {
     return Container(
       padding: EdgeInsets.only(
         left: 16,
         right: 16,
-        top: 16,
-        bottom: 16 + MediaQuery.of(context).padding.bottom,
+        top: 12,
+        bottom: 12 + MediaQuery.of(context).padding.bottom,
       ),
       decoration: const BoxDecoration(
         color: AppColors.surface,
@@ -772,11 +957,12 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Quick actions if needed
+          // ── Quick action chips ────────────────────────────────────────────
           if (messages.isNotEmpty && !_isTyping)
             Padding(
-              padding: const EdgeInsets.only(bottom: 12.0),
+              padding: const EdgeInsets.only(bottom: 10.0),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
@@ -788,56 +974,235 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
                 ),
               ),
             ),
-          
+
+          // ── Image thumbnail preview ───────────────────────────────────────
+          if (_attachedImageLabel != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8.0),
+              child: Row(
+                children: [
+                  Container(
+                    height: 60,
+                    width: 60,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withAlpha(20),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.primary.withAlpha(60), width: 1.5),
+                    ),
+                    child: Stack(
+                      children: [
+                        // Thumbnail placeholder
+                        Center(
+                          child: Icon(
+                            Icons.image_rounded,
+                            color: AppColors.primary,
+                            size: 28,
+                          ),
+                        ),
+                        // Remove button
+                        Positioned(
+                          top: -4,
+                          right: -4,
+                          child: GestureDetector(
+                            onTap: () => setState(() => _attachedImageLabel = null),
+                            child: Container(
+                              padding: const EdgeInsets.all(2),
+                              decoration: BoxDecoration(
+                                color: Colors.red.shade500,
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.white, width: 1.5),
+                              ),
+                              child: const Icon(Icons.close_rounded, size: 12, color: Colors.white),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _attachedImageLabel!,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Ảnh đính kèm · Nhấn X để xóa',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textSecondary.withAlpha(180),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+          // ── Voice recording overlay ────────────────────────────────────────
+          if (_isRecording)
+            Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Colors.red.shade200, width: 1),
+              ),
+              child: Row(
+                children: [
+                  // Wave bars
+                  Row(
+                    children: List.generate(
+                      9,
+                      (i) => _buildWaveBar(i),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Đang ghi âm... ${_voiceSeconds}s',
+                      style: TextStyle(
+                        color: Colors.red.shade700,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      _voiceTimer?.cancel();
+                      _waveController.stop();
+                      setState(() {
+                        _isRecording = false;
+                        _voiceSeconds = 0;
+                      });
+                    },
+                    child: Icon(Icons.cancel_rounded, color: Colors.red.shade400, size: 22),
+                  ),
+                ],
+              ),
+            ),
+
+          // ── Main input row ────────────────────────────────────────────────
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              IconButton(
-                icon: const Icon(Icons.tune_rounded),
-                onPressed: _showPrivacyBottomSheet,
-                color: AppColors.textSecondary,
-                padding: const EdgeInsets.all(12),
-              ),
+
+              // Text field with inline camera + mic icons
               Expanded(
-                child: Container(
-                  constraints: const BoxConstraints(maxHeight: 120),
-                  decoration: BoxDecoration(
-                    color: AppColors.background,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: AppColors.border.withAlpha(150)),
+                child: AppTextField(
+                  controller: _textController,
+                  isExpandable: true,
+                  minHeight: 44,
+                  maxHeight: 120,
+                  textInputAction: TextInputAction.send,
+                  onSubmitted: (val) => _sendMessage(val),
+                  borderRadius: 22,
+                  fillColor: AppColors.background,
+                  borderColor: _isRecording ? Colors.red.shade300 : AppColors.border.withAlpha(180),
+                  hintText: _isRecording
+                      ? 'Đang nhận dạng giọng nói...'
+                      : 'Hỏi AI sức khỏe...',
+                  hintStyle: TextStyle(
+                    color: _isRecording
+                        ? Colors.red.shade300
+                        : AppColors.textSecondary.withAlpha(150),
+                    fontSize: 14,
                   ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _textController,
-                          maxLines: null,
-                          textInputAction: TextInputAction.send,
-                          onSubmitted: (val) => _sendMessage(val),
-                          decoration: InputDecoration(
-                            hintText: 'Hỏi AI sức khỏe...',
-                            hintStyle: TextStyle(color: AppColors.textSecondary.withAlpha(150), fontSize: 15),
-                            border: InputBorder.none,
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textPrimary,
+                  ),
+                  suffixIcons: [
+                    // Camera icon
+                    GestureDetector(
+                      onTap: _showImageSourceSheet,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                        child: Icon(
+                          Icons.camera_alt_rounded,
+                          size: 20,
+                          color: _attachedImageLabel != null
+                              ? AppColors.primary
+                              : AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+
+                    // Mic icon
+                    GestureDetector(
+                      onTap: _toggleVoiceRecording,
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 2, right: 8, top: 4, bottom: 4),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: _isRecording
+                                ? Colors.red.withAlpha(20)
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            _isRecording ? Icons.mic_rounded : Icons.mic_none_rounded,
+                            size: 20,
+                            color: _isRecording ? Colors.red.shade500 : AppColors.textSecondary,
                           ),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
+
               const SizedBox(width: 8),
-              Container(
-                margin: const EdgeInsets.only(bottom: 2),
-                decoration: const BoxDecoration(
-                  color: AppColors.primary,
+
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeInOut,
+                decoration: BoxDecoration(
+                  color: _canSend ? AppColors.primary : AppColors.border,
                   shape: BoxShape.circle,
+                  boxShadow: _canSend
+                      ? [
+                          BoxShadow(
+                            color: AppColors.primary.withAlpha(80),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
+                          )
+                        ]
+                      : [],
                 ),
                 child: IconButton(
-                  icon: const Icon(Icons.send_rounded, size: 20),
-                  onPressed: () => _sendMessage(_textController.text),
-                  color: AppColors.onPrimary,
+                  icon: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 180),
+                    child: _isRecording
+                        ? const Icon(Icons.check_rounded, key: ValueKey('check'), size: 20)
+                        : const Icon(Icons.send_rounded, key: ValueKey('send'), size: 20),
+                  ),
+                  onPressed: _canSend
+                      ? () {
+                          if (_isRecording) {
+                            _toggleVoiceRecording();
+                          } else {
+                            _sendMessage(_textController.text);
+                          }
+                        }
+                      : null,
+                  color: _canSend ? AppColors.onPrimary : AppColors.textSecondary,
+                  padding: const EdgeInsets.all(10),
+                  constraints: const BoxConstraints(),
                 ),
               ),
             ],

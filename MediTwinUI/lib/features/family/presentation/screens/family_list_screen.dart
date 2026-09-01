@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/shared_widgets/app_text_field.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../medicine/presentation/providers/medicine_list_provider.dart';
 import '../../../medicine/domain/models/medicine_model.dart';
 import '../../../medicine/domain/models/prescription_model.dart';
@@ -23,6 +25,7 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
   String _selectedFamilyId = '';
 
   void _showCreateFamilyDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final nameController = TextEditingController();
     final formKey = GlobalKey<FormState>();
 
@@ -32,21 +35,20 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
         return AlertDialog(
           backgroundColor: Theme.of(context).colorScheme.surface,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppConstants.radiusCard)),
-          title: const Text('Tạo nhóm gia đình mới', style: TextStyle(fontWeight: FontWeight.bold)),
+          title: Text(l10n?.familyTitle ?? 'Tạo nhóm gia đình mới', style: const TextStyle(fontWeight: FontWeight.bold)),
           content: Form(
             key: formKey,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextFormField(
+                AppTextField(
                   controller: nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Tên nhóm gia đình *',
-                    hintText: 'VD: Gia đình Lê, Gia đình Nội...',
-                  ),
+                  label: l10n?.familyTitle ?? "Tên nhóm gia đình",
+                  isRequired: true,
+                  hintText: 'VD: Gia đình Lê, Gia đình Nội...',
                   validator: (val) {
                     if (val == null || val.trim().isEmpty) {
-                      return 'Vui lòng nhập tên nhóm gia đình.';
+                      return l10n?.valRequired ?? 'Vui lòng nhập tên nhóm gia đình.';
                     }
                     return null;
                   },
@@ -57,7 +59,7 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Hủy', style: TextStyle(color: AppColors.textSecondary)),
+              child: Text(l10n?.cancel ?? 'Hủy', style: const TextStyle(color: AppColors.textSecondary)),
             ),
             TextButton(
               onPressed: () async {
@@ -80,13 +82,13 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
                   });
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Đã tạo nhóm gia đình "${newFamily.name}"'),
+                      content: Text('${l10n?.success ?? "Đã tạo nhóm gia đình"} "${newFamily.name}"'),
                       backgroundColor: Colors.green,
                     ),
                   );
                 }
               },
-              child: const Text('Tạo mới', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
+              child: Text(l10n?.create ?? 'Tạo mới', style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
             ),
           ],
         );
@@ -97,6 +99,7 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final familyListAsync = ref.watch(familyListProvider);
     final medicineListAsync = ref.watch(medicineListProvider);
     final prescriptionListAsync = ref.watch(prescriptionListProvider);
@@ -108,7 +111,7 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
         if (families.isEmpty) {
           return Scaffold(
             appBar: AppBar(
-              title: const Text('Gia đình', style: TextStyle(fontWeight: FontWeight.bold)),
+              title: Text(l10n?.familyTitle ?? 'Gia đình', style: const TextStyle(fontWeight: FontWeight.bold)),
               centerTitle: true,
             ),
             body: _buildEmptyFamilyState(context),
@@ -155,13 +158,13 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
                 }).toList();
                 
                 items.add(
-                  const PopupMenuItem<String>(
+                  PopupMenuItem<String>(
                     value: 'create_new',
                     child: Row(
                       children: [
-                        Icon(Icons.add_rounded, size: 20),
-                        SizedBox(width: 8),
-                        Text('Tạo mới', style: TextStyle(fontWeight: FontWeight.bold)),
+                        const Icon(Icons.add_rounded, size: 20),
+                        const SizedBox(width: 8),
+                        Text(l10n?.create ?? 'Tạo mới', style: const TextStyle(fontWeight: FontWeight.bold)),
                       ],
                     ),
                   ),
@@ -185,7 +188,7 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
             actions: [
               IconButton(
                 icon: const Icon(Icons.info_outline_rounded),
-                tooltip: 'Thông tin gia đình',
+                tooltip: l10n?.familyTitle ?? 'Thông tin gia đình',
                 onPressed: () {
                   context.push('/family-detail/$_selectedFamilyId');
                 },
@@ -230,6 +233,7 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
     List<PrescriptionModel> familyPrescriptions,
   ) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     if (familyMeds.isEmpty && familyPrescriptions.isEmpty) {
       return Center(
@@ -239,14 +243,27 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
             Icon(Icons.medical_services_outlined, size: 80, color: theme.colorScheme.onSurfaceVariant.withAlpha(128)),
             const SizedBox(height: 24),
             Text(
-              'Tủ thuốc gia đình trống',
+              l10n?.emptyCabinetTitle ?? 'Tủ thuốc gia đình trống',
               style: theme.textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
             Text(
-              'Chưa có thuốc nào được thêm cho gia đình này.',
+              l10n?.emptyCabinetDesc ?? 'Chưa có thuốc nào được thêm cho gia đình này.',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton.icon(
+              onPressed: () {
+                context.push('/shared-cabinet/$_selectedFamilyId');
+              },
+              icon: const Icon(Icons.medication_rounded),
+              label: Text(l10n?.sharedCabinetTitle ?? 'Mở tủ thuốc chung'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
           ],
@@ -257,20 +274,41 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
     return ListView(
       padding: const EdgeInsets.all(16).copyWith(bottom: 120),
       children: [
-        // Prescriptions Section
+        // ── Prescription Section Header ──
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(
-              child: Text(
-                'Đơn thuốc',
-                style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    l10n?.prescriptionsTitle ?? 'Đơn thuốc',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withAlpha(25),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      '${familyPrescriptions.length}',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-
             IconButton(
               icon: const Icon(Icons.add_rounded, size: 28, weight: 700),
-              color: theme.colorScheme.primary,
+              color: AppColors.primary,
               onPressed: () => context.push(
                 '/add-prescription',
                 extra: {'familyId': _selectedFamilyId},
@@ -280,13 +318,13 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         if (familyPrescriptions.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16.0),
+            padding: const EdgeInsets.symmetric(vertical: 8.0),
             child: Center(
               child: Text(
-                'Chưa có đơn thuốc gia đình nào',
+                l10n?.emptyPrescriptions ?? 'Chưa có đơn thuốc nào',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -295,34 +333,61 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
           )
         else
           ...familyPrescriptions.map((p) => Padding(
-            padding: const EdgeInsets.only(bottom: 12.0),
+            padding: const EdgeInsets.only(bottom: 16.0),
             child: PrescriptionCard(
-              key: ValueKey('family_prescription_${p.id}'),
+              key: ValueKey('prescription_${p.id}'),
               prescription: p,
               onMedicineTap: (id) => context.push('/medicine-detail/$id'),
               onTap: () => context.push('/prescription-detail/${p.id}'),
             ),
           )),
-        const SizedBox(height: 24),
-
-        // OTC / Shared Medicines Section
+        const SizedBox(height: 16),
+        
+        // ── OTC Section Header ──
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(
-              child: Text(
-                'Thuốc bổ & Không kê đơn',
-                style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      l10n?.otcMedicinesTitle ?? 'Thuốc không kê đơn',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withAlpha(25),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      '${familyMeds.length}',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             IconButton(
               icon: const Icon(Icons.add_rounded, size: 28, weight: 700),
-              color: theme.colorScheme.primary,
+              color: AppColors.primary,
               onPressed: () async {
-                final newMed = await context.push<MedicineModel>('/add-medicine', extra: {
-                  'isForPrescription': false,
-                  'familyId': _selectedFamilyId,
-                });
+                final newMed = await context.push<MedicineModel>(
+                  '/add-medicine',
+                  extra: {
+                    'isForPrescription': false,
+                    'familyId': _selectedFamilyId,
+                  },
+                );
                 if (newMed != null) {
                   ref.read(medicineListProvider.notifier).addMedicine(newMed);
                 }
@@ -332,13 +397,13 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         if (familyMeds.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16.0),
+            padding: const EdgeInsets.symmetric(vertical: 8.0),
             child: Center(
               child: Text(
-                'Chưa có thuốc không kê đơn nào',
+                l10n?.emptyCabinetDesc ?? 'Chưa có thuốc không kê đơn nào',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -347,9 +412,9 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
           )
         else
           ...familyMeds.map((m) => Padding(
-            padding: const EdgeInsets.only(bottom: 12.0),
+            padding: const EdgeInsets.only(bottom: 16.0),
             child: MedicineCard(
-              key: ValueKey('family_medicine_${m.id}'),
+              key: ValueKey('medicine_${m.id}'),
               medicine: m,
               onTap: () => context.push('/medicine-detail/${m.id}'),
             ),
@@ -360,42 +425,56 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
 
   Widget _buildEmptyFamilyState(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.family_restroom_rounded, size: 80, color: theme.colorScheme.onSurfaceVariant.withAlpha(128)),
-          const SizedBox(height: 24),
-          Text(
-            'Chưa có gia đình nào',
-            style: theme.textTheme.titleLarge?.copyWith(color: theme.colorScheme.onSurface),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Hãy tạo gia đình để quản lý sức khỏe cùng nhau.',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+      child: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.family_restroom_rounded, size: 80, color: theme.colorScheme.onSurfaceVariant.withAlpha(128)),
+            const SizedBox(height: 24),
+            Text(
+              l10n?.emptyFamilyTitle ?? 'Chưa tham gia gia đình nào',
+              style: theme.textTheme.titleLarge,
             ),
-          ),
-        ],
+            const SizedBox(height: 8),
+            Text(
+              l10n?.emptyFamilyDesc ?? 'Tạo hoặc tham gia nhóm gia đình để chia sẻ tủ thuốc và theo dõi sức khỏe người thân.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton.icon(
+              onPressed: () => _showCreateFamilyDialog(context),
+              icon: const Icon(Icons.add_rounded),
+              label: Text(l10n?.addFamily ?? 'Tạo nhóm gia đình'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildError(ThemeData theme) {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.error_outline_rounded, size: 48, color: theme.colorScheme.error),
           const SizedBox(height: 16),
-          Text('Đã xảy ra lỗi khi tải dữ liệu', style: theme.textTheme.titleMedium),
+          Text(l10n?.errorLoadingData ?? 'Đã xảy ra lỗi khi tải dữ liệu', style: theme.textTheme.titleMedium),
           TextButton(
-            onPressed: () {
-              ref.invalidate(familyListProvider);
-              ref.read(medicineListProvider.notifier).loadMedicines();
-            },
-            child: const Text('Thử lại'),
+            onPressed: () => ref.invalidate(familyListProvider),
+            child: Text(l10n?.retry ?? 'Thử lại'),
           ),
         ],
       ),

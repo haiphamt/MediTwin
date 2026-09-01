@@ -7,7 +7,7 @@ import '../../../medicine/presentation/widgets/medicine_card.dart';
 import '../../../medicine/presentation/widgets/prescription_card.dart';
 import '../widgets/health_dropdown_menu.dart';
 import '../../../../core/theme/app_colors.dart';
-
+import '../../../../l10n/app_localizations.dart';
 
 class MedicineCabinetView extends ConsumerStatefulWidget {
   final ValueChanged<HealthViewType>? onSwitchView;
@@ -23,13 +23,14 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final medicineListAsync = ref.watch(medicineListProvider);
     final prescriptionListAsync = ref.watch(prescriptionListProvider);
     final isFamilyView = widget.familyId != null;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isFamilyView ? 'Tủ thuốc chung' : 'Tủ thuốc & Đơn thuốc'),
+        title: Text(isFamilyView ? (l10n?.sharedCabinetTitle ?? 'Tủ thuốc chung') : (l10n?.cabinetTitle ?? 'Tủ thuốc & Đơn thuốc')),
         centerTitle: true,
         automaticallyImplyLeading: isFamilyView,
         actions: [
@@ -76,16 +77,17 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
   }
 
   Widget _buildError(ThemeData theme) {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.error_outline_rounded, size: 48, color: theme.colorScheme.error),
           const SizedBox(height: 16),
-          Text('Đã xảy ra lỗi khi tải dữ liệu', style: theme.textTheme.titleMedium),
+          Text(l10n?.errorLoadingData ?? 'Đã xảy ra lỗi khi tải dữ liệu', style: theme.textTheme.titleMedium),
           TextButton(
             onPressed: () => ref.read(medicineListProvider.notifier).loadMedicines(),
-            child: const Text('Thử lại'),
+            child: Text(l10n?.retry ?? 'Thử lại'),
           ),
         ],
       ),
@@ -94,6 +96,7 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
 
   Widget _buildPersonalTab(BuildContext context, List personalMeds, List prescriptions) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final isFamily = widget.familyId != null;
     
     if (personalMeds.isEmpty && prescriptions.isEmpty) {
@@ -111,7 +114,7 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
-                    'Đơn thuốc',
+                    l10n?.prescriptionsTitle ?? 'Đơn thuốc',
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
@@ -153,7 +156,7 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
             padding: const EdgeInsets.symmetric(vertical: 8.0),
             child: Center(
               child: Text(
-                'Chưa có đơn thuốc nào',
+                l10n?.emptyPrescriptions ?? 'Chưa có đơn thuốc nào',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -178,9 +181,9 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
             Expanded(
               child: Row(
                 children: [
-                   Flexible(
+                  Flexible(
                     child: Text(
-                      'Thuốc không kê đơn',
+                      l10n?.otcMedicinesTitle ?? 'Thuốc không kê đơn',
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
@@ -232,7 +235,7 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
             padding: const EdgeInsets.symmetric(vertical: 8.0),
             child: Center(
               child: Text(
-                'Chưa có thuốc không kê đơn nào',
+                l10n?.emptyCabinetDesc ?? 'Chưa có thuốc không kê đơn nào',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -252,9 +255,9 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
     );
   }
 
-
   Widget _buildEmptyState(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -262,13 +265,12 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
           Icon(Icons.medication_rounded, size: 80, color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5)),
           const SizedBox(height: 24),
           Text(
-            'Tủ thuốc trống',
-            style: theme.textTheme.titleLarge?.copyWith(color: theme.colorScheme.onSurface,
-            ),
+            l10n?.emptyCabinetTitle ?? 'Tủ thuốc trống',
+            style: theme.textTheme.titleLarge?.copyWith(color: theme.colorScheme.onSurface),
           ),
           const SizedBox(height: 8),
           Text(
-            'Chưa có loại thuốc nào được thêm vào.',
+            l10n?.emptyCabinetDesc ?? 'Chưa có loại thuốc nào được thêm vào.',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),

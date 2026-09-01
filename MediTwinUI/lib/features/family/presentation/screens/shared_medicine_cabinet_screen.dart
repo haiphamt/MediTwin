@@ -67,75 +67,78 @@ class _SharedMedicineCabinetScreenState extends ConsumerState<SharedMedicineCabi
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Member Info & Reminders Option Card
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
+                    // Member Info & Reminders Option
+                    Material(
+                      color: AppColors.surface,
+                      shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: AppColors.border.withAlpha(120)),
+                        side: BorderSide(color: AppColors.border.withAlpha(120)),
                       ),
-                      child: Column(
-                        children: [
-                          Row(
-                            children: [
-                              CircleAvatar(
-                                radius: 24,
-                                backgroundColor: avatarColor,
-                                child: Text(
-                                  currentMember.name.isNotEmpty ? currentMember.name[0].toUpperCase() : 'M',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 18,
+                      clipBehavior: Clip.antiAlias,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                CircleAvatar(
+                                  radius: 24,
+                                  backgroundColor: avatarColor,
+                                  child: Text(
+                                    currentMember.name.isNotEmpty ? currentMember.name[0].toUpperCase() : 'M',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 18,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      currentMember.name,
-                                      style: const TextStyle(
-                                        color: AppColors.textPrimary,
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.bold,
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        currentMember.name,
+                                        style: const TextStyle(
+                                          color: AppColors.textPrimary,
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      currentMember.role,
-                                      style: const TextStyle(
-                                        color: AppColors.textSecondary,
-                                        fontSize: 13,
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        currentMember.role,
+                                        style: const TextStyle(
+                                          color: AppColors.textSecondary,
+                                          fontSize: 13,
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
+                              ],
+                            ),
+                            const Divider(height: 24, thickness: 1, color: AppColors.border),
+                            
+                            // Toggle Reminders
+                            SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: const Text(
+                                'Nhận nhắc nhở uống thuốc',
+                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textPrimary),
                               ),
-                            ],
-                          ),
-                          const Divider(height: 24, thickness: 1, color: AppColors.border),
-                          
-                          // Toggle Reminders
-                          SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: const Text(
-                              'Nhận nhắc nhở uống thuốc',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textPrimary),
+                              subtitle: Text(
+                                'Nhận thông báo khi ${currentMember.name} đến giờ hoặc quên uống thuốc.',
+                                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                              ),
+                              value: currentMember.isRemindersEnabled,
+                              onChanged: (val) => _toggleReminders(currentMember, val),
+                              activeThumbColor: AppColors.primary,
+                              activeTrackColor: AppColors.primary.withAlpha(40),
                             ),
-                            subtitle: Text(
-                              'Nhận thông báo khi ${currentMember.name} đến giờ hoặc quên uống thuốc.',
-                              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                            ),
-                            value: currentMember.isRemindersEnabled,
-                            onChanged: (val) => _toggleReminders(currentMember, val),
-                            activeThumbColor: AppColors.primary,
-                            activeTrackColor: AppColors.primary.withAlpha(40),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),

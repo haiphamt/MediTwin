@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class AiAssistantCard extends StatelessWidget {
   const AiAssistantCard({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0),
       child: Container(
@@ -35,13 +37,12 @@ class AiAssistantCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Trợ lý AI',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppColors.textPrimary,
-                    ),
+                    l10n?.aiTitle ?? 'Trợ lý AI',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppColors.textPrimary),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Bạn cần tư vấn về chế độ ăn uống sau khi uống thuốc không?',
+                    l10n?.aiSubtitle ?? 'Bạn cần tư vấn về chế độ ăn uống sau khi uống thuốc không?',
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: AppColors.textSecondary,
                       height: 1.4,
@@ -59,18 +60,18 @@ class AiAssistantCard extends StatelessWidget {
                         shape: const StadiumBorder(),
                         elevation: 0,
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Flexible(
                             child: Text(
-                              'Hỏi ngay',
-                              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: 0.3),
+                              l10n?.askNow ?? 'Hỏi ngay',
+                              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: 0.3),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          SizedBox(width: 6),
-                          Icon(Icons.arrow_forward_rounded, size: 20),
+                          const SizedBox(width: 6),
+                          const Icon(Icons.arrow_forward_rounded, size: 20),
                         ],
                       ),
                     ),

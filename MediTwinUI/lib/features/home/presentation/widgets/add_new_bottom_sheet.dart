@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../l10n/app_localizations.dart';
+
 class AddNewBottomSheet extends StatelessWidget {
   const AddNewBottomSheet({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
       child: Column(
@@ -15,7 +18,7 @@ class AddNewBottomSheet extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Thêm mới',
+                l10n?.add ?? 'Thêm mới',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               IconButton(
@@ -28,8 +31,8 @@ class AddNewBottomSheet extends StatelessWidget {
           _buildOption(
             context,
             icon: Icons.biotech_rounded,
-            title: 'Thêm kết quả xét nghiệm',
-            subtitle: 'Lưu trữ kết quả khám bệnh',
+            title: l10n?.addLabResultTitle ?? 'Thêm kết quả xét nghiệm',
+            subtitle: l10n?.labResultsTitle ?? 'Lưu trữ kết quả khám bệnh',
             onTap: () {
               Navigator.pop(context);
               context.push('/add-lab-result');
@@ -38,8 +41,8 @@ class AddNewBottomSheet extends StatelessWidget {
           _buildOption(
             context,
             icon: Icons.vaccines_rounded,
-            title: 'Thêm lịch tiêm',
-            subtitle: 'Theo dõi và nhắc lịch tiêm chủng',
+            title: l10n?.addVaccineTitle ?? 'Thêm lịch tiêm',
+            subtitle: l10n?.vaccinesTitle ?? 'Theo dõi và nhắc lịch tiêm chủng',
             onTap: () {
               Navigator.pop(context);
               context.push('/add-vaccine');

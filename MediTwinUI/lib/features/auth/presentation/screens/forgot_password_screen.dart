@@ -6,6 +6,7 @@ import '../../../../core/shared_widgets/primary_button.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/app_validators.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -36,6 +37,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   void _nextStep() async {
+    final l10n = AppLocalizations.of(context);
     if (!_formKey.currentState!.validate()) return;
 
     setState(() {
@@ -55,16 +57,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         _currentStep = 2;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Đã gửi mã xác minh OTP (Mã mặc định: 123456)'),
+        SnackBar(
+          content: Text(l10n?.enterOtp ?? 'Đã gửi mã xác minh OTP (Mã mặc định: 123456)'),
           backgroundColor: Colors.blue,
         ),
       );
     } else if (_currentStep == 2) {
       if (_otpController.text.trim() != '123456') {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Mã OTP không hợp lệ. Vui lòng thử lại với 123456.'),
+          SnackBar(
+            content: Text(l10n?.valOtpInvalid ?? 'Mã OTP không hợp lệ. Vui lòng thử lại với 123456.'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -75,8 +77,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       });
     } else if (_currentStep == 3) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Mật khẩu của bạn đã được đặt lại thành công!'),
+        SnackBar(
+          content: Text(l10n?.success ?? 'Mật khẩu của bạn đã được đặt lại thành công!'),
           backgroundColor: Colors.green,
         ),
       );
@@ -86,10 +88,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
-        title: const Text('Khôi phục mật khẩu', style: TextStyle(fontWeight: FontWeight.w600)),
+        title: Text(l10n?.forgotPasswordTitle ?? 'Khôi phục mật khẩu', style: const TextStyle(fontWeight: FontWeight.w600)),
         centerTitle: true,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
@@ -113,14 +116,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 16),
-                _buildProgressHeader(),
+                _buildProgressHeader(l10n),
                 const SizedBox(height: 40),
-                if (_currentStep == 1) _buildPhoneStep(),
-                if (_currentStep == 2) _buildOtpStep(),
-                if (_currentStep == 3) _buildResetStep(),
+                if (_currentStep == 1) _buildPhoneStep(l10n),
+                if (_currentStep == 2) _buildOtpStep(l10n),
+                if (_currentStep == 3) _buildResetStep(l10n),
                 const SizedBox(height: 40),
                 PrimaryButton(
-                  text: _currentStep == 3 ? 'Đặt lại mật khẩu' : 'Tiếp tục',
+                  text: _currentStep == 3 ? (l10n?.resetPassword ?? 'Đặt lại mật khẩu') : (l10n?.next ?? 'Tiếp tục'),
                   isLoading: _isLoading,
                   onPressed: _nextStep,
                 ),
@@ -132,14 +135,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     );
   }
 
-  Widget _buildProgressHeader() {
+  Widget _buildProgressHeader(AppLocalizations? l10n) {
     return Row(
       children: [
-        _buildStepIndicator(1, 'Nhập SĐT', _currentStep >= 1),
+        _buildStepIndicator(1, l10n?.phoneNumber ?? 'SĐT', _currentStep >= 1),
         _buildLine(_currentStep >= 2),
-        _buildStepIndicator(2, 'Nhập OTP', _currentStep >= 2),
+        _buildStepIndicator(2, 'OTP', _currentStep >= 2),
         _buildLine(_currentStep >= 3),
-        _buildStepIndicator(3, 'Đổi MK', _currentStep >= 3),
+        _buildStepIndicator(3, l10n?.password ?? 'Mật khẩu', _currentStep >= 3),
       ],
     );
   }
@@ -187,38 +190,37 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     );
   }
 
-  Widget _buildPhoneStep() {
+  Widget _buildPhoneStep(AppLocalizations? l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Nhập số điện thoại đăng ký',
+          l10n?.forgotPasswordTitle ?? 'Nhập số điện thoại đăng ký',
           style: AppTypography.textTheme.headlineMedium?.copyWith(fontSize: 22, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
-        const Text(
-          'Chúng tôi sẽ gửi một mã xác minh OTP gồm 6 chữ số đến số điện thoại này.',
-          style: TextStyle(color: AppColors.textSecondary, height: 1.4),
+        Text(
+          l10n?.forgotPasswordSubtitle ?? 'Chúng tôi sẽ gửi một mã xác minh OTP gồm 6 chữ số đến số điện thoại này.',
+          style: const TextStyle(color: AppColors.textSecondary, height: 1.4),
         ),
         const SizedBox(height: 32),
         AppTextField(
           controller: _phoneController,
-          label: 'Số điện thoại',
-          hintText: 'Nhập số điện thoại',
+          label: l10n?.phoneNumber ?? 'Số điện thoại',
+          hintText: l10n?.phoneHint ?? 'Nhập số điện thoại',
           keyboardType: TextInputType.phone,
-          prefixIcon: const Icon(Icons.phone_rounded),
-          validator: AppValidators.phone,
+          validator: (val) => AppValidators.phone(val, context),
         ),
       ],
     );
   }
 
-  Widget _buildOtpStep() {
+  Widget _buildOtpStep(AppLocalizations? l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Nhập mã xác minh',
+          l10n?.enterOtp ?? 'Nhập mã xác minh',
           style: AppTypography.textTheme.headlineMedium?.copyWith(fontSize: 22, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
@@ -229,45 +231,35 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         const SizedBox(height: 32),
         AppTextField(
           controller: _otpController,
-          label: 'Mã xác minh (OTP)',
-          hintText: 'Nhập 6 chữ số',
+          label: l10n?.enterOtp ?? 'Mã xác minh (OTP)',
+          hintText: '123456',
           keyboardType: TextInputType.number,
-          prefixIcon: const Icon(Icons.security_rounded),
-          validator: (val) {
-            if (val == null || val.isEmpty) return 'Vui lòng nhập mã OTP.';
-            if (val.length != 6) return 'Mã OTP phải gồm 6 chữ số.';
-            return null;
-          },
+          validator: (val) => AppValidators.otp(val, context: context),
         ),
       ],
     );
   }
 
-  Widget _buildResetStep() {
+  Widget _buildResetStep(AppLocalizations? l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Thiết lập mật khẩu mới',
+          l10n?.resetPassword ?? 'Thiết lập mật khẩu mới',
           style: AppTypography.textTheme.headlineMedium?.copyWith(fontSize: 22, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
-        const Text(
-          'Mật khẩu mới của bạn phải khác các mật khẩu đã sử dụng trước đây.',
-          style: TextStyle(color: AppColors.textSecondary, height: 1.4),
+        Text(
+          l10n?.newPassword ?? 'Mật khẩu mới của bạn phải khác các mật khẩu đã sử dụng trước đây.',
+          style: const TextStyle(color: AppColors.textSecondary, height: 1.4),
         ),
         const SizedBox(height: 32),
         AppTextField(
           controller: _passwordController,
-          label: 'Mật khẩu mới',
-          hintText: 'Nhập mật khẩu mới',
+          label: l10n?.newPassword ?? 'Mật khẩu mới',
+          hintText: l10n?.passwordHint ?? 'Nhập mật khẩu mới',
           obscureText: _obscurePassword,
-          prefixIcon: const Icon(Icons.lock_rounded),
-          validator: (val) {
-            if (val == null || val.isEmpty) return 'Vui lòng nhập mật khẩu mới.';
-            if (val.length < 6) return 'Mật khẩu phải dài ít nhất 6 ký tự.';
-            return null;
-          },
+          validator: (val) => AppValidators.password(val, context),
           suffixIcon: IconButton(
             icon: Icon(
               _obscurePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
@@ -279,16 +271,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         const SizedBox(height: 20),
         AppTextField(
           controller: _confirmPasswordController,
-          label: 'Xác nhận mật khẩu mới',
-          hintText: 'Nhập lại mật khẩu mới',
+          label: l10n?.confirmPassword ?? 'Xác nhận mật khẩu mới',
+          hintText: l10n?.confirmPassword ?? 'Nhập lại mật khẩu mới',
           obscureText: _obscureConfirmPassword,
-          prefixIcon: const Icon(Icons.lock_clock_rounded),
-          validator: (val) {
-            if (val != _passwordController.text) {
-              return 'Mật khẩu xác nhận không trùng khớp.';
-            }
-            return null;
-          },
+          validator: (val) => AppValidators.confirmPassword(val, _passwordController.text, context),
           suffixIcon: IconButton(
             icon: Icon(
               _obscureConfirmPassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,

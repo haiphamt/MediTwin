@@ -239,132 +239,372 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
     );
   }
 
-  /// Create group dialog (Messenger-like)
+  /// Create group dialog – modern redesign
   void _showCreateGroupDialog(BuildContext context) {
     final groupNameController = TextEditingController();
     final theme = Theme.of(context);
+    // Track selected members with StatefulBuilder
+    final Set<String> selectedMembers = {'BS. Nguyễn Văn An', 'Tiền Lê'};
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      backgroundColor: Colors.transparent,
       builder: (context) {
-        return Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom,
-            left: 20,
-            right: 20,
-            top: 20,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            return Container(
+              decoration: const BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // ── Drag handle ────────────────────────────────────────
+                  const SizedBox(height: 12),
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.border,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+
+                  // ── Gradient header ─────────────────────────────────────
+                  Container(
+                    margin: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                    padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: AppColors.border,
-                      borderRadius: BorderRadius.circular(2),
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF5B8DEF), Color(0xFF7BA7F7)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(20),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Tạo nhóm mới',
-                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Tạo nhóm trao đổi với bác sĩ và thành viên gia đình',
-                  style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
-                ),
-                const SizedBox(height: 20),
-                TextField(
-                  controller: groupNameController,
-                  decoration: InputDecoration(
-                    labelText: 'Tên nhóm *',
-                    hintText: 'VD: Tư vấn sức khỏe gia đình',
-                    prefixIcon: const Icon(Icons.group_rounded),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Thêm thành viên',
-                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 8),
-                // Mock member chips
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _buildMemberChip('BS. Nguyễn Văn An', Icons.verified, true),
-                    _buildMemberChip('BS. Trần Thị Mai', Icons.verified, false),
-                    _buildMemberChip('Tiền Lê', Icons.person, true),
-                    ActionChip(
-                      avatar: const Icon(Icons.add_rounded, size: 18),
-                      label: const Text('Thêm'),
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Chức năng thêm thành viên sẽ sớm được cập nhật')),
-                        );
-                      },
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: () {
-                      final name = groupNameController.text.trim();
-                      if (name.isEmpty) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Vui lòng nhập tên nhóm')),
-                        );
-                        return;
-                      }
-                      Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Đã tạo nhóm "$name" thành công!', style: const TextStyle(color: Colors.white)),
-                          backgroundColor: Colors.green,
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 52,
+                          height: 52,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withAlpha(51),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: const Icon(
+                            Icons.group_add_rounded,
+                            color: Colors.white,
+                            size: 28,
+                          ),
                         ),
-                      );
-                    },
-                    icon: const Icon(Icons.group_add_rounded),
-                    label: const Text('Tạo nhóm', style: TextStyle(fontWeight: FontWeight.bold)),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: theme.colorScheme.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Tạo nhóm mới',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 18,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Kết nối bác sĩ & gia đình trong một nhóm',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: Colors.white.withAlpha(204),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
-              ],
-            ),
-          ),
+
+                  // ── Scrollable form body ────────────────────────────────
+                  Flexible(
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.only(
+                        bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+                        left: 20,
+                        right: 20,
+                        top: 20,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Group name field
+                          Text(
+                            'Tên nhóm',
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: AppColors.textPrimary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          TextField(
+                            controller: groupNameController,
+                            textCapitalization: TextCapitalization.sentences,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: AppColors.textPrimary,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: 'VD: Tư vấn sức khỏe gia đình',
+                              hintStyle: TextStyle(color: AppColors.textSecondary.withAlpha(153)),
+                              filled: true,
+                              fillColor: AppColors.background,
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: const BorderSide(color: AppColors.border, width: 1.5),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: const BorderSide(color: AppColors.primary, width: 2),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                            ),
+                          ),
+
+                          const SizedBox(height: 22),
+
+                          // Members section
+                          Row(
+                            children: [
+                              Text(
+                                'Thành viên',
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  color: AppColors.textPrimary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary.withAlpha(20),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  '${selectedMembers.length} đã chọn',
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              _buildMemberChip(
+                                'BS. Nguyễn Văn An',
+                                Icons.verified_rounded,
+                                selectedMembers.contains('BS. Nguyễn Văn An'),
+                                onTap: (val) => setSheetState(() {
+                                  if (val) {
+                                    selectedMembers.add('BS. Nguyễn Văn An');
+                                  } else {
+                                    selectedMembers.remove('BS. Nguyễn Văn An');
+                                  }
+                                }),
+                              ),
+                              _buildMemberChip(
+                                'BS. Trần Thị Mai',
+                                Icons.verified_rounded,
+                                selectedMembers.contains('BS. Trần Thị Mai'),
+                                onTap: (val) => setSheetState(() {
+                                  if (val) {
+                                    selectedMembers.add('BS. Trần Thị Mai');
+                                  } else {
+                                    selectedMembers.remove('BS. Trần Thị Mai');
+                                  }
+                                }),
+                              ),
+                              _buildMemberChip(
+                                'Tiền Lê',
+                                Icons.person_rounded,
+                                selectedMembers.contains('Tiền Lê'),
+                                onTap: (val) => setSheetState(() {
+                                  if (val) {
+                                    selectedMembers.add('Tiền Lê');
+                                  } else {
+                                    selectedMembers.remove('Tiền Lê');
+                                  }
+                                }),
+                              ),
+                              // Add member chip
+                              GestureDetector(
+                                onTap: () {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Chức năng thêm thành viên sẽ sớm được cập nhật'),
+                                    ),
+                                  );
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: AppColors.primary.withAlpha(100),
+                                      width: 1.5,
+                                      strokeAlign: BorderSide.strokeAlignInside,
+                                    ),
+                                    borderRadius: BorderRadius.circular(30),
+                                    color: AppColors.primary.withAlpha(10),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.add_rounded, size: 16, color: AppColors.primary),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        'Thêm',
+                                        style: theme.textTheme.labelMedium?.copyWith(
+                                          color: AppColors.primary,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          const SizedBox(height: 28),
+
+                          // Create button
+                          SizedBox(
+                            width: double.infinity,
+                            height: 52,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [Color(0xFF5B8DEF), Color(0xFF7BA7F7)],
+                                  begin: Alignment.centerLeft,
+                                  end: Alignment.centerRight,
+                                ),
+                                borderRadius: BorderRadius.circular(16),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppColors.primary.withAlpha(80),
+                                    blurRadius: 12,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: ElevatedButton.icon(
+                                onPressed: () {
+                                  final name = groupNameController.text.trim();
+                                  if (name.isEmpty) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: const Text('Vui lòng nhập tên nhóm'),
+                                        behavior: SnackBarBehavior.floating,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                      ),
+                                    );
+                                    return;
+                                  }
+                                  Navigator.pop(context);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        '✓  Đã tạo nhóm "$name" thành công!',
+                                        style: const TextStyle(color: Colors.white),
+                                      ),
+                                      backgroundColor: AppColors.success,
+                                      behavior: SnackBarBehavior.floating,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(Icons.group_add_rounded, size: 20),
+                                label: const Text(
+                                  'Tạo nhóm',
+                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.transparent,
+                                  foregroundColor: Colors.white,
+                                  shadowColor: Colors.transparent,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(height: 8),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
         );
       },
     );
   }
 
-  Widget _buildMemberChip(String name, IconData icon, bool isSelected) {
-    return FilterChip(
-      avatar: Icon(icon, size: 16),
-      label: Text(name, style: const TextStyle(fontSize: 12)),
-      selected: isSelected,
-      selectedColor: AppColors.primary.withAlpha(30),
-      checkmarkColor: AppColors.primary,
-      onSelected: (val) {},
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+  Widget _buildMemberChip(
+    String name,
+    IconData icon,
+    bool isSelected, {
+    required void Function(bool) onTap,
+  }) {
+    return GestureDetector(
+      onTap: () => onTap(!isSelected),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeInOut,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.primary : Colors.transparent,
+          border: Border.all(
+            color: isSelected ? AppColors.primary : AppColors.border,
+            width: 1.5,
+          ),
+          borderRadius: BorderRadius.circular(30),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              isSelected ? Icons.check_circle_rounded : icon,
+              size: 15,
+              color: isSelected ? Colors.white : AppColors.textSecondary,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              name,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: isSelected ? Colors.white : AppColors.textPrimary,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

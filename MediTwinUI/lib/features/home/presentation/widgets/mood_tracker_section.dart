@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class MoodTrackerSection extends StatefulWidget {
   const MoodTrackerSection({super.key});
@@ -11,16 +12,18 @@ class MoodTrackerSection extends StatefulWidget {
 class _MoodTrackerSectionState extends State<MoodTrackerSection> {
   int _selectedMoodIndex = 0;
 
-  final List<Map<String, dynamic>> _moods = [
-    {'label': 'Tuyệt vời', 'icon': '🤩'},
-    {'label': 'Ổn', 'icon': '🙂'},
-    {'label': 'Bình thường', 'icon': '😐'},
-    {'label': 'Mệt mỏi', 'icon': '😔'},
-    {'label': 'Bệnh', 'icon': '🤒'},
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    final moods = [
+      {'label': l10n?.moodGreat ?? 'Tuyệt vời', 'icon': '🤩'},
+      {'label': l10n?.moodGood ?? 'Ổn', 'icon': '🙂'},
+      {'label': l10n?.moodOkay ?? 'Bình thường', 'icon': '😐'},
+      {'label': l10n?.moodBad ?? 'Mệt mỏi', 'icon': '😔'},
+      {'label': l10n?.moodAwful ?? 'Bệnh', 'icon': '🤒'},
+    ];
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -40,15 +43,14 @@ class _MoodTrackerSectionState extends State<MoodTrackerSection> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Hôm nay bạn thế nào?',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppColors.textPrimary,
-            ),
+            l10n?.moodTitle ?? 'Hôm nay bạn thế nào?',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppColors.textPrimary),
           ),
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: List.generate(_moods.length, (index) {
+            children: List.generate(moods.length, (index) {
               final isSelected = _selectedMoodIndex == index;
               return Expanded(
                 child: GestureDetector(
@@ -72,7 +74,7 @@ class _MoodTrackerSectionState extends State<MoodTrackerSection> {
                             builder: (context, constraints) {
                               final size = constraints.maxWidth;
                               return Text(
-                                _moods[index]['icon'],
+                                moods[index]['icon'] as String,
                                 style: TextStyle(fontSize: size * 0.5 > 28 ? 28 : size * 0.5),
                               );
                             },
@@ -81,7 +83,7 @@ class _MoodTrackerSectionState extends State<MoodTrackerSection> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        _moods[index]['label'],
+                        moods[index]['label'] as String,
                         textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,

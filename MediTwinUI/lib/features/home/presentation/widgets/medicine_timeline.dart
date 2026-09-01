@@ -1,21 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/models/reminder_model.dart';
 import '../providers/home_provider.dart';
 
 enum TimeOfDaySession {
-  morning('Buổi sáng', '☕', 6, 10),
-  noon('Buổi trưa', '☀️', 11, 13),
-  afternoon('Buổi chiều', '🌤', 14, 17),
-  evening('Buổi tối', '🌙', 18, 23);
+  morning('☕', 6, 10),
+  noon('☀️', 11, 13),
+  afternoon('🌤', 14, 17),
+  evening('🌙', 18, 23);
 
-  final String label;
   final String icon;
   final int startHour;
   final int endHour;
 
-  const TimeOfDaySession(this.label, this.icon, this.startHour, this.endHour);
+  const TimeOfDaySession(this.icon, this.startHour, this.endHour);
+
+  String localizedLabel(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    switch (this) {
+      case TimeOfDaySession.morning:
+        return l10n?.morning ?? 'Buổi sáng';
+      case TimeOfDaySession.noon:
+        return l10n?.noon ?? 'Buổi trưa';
+      case TimeOfDaySession.afternoon:
+        return l10n?.afternoon ?? 'Buổi chiều';
+      case TimeOfDaySession.evening:
+        return l10n?.evening ?? 'Buổi tối';
+    }
+  }
 
   static TimeOfDaySession fromTime(DateTime time) {
     final h = time.hour;
@@ -33,6 +47,7 @@ class MedicineTimeline extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     // Group and sort
     final Map<TimeOfDaySession, List<ReminderModel>> grouped = {
       for (var session in TimeOfDaySession.values) session: []
@@ -49,7 +64,12 @@ class MedicineTimeline extends ConsumerWidget {
     final activeSessions = TimeOfDaySession.values.where((s) => grouped[s]!.isNotEmpty).toList();
 
     if (activeSessions.isEmpty) {
-      return const Center(child: Text('Không có lịch uống thuốc nào hôm nay.'));
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Text(l10n?.emptyReminders ?? 'Không có lịch uống thuốc nào hôm nay.'),
+        ),
+      );
     }
 
     return Column(
@@ -79,7 +99,7 @@ class MedicineTimeline extends ConsumerWidget {
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
-                    session.label,
+                    session.localizedLabel(context),
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w600,
@@ -135,6 +155,7 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
   Widget build(BuildContext context) {
     final reminder = widget.reminder;
     final isTaken = reminder.isTaken;
+    final l10n = AppLocalizations.of(context);
     final timeStr = '${reminder.time.hour.toString().padLeft(2, '0')}:${reminder.time.minute.toString().padLeft(2, '0')}';
 
     return GestureDetector(
@@ -191,7 +212,7 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              'Đơn thuốc',
+                              l10n?.prescription ?? 'Đơn thuốc',
                               style: TextStyle(
                                 fontSize: 9,
                                 fontWeight: FontWeight.bold,
@@ -277,18 +298,18 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                             color: AppColors.success.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          child: const FittedBox(
+                          child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.check_rounded,
+                                const Icon(Icons.check_rounded,
                                     size: 14, color: Color(0xFF059669)),
-                                SizedBox(width: 4),
+                                const SizedBox(width: 4),
                                 Text(
-                                  'Đã uống',
-                                  style: TextStyle(
+                                  l10n?.taken ?? 'Đã uống',
+                                  style: const TextStyle(
                                     color: Color(0xFF059669),
                                     fontWeight: FontWeight.bold,
                                     fontSize: 13,
@@ -318,11 +339,11 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                                 borderRadius: BorderRadius.circular(20),
                               ),
                             ),
-                            child: const FittedBox(
+                            child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
-                                'Uống ngay',
-                                style: TextStyle(
+                                l10n?.takeNow ?? 'Uống ngay',
+                                style: const TextStyle(
                                     fontWeight: FontWeight.bold, fontSize: 13),
                               ),
                             ),

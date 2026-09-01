@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../widgets/lab_result_card.dart';
 import '../widgets/health_dropdown_menu.dart';
 import '../providers/health_records_provider.dart';
@@ -21,11 +22,12 @@ class _LabResultsScreenState extends ConsumerState<LabResultsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final labResultsAsync = ref.watch(labResultsProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Kết quả xét nghiệm'),
+        title: Text(l10n?.labResultsTitle ?? 'Kết quả xét nghiệm'),
         centerTitle: true,
         automaticallyImplyLeading: false,
         actions: [
@@ -48,11 +50,11 @@ class _LabResultsScreenState extends ConsumerState<LabResultsScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text('Lỗi tải kết quả xét nghiệm'),
+                Text(l10n?.errorLoadingData ?? 'Lỗi tải kết quả xét nghiệm'),
                 const SizedBox(height: 12),
                 ElevatedButton(
                   onPressed: () => ref.read(labResultsProvider.notifier).loadLabResults(),
-                  child: const Text('Thử lại'),
+                  child: Text(l10n?.retry ?? 'Thử lại'),
                 ),
               ],
             ),
@@ -74,14 +76,14 @@ class _LabResultsScreenState extends ConsumerState<LabResultsScreen> {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'Chưa có kết quả xét nghiệm nào',
+                          l10n?.emptyLabResults ?? 'Chưa có kết quả xét nghiệm nào',
                           style: theme.textTheme.titleMedium?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Nhấn vào biểu tượng "+" để thêm kết quả hoặc quét tài liệu.',
+                          l10n?.emptyLabResultsDesc ?? 'Nhấn vào biểu tượng "+" để thêm kết quả hoặc quét tài liệu.',
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
@@ -118,16 +120,17 @@ class _LabResultsScreenState extends ConsumerState<LabResultsScreen> {
   }
 
   void _confirmDelete(BuildContext context, String id) {
+    final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Xác nhận xóa'),
-          content: const Text('Bạn có chắc muốn xóa kết quả xét nghiệm này không? Thao tác này không thể hoàn tác.'),
+          title: Text(l10n?.delete ?? 'Xác nhận xóa'),
+          content: Text('${l10n?.confirm ?? "Bạn có chắc muốn xóa"}?'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Hủy'),
+              child: Text(l10n?.cancel ?? 'Hủy'),
             ),
             TextButton(
               style: TextButton.styleFrom(foregroundColor: AppColors.error),
@@ -136,11 +139,11 @@ class _LabResultsScreenState extends ConsumerState<LabResultsScreen> {
                 await ref.read(labResultsProvider.notifier).deleteLabResult(id);
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Đã xóa kết quả xét nghiệm thành công.'), backgroundColor: Colors.redAccent),
+                    SnackBar(content: Text(l10n?.success ?? 'Đã xóa kết quả xét nghiệm thành công.'), backgroundColor: Colors.redAccent),
                   );
                 }
               },
-              child: const Text('Xóa', style: TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(l10n?.delete ?? 'Xóa', style: const TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
         );

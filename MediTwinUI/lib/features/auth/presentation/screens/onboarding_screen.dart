@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/shared_widgets/primary_button.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -15,27 +16,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
-  final List<Map<String, dynamic>> _pages = [
-    {
-      'icon': Icons.medication_rounded,
-      'title': 'Quản lý thuốc dễ dàng',
-      'description': 'Theo dõi và nhận nhắc nhở uống thuốc đúng giờ mỗi ngày.',
-      'color': AppColors.primary,
-    },
-    {
-      'icon': Icons.family_restroom_rounded,
-      'title': 'Chăm sóc gia đình',
-      'description': 'Chia sẻ hồ sơ y tế và quản lý tủ thuốc chung của cả nhà.',
-      'color': AppColors.success,
-    },
-    {
-      'icon': Icons.smart_toy_rounded,
-      'title': 'Trợ lý AI y tế',
-      'description': 'Hỏi đáp các vấn đề sức khỏe nhanh chóng với trợ lý thông minh.',
-      'color': AppColors.warning,
-    },
-  ];
-
   @override
   void dispose() {
     _pageController.dispose();
@@ -43,7 +23,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _nextPage() {
-    if (_currentPage < _pages.length - 1) {
+    if (_currentPage < 2) {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
@@ -56,9 +36,30 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+
+    final pages = [
+      {
+        'icon': Icons.medication_rounded,
+        'title': l10n?.cabinetTitle ?? 'Quản lý thuốc dễ dàng',
+        'description': l10n?.emptyCabinetDesc ?? 'Theo dõi và nhận nhắc nhở uống thuốc đúng giờ mỗi ngày.',
+        'color': AppColors.primary,
+      },
+      {
+        'icon': Icons.family_restroom_rounded,
+        'title': l10n?.familyTitle ?? 'Chăm sóc gia đình',
+        'description': l10n?.sharedCabinetTitle ?? 'Chia sẻ hồ sơ y tế và quản lý tủ thuốc chung của cả nhà.',
+        'color': AppColors.success,
+      },
+      {
+        'icon': Icons.smart_toy_rounded,
+        'title': l10n?.aiTitle ?? 'Trợ lý AI y tế',
+        'description': l10n?.aiSubtitle ?? 'Hỏi đáp các vấn đề sức khỏe nhanh chóng với trợ lý thông minh.',
+        'color': AppColors.warning,
+      },
+    ];
 
     return Scaffold(
-//       backgroundColor: theme.colorScheme.surface,
       body: SafeArea(
         child: Column(
           children: [
@@ -70,48 +71,48 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     _currentPage = index;
                   });
                 },
-                itemCount: _pages.length,
+                itemCount: pages.length,
                 itemBuilder: (context, index) {
-                  final page = _pages[index];
+                  final page = pages[index];
                   return Padding(
                     padding: const EdgeInsets.all(40.0),
                     child: SingleChildScrollView(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                        Container(
-                          padding: const EdgeInsets.all(40),
-                          decoration: BoxDecoration(
-                            color: (page['color'] as Color).withValues(alpha: 0.1),
-                            shape: BoxShape.circle,
+                          Container(
+                            padding: const EdgeInsets.all(40),
+                            decoration: BoxDecoration(
+                              color: (page['color'] as Color).withValues(alpha: 0.1),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              page['icon'] as IconData,
+                              size: 100,
+                              color: page['color'] as Color,
+                            ),
                           ),
-                          child: Icon(
-                            page['icon'] as IconData,
-                            size: 100,
-                            color: page['color'] as Color,
+                          const SizedBox(height: 48),
+                          Text(
+                            page['title'] as String,
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                            textAlign: TextAlign.center,
                           ),
-                        ),
-                        const SizedBox(height: 48),
-                        Text(
-                          page['title'] as String,
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
+                          const SizedBox(height: 16),
+                          Text(
+                            page['description'] as String,
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                              height: 1.5,
+                            ),
+                            textAlign: TextAlign.center,
                           ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          page['description'] as String,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                            height: 1.5,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                );
+                  );
                 },
               ),
             ),
@@ -123,7 +124,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(
-                      _pages.length,
+                      pages.length,
                       (index) => AnimatedContainer(
                         duration: const Duration(milliseconds: 300),
                         margin: const EdgeInsets.symmetric(horizontal: 4),
@@ -141,16 +142,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     width: double.infinity,
                     height: 56,
                     child: PrimaryButton(
-                      text: _currentPage == _pages.length - 1 ? 'Bắt đầu ngay' : 'Tiếp tục',
+                      text: _currentPage == pages.length - 1 ? (l10n?.finish ?? 'Bắt đầu ngay') : (l10n?.next ?? 'Tiếp tục'),
                       onPressed: _nextPage,
                     ),
                   ),
                   const SizedBox(height: 16),
-                  if (_currentPage < _pages.length - 1)
+                  if (_currentPage < pages.length - 1)
                     TextButton(
                       onPressed: () => context.go('/login'),
                       child: Text(
-                        'Bỏ qua',
+                        l10n?.skipDose ?? 'Bỏ qua',
                         style: TextStyle(
                           color: theme.colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600,

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'dart:math' as math;
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/shared_widgets/app_text_field.dart';
 import '../providers/community_provider.dart';
 import '../../domain/models/community_post_model.dart';
 
@@ -312,6 +313,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
       ),
       child: SafeArea(
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             const CircleAvatar(
               radius: 18,
@@ -320,23 +322,22 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppColors.border),
+              child: AppTextField(
+                controller: _commentController,
+                isExpandable: true,
+                minHeight: 44,
+                maxHeight: 120,
+                borderRadius: 24,
+                fillColor: AppColors.surface,
+                borderColor: AppColors.border,
+                hintText: 'Viết bình luận...',
+                hintStyle: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 14,
                 ),
-                child: TextField(
-                  controller: _commentController,
-                  decoration: const InputDecoration(
-                    hintText: 'Viết bình luận...',
-                    border: InputBorder.none,
-                    isDense: true,
-                    contentPadding: EdgeInsets.symmetric(vertical: 12),
-                  ),
-                  maxLines: 3,
-                  minLines: 1,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),

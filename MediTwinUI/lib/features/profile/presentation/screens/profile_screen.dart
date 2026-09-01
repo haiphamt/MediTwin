@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/providers/user_provider.dart';
 import '../../../../core/providers/app_settings_provider.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../health_profile/presentation/providers/health_profile_provider.dart';
 import '../../../health_profile/presentation/widgets/vitals_summary_card.dart';
 
@@ -54,14 +55,15 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(userProvider);
     final profileAsync = ref.watch(healthProfileProvider);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Hồ sơ cá nhân'),
+        title: Text(l10n?.profileTitle ?? 'Hồ sơ cá nhân'),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout_rounded, color: AppColors.error),
-            tooltip: 'Đăng xuất',
+            tooltip: l10n?.logout ?? 'Đăng xuất',
             onPressed: () {
               ref.read(userProvider.notifier).state = null;
               context.go('/login');
@@ -123,7 +125,7 @@ class ProfileScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              user?.name ?? 'Người dùng',
+              user?.fullName ?? (l10n?.guest ?? 'Người dùng'),
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -142,7 +144,7 @@ class ProfileScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Thông tin cơ bản',
+                    l10n?.basicInfo ?? 'Thông tin cơ bản',
                     style: Theme.of(context)
                         .textTheme
                         .titleMedium
@@ -152,11 +154,11 @@ class ProfileScreen extends ConsumerWidget {
                         ),
                   ),
                   const SizedBox(height: 16),
-                  _buildInfoRow(context, Icons.cake_outlined, 'Tuổi',
+                  _buildInfoRow(context, Icons.cake_outlined, l10n?.ageLabel ?? 'Tuổi',
                       '${user?.age ?? 28}'),
-                  _buildInfoRow(context, Icons.person_outline_rounded, 'Giới tính',
-                      user?.gender ?? 'Nam'),
-                  _buildInfoRow(context, Icons.phone_outlined, 'Số điện thoại',
+                  _buildInfoRow(context, Icons.person_outline_rounded, l10n?.genderLabel ?? 'Giới tính',
+                      user?.gender ?? (l10n?.genderMale ?? 'Nam')),
+                  _buildInfoRow(context, Icons.phone_outlined, l10n?.phoneNumber ?? 'Số điện thoại',
                       user?.phone ?? '0987 654 321'),
                   _buildInfoRow(context, Icons.email_outlined, 'Email',
                       user?.email ?? 'user@gmail.com'),
@@ -170,7 +172,7 @@ class ProfileScreen extends ConsumerWidget {
               data: (profile) => VitalsSummaryCard(profile: profile),
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (err, stack) =>
-                  const Center(child: Text('Lỗi tải dữ liệu')),
+                  Center(child: Text(l10n?.errorLoadingData ?? 'Lỗi tải dữ liệu')),
             ),
             const SizedBox(height: 24),
 
@@ -188,9 +190,9 @@ class ProfileScreen extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 alignment: Alignment.center,
-                child: const Text(
-                  'Đổi mật khẩu',
-                  style: TextStyle(
+                child: Text(
+                  l10n?.changePassword ?? 'Đổi mật khẩu',
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -198,7 +200,6 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 40),
           ],
         ),
       ),
@@ -206,81 +207,82 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   Future<void> _pickAvatar(BuildContext context, WidgetRef ref) async {
-    final ImagePicker picker = ImagePicker();
+    final l10n = AppLocalizations.of(context);
     try {
-      final XFile? image = await picker.pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 512,
-        maxHeight: 512,
-        imageQuality: 85,
-      );
-      if (image != null) {
-        final user = ref.read(userProvider);
-        if (user != null) {
-          final updated = user.copyWith(avatarUrl: image.path);
-          ref.read(userProvider.notifier).state = updated;
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Đã cập nhật ảnh đại diện!'),
-              backgroundColor: AppColors.success,
-            ),
-          );
+      final picker = ImagePicker();
+      final picked = await picker.pickImage(source: ImageSource.gallery);
+      if (picked != null) {
+        final current = ref.read(userProvider);
+        if (current != null) {
+          ref.read(userProvider.notifier).state =
+              current.copyWith(avatarUrl: picked.path);
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(l10n?.success ?? 'Đã cập nhật ảnh đại diện!'),
+                backgroundColor: AppColors.success,
+              ),
+            );
+          }
         }
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Lỗi chọn ảnh: $e'),
-          backgroundColor: AppColors.error,
-        ),
-      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${l10n?.error ?? "Lỗi"}: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
     }
   }
 
-  void _showEditOptions(BuildContext context, WidgetRef ref, UserModel? user) {
+  void _showEditOptions(BuildContext context, WidgetRef ref, dynamic user) {
+    final l10n = AppLocalizations.of(context);
     showModalBottomSheet(
       context: context,
-      backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (context) {
         return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: const Icon(Icons.photo_library_outlined, color: AppColors.primary),
-                title: const Text('Thay đổi ảnh đại diện'),
-                onTap: () {
-                  Navigator.pop(context);
-                  _pickAvatar(context, ref);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.edit_outlined, color: AppColors.primary),
-                title: const Text('Chỉnh sửa thông tin cơ bản'),
-                onTap: () {
-                  Navigator.pop(context);
-                  _showEditProfileDialog(context, ref, user);
-                },
-              ),
-              const SizedBox(height: 8),
-            ],
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.photo_camera_outlined, color: AppColors.primary),
+                  title: Text(l10n?.changeAvatar ?? 'Thay đổi ảnh đại diện'),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _pickAvatar(context, ref);
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.person_outline_rounded, color: AppColors.primary),
+                  title: Text(l10n?.editProfile ?? 'Chỉnh sửa thông tin cơ bản'),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _showEditProfileDialog(context, ref, user);
+                  },
+                ),
+              ],
+            ),
           ),
         );
       },
     );
   }
 
-  void _showEditProfileDialog(
-      BuildContext context, WidgetRef ref, UserModel? user) {
-    if (user == null) return;
-    final nameController = TextEditingController(text: user.fullName);
-    final ageController = TextEditingController(text: user.age.toString());
-    final phoneController = TextEditingController(text: user.phone);
-    final emailController = TextEditingController(text: user.email);
-    String selectedGender = user.gender;
+  void _showEditProfileDialog(BuildContext context, WidgetRef ref, dynamic user) {
+    final l10n = AppLocalizations.of(context);
+    final nameController = TextEditingController(text: user?.fullName ?? '');
+    final ageController = TextEditingController(text: '${user?.age ?? ''}');
+    final phoneController = TextEditingController(text: user?.phone ?? '');
+    final emailController = TextEditingController(text: user?.email ?? '');
+    String selectedGender = user?.gender ?? (l10n?.genderMale ?? 'Nam');
 
     showDialog(
       context: context,
@@ -290,9 +292,9 @@ class ProfileScreen extends ConsumerWidget {
             return AlertDialog(
               backgroundColor: Theme.of(context).colorScheme.surface,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-              title: const Text(
-                'Chỉnh sửa thông tin',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+              title: Text(
+                l10n?.editProfile ?? 'Chỉnh sửa thông tin',
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
               ),
               content: SingleChildScrollView(
                 child: Column(
@@ -302,9 +304,9 @@ class ProfileScreen extends ConsumerWidget {
                     Center(
                       child: TextButton.icon(
                         icon: const Icon(Icons.photo_camera_outlined, color: AppColors.primary, size: 18),
-                        label: const Text(
-                          'Đổi ảnh đại diện',
-                          style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
+                        label: Text(
+                          l10n?.changeAvatar ?? 'Đổi ảnh đại diện',
+                          style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
                         ),
                         onPressed: () {
                           Navigator.pop(context);
@@ -315,24 +317,26 @@ class ProfileScreen extends ConsumerWidget {
                     const SizedBox(height: 12),
                     _buildDialogTextField(
                       controller: nameController,
-                      label: 'Họ và tên',
-                      icon: Icons.person_outline_rounded,
+                      label: l10n?.fullName ?? 'Họ và tên',
                     ),
                     const SizedBox(height: 16),
                     _buildDialogTextField(
                       controller: ageController,
-                      label: 'Tuổi',
-                      icon: Icons.cake_outlined,
+                      label: l10n?.ageLabel ?? 'Tuổi',
                       keyboardType: TextInputType.number,
                     ),
                     const SizedBox(height: 16),
-                    const Text(
-                      'Giới tính',
-                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppColors.textSecondary),
+                    Text(
+                      l10n?.genderLabel ?? 'Giới tính',
+                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppColors.textSecondary),
                     ),
                     const SizedBox(height: 8),
                     Row(
-                      children: ['Nam', 'Nữ', 'Khác'].map((gender) {
+                      children: [
+                        l10n?.genderMale ?? 'Nam',
+                        l10n?.genderFemale ?? 'Nữ',
+                        l10n?.genderOther ?? 'Khác'
+                      ].map((gender) {
                         final isSelected = selectedGender == gender;
                         return Padding(
                           padding: const EdgeInsets.only(right: 8.0),
@@ -364,15 +368,13 @@ class ProfileScreen extends ConsumerWidget {
                     const SizedBox(height: 16),
                     _buildDialogTextField(
                       controller: phoneController,
-                      label: 'Số điện thoại',
-                      icon: Icons.phone_outlined,
+                      label: l10n?.phoneNumber ?? 'Số điện thoại',
                       keyboardType: TextInputType.phone,
                     ),
                     const SizedBox(height: 16),
                     _buildDialogTextField(
                       controller: emailController,
                       label: 'Email',
-                      icon: Icons.email_outlined,
                       keyboardType: TextInputType.emailAddress,
                     ),
                   ],
@@ -389,9 +391,9 @@ class ProfileScreen extends ConsumerWidget {
                           side: const BorderSide(color: AppColors.border),
                           padding: const EdgeInsets.symmetric(vertical: 14),
                         ),
-                        child: const Text(
-                          'Hủy',
-                          style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold),
+                        child: Text(
+                          l10n?.cancel ?? 'Hủy',
+                          style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ),
@@ -406,8 +408,8 @@ class ProfileScreen extends ConsumerWidget {
 
                           if (name.isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Họ và tên không được để trống'),
+                              SnackBar(
+                                content: Text(l10n?.valRequired ?? 'Họ và tên không được để trống'),
                                 backgroundColor: AppColors.error,
                               ),
                             );
@@ -417,8 +419,8 @@ class ProfileScreen extends ConsumerWidget {
                           final age = int.tryParse(ageStr);
                           if (age == null || age <= 0 || age > 120) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Tuổi phải là số nguyên từ 1 đến 120'),
+                              SnackBar(
+                                content: Text(l10n?.valPositiveNumberNotNum ?? 'Tuổi phải là số nguyên từ 1 đến 120'),
                                 backgroundColor: AppColors.error,
                               ),
                             );
@@ -426,29 +428,17 @@ class ProfileScreen extends ConsumerWidget {
                           }
 
                           final cleanPhone = phone.replaceAll(RegExp(r'\s+'), '');
-                          final phoneRegex = RegExp(r'^0[35789][0-9]{8}$');
-                          if (!phoneRegex.hasMatch(cleanPhone)) {
+                          if (cleanPhone.length != 10) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Số điện thoại không hợp lệ (nhập 10 số bắt đầu bằng 0)'),
+                              SnackBar(
+                                content: Text(l10n?.valPhoneLength ?? 'Số điện thoại không hợp lệ'),
                                 backgroundColor: AppColors.error,
                               ),
                             );
                             return;
                           }
 
-                          final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
-                          if (!emailRegex.hasMatch(email)) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Email không đúng định dạng'),
-                                backgroundColor: AppColors.error,
-                              ),
-                            );
-                            return;
-                          }
-
-                          final updated = user.copyWith(
+                          final updated = (user as UserModel).copyWith(
                             fullName: name,
                             age: age,
                             phone: cleanPhone,
@@ -458,8 +448,8 @@ class ProfileScreen extends ConsumerWidget {
                           ref.read(userProvider.notifier).state = updated;
                           Navigator.pop(context);
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Đã cập nhật thông tin cá nhân!'),
+                            SnackBar(
+                              content: Text(l10n?.success ?? 'Đã cập nhật thông tin cá nhân!'),
                               backgroundColor: AppColors.success,
                             ),
                           );
@@ -469,9 +459,9 @@ class ProfileScreen extends ConsumerWidget {
                           elevation: 0,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                         ),
-                        child: const Text(
-                          'Lưu',
-                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                        child: Text(
+                          l10n?.save ?? 'Lưu',
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ),
@@ -488,7 +478,6 @@ class ProfileScreen extends ConsumerWidget {
   Widget _buildDialogTextField({
     required TextEditingController controller,
     required String label,
-    required IconData icon,
     TextInputType keyboardType = TextInputType.text,
     bool obscureText = false,
   }) {
@@ -498,26 +487,28 @@ class ProfileScreen extends ConsumerWidget {
       obscureText: obscureText,
       decoration: InputDecoration(
         labelText: label,
-        prefixIcon: Icon(icon, color: AppColors.textSecondary, size: 20),
+        filled: true,
+        fillColor: AppColors.surface,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: AppColors.primary, width: 2),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
       ),
     );
   }
 
   void _showChangePasswordDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final oldPasswordController = TextEditingController();
     final newPasswordController = TextEditingController();
     final confirmPasswordController = TextEditingController();
@@ -528,9 +519,9 @@ class ProfileScreen extends ConsumerWidget {
         return AlertDialog(
           backgroundColor: Theme.of(context).colorScheme.surface,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-          title: const Text(
-            'Đổi mật khẩu',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+          title: Text(
+            l10n?.changePassword ?? 'Đổi mật khẩu',
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
           ),
           content: SingleChildScrollView(
             child: Column(
@@ -538,22 +529,19 @@ class ProfileScreen extends ConsumerWidget {
               children: [
                 _buildDialogTextField(
                   controller: oldPasswordController,
-                  label: 'Mật khẩu cũ',
-                  icon: Icons.lock_outline_rounded,
+                  label: l10n?.oldPassword ?? 'Mật khẩu cũ',
                   obscureText: true,
                 ),
                 const SizedBox(height: 16),
                 _buildDialogTextField(
                   controller: newPasswordController,
-                  label: 'Mật khẩu mới',
-                  icon: Icons.lock_outline_rounded,
+                  label: l10n?.newPassword ?? 'Mật khẩu mới',
                   obscureText: true,
                 ),
                 const SizedBox(height: 16),
                 _buildDialogTextField(
                   controller: confirmPasswordController,
-                  label: 'Xác nhận mật khẩu mới',
-                  icon: Icons.lock_clock_outlined,
+                  label: l10n?.confirmPassword ?? 'Xác nhận mật khẩu mới',
                   obscureText: true,
                 ),
               ],
@@ -570,9 +558,9 @@ class ProfileScreen extends ConsumerWidget {
                       side: const BorderSide(color: AppColors.border),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
-                    child: const Text(
-                      'Hủy',
-                      style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold),
+                    child: Text(
+                      l10n?.cancel ?? 'Hủy',
+                      style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ),
@@ -585,8 +573,8 @@ class ProfileScreen extends ConsumerWidget {
                       final confirm = confirmPasswordController.text;
                       if (old.isEmpty || newP.isEmpty || confirm.isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Vui lòng điền đầy đủ các trường'),
+                          SnackBar(
+                            content: Text(l10n?.valRequired ?? 'Vui lòng điền đầy đủ các trường'),
                             backgroundColor: AppColors.error,
                           ),
                         );
@@ -594,8 +582,8 @@ class ProfileScreen extends ConsumerWidget {
                       }
                       if (newP != confirm) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Mật khẩu mới xác nhận không khớp'),
+                          SnackBar(
+                            content: Text(l10n?.valConfirmPasswordMismatch ?? 'Mật khẩu mới xác nhận không khớp'),
                             backgroundColor: AppColors.error,
                           ),
                         );
@@ -603,8 +591,8 @@ class ProfileScreen extends ConsumerWidget {
                       }
                       Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Đổi mật khẩu thành công!'),
+                        SnackBar(
+                          content: Text(l10n?.success ?? 'Đổi mật khẩu thành công!'),
                           backgroundColor: AppColors.success,
                         ),
                       );
@@ -614,9 +602,9 @@ class ProfileScreen extends ConsumerWidget {
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
-                    child: const Text(
-                      'Đổi mật khẩu',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                    child: Text(
+                      l10n?.save ?? 'Đổi mật khẩu',
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ),
@@ -628,12 +616,12 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-
   Widget _buildSettingsSection(BuildContext context, WidgetRef ref) {
     final textScale = ref.watch(textScaleProvider);
     final locale = ref.watch(appLocaleProvider);
     final theme = Theme.of(context);
     final isVi = locale.languageCode == 'vi';
+    final l10n = AppLocalizations.of(context);
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -651,14 +639,13 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  isVi ? 'Cài đặt ứng dụng' : 'App Settings',
+                  l10n?.appSettings ?? (isVi ? 'Cài đặt ứng dụng' : 'App Settings'),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
                   ),
                 ),
               ),
-
             ],
           ),
           const SizedBox(height: 16),
@@ -667,7 +654,7 @@ class ProfileScreen extends ConsumerWidget {
 
           // Text Size option
           Text(
-            isVi ? 'Kích thước chữ' : 'Text Size',
+            l10n?.textSize ?? (isVi ? 'Kích thước chữ' : 'Text Size'),
             style: theme.textTheme.bodySmall?.copyWith(
               fontWeight: FontWeight.w600,
               color: AppColors.textSecondary,
@@ -711,7 +698,7 @@ class ProfileScreen extends ConsumerWidget {
 
           // Language option
           Text(
-            isVi ? 'Ngôn ngữ' : 'Language',
+            l10n?.language ?? (isVi ? 'Ngôn ngữ' : 'Language'),
             style: theme.textTheme.bodySmall?.copyWith(
               fontWeight: FontWeight.w600,
               color: AppColors.textSecondary,
@@ -722,7 +709,7 @@ class ProfileScreen extends ConsumerWidget {
             children: [
               Expanded(
                 child: ChoiceChip(
-                  label: const Text('Tiếng Việt'),
+                  label: const Text('Tiếng Việt (VI)'),
                   selected: isVi,
                   onSelected: (selected) {
                     if (selected) {
@@ -744,7 +731,7 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: ChoiceChip(
-                  label: const Text('English'),
+                  label: const Text('English (EN)'),
                   selected: !isVi,
                   onSelected: (selected) {
                     if (selected) {

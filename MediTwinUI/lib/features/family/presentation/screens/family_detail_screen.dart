@@ -3,6 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/constants/app_constants.dart';
+import '../../../../core/shared_widgets/app_text_field.dart';
+import '../../../../core/shared_widgets/app_chip.dart';
 import '../widgets/family_member_card.dart';
 import '../widgets/permission_bottom_sheet.dart';
 import '../../domain/models/family_model.dart';
@@ -214,41 +218,50 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
           builder: (context, setDialogState) {
             return AlertDialog(
               backgroundColor: AppColors.surface,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppConstants.radiusCard)),
               title: const Text('Thêm thành viên', style: TextStyle(fontWeight: FontWeight.bold)),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    TextField(
+                    AppTextField(
                       controller: nameController,
-                      decoration: InputDecoration(
-                        labelText: 'Tên thành viên',
-                        hintText: 'Nhập tên',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
+                      label: 'Tên thành viên',
+                      isRequired: true,
+                      hintText: 'VD: Nguyễn Văn A...',
                     ),
                     const SizedBox(height: 16),
-                    const Text('Vai trò:', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                    Text(
+                      'Vai trò',
+                      style: AppTypography.textTheme.titleSmall?.copyWith(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+                    Row(
                       children: [
-                        ChoiceChip(
-                          label: const Text('Thành viên'),
-                          selected: selectedRole == 'Thành viên',
-                          onSelected: (selected) {
-                            if (selected) setDialogState(() => selectedRole = 'Thành viên');
-                          },
+                        Expanded(
+                          child: AppChoiceChip(
+                            icon: Icons.person_rounded,
+                            label: 'Thành viên',
+                            isSelected: selectedRole == 'Thành viên',
+                            onSelected: (selected) {
+                              if (selected) setDialogState(() => selectedRole = 'Thành viên');
+                            },
+                          ),
                         ),
-                        ChoiceChip(
-                          label: const Text('Quản lý'),
-                          selected: selectedRole == 'Quản lý',
-                          onSelected: (selected) {
-                            if (selected) setDialogState(() => selectedRole = 'Quản lý');
-                          },
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: AppChoiceChip(
+                            icon: Icons.admin_panel_settings_rounded,
+                            label: 'Quản lý',
+                            isSelected: selectedRole == 'Quản lý',
+                            onSelected: (selected) {
+                              if (selected) setDialogState(() => selectedRole = 'Quản lý');
+                            },
+                          ),
                         ),
                       ],
                     ),
@@ -311,40 +324,50 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
           builder: (context, setDialogState) {
             return AlertDialog(
               backgroundColor: AppColors.surface,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppConstants.radiusCard)),
               title: const Text('Sửa thành viên', style: TextStyle(fontWeight: FontWeight.bold)),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    TextField(
+                    AppTextField(
                       controller: nameController,
-                      decoration: InputDecoration(
-                        labelText: 'Tên thành viên',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
+                      label: 'Tên thành viên',
+                      isRequired: true,
+                      hintText: 'VD: Nguyễn Văn A...',
                     ),
                     const SizedBox(height: 16),
-                    const Text('Vai trò:', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                    Text(
+                      'Vai trò',
+                      style: AppTypography.textTheme.titleSmall?.copyWith(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+                    Row(
                       children: [
-                        ChoiceChip(
-                          label: const Text('Thành viên'),
-                          selected: selectedRole == 'Thành viên',
-                          onSelected: (selected) {
-                            if (selected) setDialogState(() => selectedRole = 'Thành viên');
-                          },
+                        Expanded(
+                          child: AppChoiceChip(
+                            icon: Icons.person_rounded,
+                            label: 'Thành viên',
+                            isSelected: selectedRole == 'Thành viên',
+                            onSelected: (selected) {
+                              if (selected) setDialogState(() => selectedRole = 'Thành viên');
+                            },
+                          ),
                         ),
-                        ChoiceChip(
-                          label: const Text('Quản lý'),
-                          selected: selectedRole == 'Quản lý',
-                          onSelected: (selected) {
-                            if (selected) setDialogState(() => selectedRole = 'Quản lý');
-                          },
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: AppChoiceChip(
+                            icon: Icons.admin_panel_settings_rounded,
+                            label: 'Quản lý',
+                            isSelected: selectedRole == 'Quản lý',
+                            onSelected: (selected) {
+                              if (selected) setDialogState(() => selectedRole = 'Quản lý');
+                            },
+                          ),
                         ),
                       ],
                     ),

@@ -3,8 +3,11 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
+import '../../../../core/providers/app_settings_provider.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/user_provider.dart';
 import '../providers/home_provider.dart';
 import '../providers/notification_provider.dart';
@@ -20,11 +23,15 @@ class HomeDashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final remindersAsync = ref.watch(homeRemindersProvider);
     final user = ref.watch(userProvider);
+    final locale = ref.watch(appLocaleProvider);
+    final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
-    final dateString = 'Hôm nay, ${now.day} tháng ${now.month}, ${now.year}';
+    
+    final dateString = locale.languageCode == 'vi'
+        ? 'Hôm nay, ${now.day} tháng ${now.month}, ${now.year}'
+        : DateFormat('EEEE, MMM d, yyyy').format(now);
 
     return Scaffold(
-//       backgroundColor: AppColors.background,
       body: RefreshIndicator(
         onRefresh: () async {
           // ignore: unused_result
@@ -67,7 +74,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Chào buổi sáng, ${user?.fullName ?? "Khách"}',
+                                  l10n?.welcomeBack(user?.fullName ?? (l10n.guest)) ?? 'Chào buổi sáng, ${user?.fullName ?? "Khách"}',
                                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                                     color: AppColors.onPrimary,
                                     height: 1.2,
@@ -88,7 +95,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                             children: [
                               Semantics(
                                 button: true,
-                                label: 'Thông báo',
+                                label: l10n?.notifications ?? 'Thông báo',
                                 child: GestureDetector(
                                   onTap: () => _showNotifications(context),
                                   child: Container(
@@ -104,7 +111,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                               const SizedBox(width: 12),
                               Semantics(
                                 button: true,
-                                label: 'Hồ sơ cá nhân',
+                                label: l10n?.profileTitle ?? 'Hồ sơ cá nhân',
                                 child: GestureDetector(
                                   onTap: () {
                                     context.push('/profile');
@@ -142,9 +149,9 @@ class HomeDashboardScreen extends ConsumerWidget {
               // Dashboard Stats - Overlapping the Header safely
               Transform.translate(
                 offset: const Offset(0, -32),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: const MoodTrackerSection(),
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 24),
+                  child: MoodTrackerSection(),
                 ),
               ),
 
@@ -156,7 +163,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        'Lịch uống thuốc',
+                        l10n?.todayReminders ?? 'Lịch uống thuốc',
                         style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -183,8 +190,11 @@ class HomeDashboardScreen extends ConsumerWidget {
               remindersAsync.when(
                 data: (reminders) {
                   if (reminders.isEmpty) {
-                    return const Center(
-                      child: Text('Không có lịch uống thuốc nào hôm nay.'),
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24.0),
+                        child: Text(l10n?.emptyReminders ?? 'Không có lịch uống thuốc nào hôm nay.'),
+                      ),
                     );
                   }
                   return MedicineTimeline(reminders: reminders);
@@ -195,7 +205,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                 ),
                 error: (error, stack) => Center(
                   child: Text(
-                    'Lỗi tải dữ liệu',
+                    l10n?.errorLoadingData ?? 'Lỗi tải dữ liệu',
                     style: TextStyle(color: Theme.of(context).colorScheme.error),
                   ),
                 ),
@@ -214,6 +224,7 @@ class HomeDashboardScreen extends ConsumerWidget {
 
   void _showNotifications(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     showModalBottomSheet(
       context: context,
       backgroundColor: theme.colorScheme.surface,
@@ -244,7 +255,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                       children: [
                         Flexible(
                           child: Text(
-                            'Thông báo',
+                            l10n?.notifications ?? 'Thông báo',
                             style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -254,7 +265,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                             if (notifications.any((n) => !n.isRead))
                               TextButton(
                                 onPressed: () => notifier.markAllAsRead(),
-                                child: const Text('Đọc hết', style: TextStyle(fontSize: 13)),
+                                child: Text(l10n?.readAll ?? 'Đọc hết', style: const TextStyle(fontSize: 13)),
                               ),
                             IconButton(
                               icon: const Icon(Icons.close),
@@ -272,9 +283,9 @@ class HomeDashboardScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             if (notifications.isEmpty)
-                              const Padding(
-                                padding: EdgeInsets.symmetric(vertical: 32.0),
-                                child: Center(child: Text('Không có thông báo nào')),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 32.0),
+                                child: Center(child: Text(l10n?.noNotifications ?? 'Không có thông báo nào')),
                               )
                             else
                               ...notifications.map((notif) {

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/shared_widgets/offline_banner_wrapper.dart';
+import '../../../../core/shared_widgets/app_text_field.dart';
 import '../widgets/share_record_bottom_sheet.dart';
 import '../providers/doctor_connection_provider.dart' as doc_conn;
 
@@ -630,8 +631,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     return Container(
       padding: EdgeInsets.only(
-        left: 12,
-        right: 12,
+        left: 16,
+        right: 16,
         top: 10,
         bottom: MediaQuery.of(context).padding.bottom + 10,
       ),
@@ -650,26 +651,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: TextField(
+            child: AppTextField(
               controller: _messageController,
-              keyboardType: TextInputType.multiline,
-              maxLines: 4,
-              minLines: 1,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                hintText: 'Nhập câu hỏi hoặc mô tả triệu chứng…',
-                hintStyle: const TextStyle(
-                    color: AppColors.textSecondary, fontSize: 14),
-                filled: true,
-                fillColor: AppColors.background,
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(20),
-                  borderSide: BorderSide.none,
-                ),
-              ),
+              isExpandable: true,
+              minHeight: 44,
+              maxHeight: 120,
+              textInputAction: TextInputAction.send,
               onSubmitted: (_) => _handleSend(connNotifier),
+              borderRadius: 20,
+              fillColor: AppColors.background,
+              borderColor: Colors.transparent,
+              hintText: 'Nhập câu hỏi hoặc mô tả triệu chứng…',
+              hintStyle: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 14,
+              ),
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
           const SizedBox(width: 8),
