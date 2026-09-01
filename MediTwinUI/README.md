@@ -126,7 +126,7 @@ Mỗi feature độc lập chứa 3 tầng Clean Architecture:
 
 ## HỆ THỐNG THIẾT KẾ & RÀNG BUỘC PHÁT TRIỂN
 
-Để đảm bảo tính nhất quán của sản phẩm, các lập trình viên bắt buộc phải tuân thủ các quy tắc trong [docs/global_constraint.md](file:///d:/AISC26/MediTwinUI/docs/global_constraint.md) và [docs/ui_ux_specification.md](file:///d:/AISC26/MediTwinUI/docs/ui_ux_specification.md):
+Để đảm bảo tính nhất quán của sản phẩm, các lập trình viên bắt buộc phải tuân thủ các quy tắc trong [docs/01-nghiep-vu/quy-tac-nghiep-vu.md](file:///d:/AISC26/docs/01-nghiep-vu/quy-tac-nghiep-vu.md) và [docs/04-ux-ui/design_system.md](file:///d:/AISC26/docs/04-ux-ui/design_system.md):
 
 ### 🎨 1. Bảng màu & Layout Hệ thống (Design Tokens)
 * **Primary:** Xanh dương hiện đại `#5B8DEF` (Không sử dụng gradient cho nút bấm và thẻ card).
