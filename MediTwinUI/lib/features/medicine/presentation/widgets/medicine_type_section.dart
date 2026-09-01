@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/shared_widgets/app_chip.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/models/medicine_model.dart';
 import '../providers/add_medicine_form_provider.dart';
 
@@ -12,15 +14,19 @@ class MedicineTypeSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final formState = ref.watch(addMedicineFormProvider);
+    final l10n = AppLocalizations.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(bottom: 16.0, top: 8.0),
+          padding: const EdgeInsets.only(bottom: 16.0, top: 4.0),
           child: Text(
-            'Loại thuốc',
-            style: theme.textTheme.titleLarge,
+            l10n?.medicineType ?? 'Loại thuốc',
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
           ),
         ),
         SingleChildScrollView(
@@ -29,7 +35,8 @@ class MedicineTypeSection extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               AppChoiceChip(
-                label: 'Theo đơn',
+                icon: Icons.receipt_long_rounded,
+                label: l10n?.typePrescription ?? 'Theo đơn',
                 isSelected: formState.selectedType == MedicineType.prescription,
                 onSelected: (selected) {
                   if (selected) {
@@ -39,7 +46,8 @@ class MedicineTypeSection extends ConsumerWidget {
               ),
               const SizedBox(width: 8),
               AppChoiceChip(
-                label: 'Không kê đơn',
+                icon: Icons.healing_rounded,
+                label: l10n?.typeOTC ?? 'Không kê đơn',
                 isSelected: formState.selectedType == MedicineType.otc,
                 onSelected: (selected) {
                   if (selected) {

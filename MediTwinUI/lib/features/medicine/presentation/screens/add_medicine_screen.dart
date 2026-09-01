@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/shared_widgets/primary_button.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/models/medicine_model.dart';
 import '../providers/add_medicine_form_provider.dart';
 import '../widgets/medicine_info_section.dart';
@@ -39,6 +40,7 @@ class _AddMedicineScreenState extends ConsumerState<AddMedicineScreen> {
 
   void _save(BuildContext context) {
     if (!_formKey.currentState!.validate()) return;
+    final l10n = AppLocalizations.of(context);
     
     final formState = ref.read(addMedicineFormProvider);
     final formNotifier = ref.read(addMedicineFormProvider.notifier);
@@ -51,7 +53,7 @@ class _AddMedicineScreenState extends ConsumerState<AddMedicineScreen> {
     
     final medicine = MedicineModel(
       id: '${prescriptionId}_0',
-      name: formState.isUnknownName ? 'Thuốc không rõ tên' : formNotifier.nameController.text.trim(),
+      name: formState.isUnknownName ? (l10n?.unknownDrugName ?? 'Thuốc không rõ tên') : formNotifier.nameController.text.trim(),
       type: formState.selectedType,
       prescriptionId: (!widget.isAddingToPrescription && formState.selectedType == MedicineType.prescription) ? formNotifier.prescriptionNameController.text.trim() : null,
       familyId: widget.familyId,
@@ -77,14 +79,18 @@ class _AddMedicineScreenState extends ConsumerState<AddMedicineScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(addMedicineFormProvider);
     final formNotifier = ref.read(addMedicineFormProvider.notifier);
     final isValid = formNotifier.validate(widget.isAddingToPrescription);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(
-          widget.isAddingToPrescription ? 'Thêm thuốc vào đơn' : 'Thêm thuốc mới',
+          widget.isAddingToPrescription 
+              ? (l10n?.addMedicineTitle ?? 'Thêm thuốc vào đơn') 
+              : (l10n?.addMedicineTitle ?? 'Thêm thuốc mới'),
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         centerTitle: true,
@@ -127,7 +133,7 @@ class _AddMedicineScreenState extends ConsumerState<AddMedicineScreen> {
                 child: SizedBox(
                   width: double.infinity,
                   child: PrimaryButton(
-                    text: 'Lưu thuốc',
+                    text: l10n?.save ?? 'Lưu thuốc',
                     onPressed: isValid ? () => _save(context) : null,
                   ),
                 ),

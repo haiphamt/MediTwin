@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_validators.dart';
+import '../../../../l10n/app_localizations.dart';
 
 import '../../domain/models/medicine_model.dart';
 import '../providers/medicine_list_provider.dart';
@@ -34,6 +35,7 @@ class MedicineDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final listAsync = ref.watch(medicineListProvider);
     final txsAsync = ref.watch(medicineTransactionsProvider(medicineId));
 
@@ -45,7 +47,7 @@ class MedicineDetailScreen extends ConsumerWidget {
     if (medicine == null || medicine.id.isEmpty) {
       return Scaffold(
         appBar: AppBar(),
-        body: const Center(child: Text('Không tìm thấy thuốc')),
+        body: Center(child: Text(l10n?.medicineNotFound ?? 'Không tìm thấy thuốc')),
       );
     }
 
@@ -54,7 +56,7 @@ class MedicineDetailScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Chi tiết thuốc'),
+        title: Text(l10n?.medicineDetailTitle ?? 'Chi tiết thuốc'),
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
@@ -71,16 +73,16 @@ class MedicineDetailScreen extends ConsumerWidget {
               final confirm = await showDialog<bool>(
                 context: context,
                 builder: (context) => AlertDialog(
-                  title: const Text('Xóa thuốc'),
-                  content: Text('Bạn có chắc chắn muốn xóa thuốc ${medicine.name}?'),
+                  title: Text(l10n?.delete ?? 'Xóa thuốc'),
+                  content: Text('${l10n?.confirm ?? "Bạn có chắc chắn muốn xóa"} ${medicine.name}?'),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(context, false),
-                      child: const Text('Hủy'),
+                      child: Text(l10n?.cancel ?? 'Hủy'),
                     ),
                     TextButton(
                       onPressed: () => Navigator.pop(context, true),
-                      child: const Text('Xóa', style: TextStyle(color: Colors.red)),
+                      child: Text(l10n?.delete ?? 'Xóa', style: const TextStyle(color: Colors.red)),
                     ),
                   ],
                 ),
@@ -110,13 +112,13 @@ class MedicineDetailScreen extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.primary.withAlpha(50)),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.info_outline_rounded, color: AppColors.primary, size: 18),
-                    SizedBox(width: 8),
+                    const Icon(Icons.info_outline_rounded, color: AppColors.primary, size: 18),
+                    const SizedBox(width: 8),
                     Text(
-                      'Tủ thuốc chia sẻ - Chế độ Chỉ xem',
-                      style: TextStyle(
+                      l10n?.sharedCabinetTitle ?? 'Tủ thuốc chia sẻ - Chế độ Chỉ xem',
+                      style: const TextStyle(
                         color: AppColors.primary,
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
@@ -172,7 +174,7 @@ class MedicineDetailScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Đơn vị tính: ${medicine.unit ?? 'Viên'}',
+                    '${l10n?.unit ?? "Đơn vị tính"}: ${medicine.unit ?? (l10n?.unit ?? "Viên")}',
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: AppColors.textSecondary,
                       fontWeight: FontWeight.w500,
@@ -192,11 +194,15 @@ class MedicineDetailScreen extends ConsumerWidget {
                         children: [
                           const Icon(Icons.warning_amber_rounded, size: 16, color: Colors.red),
                           const SizedBox(width: 6),
-                          Text(
-                            'Sắp hết! Còn lại: ${medicine.quantity ?? 0} ${medicine.unit ?? 'Viên'}',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: Colors.red,
-                              fontWeight: FontWeight.bold,
+                          Flexible(
+                            child: Text(
+                              '${l10n?.lowStockWarning ?? "Sắp hết!"} ${medicine.quantity ?? 0} ${medicine.unit ?? ""}',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: Colors.red,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
@@ -211,7 +217,7 @@ class MedicineDetailScreen extends ConsumerWidget {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        'Số lượng trong tủ: ${medicine.quantity ?? 0} ${medicine.unit ?? 'Viên'}',
+                        '${l10n?.quantity ?? "Số lượng trong tủ"}: ${medicine.quantity ?? 0} ${medicine.unit ?? ""}',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: AppColors.success.withValues(alpha: 0.8),
                           fontWeight: FontWeight.bold,
@@ -227,15 +233,15 @@ class MedicineDetailScreen extends ConsumerWidget {
             // Card 1: Hướng dẫn sử dụng & Liều dùng (Usage & Dosage)
             _buildSectionCard(
               context,
-              title: 'Liều dùng & Cách dùng',
+              title: l10n?.dosage ?? 'Liều dùng & Cách dùng',
               icon: Icons.auto_stories_rounded,
               child: Column(
                 children: [
                   _buildDetailRow(
                     context,
                     Icons.medication_outlined,
-                    'Liều dùng',
-                    '${medicine.dosage ?? 'Chưa xác định'} (${medicine.frequency ?? '1'} lần/ngày)',
+                    l10n?.dosage ?? 'Liều dùng',
+                    '${medicine.dosage ?? ""} (${medicine.frequency ?? "1"} ${l10n?.timesPerDay ?? "lần/ngày"})',
                   ),
                   if (medicine.reminderTimes != null && medicine.reminderTimes!.isNotEmpty) ...[
                     const Padding(
@@ -245,138 +251,58 @@ class MedicineDetailScreen extends ConsumerWidget {
                     _buildDetailRow(
                       context,
                       Icons.access_time_rounded,
-                      'Nhắc nhở uống',
+                      l10n?.reminders ?? 'Nhắc nhở uống',
                       medicine.reminderTimes!.join(', '),
-                    ),
-                  ],
-                  if (medicine.mealTiming != null) ...[
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 12),
-                      child: Divider(height: 1, color: AppColors.border),
-                    ),
-                    _buildDetailRow(
-                      context,
-                      Icons.restaurant_rounded,
-                      'Thời điểm uống',
-                      _formatMealTiming(medicine.mealTiming),
                     ),
                   ],
                 ],
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
 
-            // Card 2: Công dụng & Chỉ định (Indications) - Highlighted Box
-            if (medicine.indication != null && medicine.indication!.isNotEmpty) ...[
-              _buildSectionCard(
-                context,
-                title: 'Công dụng & Chỉ định',
-                icon: Icons.info_outline_rounded,
-                headerColor: AppColors.primary,
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.accent,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.secondary.withValues(alpha: 0.3)),
-                  ),
-                  child: Text(
-                    medicine.indication!,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textPrimary,
-                      height: 1.4,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-            ],
-
-            // Card 3: Thời gian điều trị & Ghi chú (Period & Notes)
-            if ((medicine.startDate != null) || (medicine.note != null && medicine.note!.isNotEmpty)) ...[
-              _buildSectionCard(
-                context,
-                title: 'Thông tin điều trị & Ghi chú',
-                icon: Icons.description_outlined,
-                child: Column(
-                  children: [
-                    if (medicine.startDate != null) ...[
-                      _buildDetailRow(
-                        context,
-                        Icons.calendar_month_rounded,
-                        'Thời gian điều trị',
-                        '${_formatDate(medicine.startDate)} - ${_formatDate(medicine.endDate) ?? "Chưa xác định"}',
-                      ),
-                    ],
-                    if (medicine.startDate != null && medicine.note != null && medicine.note!.isNotEmpty)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 12),
-                        child: Divider(height: 1, color: AppColors.border),
-                      ),
-                    if (medicine.note != null && medicine.note!.isNotEmpty) ...[
-                      _buildDetailRow(
-                        context,
-                        Icons.notes_rounded,
-                        'Ghi chú bổ sung',
-                        medicine.note!,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-            ],
-
-            // Lịch sử biến động kho (Cabinet History)
+            // Card 2: Lịch sử giao dịch (Transactions)
             _buildSectionCard(
               context,
-              title: 'Lịch sử biến động kho',
+              title: l10n?.historyTitle ?? 'Lịch sử dùng thuốc',
               icon: Icons.history_rounded,
               child: txsAsync.when(
-                loading: () => const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(16.0),
-                    child: CircularProgressIndicator(),
-                  ),
-                ),
-                error: (err, stack) => const Padding(
-                  padding: EdgeInsets.all(16.0),
-                  child: Text('Lỗi tải lịch sử biến động kho'),
-                ),
                 data: (txs) {
                   if (txs.isEmpty) {
-                    return const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 16.0),
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
                       child: Center(
                         child: Text(
-                          'Chưa có ghi nhận biến động kho nào.',
-                          style: TextStyle(fontStyle: FontStyle.italic, color: AppColors.textSecondary),
+                          l10n?.emptyReminders ?? 'Chưa có lịch sử giao dịch',
+                          style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
                         ),
                       ),
                     );
                   }
-                  return ListView.builder(
+                  return ListView.separated(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: txs.length,
+                    separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.border),
                     itemBuilder: (context, index) {
                       final tx = txs[index];
-                      final isPositive = tx.quantityDelta > 0;
-                      return Container(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        decoration: BoxDecoration(
-                          border: index != txs.length - 1
-                              ? const Border(bottom: BorderSide(color: AppColors.border, width: 0.5))
-                              : null,
-                        ),
+                      final isAdd = tx.type == 'add';
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
                         child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(
-                              isPositive ? Icons.add_circle_outline_rounded : Icons.remove_circle_outline_rounded,
-                              color: isPositive ? AppColors.success : Colors.redAccent,
-                              size: 20,
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: isAdd
+                                    ? AppColors.success.withValues(alpha: 0.1)
+                                    : AppColors.error.withValues(alpha: 0.1),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                isAdd ? Icons.add_rounded : Icons.remove_rounded,
+                                color: isAdd ? AppColors.success : AppColors.error,
+                                size: 16,
+                              ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -384,20 +310,26 @@ class MedicineDetailScreen extends ConsumerWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    '${tx.userName ?? "Hệ thống"} ${isPositive ? "bổ sung" : "sử dụng"} ${tx.quantityDelta.abs()} ${medicine.unit ?? ''}',
+                                    isAdd ? (l10n?.addStock ?? 'Thêm vào tủ') : (l10n?.takeNow ?? 'Đã sử dụng'),
                                     style: theme.textTheme.bodyMedium?.copyWith(
-                                      fontWeight: FontWeight.w600,
+                                      fontWeight: FontWeight.bold,
                                       color: AppColors.textPrimary,
                                     ),
                                   ),
-                                  const SizedBox(height: 4),
                                   Text(
-                                    '${tx.notes ?? "Không có ghi chú"} • ${_formatDate(tx.createdAt)} ${_formatTime(tx.createdAt)}',
+                                    '${tx.createdAt.hour.toString().padLeft(2, '0')}:${tx.createdAt.minute.toString().padLeft(2, '0')} - ${tx.createdAt.day}/${tx.createdAt.month}/${tx.createdAt.year}',
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: AppColors.textSecondary,
                                     ),
                                   ),
                                 ],
+                              ),
+                            ),
+                            Text(
+                              '${isAdd ? '+' : '-'}${tx.quantityDelta.abs()}',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: isAdd ? AppColors.success : AppColors.error,
                               ),
                             ),
                           ],
@@ -406,9 +338,10 @@ class MedicineDetailScreen extends ConsumerWidget {
                     },
                   );
                 },
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (_, __) => Center(child: Text(l10n?.errorLoadingData ?? 'Lỗi tải lịch sử')),
               ),
             ),
-            const SizedBox(height: 40),
           ],
         ),
       ),
@@ -420,7 +353,6 @@ class MedicineDetailScreen extends ConsumerWidget {
     required String title,
     required IconData icon,
     required Widget child,
-    Color? headerColor,
   }) {
     final theme = Theme.of(context);
     return Container(
@@ -432,8 +364,8 @@ class MedicineDetailScreen extends ConsumerWidget {
         border: Border.all(color: AppColors.border.withValues(alpha: 0.8)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.01),
-            blurRadius: 10,
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 16,
             offset: const Offset(0, 4),
           ),
         ],
@@ -443,15 +375,17 @@ class MedicineDetailScreen extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Icon(icon, color: headerColor ?? AppColors.textSecondary, size: 20),
-              const SizedBox(width: 8),
+              Icon(icon, color: AppColors.primary, size: 22),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   title,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: headerColor ?? AppColors.textPrimary,
+                    color: AppColors.textPrimary,
                   ),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
                 ),
               ),
             ],
@@ -463,147 +397,109 @@ class MedicineDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildDetailRow(BuildContext context, IconData icon, String label, String value) {
+  Widget _buildDetailRow(
+    BuildContext context,
+    IconData icon,
+    String label,
+    String value,
+  ) {
     final theme = Theme.of(context);
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: AppColors.background,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(icon, size: 18, color: AppColors.textSecondary),
-        ),
+        Icon(icon, size: 20, color: AppColors.textSecondary),
         const SizedBox(width: 12),
+        Flexible(
+          child: Text(
+            label,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: AppColors.textSecondary,
+            ),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        const SizedBox(width: 8),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                value,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ],
+          child: Text(
+            value,
+            textAlign: TextAlign.right,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+            overflow: TextOverflow.ellipsis,
           ),
         ),
       ],
     );
   }
 
-  MedicineModel _emptyMedicine() {
-    return const MedicineModel(id: '', name: '', type: MedicineType.otc);
-  }
-
-  String _formatMealTiming(MealTiming? timing) {
-    switch (timing) {
-      case MealTiming.before:
-        return 'Trước khi ăn';
-      case MealTiming.after:
-        return 'Sau khi ăn';
-      case MealTiming.withMeal:
-        return 'Trong bữa ăn';
-      case MealTiming.none:
-      default:
-        return 'Không yêu cầu';
-    }
-  }
-
-  String _formatTime(DateTime date) {
-    return '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
-  }
-
-  String? _formatDate(DateTime? date) {
-    if (date == null) return null;
-    return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
-  }
-
   void _showEditMedicineDialog(BuildContext context, WidgetRef ref, MedicineModel medicine) {
-    final formKey = GlobalKey<FormState>();
+    final l10n = AppLocalizations.of(context);
     final nameController = TextEditingController(text: medicine.name);
-    final quantityController = TextEditingController(text: medicine.quantity?.toString() ?? '');
-    final unitController = TextEditingController(text: medicine.unit ?? '');
     final dosageController = TextEditingController(text: medicine.dosage ?? '');
-    final frequencyController = TextEditingController(text: medicine.frequency ?? '');
+    final quantityController = TextEditingController(text: '${medicine.quantity ?? 0}');
+    final formKey = GlobalKey<FormState>();
 
     showDialog(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor: Theme.of(context).colorScheme.surface,
-          title: const Text('Chỉnh sửa thuốc'),
-          content: SingleChildScrollView(
-            child: Form(
-              key: formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextFormField(
-                    controller: nameController,
-                    decoration: const InputDecoration(labelText: 'Tên thuốc'),
-                    validator: (val) => AppValidators.required(val),
-                  ),
-                  TextFormField(
-                    controller: quantityController,
-                    decoration: const InputDecoration(labelText: 'Số lượng'),
-                    keyboardType: TextInputType.number,
-                    validator: (val) => AppValidators.positiveNumber(val, name: 'Số lượng', allowZero: true),
-                  ),
-                  TextFormField(
-                    controller: unitController,
-                    decoration: const InputDecoration(labelText: 'Đơn vị'),
-                    validator: (val) => AppValidators.required(val),
-                  ),
-                  TextFormField(
-                    controller: dosageController,
-                    decoration: const InputDecoration(labelText: 'Liều dùng'),
-                    validator: (val) => AppValidators.required(val),
-                  ),
-                  TextFormField(
-                    controller: frequencyController,
-                    decoration: const InputDecoration(labelText: 'Tần suất (lần/ngày)'),
-                    keyboardType: TextInputType.number,
-                    validator: (val) => AppValidators.positiveNumber(val, name: 'Tần suất', allowZero: false),
-                  ),
-                ],
-              ),
+      builder: (context) => AlertDialog(
+        title: Text(l10n?.editStock ?? 'Chỉnh sửa thuốc'),
+        content: Form(
+          key: formKey,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  controller: nameController,
+                  decoration: InputDecoration(labelText: l10n?.medicineName ?? 'Tên thuốc'),
+                  validator: (val) => AppValidators.required(val, context: context),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: dosageController,
+                  decoration: InputDecoration(labelText: l10n?.dosage ?? 'Liều dùng'),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: quantityController,
+                  decoration: InputDecoration(labelText: l10n?.quantity ?? 'Số lượng'),
+                  keyboardType: TextInputType.number,
+                  validator: (val) => AppValidators.positiveNumber(val, context: context),
+                ),
+              ],
             ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Hủy'),
-            ),
-            TextButton(
-              onPressed: () {
-                if (formKey.currentState?.validate() ?? false) {
-                  final updated = medicine.copyWith(
-                    name: nameController.text.trim(),
-                    quantity: int.tryParse(quantityController.text),
-                    unit: unitController.text.trim(),
-                    dosage: dosageController.text.trim(),
-                    frequency: frequencyController.text.trim(),
-                  );
-                  ref.read(medicineListProvider.notifier).updateMedicine(updated);
-                  Navigator.pop(context);
-                }
-              },
-              child: const Text('Lưu'),
-            ),
-          ],
-        );
-      },
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n?.cancel ?? 'Hủy'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              if (formKey.currentState!.validate()) {
+                final updated = medicine.copyWith(
+                  name: nameController.text.trim(),
+                  dosage: dosageController.text.trim(),
+                  quantity: int.tryParse(quantityController.text.trim()),
+                );
+                ref.read(medicineListProvider.notifier).updateMedicine(updated);
+                Navigator.pop(context);
+              }
+            },
+            child: Text(l10n?.save ?? 'Lưu'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  MedicineModel _emptyMedicine() {
+    return MedicineModel(
+      id: '',
+      name: '',
+      type: MedicineType.otc,
     );
   }
 }

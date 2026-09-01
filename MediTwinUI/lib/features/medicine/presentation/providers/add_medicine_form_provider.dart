@@ -20,7 +20,7 @@ class AddMedicineFormState {
   final MealTiming mealTiming;
 
   const AddMedicineFormState({
-    this.selectedType = MedicineType.prescription,
+    this.selectedType = MedicineType.otc,
     this.isUnknownName = false,
     this.shape = MedicineShape.pill,
     this.color = AppColors.primary,

@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/shared_widgets/app_quantity_stepper.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/models/prescription_model.dart';
 import '../../domain/models/medicine_model.dart';
 import '../providers/medicine_list_provider.dart';
@@ -28,6 +30,7 @@ class PrescriptionCard extends StatelessWidget {
   }
 
   void _showQuickEditQuantityDialog(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final controller = TextEditingController(text: '${prescription.quantity}');
     controller.selection = TextSelection(
       baseOffset: 0,
@@ -58,7 +61,7 @@ class PrescriptionCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Chỉnh sửa số lượng',
+                  l10n?.editStock ?? 'Chỉnh sửa số lượng',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
@@ -74,7 +77,7 @@ class PrescriptionCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Nhập số lượng mới cho đơn thuốc "${prescription.displayTitle}":',
+                  '${prescription.displayTitle}:',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -106,11 +109,11 @@ class PrescriptionCard extends StatelessWidget {
                   ),
                   validator: (val) {
                     if (val == null || val.trim().isEmpty) {
-                      return 'Vui lòng nhập số lượng';
+                      return l10n?.valRequired ?? 'Vui lòng nhập số lượng';
                     }
                     final n = int.tryParse(val);
                     if (n == null || n < 1) {
-                      return 'Số lượng phải từ 1 trở lên';
+                      return l10n?.valPositiveNumberNotNum ?? 'Số lượng không hợp lệ';
                     }
                     return null;
                   },
@@ -121,9 +124,9 @@ class PrescriptionCard extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text(
-                'Hủy',
-                style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold),
+              child: Text(
+                l10n?.cancel ?? 'Hủy',
+                style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold),
               ),
             ),
             ElevatedButton(
@@ -147,7 +150,7 @@ class PrescriptionCard extends StatelessWidget {
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               ),
-              child: const Text('Xác nhận', style: TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(l10n?.confirm ?? 'Xác nhận', style: const TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
         );
@@ -160,6 +163,7 @@ class PrescriptionCard extends StatelessWidget {
     final theme = Theme.of(context);
     final dateFormat = DateFormat('dd/MM/yyyy');
     final hasLowStock = _hasLowStock;
+    final l10n = AppLocalizations.of(context);
 
     return Container(
       decoration: BoxDecoration(
@@ -251,7 +255,7 @@ class PrescriptionCard extends StatelessWidget {
                                 size: 12, color: AppColors.textSecondary),
                             const SizedBox(width: 4),
                             Text(
-                              '${prescription.medicines.length} loại',
+                              '${prescription.medicines.length} ${l10n?.unit ?? "loại"}',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: AppColors.textSecondary,
                               ),
@@ -270,7 +274,7 @@ class PrescriptionCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        'Số lượng: ${prescription.quantity}',
+                        '${l10n?.quantity ?? "Số lượng"}: ${prescription.quantity}',
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: AppColors.primary,
@@ -282,99 +286,30 @@ class PrescriptionCard extends StatelessWidget {
                     // Stepper for prescription packages quantity
                     Consumer(
                       builder: (context, ref, _) {
-                        return Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(100),
-                            border: Border.all(
-                              color: AppColors.border.withValues(alpha: 0.8),
-                              width: 1.0,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              // Minus button
-                              GestureDetector(
-                                onTap: () {
-                                  if (prescription.quantity > 1) {
-                                    ref.read(prescriptionListProvider.notifier)
-                                        .updatePrescriptionQuantity(prescription.id, -1);
-                                    ScaffoldMessenger.of(context).clearSnackBars();
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: const Text(
-                                          'Bạn đã sử dụng thuốc',
-                                          style: TextStyle(fontWeight: FontWeight.w600),
-                                        ),
-                                        behavior: SnackBarBehavior.floating,
-                                        backgroundColor: AppColors.primary,
-                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                        duration: const Duration(milliseconds: 1500),
-                                      ),
-                                    );
-                                  }
-                                },
-                                behavior: HitTestBehavior.opaque,
-                                child: Padding(
-                                  padding: const EdgeInsets.fromLTRB(12, 7, 6, 7),
-                                  child: Icon(
-                                    Icons.remove_rounded,
-                                    size: 16,
-                                    color: prescription.quantity > 1
-                                        ? AppColors.textPrimary
-                                        : AppColors.textSecondary.withValues(alpha: 0.3),
-                                  ),
+                        return AppQuantityStepper(
+                          value: prescription.quantity,
+                          min: 1,
+                          max: 9999,
+                          onTapValue: () => _showQuickEditQuantityDialog(context, ref),
+                          onChanged: (newVal) {
+                            final delta = newVal - prescription.quantity;
+                            if (delta == 0) return;
+                            ref.read(prescriptionListProvider.notifier)
+                                .updatePrescriptionQuantity(prescription.id, delta);
+                            ScaffoldMessenger.of(context).clearSnackBars();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  l10n?.success ?? 'Cập nhật số lượng thành công',
+                                  style: const TextStyle(fontWeight: FontWeight.w600),
                                 ),
+                                behavior: SnackBarBehavior.floating,
+                                backgroundColor: AppColors.primary,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                duration: const Duration(milliseconds: 1500),
                               ),
-                              // Quantity display
-                              GestureDetector(
-                                onTap: () => _showQuickEditQuantityDialog(context, ref),
-                                behavior: HitTestBehavior.opaque,
-                                child: Container(
-                                  constraints: const BoxConstraints(minWidth: 28),
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    '${prescription.quantity}',
-                                    style: theme.textTheme.titleSmall?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.textPrimary,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              // Plus button
-                              GestureDetector(
-                                onTap: () {
-                                  ref.read(prescriptionListProvider.notifier)
-                                      .updatePrescriptionQuantity(prescription.id, 1);
-                                  ScaffoldMessenger.of(context).clearSnackBars();
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: const Text(
-                                        'Bạn đã sử dụng thuốc',
-                                        style: TextStyle(fontWeight: FontWeight.w600),
-                                      ),
-                                      behavior: SnackBarBehavior.floating,
-                                      backgroundColor: AppColors.primary,
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                      duration: const Duration(milliseconds: 1500),
-                                    ),
-                                  );
-                                },
-                                behavior: HitTestBehavior.opaque,
-                                child: const Padding(
-                                  padding: EdgeInsets.fromLTRB(6, 7, 12, 7),
-                                  child: Icon(
-                                    Icons.add_rounded,
-                                    size: 16,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                            );
+                          },
                         );
                       },
                     ),
@@ -451,21 +386,23 @@ class _MedicineRow extends StatelessWidget {
     }
   }
 
-  String _formatFrequency(String? freq) {
+  String _formatFrequency(BuildContext context, String? freq) {
     if (freq == null || freq.trim().isEmpty) return '';
     final isNumeric = double.tryParse(freq.trim()) != null;
+    final l10n = AppLocalizations.of(context);
     if (isNumeric) {
-      return '$freq lần/ngày';
+      return '$freq ${l10n?.timesPerDay ?? "lần/ngày"}';
     }
     return freq;
   }
 
-  String _formatMealTiming(MealTiming? timing) {
+  String _formatMealTiming(BuildContext context, MealTiming? timing) {
+    final l10n = AppLocalizations.of(context);
     switch (timing) {
-      case MealTiming.before: return 'Trước ăn';
-      case MealTiming.after: return 'Sau ăn';
-      case MealTiming.withMeal: return 'Trong bữa ăn';
-      case MealTiming.none: return 'Không quan trọng';
+      case MealTiming.before: return l10n?.mealTimingBefore ?? 'Trước ăn';
+      case MealTiming.after: return l10n?.mealTimingAfter ?? 'Sau ăn';
+      case MealTiming.withMeal: return l10n?.mealTimingWithMeal ?? 'Trong bữa ăn';
+      case MealTiming.none: return l10n?.mealTimingNone ?? 'Không quan trọng';
       default: return '';
     }
   }
@@ -473,11 +410,12 @@ class _MedicineRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     // Subtitle composition: e.g. "1 viên · Sau ăn · 2 lần/ngày"
     final subtitleParts = <String>[];
     final String dose = medicine.dosage ?? '1';
-    final String u = medicine.unit?.toLowerCase() ?? 'viên';
+    final String u = medicine.unit?.toLowerCase() ?? (l10n?.unit ?? 'viên');
     String dosageText = '$dose $u';
     if (dose.toLowerCase().contains(u.toLowerCase())) {
       dosageText = dose;
@@ -485,9 +423,9 @@ class _MedicineRow extends StatelessWidget {
     subtitleParts.add(dosageText);
 
     if (medicine.frequency != null && medicine.frequency!.trim().isNotEmpty) {
-      subtitleParts.add(_formatFrequency(medicine.frequency));
+      subtitleParts.add(_formatFrequency(context, medicine.frequency));
     } else if (medicine.mealTiming != null && medicine.mealTiming != MealTiming.none) {
-      subtitleParts.add(_formatMealTiming(medicine.mealTiming));
+      subtitleParts.add(_formatMealTiming(context, medicine.mealTiming));
     }
     final subtitleText = subtitleParts.join(' · ');
 
@@ -551,7 +489,7 @@ class _MedicineRow extends StatelessWidget {
                         size: 11, color: AppColors.textSecondary),
                     const SizedBox(width: 4),
                     Text(
-                      '${medicine.quantity ?? 0} ${medicine.unit ?? 'viên'}',
+                      '${medicine.quantity ?? 0} ${medicine.unit ?? ""}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: (medicine.quantity ?? 0) < 3
                             ? AppColors.error
