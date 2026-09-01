@@ -51,7 +51,8 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
 
       if (result != null && result.files.isNotEmpty) {
         setState(() {
-          _currentAvatarURL = 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400';
+          _currentAvatarURL =
+              'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400';
           _hasUnsavedChanges = true;
         });
         if (mounted) {
@@ -59,7 +60,9 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
             SnackBar(
               content: Text('Đã chọn ảnh: ${result.files.single.name}'),
               backgroundColor: AppColors.primary,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -70,7 +73,9 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
         SnackBar(
           content: const Text('Không thể chọn ảnh đại diện'),
           backgroundColor: AppColors.error,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -115,30 +120,58 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
               const SizedBox(height: 16),
               const Text(
                 'Tùy chọn ảnh đại diện',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
               ),
               const SizedBox(height: 16),
               ListTile(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
                 leading: Container(
                   padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), shape: BoxShape.circle),
-                  child: const Icon(Icons.photo_library_rounded, color: AppColors.primary, size: 20),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.photo_library_rounded,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
                 ),
-                title: const Text('Chọn ảnh từ thư viện', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                title: const Text(
+                  'Chọn ảnh từ thư viện',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                ),
                 onTap: () {
                   Navigator.pop(context);
                   _pickAvatarImage();
                 },
               ),
               ListTile(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
                 leading: Container(
                   padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), shape: BoxShape.circle),
-                  child: const Icon(Icons.camera_alt_rounded, color: AppColors.primary, size: 20),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.camera_alt_rounded,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
                 ),
-                title: const Text('Chụp ảnh từ máy ảnh', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                title: const Text(
+                  'Chụp ảnh từ máy ảnh',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                ),
                 onTap: () {
                   Navigator.pop(context);
                   _pickAvatarImage();
@@ -146,13 +179,29 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
               ),
               if (_currentAvatarURL != null)
                 ListTile(
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                   leading: Container(
                     padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(color: AppColors.error.withValues(alpha: 0.1), shape: BoxShape.circle),
-                    child: const Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 20),
+                    decoration: BoxDecoration(
+                      color: AppColors.error.withValues(alpha: 0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.delete_outline_rounded,
+                      color: AppColors.error,
+                      size: 20,
+                    ),
                   ),
-                  title: const Text('Xóa ảnh đại diện', style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.error, fontSize: 14)),
+                  title: const Text(
+                    'Xóa ảnh đại diện',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.error,
+                      fontSize: 14,
+                    ),
+                  ),
                   onTap: () {
                     Navigator.pop(context);
                     _removeAvatar();
@@ -181,21 +230,35 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
     final shouldPop = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Thay đổi chưa lưu', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Thay đổi chưa lưu',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         content: const Text('Bạn có thay đổi chưa lưu. Thoát mà không lưu?'),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        actionsPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        actionsPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 16,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Ở lại', style: TextStyle(color: AppColors.textHint, fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Ở lại',
+              style: TextStyle(
+                color: AppColors.textHint,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.error,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
             ),
             child: const Text('Thoát'),
           ),
@@ -207,21 +270,25 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
 
   Future<void> _saveChanges() async {
     if (!_formKey.currentState!.validate()) return;
-    
+
     try {
-      await ref.read(profileProvider.notifier).updatePersonalInfo(
-        fullName: _nameController.text.trim(),
-        email: _emailController.text.trim(),
-        phoneNumber: _phoneController.text.trim(),
-      );
-      
+      await ref
+          .read(profileProvider.notifier)
+          .updatePersonalInfo(
+            fullName: _nameController.text.trim(),
+            email: _emailController.text.trim(),
+            phoneNumber: _phoneController.text.trim(),
+          );
+
       if (mounted) {
         setState(() => _hasUnsavedChanges = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: const Text('Lưu thông tin thành công'),
             backgroundColor: AppColors.verifiedGreen,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -233,7 +300,9 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
           SnackBar(
             content: Text('Lỗi: $e'),
             backgroundColor: AppColors.error,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -259,7 +328,10 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
       child: Scaffold(
         backgroundColor: AppColors.scaffoldBg,
         appBar: AppBar(
-          title: const Text('Thông tin cá nhân', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+          title: const Text(
+            'Thông tin cá nhân',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+          ),
           elevation: 0,
           scrolledUnderElevation: 0,
           backgroundColor: AppColors.primary,
@@ -285,7 +357,9 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
           ),
         ),
         body: profile == null
-            ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+            ? const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              )
             : SingleChildScrollView(
                 padding: const EdgeInsets.all(20),
                 child: Form(
@@ -302,32 +376,51 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
                             children: [
                               CircleAvatar(
                                 radius: 54,
-                                backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-                                backgroundImage: _currentAvatarURL != null ? NetworkImage(_currentAvatarURL!) : null,
-                                child: _currentAvatarURL == null ? const Icon(Icons.person_rounded, size: 54, color: AppColors.primary) : null,
+                                backgroundColor: AppColors.primary.withValues(
+                                  alpha: 0.1,
+                                ),
+                                backgroundImage: _currentAvatarURL != null
+                                    ? NetworkImage(_currentAvatarURL!)
+                                    : null,
+                                child: _currentAvatarURL == null
+                                    ? const Icon(
+                                        Icons.person_rounded,
+                                        size: 54,
+                                        color: AppColors.primary,
+                                      )
+                                    : null,
                               ),
                               Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
                                   color: AppColors.primary,
                                   shape: BoxShape.circle,
-                                  border: Border.all(color: Colors.white, width: 2.5),
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 2.5,
+                                  ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.15),
+                                      color: Colors.black.withValues(
+                                        alpha: 0.15,
+                                      ),
                                       blurRadius: 6,
                                       offset: const Offset(0, 2),
                                     ),
                                   ],
                                 ),
-                                child: const Icon(Icons.camera_alt_rounded, color: Colors.white, size: 18),
+                                child: const Icon(
+                                  Icons.camera_alt_rounded,
+                                  color: Colors.white,
+                                  size: 18,
+                                ),
                               ),
                             ],
                           ),
                         ),
                       ),
                       const SizedBox(height: 28),
-                      
+
                       AppCard(
                         borderRadius: 24,
                         padding: const EdgeInsets.all(20),
@@ -337,54 +430,78 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
                               controller: _nameController,
                               label: 'Họ và tên',
                               icon: Icons.person_outline_rounded,
-                              validator: (v) => v == null || v.isEmpty ? 'Vui lòng nhập họ và tên' : null,
+                              validator: (v) => v == null || v.isEmpty
+                                  ? 'Vui lòng nhập họ và tên'
+                                  : null,
                             ),
                             const SizedBox(height: 16),
-                            
+
                             _buildTextField(
                               controller: _emailController,
                               label: 'Email',
                               icon: Icons.email_outlined,
                               keyboardType: TextInputType.emailAddress,
                               validator: (v) {
-                                if (v == null || v.isEmpty) return 'Vui lòng nhập email';
-                                if (!v.contains('@')) return 'Email không hợp lệ';
+                                if (v == null || v.isEmpty)
+                                  return 'Vui lòng nhập email';
+                                if (!v.contains('@'))
+                                  return 'Email không hợp lệ';
                                 return null;
                               },
                             ),
                             const SizedBox(height: 16),
-                            
+
                             _buildTextField(
                               controller: _phoneController,
                               label: 'Số điện thoại',
                               icon: Icons.phone_outlined,
                               keyboardType: TextInputType.phone,
                               validator: (v) {
-                                if (v == null || v.isEmpty) return 'Vui lòng nhập số điện thoại';
-                                if (v.length < 10) return 'Số điện thoại không hợp lệ';
+                                if (v == null || v.isEmpty)
+                                  return 'Vui lòng nhập số điện thoại';
+                                if (v.length < 10)
+                                  return 'Số điện thoại không hợp lệ';
                                 return null;
                               },
                             ),
                           ],
                         ),
                       ),
-                      
+
                       const SizedBox(height: 36),
-                      
+
                       SizedBox(
                         width: double.infinity,
                         height: 52,
                         child: ElevatedButton(
-                          onPressed: profileState.isSaving ? null : _saveChanges,
+                          onPressed: profileState.isSaving
+                              ? null
+                              : _saveChanges,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
                             foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(26),
+                            ),
                             elevation: 2,
                           ),
                           child: profileState.isSaving
-                              ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                              : const Text('LƯU THAY ĐỔI', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, letterSpacing: 0.5)),
+                              ? const SizedBox(
+                                  width: 24,
+                                  height: 24,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Text(
+                                  'LƯU THAY ĐỔI',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
                         ),
                       ),
                     ],
@@ -413,13 +530,22 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
         prefixIcon: Icon(icon, color: AppColors.textHint, size: 20),
         filled: true,
         fillColor: AppColors.scaffoldBg,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(20),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(20),
+          borderSide: BorderSide.none,
+        ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(20),
           borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: 14,
+        ),
       ),
     );
   }

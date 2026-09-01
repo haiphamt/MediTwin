@@ -46,13 +46,15 @@ class _ForumDetailScreenState extends ConsumerState<ForumDetailScreen> {
 
   Future<void> _submitReply() async {
     if (_replyController.text.trim().isEmpty) return;
-    
+
     setState(() => _isSubmitting = true);
-    await ref.read(postDetailProvider(widget.postID).notifier).submitComment(
-      _replyController.text.trim(),
-      parentCommentID: _replyingToComment?.commentID,
-    );
-    
+    await ref
+        .read(postDetailProvider(widget.postID).notifier)
+        .submitComment(
+          _replyController.text.trim(),
+          parentCommentID: _replyingToComment?.commentID,
+        );
+
     setState(() {
       _isSubmitting = false;
       _replyController.clear();
@@ -83,9 +85,7 @@ class _ForumDetailScreenState extends ConsumerState<ForumDetailScreen> {
         leading: const Padding(
           padding: EdgeInsets.only(left: 12),
           child: Center(
-            child: AppBackButton(
-              variant: AppBackButtonVariant.light,
-            ),
+            child: AppBackButton(variant: AppBackButtonVariant.light),
           ),
         ),
       ),
@@ -117,7 +117,10 @@ class _ForumDetailScreenState extends ConsumerState<ForumDetailScreen> {
 
     if (state.error != null) {
       return Center(
-        child: Text('Lỗi: ${state.error}', style: const TextStyle(color: AppColors.error)),
+        child: Text(
+          'Lỗi: ${state.error}',
+          style: const TextStyle(color: AppColors.error),
+        ),
       );
     }
 
@@ -142,8 +145,13 @@ class _ForumDetailScreenState extends ConsumerState<ForumDetailScreen> {
                   children: [
                     CircleAvatar(
                       radius: 20,
-                      backgroundColor: AppColors.primary.withValues(alpha: 0.12),
-                      child: const Icon(Icons.person_rounded, color: AppColors.primary),
+                      backgroundColor: AppColors.primary.withValues(
+                        alpha: 0.12,
+                      ),
+                      child: const Icon(
+                        Icons.person_rounded,
+                        color: AppColors.primary,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -152,50 +160,97 @@ class _ForumDetailScreenState extends ConsumerState<ForumDetailScreen> {
                         children: [
                           Row(
                             children: [
-                              Text(post.authorName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14.5)),
+                              Text(
+                                post.authorName,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14.5,
+                                ),
+                              ),
                               if (post.isAuthorVerified)
                                 const Padding(
                                   padding: EdgeInsets.only(left: 4),
-                                  child: Icon(Icons.verified_rounded, color: AppColors.primary, size: 15),
+                                  child: Icon(
+                                    Icons.verified_rounded,
+                                    color: AppColors.primary,
+                                    size: 15,
+                                  ),
                                 ),
                             ],
                           ),
-                          Text(_formatTime(post.createdAt), style: const TextStyle(color: AppColors.textHint, fontSize: 12)),
+                          Text(
+                            _formatTime(post.createdAt),
+                            style: const TextStyle(
+                              color: AppColors.textHint,
+                              fontSize: 12,
+                            ),
+                          ),
                         ],
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 5,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.tertiary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(16),
                       ),
-                      child: Text(post.topicName, style: const TextStyle(color: AppColors.tertiary, fontSize: 12, fontWeight: FontWeight.bold)),
+                      child: Text(
+                        post.topicName,
+                        style: const TextStyle(
+                          color: AppColors.tertiary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 16),
-                Text(post.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, height: 1.3)),
+                Text(
+                  post.title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                    height: 1.3,
+                  ),
+                ),
                 const SizedBox(height: 12),
-                Text(post.content, style: const TextStyle(fontSize: 14.5, height: 1.55, color: AppColors.textPrimary)),
+                Text(
+                  post.content,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    height: 1.55,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
               ],
             ),
           ),
-          
+
           const SizedBox(height: 20),
-          
+
           // Comments Header
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
             child: Text(
-              'Bình luận (${post.commentCount})', 
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17, color: AppColors.textPrimary),
+              'Bình luận (${post.commentCount})',
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 17,
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
           const SizedBox(height: 8),
-          
+
           if (state.isLoading && comments == null)
-            const Padding(padding: EdgeInsets.all(16), child: SkeletonWidget(width: double.infinity, height: 50))
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: SkeletonWidget(width: double.infinity, height: 50),
+            )
           else if (comments != null && comments.isEmpty)
             Container(
               padding: const EdgeInsets.all(32),
@@ -204,7 +259,11 @@ class _ForumDetailScreenState extends ConsumerState<ForumDetailScreen> {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: const Center(
-                child: Text('Chưa có bình luận nào.\nHãy là người đầu tiên trả lời!', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
+                child: Text(
+                  'Chưa có bình luận nào.\nHãy là người đầu tiên trả lời!',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
               ),
             )
           else if (comments != null)
@@ -215,7 +274,8 @@ class _ForumDetailScreenState extends ConsumerState<ForumDetailScreen> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: comments.length,
-                separatorBuilder: (context, index) => const Divider(height: 1, color: AppColors.divider),
+                separatorBuilder: (context, index) =>
+                    const Divider(height: 1, color: AppColors.divider),
                 itemBuilder: (context, index) {
                   return ForumCommentItem(
                     comment: comments[index],
@@ -232,7 +292,9 @@ class _ForumDetailScreenState extends ConsumerState<ForumDetailScreen> {
   Widget _buildBottomInputArea() {
     return Container(
       padding: EdgeInsets.only(
-        left: 16, right: 16, top: 12,
+        left: 16,
+        right: 16,
+        top: 12,
         bottom: 16 + MediaQuery.of(context).viewInsets.bottom,
       ),
       decoration: BoxDecoration(
@@ -255,18 +317,31 @@ class _ForumDetailScreenState extends ConsumerState<ForumDetailScreen> {
               padding: const EdgeInsets.only(bottom: 8),
               child: Row(
                 children: [
-                  const Icon(Icons.reply_rounded, size: 16, color: AppColors.primary),
+                  const Icon(
+                    Icons.reply_rounded,
+                    size: 16,
+                    color: AppColors.primary,
+                  ),
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      'Đang trả lời ${_replyingToComment!.authorName}', 
-                      style: const TextStyle(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.bold),
-                      maxLines: 1, overflow: TextOverflow.ellipsis,
+                      'Đang trả lời ${_replyingToComment!.authorName}',
+                      style: const TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   GestureDetector(
                     onTap: _cancelReply,
-                    child: const Icon(Icons.close_rounded, size: 18, color: AppColors.textHint),
+                    child: const Icon(
+                      Icons.close_rounded,
+                      size: 18,
+                      color: AppColors.textHint,
+                    ),
                   ),
                 ],
               ),
@@ -283,44 +358,70 @@ class _ForumDetailScreenState extends ConsumerState<ForumDetailScreen> {
                   onSubmitted: (_) => _submitReply(),
                   decoration: InputDecoration(
                     hintText: 'Nhập câu trả lời chuyên môn...',
-                    hintStyle: const TextStyle(color: AppColors.textHint, fontSize: 13.5),
+                    hintStyle: const TextStyle(
+                      color: AppColors.textHint,
+                      fontSize: 13.5,
+                    ),
                     filled: true,
                     fillColor: AppColors.scaffoldBg,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 12,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(24),
+                      borderSide: BorderSide.none,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(24),
+                      borderSide: BorderSide.none,
+                    ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(24),
-                      borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                      borderSide: const BorderSide(
+                        color: AppColors.primary,
+                        width: 1.5,
+                      ),
                     ),
                   ),
                 ),
               ),
               const SizedBox(width: 10),
               _isSubmitting
-                ? const Padding(padding: EdgeInsets.all(10), child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.2)))
-                : MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                    child: Container(
-                      width: 46,
-                      height: 46,
-                      decoration: const BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color(0x400058BC),
-                            blurRadius: 10,
-                            offset: Offset(0, 4),
-                          ),
-                        ],
+                  ? const Padding(
+                      padding: EdgeInsets.all(10),
+                      child: SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(strokeWidth: 2.2),
                       ),
-                      child: IconButton(
-                        icon: const Icon(Icons.send_rounded, color: Colors.white, size: 20),
-                        onPressed: _submitReply,
+                    )
+                  : MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: Container(
+                        width: 46,
+                        height: 46,
+                        decoration: const BoxDecoration(
+                          color: AppColors.primary,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Color(0x400058BC),
+                              blurRadius: 10,
+                              offset: Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: IconButton(
+                          icon: const Icon(
+                            Icons.send_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                          onPressed: _submitReply,
+                        ),
                       ),
                     ),
-                  ),
             ],
           ),
         ],

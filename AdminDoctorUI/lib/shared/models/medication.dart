@@ -4,5 +4,10 @@ class Medication {
   final String dosage;
   final String frequency;
 
-  const Medication({required this.id, required this.name, required this.dosage, required this.frequency});
+  const Medication({
+    required this.id,
+    required this.name,
+    required this.dosage,
+    required this.frequency,
+  });
 }

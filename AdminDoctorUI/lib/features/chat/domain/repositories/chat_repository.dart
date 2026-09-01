@@ -6,8 +6,11 @@ abstract class ChatRepository {
   Future<List<Message>> getMessages(String conversationID);
   Future<Message> sendMessage(String conversationID, String content);
   Future<List<PatientSearchResult>> searchPatients(String query);
-  Future<Conversation> startNewConversation(String recipientUserID, String initialMessage);
-  
+  Future<Conversation> startNewConversation(
+    String recipientUserID,
+    String initialMessage,
+  );
+
   // For demo testing only
   Future<void> simulatePatientResponse(String conversationID, bool accept);
 }

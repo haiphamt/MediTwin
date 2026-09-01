@@ -16,10 +16,7 @@ class OnboardingFeaturesScreen extends ConsumerWidget {
       body: Stack(
         children: [
           // Background organic curves/faint waves
-          CustomPaint(
-            size: Size.infinite,
-            painter: BackgroundWavePainter(),
-          ),
+          CustomPaint(size: Size.infinite, painter: BackgroundWavePainter()),
 
           SafeArea(
             child: CustomScrollView(
@@ -31,7 +28,7 @@ class OnboardingFeaturesScreen extends ConsumerWidget {
                     child: Column(
                       children: [
                         const SizedBox(height: 12),
-      
+
                         // Top indicator or back button
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -44,12 +41,18 @@ class OnboardingFeaturesScreen extends ConsumerWidget {
                                   color: Colors.white.withValues(alpha: 0.15),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
+                                child: const Icon(
+                                  Icons.arrow_back_rounded,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
                               ),
                             ),
                             TextButton(
                               onPressed: () {
-                                ref.read(onboardingProvider.notifier).completeOnboarding();
+                                ref
+                                    .read(onboardingProvider.notifier)
+                                    .completeOnboarding();
                                 context.go('/login');
                               },
                               child: Text(
@@ -64,9 +67,9 @@ class OnboardingFeaturesScreen extends ConsumerWidget {
                             ),
                           ],
                         ),
-      
+
                         const Spacer(flex: 2),
-      
+
                         // Card 1: Theo dõi & Thấu hiểu bệnh nhân (Soft Pink)
                         // Card 1: Thu thập & Số hóa (Soft Pink)
                         const TiltedFeatureCard(
@@ -79,9 +82,9 @@ class OnboardingFeaturesScreen extends ConsumerWidget {
                           badgePosition: BadgePosition.topRight,
                           badgeIcon: Text('📊', style: TextStyle(fontSize: 22)),
                         ),
-      
+
                         const SizedBox(height: 24),
-      
+
                         // Card 2: Nền tảng Cộng đồng (Soft Lilac)
                         const TiltedFeatureCard(
                           rotationDegrees: 2.2,
@@ -93,9 +96,9 @@ class OnboardingFeaturesScreen extends ConsumerWidget {
                           badgePosition: BadgePosition.topLeft,
                           badgeIcon: Text('💬', style: TextStyle(fontSize: 22)),
                         ),
-      
+
                         const SizedBox(height: 24),
-      
+
                         // Card 3: Trợ lý AI (Soft Pastel Yellow)
                         const TiltedFeatureCard(
                           rotationDegrees: -2.0,
@@ -107,16 +110,18 @@ class OnboardingFeaturesScreen extends ConsumerWidget {
                           badgePosition: BadgePosition.topRight,
                           badgeIcon: Text('🤖', style: TextStyle(fontSize: 22)),
                         ),
-      
+
                         const Spacer(flex: 3),
-      
+
                         // Next / Continue Button (White Pill)
                         SizedBox(
                           width: double.infinity,
                           height: 54,
                           child: ElevatedButton(
                             onPressed: () {
-                              ref.read(onboardingProvider.notifier).completeOnboarding();
+                              ref
+                                  .read(onboardingProvider.notifier)
+                                  .completeOnboarding();
                               context.go('/login');
                             },
                             style: ElevatedButton.styleFrom(
@@ -140,12 +145,15 @@ class OnboardingFeaturesScreen extends ConsumerWidget {
                                   ),
                                 ),
                                 const SizedBox(width: 8),
-                                const Icon(Icons.arrow_forward_rounded, size: 20),
+                                const Icon(
+                                  Icons.arrow_forward_rounded,
+                                  size: 20,
+                                ),
                               ],
                             ),
                           ),
                         ),
-      
+
                         const SizedBox(height: 24),
                       ],
                     ),
@@ -174,9 +182,12 @@ class BackgroundWavePainter extends CustomPainter {
       final offset = i * 20.0;
       path.moveTo(0, size.height * 0.15 + offset);
       path.cubicTo(
-        size.width * 0.4, size.height * 0.35 + offset,
-        size.width * 0.6, size.height * 0.55 + offset,
-        size.width, size.height * 0.75 + offset,
+        size.width * 0.4,
+        size.height * 0.35 + offset,
+        size.width * 0.6,
+        size.height * 0.55 + offset,
+        size.width,
+        size.height * 0.75 + offset,
       );
       canvas.drawPath(path, paint);
     }

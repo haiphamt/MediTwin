@@ -13,13 +13,33 @@ class DoctorPatientCard extends StatelessWidget {
       child: AppCard(
         child: Row(
           children: [
-            const CircleAvatar(backgroundColor: Color(0xFFE3F2FD), child: Icon(Icons.person, color: Color(0xFF1E68D7))),
+            const CircleAvatar(
+              backgroundColor: Color(0xFFE3F2FD),
+              child: Icon(Icons.person, color: Color(0xFF1E68D7)),
+            ),
             const SizedBox(width: 16),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(patient.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-              Text('${patient.age} tuổi • ${patient.gender}', style: const TextStyle(color: Colors.grey)),
-            ])),
-            Text('Khám: ${patient.lastVisit}', style: const TextStyle(color: Colors.grey, fontSize: 12)),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    patient.name,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  Text(
+                    '${patient.age} tuổi • ${patient.gender}',
+                    style: const TextStyle(color: Colors.grey),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              'Khám: ${patient.lastVisit}',
+              style: const TextStyle(color: Colors.grey, fontSize: 12),
+            ),
           ],
         ),
       ),

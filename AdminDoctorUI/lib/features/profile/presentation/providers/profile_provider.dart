@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_constants.dart';
-import '../../../../shared/enums/verification_status.dart' as import_verification_status;
+import '../../../../shared/enums/verification_status.dart'
+    as import_verification_status;
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../domain/entities/profile_entities.dart';
 import '../../domain/repositories/profile_repository.dart';
@@ -60,9 +61,16 @@ class ProfileNotifier extends Notifier<ProfileState> {
       final repo = ref.read(profileRepoProvider);
       final profile = await repo.getDoctorProfile();
       final settings = await repo.getNotificationSettings();
-      state = state.copyWith(isLoading: false, profile: profile, notificationSettings: settings);
+      state = state.copyWith(
+        isLoading: false,
+        profile: profile,
+        notificationSettings: settings,
+      );
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString().replaceAll('Exception: ', ''));
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString().replaceAll('Exception: ', ''),
+      );
     }
   }
 
@@ -83,7 +91,10 @@ class ProfileNotifier extends Notifier<ProfileState> {
       );
       state = state.copyWith(isSaving: false, profile: updated);
     } catch (e) {
-      state = state.copyWith(isSaving: false, error: e.toString().replaceAll('Exception: ', ''));
+      state = state.copyWith(
+        isSaving: false,
+        error: e.toString().replaceAll('Exception: ', ''),
+      );
       rethrow; // rethrow for UI to show snackbar
     }
   }
@@ -103,30 +114,44 @@ class ProfileNotifier extends Notifier<ProfileState> {
         workplace: workplace,
         evidenceFileURL: evidenceFileURL,
       );
-      
+
       // Update AuthProvider's user status as well since it changed to pending
-      ref.read(authProvider.notifier).updateUserStatus(import_verification_status.VerificationStatus.pending);
+      ref
+          .read(authProvider.notifier)
+          .updateUserStatus(
+            import_verification_status.VerificationStatus.pending,
+          );
 
       state = state.copyWith(isSaving: false, profile: updated);
     } catch (e) {
-      state = state.copyWith(isSaving: false, error: e.toString().replaceAll('Exception: ', ''));
+      state = state.copyWith(
+        isSaving: false,
+        error: e.toString().replaceAll('Exception: ', ''),
+      );
       rethrow;
     }
   }
 
-  Future<void> updateNotificationSettings(NotificationSettings newSettings) async {
+  Future<void> updateNotificationSettings(
+    NotificationSettings newSettings,
+  ) async {
     // Optimistic update
     final oldSettings = state.notificationSettings;
     state = state.copyWith(notificationSettings: newSettings);
-    
+
     try {
       final repo = ref.read(profileRepoProvider);
       await repo.updateNotificationSettings(newSettings);
     } catch (e) {
       // Revert on error
-      state = state.copyWith(notificationSettings: oldSettings, error: e.toString().replaceAll('Exception: ', ''));
+      state = state.copyWith(
+        notificationSettings: oldSettings,
+        error: e.toString().replaceAll('Exception: ', ''),
+      );
     }
   }
 }
 
-final profileProvider = NotifierProvider<ProfileNotifier, ProfileState>(ProfileNotifier.new);
+final profileProvider = NotifierProvider<ProfileNotifier, ProfileState>(
+  ProfileNotifier.new,
+);

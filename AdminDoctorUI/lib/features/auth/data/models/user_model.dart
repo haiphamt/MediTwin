@@ -37,17 +37,25 @@ class UserModel {
     email: email,
     phoneNumber: phoneNumber,
     avatarURL: avatarURL,
-    role: role == 'doctor' ? UserRole.doctor : role == 'admin' ? UserRole.admin : UserRole.patient,
+    role: role == 'doctor'
+        ? UserRole.doctor
+        : role == 'admin'
+        ? UserRole.admin
+        : UserRole.patient,
     status: _parseStatus(status),
   );
 
   static VerificationStatus _parseStatus(String s) {
     switch (s.toLowerCase()) {
-      case 'pending': return VerificationStatus.pending;
-      case 'approved': 
-      case 'verified': return VerificationStatus.approved;
-      case 'rejected': return VerificationStatus.rejected;
-      default: return VerificationStatus.none;
+      case 'pending':
+        return VerificationStatus.pending;
+      case 'approved':
+      case 'verified':
+        return VerificationStatus.approved;
+      case 'rejected':
+        return VerificationStatus.rejected;
+      default:
+        return VerificationStatus.none;
     }
   }
 }

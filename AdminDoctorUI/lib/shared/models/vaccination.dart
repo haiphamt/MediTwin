@@ -4,5 +4,10 @@ class Vaccination {
   final DateTime date;
   final String provider;
 
-  const Vaccination({required this.id, required this.name, required this.date, required this.provider});
+  const Vaccination({
+    required this.id,
+    required this.name,
+    required this.date,
+    required this.provider,
+  });
 }

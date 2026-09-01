@@ -22,9 +22,7 @@ class NotificationScreen extends StatelessWidget {
         leading: const Padding(
           padding: EdgeInsets.only(left: 12),
           child: Center(
-            child: AppBackButton(
-              variant: AppBackButtonVariant.light,
-            ),
+            child: AppBackButton(variant: AppBackButtonVariant.light),
           ),
         ),
       ),
@@ -62,7 +60,11 @@ class NotificationScreen extends StatelessWidget {
                 const Text(
                   'Các thông báo tương tác từ bệnh nhân và hệ thống sẽ hiển thị tại đây.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 13.5, height: 1.4),
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13.5,
+                    height: 1.4,
+                  ),
                 ),
               ],
             ),

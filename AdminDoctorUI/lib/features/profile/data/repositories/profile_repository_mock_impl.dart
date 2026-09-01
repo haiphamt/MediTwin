@@ -71,7 +71,9 @@ class ProfileRepositoryMockImpl implements ProfileRepository {
   }
 
   @override
-  Future<NotificationSettings> updateNotificationSettings(NotificationSettings settings) async {
+  Future<NotificationSettings> updateNotificationSettings(
+    NotificationSettings settings,
+  ) async {
     await Future.delayed(const Duration(milliseconds: 300));
     _mockSettings = settings;
     return _mockSettings;

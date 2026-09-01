@@ -23,7 +23,9 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
   void initState() {
     super.initState();
     // Refresh list when arriving
-    Future.microtask(() => ref.read(chatListProvider.notifier).loadConversations());
+    Future.microtask(
+      () => ref.read(chatListProvider.notifier).loadConversations(),
+    );
   }
 
   @override
@@ -67,7 +69,8 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
   }
 
   Widget _buildBody(ChatListState state) {
-    if (state.isLoading && (state.conversations == null || state.conversations!.isEmpty)) {
+    if (state.isLoading &&
+        (state.conversations == null || state.conversations!.isEmpty)) {
       return ListView.builder(
         padding: const EdgeInsets.only(top: 8, bottom: 100),
         itemCount: 5,
@@ -104,14 +107,19 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
       return EmptyStateWidget(
         icon: Icons.chat_bubble_outline,
         title: 'Chưa có cuộc trò chuyện nào',
-        message: 'Bắt đầu cuộc trò chuyện hoặc gửi tin nhắn cho bệnh nhân từ mục tìm kiếm.',
+        message:
+            'Bắt đầu cuộc trò chuyện hoặc gửi tin nhắn cho bệnh nhân từ mục tìm kiếm.',
         buttonText: 'Tạo trò chuyện',
         onButtonPressed: () => context.push('/chat/new'),
       );
     }
 
-    final pending = state.conversations!.where((c) => c.status == 'pending').toList();
-    final active = state.conversations!.where((c) => c.status == 'active').toList();
+    final pending = state.conversations!
+        .where((c) => c.status == 'pending')
+        .toList();
+    final active = state.conversations!
+        .where((c) => c.status == 'active')
+        .toList();
     int itemIndex = 0;
 
     return ListView(
@@ -120,7 +128,13 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
         if (pending.isNotEmpty) ...[
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-            child: Text('Đang chờ phản hồi', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textHint)),
+            child: Text(
+              'Đang chờ phản hồi',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: AppColors.textHint,
+              ),
+            ),
           ),
           ...pending.map((c) {
             final currentIndex = itemIndex++;
@@ -140,7 +154,13 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
         if (active.isNotEmpty) ...[
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-            child: Text('Đang trò chuyện', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textHint)),
+            child: Text(
+              'Đang trò chuyện',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: AppColors.textHint,
+              ),
+            ),
           ),
           ...active.map((c) {
             final currentIndex = itemIndex++;

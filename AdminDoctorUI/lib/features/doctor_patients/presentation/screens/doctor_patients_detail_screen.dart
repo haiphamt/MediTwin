@@ -27,16 +27,30 @@ class DoctorPatientsDetailScreen extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.person_search, size: 64, color: AppColors.primary.withValues(alpha: 0.3)),
+            Icon(
+              Icons.person_search,
+              size: 64,
+              color: AppColors.primary.withValues(alpha: 0.3),
+            ),
             const SizedBox(height: 16),
             const Text(
               'Chi tiết bệnh nhân',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
             ),
             const SizedBox(height: 8),
-            Text('ID: $patientId', style: const TextStyle(color: AppColors.textSecondary)),
+            Text(
+              'ID: $patientId',
+              style: const TextStyle(color: AppColors.textSecondary),
+            ),
             const SizedBox(height: 8),
-            const Text('Tính năng đang được phát triển.', style: TextStyle(color: AppColors.textSecondary)),
+            const Text(
+              'Tính năng đang được phát triển.',
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
           ],
         ),
       ),

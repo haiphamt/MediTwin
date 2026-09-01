@@ -23,7 +23,8 @@ class AppBackButton extends StatefulWidget {
   State<AppBackButton> createState() => _AppBackButtonState();
 }
 
-class _AppBackButtonState extends State<AppBackButton> with SingleTickerProviderStateMixin {
+class _AppBackButtonState extends State<AppBackButton>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
 
@@ -34,9 +35,10 @@ class _AppBackButtonState extends State<AppBackButton> with SingleTickerProvider
       vsync: this,
       duration: const Duration(milliseconds: 120),
     );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.90).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
-    );
+    _scaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: 0.90,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
   }
 
   @override
@@ -55,6 +57,7 @@ class _AppBackButtonState extends State<AppBackButton> with SingleTickerProvider
       }
     });
   }
+
   void _handleTapCancel() => _controller.reverse();
 
   @override
@@ -69,13 +72,19 @@ class _AppBackButtonState extends State<AppBackButton> with SingleTickerProvider
         // Dùng trên nền xanh Primary / nền tối
         bgColor = Colors.white.withValues(alpha: 0.18);
         defaultIconColor = Colors.white;
-        border = Border.all(color: Colors.white.withValues(alpha: 0.25), width: 1);
+        border = Border.all(
+          color: Colors.white.withValues(alpha: 0.25),
+          width: 1,
+        );
         break;
       case AppBackButtonVariant.whiteCard:
         // Nút tròn trắng nổi bật trên nền xám nhẹ
         bgColor = Colors.white;
         defaultIconColor = AppColors.textPrimary;
-        border = Border.all(color: AppColors.border.withValues(alpha: 0.6), width: 1);
+        border = Border.all(
+          color: AppColors.border.withValues(alpha: 0.6),
+          width: 1,
+        );
         shadows = [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.06),
@@ -92,7 +101,10 @@ class _AppBackButtonState extends State<AppBackButton> with SingleTickerProvider
         // Dùng trên nền sáng (ScaffoldBg)
         bgColor = AppColors.primary.withValues(alpha: 0.08);
         defaultIconColor = AppColors.primary;
-        border = Border.all(color: AppColors.primary.withValues(alpha: 0.12), width: 1);
+        border = Border.all(
+          color: AppColors.primary.withValues(alpha: 0.12),
+          width: 1,
+        );
         break;
     }
 
@@ -122,7 +134,9 @@ class _AppBackButtonState extends State<AppBackButton> with SingleTickerProvider
                 ),
                 child: Center(
                   child: Padding(
-                    padding: const EdgeInsets.only(left: 4.0), // Canh giữa visual cho icon chevron
+                    padding: const EdgeInsets.only(
+                      left: 4.0,
+                    ), // Canh giữa visual cho icon chevron
                     child: Icon(
                       Icons.arrow_back_ios_new_rounded,
                       color: effectiveIconColor,

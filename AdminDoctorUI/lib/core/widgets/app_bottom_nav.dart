@@ -9,7 +9,11 @@ class AppBottomNav extends ConsumerWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
-  const AppBottomNav({super.key, required this.currentIndex, required this.onTap});
+  const AppBottomNav({
+    super.key,
+    required this.currentIndex,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -47,11 +51,7 @@ class AppBottomNav extends ConsumerWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            _buildDockItem(
-              index: 0,
-              icon: Icons.home_rounded,
-              badgeCount: 0,
-            ),
+            _buildDockItem(index: 0, icon: Icons.home_rounded, badgeCount: 0),
             _buildDockItem(
               index: 1,
               icon: Icons.forum_rounded,
@@ -62,11 +62,7 @@ class AppBottomNav extends ConsumerWidget {
               icon: Icons.chat_bubble_rounded,
               badgeCount: unreadChat,
             ),
-            _buildDockItem(
-              index: 3,
-              icon: Icons.person_rounded,
-              badgeCount: 0,
-            ),
+            _buildDockItem(index: 3, icon: Icons.person_rounded, badgeCount: 0),
           ],
         ),
       ),
@@ -132,7 +128,10 @@ class AppBottomNav extends ConsumerWidget {
                   top: 4,
                   right: 4,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.error,
                       borderRadius: BorderRadius.circular(10),

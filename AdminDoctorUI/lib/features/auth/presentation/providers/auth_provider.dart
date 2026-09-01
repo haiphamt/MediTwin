@@ -21,12 +21,28 @@ class AuthState {
   final AuthUser? user;
   final String? error;
 
-  const AuthState({this.isLoggedIn = false, this.isLoading = false, this.user, this.error});
-  AuthState copyWith({bool? isLoggedIn, bool? isLoading, AuthUser? user, String? error}) =>
-      AuthState(isLoggedIn: isLoggedIn ?? this.isLoggedIn, isLoading: isLoading ?? this.isLoading, user: user ?? this.user, error: error);
+  const AuthState({
+    this.isLoggedIn = false,
+    this.isLoading = false,
+    this.user,
+    this.error,
+  });
+  AuthState copyWith({
+    bool? isLoggedIn,
+    bool? isLoading,
+    AuthUser? user,
+    String? error,
+  }) => AuthState(
+    isLoggedIn: isLoggedIn ?? this.isLoggedIn,
+    isLoading: isLoading ?? this.isLoading,
+    user: user ?? this.user,
+    error: error,
+  );
 }
 
-final authProvider = NotifierProvider<AuthNotifier, AuthState>(AuthNotifier.new);
+final authProvider = NotifierProvider<AuthNotifier, AuthState>(
+  AuthNotifier.new,
+);
 
 class AuthNotifier extends Notifier<AuthState> {
   @override
@@ -35,22 +51,38 @@ class AuthNotifier extends Notifier<AuthState> {
   Future<void> login(String email, String password) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
-      final user = await ref.read(authRepositoryProvider).login(email, password);
+      final user = await ref
+          .read(authRepositoryProvider)
+          .login(email, password);
       // Simulate saving token
       state = AuthState(isLoggedIn: true, user: user);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString().replaceAll('Exception: ', ''));
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString().replaceAll('Exception: ', ''),
+      );
     }
   }
 
-  Future<void> register(String fullName, String email, String phoneNumber, String password, String role) async {
+  Future<void> register(
+    String fullName,
+    String email,
+    String phoneNumber,
+    String password,
+    String role,
+  ) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
-      final user = await ref.read(authRepositoryProvider).register(fullName, email, phoneNumber, password, role);
+      final user = await ref
+          .read(authRepositoryProvider)
+          .register(fullName, email, phoneNumber, password, role);
       // Automatically login after successful registration for better UX, or just set state
       state = AuthState(isLoggedIn: true, user: user);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString().replaceAll('Exception: ', ''));
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString().replaceAll('Exception: ', ''),
+      );
     }
   }
 

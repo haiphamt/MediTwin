@@ -21,7 +21,9 @@ class VerificationModel {
     this.reason,
   });
 
-  factory VerificationModel.fromJson(Map<String, dynamic> json) => VerificationModel(
+  factory VerificationModel.fromJson(
+    Map<String, dynamic> json,
+  ) => VerificationModel(
     verificationID: json['VerificationID'] ?? json['verification_id'] ?? '',
     userID: json['UserID'] ?? json['user_id'] ?? '',
     licenseNumber: json['LicenseNumber'] ?? json['license_number'],
@@ -29,7 +31,8 @@ class VerificationModel {
     workplace: json['Workplace'] ?? json['workplace'],
     evidenceFileURL: json['EvidenceFileURL'] ?? json['evidence_file_url'],
     status: json['Status'] ?? json['status'] ?? 'pending',
-    reason: json['reason'], // Or maybe this is stored in another way, but keeping it for UI
+    reason:
+        json['reason'], // Or maybe this is stored in another way, but keeping it for UI
   );
 
   Verification toEntity() => Verification(

@@ -7,11 +7,7 @@ class ForumPostCard extends StatefulWidget {
   final Post post;
   final VoidCallback onTap;
 
-  const ForumPostCard({
-    super.key,
-    required this.post,
-    required this.onTap,
-  });
+  const ForumPostCard({super.key, required this.post, required this.onTap});
 
   @override
   State<ForumPostCard> createState() => _ForumPostCardState();
@@ -66,8 +62,12 @@ class _ForumPostCardState extends State<ForumPostCard> {
                     ? AppColors.primary.withValues(alpha: 0.12)
                     : Colors.grey.shade200,
                 child: Icon(
-                  widget.post.isAuthorVerified ? Icons.local_hospital_rounded : Icons.person_rounded,
-                  color: widget.post.isAuthorVerified ? AppColors.primary : Colors.grey.shade600,
+                  widget.post.isAuthorVerified
+                      ? Icons.local_hospital_rounded
+                      : Icons.person_rounded,
+                  color: widget.post.isAuthorVerified
+                      ? AppColors.primary
+                      : Colors.grey.shade600,
                   size: 18,
                 ),
               ),
@@ -90,7 +90,10 @@ class _ForumPostCardState extends State<ForumPostCard> {
                     if (widget.post.isAuthorVerified) ...[
                       const SizedBox(width: 6),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.primary.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(12),
@@ -98,7 +101,11 @@ class _ForumPostCardState extends State<ForumPostCard> {
                         child: const Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.verified_rounded, color: AppColors.primary, size: 12),
+                            Icon(
+                              Icons.verified_rounded,
+                              color: AppColors.primary,
+                              size: 12,
+                            ),
                             SizedBox(width: 3),
                             Text(
                               'Bác sĩ',
@@ -156,11 +163,16 @@ class _ForumPostCardState extends State<ForumPostCard> {
             children: [
               // Topic Tag Pill
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.tertiary.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.tertiary.withValues(alpha: 0.2)),
+                  border: Border.all(
+                    color: AppColors.tertiary.withValues(alpha: 0.2),
+                  ),
                 ),
                 child: Text(
                   '# ${widget.post.topicName}',
@@ -177,7 +189,10 @@ class _ForumPostCardState extends State<ForumPostCard> {
                 children: [
                   if (widget.post.hasDoctorReply) ...[
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
                       margin: const EdgeInsets.only(right: 10),
                       decoration: BoxDecoration(
                         color: AppColors.verifiedGreen.withValues(alpha: 0.1),
@@ -185,7 +200,11 @@ class _ForumPostCardState extends State<ForumPostCard> {
                       ),
                       child: const Row(
                         children: [
-                          Icon(Icons.check_circle_rounded, size: 14, color: AppColors.verifiedGreen),
+                          Icon(
+                            Icons.check_circle_rounded,
+                            size: 14,
+                            color: AppColors.verifiedGreen,
+                          ),
                           SizedBox(width: 4),
                           Text(
                             'Bác sĩ đã trả lời',
@@ -200,14 +219,21 @@ class _ForumPostCardState extends State<ForumPostCard> {
                     ),
                   ],
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.scaffoldBg,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.mode_comment_outlined, size: 15, color: AppColors.textHint),
+                        const Icon(
+                          Icons.mode_comment_outlined,
+                          size: 15,
+                          color: AppColors.textHint,
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           '${widget.post.commentCount}',
@@ -227,13 +253,15 @@ class _ForumPostCardState extends State<ForumPostCard> {
           const SizedBox(height: 12),
           Divider(height: 1, color: Colors.grey.shade200),
           const SizedBox(height: 4),
-          
+
           // Facebook-style Action Buttons
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               _buildActionButton(
-                icon: _isLiked ? Icons.thumb_up_alt_rounded : Icons.thumb_up_alt_outlined,
+                icon: _isLiked
+                    ? Icons.thumb_up_alt_rounded
+                    : Icons.thumb_up_alt_outlined,
                 label: '$_likeCount Thích',
                 color: _isLiked ? AppColors.primary : AppColors.textSecondary,
                 onTap: _toggleLike,
@@ -251,7 +279,12 @@ class _ForumPostCardState extends State<ForumPostCard> {
     );
   }
 
-  Widget _buildActionButton({required IconData icon, required String label, required Color color, required VoidCallback onTap}) {
+  Widget _buildActionButton({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
     return Expanded(
       child: InkWell(
         onTap: onTap,

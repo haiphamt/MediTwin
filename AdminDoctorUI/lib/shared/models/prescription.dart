@@ -6,5 +6,12 @@ class Prescription {
   final List<String> medications;
   final String notes;
 
-  const Prescription({required this.id, required this.patientId, required this.doctorId, required this.createdAt, required this.medications, this.notes = ''});
+  const Prescription({
+    required this.id,
+    required this.patientId,
+    required this.doctorId,
+    required this.createdAt,
+    required this.medications,
+    this.notes = '',
+  });
 }

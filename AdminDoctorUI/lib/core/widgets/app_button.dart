@@ -58,9 +58,9 @@ class _AppButtonState extends State<AppButton> {
       onExit: (_) {
         if (mounted) {
           setState(() {
-          _isHovered = false;
-          _isPressed = false;
-        });
+            _isHovered = false;
+            _isPressed = false;
+          });
         }
       },
       child: GestureDetector(
@@ -74,9 +74,7 @@ class _AppButtonState extends State<AppButton> {
           if (mounted) setState(() => _isPressed = false);
         },
         child: AnimatedScale(
-          scale: _isPressed
-              ? 0.96
-              : (_isHovered && isEnabled ? 1.015 : 1.0),
+          scale: _isPressed ? 0.96 : (_isHovered && isEnabled ? 1.015 : 1.0),
           duration: const Duration(milliseconds: 140),
           curve: Curves.easeOutCubic,
           child: AnimatedContainer(
@@ -120,7 +118,11 @@ class _AppButtonState extends State<AppButton> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           if (widget.icon != null) ...[
-                            Icon(widget.icon, size: 20, color: widget.textColor ?? Colors.white),
+                            Icon(
+                              widget.icon,
+                              size: 20,
+                              color: widget.textColor ?? Colors.white,
+                            ),
                             const SizedBox(width: 8),
                           ],
                           Text(

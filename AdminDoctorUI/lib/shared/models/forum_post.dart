@@ -7,5 +7,13 @@ class ForumPost {
   final DateTime createdAt;
   final int replyCount;
 
-  const ForumPost({required this.id, required this.title, required this.content, required this.authorId, required this.authorName, required this.createdAt, this.replyCount = 0});
+  const ForumPost({
+    required this.id,
+    required this.title,
+    required this.content,
+    required this.authorId,
+    required this.authorName,
+    required this.createdAt,
+    this.replyCount = 0,
+  });
 }

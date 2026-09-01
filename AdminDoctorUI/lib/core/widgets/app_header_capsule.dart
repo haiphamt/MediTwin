@@ -14,7 +14,10 @@ class AppHeaderCapsule extends StatelessWidget {
       padding: const EdgeInsets.only(top: 60, left: 24, right: 24, bottom: 60),
       decoration: const BoxDecoration(
         color: AppColors.primary,
-        borderRadius: BorderRadius.only(bottomLeft: Radius.circular(30), bottomRight: Radius.circular(30)),
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(30),
+          bottomRight: Radius.circular(30),
+        ),
       ),
       child: child,
     );

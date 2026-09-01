@@ -42,16 +42,18 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
   Future<void> _sendMessage() async {
     if (_msgController.text.trim().isEmpty) return;
     final text = _msgController.text.trim();
-    
+
     setState(() {
       _isSending = true;
       _msgController.clear();
     });
-    
-    await ref.read(chatDetailProvider(widget.conversationID).notifier).sendMessage(text);
-    
+
+    await ref
+        .read(chatDetailProvider(widget.conversationID).notifier)
+        .sendMessage(text);
+
     setState(() => _isSending = false);
-    
+
     Future.delayed(const Duration(milliseconds: 100), _scrollToBottom);
   }
 
@@ -64,12 +66,16 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
 
       if (result != null && result.files.isNotEmpty) {
         final fileName = result.files.single.name;
-        ref.read(chatDetailProvider(widget.conversationID).notifier).sendMessage('📎 [Tệp đính kèm: $fileName]');
+        ref
+            .read(chatDetailProvider(widget.conversationID).notifier)
+            .sendMessage('📎 [Tệp đính kèm: $fileName]');
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Đã đính kèm tệp: $fileName'),
             backgroundColor: AppColors.primary,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -80,7 +86,9 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
         SnackBar(
           content: const Text('Không thể mở trình chọn tệp'),
           backgroundColor: AppColors.error,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -96,12 +104,16 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
 
       if (result != null && result.files.isNotEmpty) {
         final fileName = result.files.single.name;
-        ref.read(chatDetailProvider(widget.conversationID).notifier).sendMessage('📷 [Hình ảnh: $fileName]');
+        ref
+            .read(chatDetailProvider(widget.conversationID).notifier)
+            .sendMessage('📷 [Hình ảnh: $fileName]');
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Đã gửi ảnh: $fileName'),
             backgroundColor: AppColors.primary,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -112,7 +124,9 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
         SnackBar(
           content: const Text('Không thể mở máy ảnh/thư viện ảnh'),
           backgroundColor: AppColors.error,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -147,13 +161,25 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
               CircleAvatar(
                 radius: 36,
                 backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-                backgroundImage: conversation.partnerAvatar != null ? NetworkImage(conversation.partnerAvatar!) : null,
-                child: conversation.partnerAvatar == null ? const Icon(Icons.person_rounded, size: 40, color: AppColors.primary) : null,
+                backgroundImage: conversation.partnerAvatar != null
+                    ? NetworkImage(conversation.partnerAvatar!)
+                    : null,
+                child: conversation.partnerAvatar == null
+                    ? const Icon(
+                        Icons.person_rounded,
+                        size: 40,
+                        color: AppColors.primary,
+                      )
+                    : null,
               ),
               const SizedBox(height: 12),
               Text(
                 conversation.partnerName ?? 'Bệnh nhân',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
               ),
               const SizedBox(height: 4),
               const Text(
@@ -166,17 +192,29 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
 
               // Actions
               ListTile(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: AppColors.moderateYellow.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.flag_rounded, color: AppColors.moderateYellow, size: 20),
+                  child: const Icon(
+                    Icons.flag_rounded,
+                    color: AppColors.moderateYellow,
+                    size: 20,
+                  ),
                 ),
-                title: const Text('Báo cáo cuộc trò chuyện', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                subtitle: const Text('Gửi báo cáo vi phạm tới Ban quản trị Admin', style: TextStyle(fontSize: 12)),
+                title: const Text(
+                  'Báo cáo cuộc trò chuyện',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                ),
+                subtitle: const Text(
+                  'Gửi báo cáo vi phạm tới Ban quản trị Admin',
+                  style: TextStyle(fontSize: 12),
+                ),
                 onTap: () {
                   Navigator.pop(context);
                   _showReportDialog(context, conversation);
@@ -184,17 +222,33 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
               ),
               const SizedBox(height: 6),
               ListTile(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: AppColors.error.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 20),
+                  child: const Icon(
+                    Icons.delete_outline_rounded,
+                    color: AppColors.error,
+                    size: 20,
+                  ),
                 ),
-                title: const Text('Xóa cuộc trò chuyện', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.error, fontSize: 14)),
-                subtitle: const Text('Xóa lịch sử tin nhắn tư vấn này', style: TextStyle(fontSize: 12)),
+                title: const Text(
+                  'Xóa cuộc trò chuyện',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.error,
+                    fontSize: 14,
+                  ),
+                ),
+                subtitle: const Text(
+                  'Xóa lịch sử tin nhắn tư vấn này',
+                  style: TextStyle(fontSize: 12),
+                ),
                 onTap: () {
                   Navigator.pop(context);
                   _showDeleteConfirmDialog(context);
@@ -218,22 +272,36 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
           children: [
             Icon(Icons.report_problem_rounded, color: AppColors.moderateYellow),
             SizedBox(width: 8),
-            Text('Báo cáo vi phạm', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+            Text(
+              'Báo cáo vi phạm',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Báo cáo cuộc trò chuyện với ${conversation.partnerName}:', style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+            Text(
+              'Báo cáo cuộc trò chuyện với ${conversation.partnerName}:',
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+              ),
+            ),
             const SizedBox(height: 12),
             TextField(
               controller: reasonController,
               maxLines: 3,
               decoration: InputDecoration(
                 hintText: 'Nhập lý do báo cáo...',
-                hintStyle: const TextStyle(fontSize: 13, color: AppColors.textHint),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                hintStyle: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textHint,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
               ),
             ),
           ],
@@ -247,15 +315,21 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
             ),
             onPressed: () {
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: const Text('Đã gửi báo cáo vi phạm đến Admin xử lý.'),
+                  content: const Text(
+                    'Đã gửi báo cáo vi phạm đến Admin xử lý.',
+                  ),
                   backgroundColor: AppColors.verifiedGreen,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                   behavior: SnackBarBehavior.floating,
                 ),
               );
@@ -272,8 +346,13 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: const Text('Xóa cuộc trò chuyện', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.error)),
-        content: const Text('Bạn có chắc chắn muốn xóa toàn bộ lịch sử tư vấn này? Thao tác không thể hoàn tất.'),
+        title: const Text(
+          'Xóa cuộc trò chuyện',
+          style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.error),
+        ),
+        content: const Text(
+          'Bạn có chắc chắn muốn xóa toàn bộ lịch sử tư vấn này? Thao tác không thể hoàn tất.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -283,7 +362,9 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.error,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
             ),
             onPressed: () {
               Navigator.pop(context);
@@ -291,7 +372,9 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: const Text('Đã xóa cuộc trò chuyện.'),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                   behavior: SnackBarBehavior.floating,
                 ),
               );
@@ -323,9 +406,7 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
         leading: const Padding(
           padding: EdgeInsets.only(left: 12),
           child: Center(
-            child: AppBackButton(
-              variant: AppBackButtonVariant.dark,
-            ),
+            child: AppBackButton(variant: AppBackButtonVariant.dark),
           ),
         ),
         title: detailState.isLoading && detailState.conversation == null
@@ -336,12 +417,21 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                     children: [
                       CircleAvatar(
                         radius: 20,
-                        backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-                        backgroundImage: detailState.conversation?.partnerAvatar != null 
-                            ? NetworkImage(detailState.conversation!.partnerAvatar!) 
+                        backgroundColor: AppColors.primary.withValues(
+                          alpha: 0.1,
+                        ),
+                        backgroundImage:
+                            detailState.conversation?.partnerAvatar != null
+                            ? NetworkImage(
+                                detailState.conversation!.partnerAvatar!,
+                              )
                             : null,
                         child: detailState.conversation?.partnerAvatar == null
-                            ? const Icon(Icons.person_rounded, color: AppColors.primary, size: 22)
+                            ? const Icon(
+                                Icons.person_rounded,
+                                color: AppColors.primary,
+                                size: 22,
+                              )
                             : null,
                       ),
                       Positioned(
@@ -399,9 +489,14 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                   color: AppColors.primary.withValues(alpha: 0.08),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.info_outline_rounded, color: AppColors.primary, size: 20),
+                child: const Icon(
+                  Icons.info_outline_rounded,
+                  color: AppColors.primary,
+                  size: 20,
+                ),
               ),
-              onPressed: () => _showConversationInfoModal(context, detailState.conversation),
+              onPressed: () =>
+                  _showConversationInfoModal(context, detailState.conversation),
             ),
           ),
           const SizedBox(width: 8),
@@ -413,11 +508,18 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
 
   Widget _buildBody(ChatDetailState state, String currentUserID) {
     if (state.isLoading && state.messages == null) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      );
     }
 
     if (state.error != null) {
-      return Center(child: Text(state.error!, style: const TextStyle(color: AppColors.error)));
+      return Center(
+        child: Text(
+          state.error!,
+          style: const TextStyle(color: AppColors.error),
+        ),
+      );
     }
 
     final conversation = state.conversation;
@@ -433,11 +535,20 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
+              border: Border.all(
+                color: AppColors.border.withValues(alpha: 0.6),
+              ),
             ),
             child: Column(
               children: [
-                const Text('Mô phỏng tư vấn demo', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.grey)),
+                const Text(
+                  'Mô phỏng tư vấn demo',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.grey,
+                  ),
+                ),
                 const SizedBox(height: 8),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -446,22 +557,52 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.verifiedGreen,
                         foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
                       ),
-                      onPressed: () => ref.read(chatDetailProvider(widget.conversationID).notifier).simulatePatientResponse(true),
-                      child: const Text('Chấp nhận', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                      onPressed: () => ref
+                          .read(
+                            chatDetailProvider(widget.conversationID).notifier,
+                          )
+                          .simulatePatientResponse(true),
+                      child: const Text(
+                        'Chấp nhận',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                     const SizedBox(width: 12),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.rejectedRed,
                         foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
                       ),
-                      onPressed: () => ref.read(chatDetailProvider(widget.conversationID).notifier).simulatePatientResponse(false),
-                      child: const Text('Từ chối', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                      onPressed: () => ref
+                          .read(
+                            chatDetailProvider(widget.conversationID).notifier,
+                          )
+                          .simulatePatientResponse(false),
+                      child: const Text(
+                        'Từ chối',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -480,12 +621,20 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
             ),
             child: const Row(
               children: [
-                Icon(Icons.access_time_rounded, color: AppColors.moderateYellow, size: 18),
+                Icon(
+                  Icons.access_time_rounded,
+                  color: AppColors.moderateYellow,
+                  size: 18,
+                ),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Đang chờ bệnh nhân phản hồi lời mời tư vấn',
-                    style: TextStyle(color: AppColors.moderateYellow, fontWeight: FontWeight.bold, fontSize: 12),
+                    style: TextStyle(
+                      color: AppColors.moderateYellow,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ],
@@ -506,7 +655,11 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                 Expanded(
                   child: Text(
                     'Bệnh nhân đã từ chối cuộc trò chuyện',
-                    style: TextStyle(color: AppColors.error, fontWeight: FontWeight.bold, fontSize: 12),
+                    style: TextStyle(
+                      color: AppColors.error,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ],
@@ -524,7 +677,11 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
           ),
           child: const Text(
             'Hôm nay, 14:30',
-            style: TextStyle(fontSize: 11, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              fontSize: 11,
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
 
@@ -548,7 +705,9 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
         AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           height: conversation.status == 'active' ? null : 0,
-          child: conversation.status == 'active' ? _buildInputArea() : const SizedBox.shrink(),
+          child: conversation.status == 'active'
+              ? _buildInputArea()
+              : const SizedBox.shrink(),
         ),
       ],
     );
@@ -557,7 +716,9 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
   Widget _buildInputArea() {
     return Container(
       padding: EdgeInsets.only(
-        left: 12, right: 12, top: 10,
+        left: 12,
+        right: 12,
+        top: 10,
         bottom: 12 + MediaQuery.of(context).viewInsets.bottom,
       ),
       decoration: BoxDecoration(
@@ -576,14 +737,22 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
           MouseRegion(
             cursor: SystemMouseCursors.click,
             child: IconButton(
-              icon: const Icon(Icons.add_circle_outline_rounded, color: AppColors.primary, size: 26),
+              icon: const Icon(
+                Icons.add_circle_outline_rounded,
+                color: AppColors.primary,
+                size: 26,
+              ),
               onPressed: _pickAttachment,
             ),
           ),
           MouseRegion(
             cursor: SystemMouseCursors.click,
             child: IconButton(
-              icon: const Icon(Icons.camera_alt_outlined, color: AppColors.primary, size: 24),
+              icon: const Icon(
+                Icons.camera_alt_outlined,
+                color: AppColors.primary,
+                size: 24,
+              ),
               onPressed: _pickImage,
             ),
           ),
@@ -592,7 +761,9 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
               decoration: BoxDecoration(
                 color: AppColors.scaffoldBg,
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
+                border: Border.all(
+                  color: AppColors.border.withValues(alpha: 0.6),
+                ),
               ),
               child: TextField(
                 controller: _msgController,
@@ -607,7 +778,10 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
                 ),
               ),
             ),
@@ -616,7 +790,14 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
           _isSending
               ? const Padding(
                   padding: EdgeInsets.all(8),
-                  child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary)),
+                  child: SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.primary,
+                    ),
+                  ),
                 )
               : MouseRegion(
                   cursor: SystemMouseCursors.click,
@@ -635,7 +816,11 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                       ],
                     ),
                     child: IconButton(
-                      icon: const Icon(Icons.send_rounded, color: Colors.white, size: 19),
+                      icon: const Icon(
+                        Icons.send_rounded,
+                        color: Colors.white,
+                        size: 19,
+                      ),
                       onPressed: _sendMessage,
                     ),
                   ),

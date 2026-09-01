@@ -56,7 +56,8 @@ class _AppCardState extends State<AppCard> {
       decoration: BoxDecoration(
         color: widget.backgroundColor ?? Colors.white,
         borderRadius: BorderRadius.circular(widget.borderRadius),
-        border: widget.border ??
+        border:
+            widget.border ??
             Border.all(
               color: _isHovered
                   ? AppColors.primary.withValues(alpha: 0.25)
@@ -98,9 +99,7 @@ class _AppCardState extends State<AppCard> {
         onTapCancel: () => setState(() => _isPressed = false),
         behavior: HitTestBehavior.opaque,
         child: AnimatedScale(
-          scale: _isPressed
-              ? 0.98
-              : (_isHovered ? 1.008 : 1.0),
+          scale: _isPressed ? 0.98 : (_isHovered ? 1.008 : 1.0),
           duration: const Duration(milliseconds: 150),
           curve: Curves.easeOutCubic,
           child: cardWidget,

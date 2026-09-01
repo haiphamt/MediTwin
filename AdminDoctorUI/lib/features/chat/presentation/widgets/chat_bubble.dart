@@ -6,17 +6,14 @@ class ChatBubble extends StatefulWidget {
   final Message message;
   final bool isMe;
 
-  const ChatBubble({
-    super.key,
-    required this.message,
-    required this.isMe,
-  });
+  const ChatBubble({super.key, required this.message, required this.isMe});
 
   @override
   State<ChatBubble> createState() => _ChatBubbleState();
 }
 
-class _ChatBubbleState extends State<ChatBubble> with SingleTickerProviderStateMixin {
+class _ChatBubbleState extends State<ChatBubble>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
   late Animation<Offset> _slideAnimation;
@@ -24,16 +21,20 @@ class _ChatBubbleState extends State<ChatBubble> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 300));
-    
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+
     // Only animate if the message was sent very recently (simulating new message arrival)
     if (DateTime.now().difference(widget.message.sentAt).inSeconds < 2) {
       _scaleAnimation = Tween<double>(begin: 0.9, end: 1.0).animate(
         CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
       );
-      _slideAnimation = Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero).animate(
-        CurvedAnimation(parent: _controller, curve: Curves.easeOut),
-      );
+      _slideAnimation = Tween<Offset>(
+        begin: const Offset(0, 0.2),
+        end: Offset.zero,
+      ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
       _controller.forward();
     } else {
       _scaleAnimation = const AlwaysStoppedAnimation(1.0);
@@ -60,7 +61,9 @@ class _ChatBubbleState extends State<ChatBubble> with SingleTickerProviderStateM
           position: _slideAnimation,
           child: ScaleTransition(
             scale: _scaleAnimation,
-            alignment: widget.isMe ? Alignment.centerRight : Alignment.centerLeft,
+            alignment: widget.isMe
+                ? Alignment.centerRight
+                : Alignment.centerLeft,
             child: child,
           ),
         );
@@ -68,7 +71,9 @@ class _ChatBubbleState extends State<ChatBubble> with SingleTickerProviderStateM
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         child: Column(
-          crossAxisAlignment: widget.isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          crossAxisAlignment: widget.isMe
+              ? CrossAxisAlignment.end
+              : CrossAxisAlignment.start,
           children: [
             Container(
               constraints: BoxConstraints(
@@ -76,12 +81,18 @@ class _ChatBubbleState extends State<ChatBubble> with SingleTickerProviderStateM
               ),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: widget.isMe ? AppColors.primary : const Color(0xFFF1F5F9),
+                color: widget.isMe
+                    ? AppColors.primary
+                    : const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(20),
                   topRight: const Radius.circular(20),
-                  bottomLeft: widget.isMe ? const Radius.circular(20) : const Radius.circular(4),
-                  bottomRight: widget.isMe ? const Radius.circular(4) : const Radius.circular(20),
+                  bottomLeft: widget.isMe
+                      ? const Radius.circular(20)
+                      : const Radius.circular(4),
+                  bottomRight: widget.isMe
+                      ? const Radius.circular(4)
+                      : const Radius.circular(20),
                 ),
                 boxShadow: [
                   BoxShadow(
@@ -108,14 +119,19 @@ class _ChatBubbleState extends State<ChatBubble> with SingleTickerProviderStateM
               children: [
                 Text(
                   _formatTime(widget.message.sentAt),
-                  style: const TextStyle(fontSize: 11, color: AppColors.textHint),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textHint,
+                  ),
                 ),
                 if (widget.isMe) ...[
                   const SizedBox(width: 4),
                   Icon(
                     Icons.done_all,
                     size: 15,
-                    color: widget.message.isRead ? AppColors.primary : AppColors.textHint,
+                    color: widget.message.isRead
+                        ? AppColors.primary
+                        : AppColors.textHint,
                   ),
                 ],
               ],

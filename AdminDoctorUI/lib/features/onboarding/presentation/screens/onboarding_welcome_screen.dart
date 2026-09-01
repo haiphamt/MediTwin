@@ -14,7 +14,9 @@ class OnboardingWelcomeScreen extends ConsumerWidget {
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF003875), // Màu xanh nước biển y tế đậm (Medical Ocean Blue)
+      backgroundColor: const Color(
+        0xFF003875,
+      ), // Màu xanh nước biển y tế đậm (Medical Ocean Blue)
       body: Stack(
         children: [
           // Background subtle organic glow elements
@@ -53,16 +55,18 @@ class OnboardingWelcomeScreen extends ConsumerWidget {
                     child: Column(
                       children: [
                         const Spacer(flex: 2),
-      
+
                         // Medical Cross Hero
                         Center(
                           child: MedicalCrossHero(
-                            size: size.width * 0.65 > 290 ? 290 : size.width * 0.65,
+                            size: size.width * 0.65 > 290
+                                ? 290
+                                : size.width * 0.65,
                           ),
                         ),
-      
+
                         const Spacer(flex: 2),
-      
+
                         // Headline
                         RichText(
                           textAlign: TextAlign.center,
@@ -81,15 +85,17 @@ class OnboardingWelcomeScreen extends ConsumerWidget {
                                 text: 'đồng hành & thông minh',
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFFA4EEFF), // Tertiary-fixed cyan highlight
+                                  color: Color(
+                                    0xFFA4EEFF,
+                                  ), // Tertiary-fixed cyan highlight
                                 ),
                               ),
                             ],
                           ),
                         ),
-      
+
                         const SizedBox(height: 14),
-      
+
                         // Subtitle
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -99,14 +105,16 @@ class OnboardingWelcomeScreen extends ConsumerWidget {
                             style: TextStyle(
                               fontFamily: AppTypography.fontFamily,
                               fontSize: 13.5,
-                              color: const Color(0xFFD8E2FF), // Primary-fixed light blue
+                              color: const Color(
+                                0xFFD8E2FF,
+                              ), // Primary-fixed light blue
                               height: 1.5,
                             ),
                           ),
                         ),
-      
+
                         const Spacer(flex: 3),
-      
+
                         // Get Started Button (White Pill)
                         SizedBox(
                           width: double.infinity,
@@ -134,16 +142,18 @@ class OnboardingWelcomeScreen extends ConsumerWidget {
                             ),
                           ),
                         ),
-      
+
                         const SizedBox(height: 12),
-      
+
                         // Log In Button (Deep Ocean Pill)
                         SizedBox(
                           width: double.infinity,
                           height: 54,
                           child: ElevatedButton(
                             onPressed: () {
-                              ref.read(onboardingProvider.notifier).completeOnboarding();
+                              ref
+                                  .read(onboardingProvider.notifier)
+                                  .completeOnboarding();
                               context.go('/login');
                             },
                             style: ElevatedButton.styleFrom(
@@ -169,7 +179,7 @@ class OnboardingWelcomeScreen extends ConsumerWidget {
                             ),
                           ),
                         ),
-      
+
                         const SizedBox(height: 20),
                       ],
                     ),

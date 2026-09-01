@@ -51,17 +51,28 @@ class ForumNotifier extends Notifier<ForumState> {
 
   Future<void> loadPosts({String? filter}) async {
     final newFilter = filter ?? state.currentFilter;
-    state = state.copyWith(isLoading: true, currentFilter: newFilter, error: null);
+    state = state.copyWith(
+      isLoading: true,
+      currentFilter: newFilter,
+      error: null,
+    );
     try {
-      final posts = await ref.read(forumRepoProvider).getPosts(filter: newFilter);
+      final posts = await ref
+          .read(forumRepoProvider)
+          .getPosts(filter: newFilter);
       state = state.copyWith(isLoading: false, posts: posts);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString().replaceAll('Exception: ', ''));
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString().replaceAll('Exception: ', ''),
+      );
     }
   }
 }
 
-final forumProvider = NotifierProvider<ForumNotifier, ForumState>(ForumNotifier.new);
+final forumProvider = NotifierProvider<ForumNotifier, ForumState>(
+  ForumNotifier.new,
+);
 
 // For detail screen
 class PostDetailState {
@@ -92,15 +103,20 @@ class PostDetailState {
   }
 }
 
-final postDetailProvider = StateNotifierProvider.family<PostDetailNotifier, PostDetailState, String>((ref, postID) {
-  return PostDetailNotifier(ref, postID);
-});
+final postDetailProvider =
+    StateNotifierProvider.family<PostDetailNotifier, PostDetailState, String>((
+      ref,
+      postID,
+    ) {
+      return PostDetailNotifier(ref, postID);
+    });
 
 class PostDetailNotifier extends StateNotifier<PostDetailState> {
   final Ref ref;
   final String postID;
 
-  PostDetailNotifier(this.ref, this.postID) : super(const PostDetailState(isLoading: true)) {
+  PostDetailNotifier(this.ref, this.postID)
+    : super(const PostDetailState(isLoading: true)) {
     loadDetails();
   }
 
@@ -112,19 +128,26 @@ class PostDetailNotifier extends StateNotifier<PostDetailState> {
       final comments = await repo.getComments(postID);
       state = state.copyWith(isLoading: false, post: post, comments: comments);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString().replaceAll('Exception: ', ''));
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString().replaceAll('Exception: ', ''),
+      );
     }
   }
 
   Future<void> submitComment(String content, {String? parentCommentID}) async {
     try {
       final repo = ref.read(forumRepoProvider);
-      final newComment = await repo.submitComment(postID, content, parentCommentID: parentCommentID);
-      
+      final newComment = await repo.submitComment(
+        postID,
+        content,
+        parentCommentID: parentCommentID,
+      );
+
       // Update local comments list
       if (state.comments != null) {
         List<Comment> updatedComments = List.from(state.comments!);
-        
+
         if (parentCommentID == null) {
           updatedComments.insert(0, newComment);
         } else {
@@ -133,7 +156,7 @@ class PostDetailNotifier extends StateNotifier<PostDetailState> {
           await loadDetails();
           return;
         }
-        
+
         state = state.copyWith(comments: updatedComments);
       }
     } catch (e) {

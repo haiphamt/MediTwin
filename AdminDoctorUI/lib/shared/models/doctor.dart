@@ -5,5 +5,11 @@ class Doctor {
   final String specialty;
   final bool isVerified;
 
-  const Doctor({required this.id, required this.name, required this.email, required this.specialty, this.isVerified = false});
+  const Doctor({
+    required this.id,
+    required this.name,
+    required this.email,
+    required this.specialty,
+    this.isVerified = false,
+  });
 }

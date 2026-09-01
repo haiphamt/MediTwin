@@ -40,14 +40,25 @@ class RegisterScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const Icon(Icons.person_add_alt_1_outlined, color: Colors.white, size: 36),
+                    const Icon(
+                      Icons.person_add_alt_1_outlined,
+                      color: Colors.white,
+                      size: 36,
+                    ),
                     const SizedBox(height: 8),
-                    const Text('Đăng ký Bác sĩ', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
+                    const Text(
+                      'Đăng ký Bác sĩ',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ],
                 ),
               ),
             ),
-            
+
             // Register Card overlapping header
             Transform.translate(
               offset: const Offset(0, -20),
@@ -65,9 +76,22 @@ class RegisterScreen extends StatelessWidget {
                   ],
                   child: Column(
                     children: const [
-                      Text('Tạo tài khoản mới', style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                      Text(
+                        'Tạo tài khoản mới',
+                        style: TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
                       SizedBox(height: 6),
-                      Text('Điền thông tin chuyên môn để bắt đầu', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                      Text(
+                        'Điền thông tin chuyên môn để bắt đầu',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 13,
+                        ),
+                      ),
                       SizedBox(height: 24),
                       RegisterForm(),
                     ],

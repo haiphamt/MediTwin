@@ -35,17 +35,12 @@ class _AppFadeSlideState extends State<AppFadeSlide>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
+    _controller = AnimationController(vsync: this, duration: widget.duration);
 
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: Curves.easeOutCubic,
-      ),
-    );
+    _fadeAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
 
     final offsetBegin = widget.direction == Axis.vertical
         ? Offset(0.0, widget.offsetDistance / 100)
@@ -54,12 +49,7 @@ class _AppFadeSlideState extends State<AppFadeSlide>
     _slideAnimation = Tween<Offset>(
       begin: offsetBegin,
       end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: Curves.easeOutCubic,
-      ),
-    );
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
 
     if (widget.animate) {
       final totalDelay = widget.index * widget.delayMs;
@@ -85,10 +75,7 @@ class _AppFadeSlideState extends State<AppFadeSlide>
   Widget build(BuildContext context) {
     return FadeTransition(
       opacity: _fadeAnimation,
-      child: SlideTransition(
-        position: _slideAnimation,
-        child: widget.child,
-      ),
+      child: SlideTransition(position: _slideAnimation, child: widget.child),
     );
   }
 }

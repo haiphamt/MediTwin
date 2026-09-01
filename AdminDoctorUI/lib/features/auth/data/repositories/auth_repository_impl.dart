@@ -16,7 +16,13 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<AuthUser> register(String fullName, String email, String phoneNumber, String password, String role) async {
+  Future<AuthUser> register(
+    String fullName,
+    String email,
+    String phoneNumber,
+    String password,
+    String role,
+  ) async {
     // throw UnimplementedError('API thật chưa sẵn sàng');
     // Code API mẫu:
     // final response = await dio.post(ApiEndpoints.register, data: {

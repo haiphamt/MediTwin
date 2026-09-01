@@ -4,7 +4,7 @@ import '../../../../shared/enums/verification_status.dart';
 
 class VerificationStatusBadge extends StatelessWidget {
   final VerificationStatus status;
-  
+
   const VerificationStatusBadge({super.key, required this.status});
 
   @override

@@ -7,7 +7,12 @@ class VerificationRepositoryImpl implements VerificationRepository {
   VerificationRepositoryImpl();
 
   @override
-  Future<Verification> submitVerification(String licenseNumber, String specialty, String workplace, String evidenceFileURL) async {
+  Future<Verification> submitVerification(
+    String licenseNumber,
+    String specialty,
+    String workplace,
+    String evidenceFileURL,
+  ) async {
     // throw UnimplementedError('API thật chưa sẵn sàng');
     // Code API mẫu:
     // final response = await dio.post(ApiEndpoints.verificationSubmit, data: {

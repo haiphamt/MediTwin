@@ -6,7 +6,7 @@ class SkeletonWidget extends StatefulWidget {
   final double borderRadius;
   final Color? baseColor;
   final Color? highlightColor;
-  
+
   const SkeletonWidget({
     super.key,
     this.width,
@@ -20,7 +20,8 @@ class SkeletonWidget extends StatefulWidget {
   State<SkeletonWidget> createState() => _SkeletonWidgetState();
 }
 
-class _SkeletonWidgetState extends State<SkeletonWidget> with SingleTickerProviderStateMixin {
+class _SkeletonWidgetState extends State<SkeletonWidget>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
 
@@ -64,11 +65,7 @@ class _SkeletonWidgetState extends State<SkeletonWidget> with SingleTickerProvid
                 _controller.value.clamp(0.0, 1.0),
                 (_controller.value + 0.3).clamp(0.0, 1.0),
               ],
-              colors: [
-                base,
-                highlight,
-                base,
-              ],
+              colors: [base, highlight, base],
             ),
           ),
         );

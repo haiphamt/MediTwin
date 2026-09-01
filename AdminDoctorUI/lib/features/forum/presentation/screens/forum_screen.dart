@@ -42,13 +42,14 @@ class _ForumScreenState extends ConsumerState<ForumScreen> {
             searchHint: 'Tìm kiếm câu hỏi, chuyên khoa...',
             unreadNotifications: 1, // mock
           ),
-          
+
           // Filters
           ForumFilterChips(
             currentFilter: forumState.currentFilter,
-            onFilterChanged: (value) => ref.read(forumProvider.notifier).loadPosts(filter: value),
+            onFilterChanged: (value) =>
+                ref.read(forumProvider.notifier).loadPosts(filter: value),
           ),
-          
+
           // Feed List
           Expanded(
             child: RefreshIndicator(
@@ -74,14 +75,20 @@ class _ForumScreenState extends ConsumerState<ForumScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
+              border: Border.all(
+                color: AppColors.border.withValues(alpha: 0.5),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    const SkeletonWidget(width: 40, height: 40, borderRadius: 20),
+                    const SkeletonWidget(
+                      width: 40,
+                      height: 40,
+                      borderRadius: 20,
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -109,17 +116,15 @@ class _ForumScreenState extends ConsumerState<ForumScreen> {
     }
 
     if (state.error != null) {
-      return ErrorStateWidget(
-        message: state.error!,
-        onRetry: _onRefresh,
-      );
+      return ErrorStateWidget(message: state.error!, onRetry: _onRefresh);
     }
 
     if (state.posts == null || state.posts!.isEmpty) {
       return EmptyStateWidget(
         icon: Icons.forum_outlined,
         title: 'Chưa có bài viết nào',
-        message: 'Chưa có câu hỏi hoặc thảo luận nào phù hợp với bộ lọc hiện tại.',
+        message:
+            'Chưa có câu hỏi hoặc thảo luận nào phù hợp với bộ lọc hiện tại.',
         buttonText: 'Tải lại',
         onButtonPressed: _onRefresh,
       );

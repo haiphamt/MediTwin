@@ -8,15 +8,17 @@ class CertificateUploadWidget extends ConsumerStatefulWidget {
   const CertificateUploadWidget({super.key});
 
   @override
-  ConsumerState<CertificateUploadWidget> createState() => _CertificateUploadWidgetState();
+  ConsumerState<CertificateUploadWidget> createState() =>
+      _CertificateUploadWidgetState();
 }
 
-class _CertificateUploadWidgetState extends ConsumerState<CertificateUploadWidget> {
+class _CertificateUploadWidgetState
+    extends ConsumerState<CertificateUploadWidget> {
   final _formKey = GlobalKey<FormState>();
   final _licenseController = TextEditingController();
   final _specialtyController = TextEditingController();
   final _workplaceController = TextEditingController();
-  
+
   String? _selectedFile;
   double _uploadProgress = 0.0;
   bool _isUploading = false;
@@ -70,7 +72,11 @@ class _CertificateUploadWidgetState extends ConsumerState<CertificateUploadWidge
                     color: AppColors.primary.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.verified_outlined, color: AppColors.primary, size: 22),
+                  child: const Icon(
+                    Icons.verified_outlined,
+                    color: AppColors.primary,
+                    size: 22,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 const Text(
@@ -92,16 +98,25 @@ class _CertificateUploadWidgetState extends ConsumerState<CertificateUploadWidge
                 decoration: BoxDecoration(
                   color: AppColors.error.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: AppColors.error.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.warning_amber_rounded, color: AppColors.error, size: 20),
+                    const Icon(
+                      Icons.warning_amber_rounded,
+                      color: AppColors.error,
+                      size: 20,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         state.error!,
-                        style: const TextStyle(color: AppColors.error, fontSize: 13),
+                        style: const TextStyle(
+                          color: AppColors.error,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                   ],
@@ -111,31 +126,50 @@ class _CertificateUploadWidgetState extends ConsumerState<CertificateUploadWidge
             // License Number
             TextFormField(
               controller: _licenseController,
-              validator: (value) => value == null || value.isEmpty ? 'Vui lòng nhập chứng chỉ hành nghề' : null,
-              decoration: _buildDecoration('Số CCHN / Giấy phép hành nghề', Icons.badge_outlined),
+              validator: (value) => value == null || value.isEmpty
+                  ? 'Vui lòng nhập chứng chỉ hành nghề'
+                  : null,
+              decoration: _buildDecoration(
+                'Số CCHN / Giấy phép hành nghề',
+                Icons.badge_outlined,
+              ),
             ),
             const SizedBox(height: 14),
 
             // Specialty
             TextFormField(
               controller: _specialtyController,
-              validator: (value) => value == null || value.isEmpty ? 'Vui lòng nhập chuyên khoa' : null,
-              decoration: _buildDecoration('Chuyên khoa (VD: Nội khoa, Nhi khoa)', Icons.medical_services_outlined),
+              validator: (value) => value == null || value.isEmpty
+                  ? 'Vui lòng nhập chuyên khoa'
+                  : null,
+              decoration: _buildDecoration(
+                'Chuyên khoa (VD: Nội khoa, Nhi khoa)',
+                Icons.medical_services_outlined,
+              ),
             ),
             const SizedBox(height: 14),
 
             // Workplace
             TextFormField(
               controller: _workplaceController,
-              validator: (value) => value == null || value.isEmpty ? 'Vui lòng nhập nơi công tác' : null,
-              decoration: _buildDecoration('Nơi công tác (Bệnh viện / Phòng khám)', Icons.local_hospital_outlined),
+              validator: (value) => value == null || value.isEmpty
+                  ? 'Vui lòng nhập nơi công tác'
+                  : null,
+              decoration: _buildDecoration(
+                'Nơi công tác (Bệnh viện / Phòng khám)',
+                Icons.local_hospital_outlined,
+              ),
             ),
             const SizedBox(height: 20),
 
             // File Upload & Preview Area
             const Text(
               'Tài liệu xác minh (CCCD / Giấy phép)',
-              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
             ),
             const SizedBox(height: 10),
 
@@ -173,7 +207,11 @@ class _CertificateUploadWidgetState extends ConsumerState<CertificateUploadWidge
                       const SizedBox(height: 12),
                       Text(
                         'Đang tải lên... ${(_uploadProgress * 100).toInt()}%',
-                        style: const TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ] else if (_selectedFile != null) ...[
                       Row(
@@ -181,10 +219,16 @@ class _CertificateUploadWidgetState extends ConsumerState<CertificateUploadWidge
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: AppColors.verifiedGreen.withValues(alpha: 0.1),
+                              color: AppColors.verifiedGreen.withValues(
+                                alpha: 0.1,
+                              ),
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: const Icon(Icons.picture_as_pdf_rounded, color: AppColors.verifiedGreen, size: 28),
+                            child: const Icon(
+                              Icons.picture_as_pdf_rounded,
+                              color: AppColors.verifiedGreen,
+                              size: 28,
+                            ),
                           ),
                           const SizedBox(width: 14),
                           Expanded(
@@ -193,17 +237,31 @@ class _CertificateUploadWidgetState extends ConsumerState<CertificateUploadWidge
                               children: [
                                 Text(
                                   _selectedFile!,
-                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: AppColors.textPrimary),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13.5,
+                                    color: AppColors.textPrimary,
+                                  ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 const SizedBox(height: 2),
-                                const Text('Đã sẵn sàng gửi duyệt (PDF / Image)', style: TextStyle(color: AppColors.verifiedGreen, fontSize: 12)),
+                                const Text(
+                                  'Đã sẵn sàng gửi duyệt (PDF / Image)',
+                                  style: TextStyle(
+                                    color: AppColors.verifiedGreen,
+                                    fontSize: 12,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.refresh_rounded, color: AppColors.textSecondary, size: 20),
+                            icon: const Icon(
+                              Icons.refresh_rounded,
+                              color: AppColors.textSecondary,
+                              size: 20,
+                            ),
                             onPressed: _pickFile,
                           ),
                         ],
@@ -224,12 +282,19 @@ class _CertificateUploadWidgetState extends ConsumerState<CertificateUploadWidge
                       const SizedBox(height: 10),
                       const Text(
                         'Nhấn để tải lên bản chụp CCCD & CCHN',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: AppColors.textPrimary),
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13.5,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       const Text(
                         'Hỗ trợ định dạng PDF, JPG, PNG (tối đa 10MB)',
-                        style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ],
@@ -243,35 +308,59 @@ class _CertificateUploadWidgetState extends ConsumerState<CertificateUploadWidge
               width: double.infinity,
               height: 52,
               child: ElevatedButton(
-                onPressed: state.isLoading ? null : () {
-                  if (_formKey.currentState!.validate()) {
-                    if (_selectedFile == null) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: const Text('Vui lòng tải lên tài liệu xác minh'),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                      return;
-                    }
-                    ref.read(verificationProvider.notifier).submit(
-                      _licenseController.text,
-                      _specialtyController.text,
-                      _workplaceController.text,
-                      'https://storage.meditwin.com/docs/$_selectedFile',
-                    );
-                  }
-                },
+                onPressed: state.isLoading
+                    ? null
+                    : () {
+                        if (_formKey.currentState!.validate()) {
+                          if (_selectedFile == null) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: const Text(
+                                  'Vui lòng tải lên tài liệu xác minh',
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                            return;
+                          }
+                          ref
+                              .read(verificationProvider.notifier)
+                              .submit(
+                                _licenseController.text,
+                                _specialtyController.text,
+                                _workplaceController.text,
+                                'https://storage.meditwin.com/docs/$_selectedFile',
+                              );
+                        }
+                      },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(26),
+                  ),
                   elevation: 2,
                 ),
                 child: state.isLoading
-                    ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                    : const Text('GỬI HỒ SƠ XÉT DUYỆT', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, letterSpacing: 0.5)),
+                    ? const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : const Text(
+                        'GỬI HỒ SƠ XÉT DUYỆT',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
               ),
             ),
           ],

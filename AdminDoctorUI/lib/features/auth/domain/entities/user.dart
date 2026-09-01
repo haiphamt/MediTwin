@@ -8,7 +8,8 @@ class AuthUser {
   final String? phoneNumber;
   final String? avatarURL;
   final UserRole role;
-  final VerificationStatus status; // This corresponds to DOCTOR_VERIFICATION.Status OR USER.Status based on logic. Wait, let's keep it as VerificationStatus for router logic.
+  final VerificationStatus
+  status; // This corresponds to DOCTOR_VERIFICATION.Status OR USER.Status based on logic. Wait, let's keep it as VerificationStatus for router logic.
 
   const AuthUser({
     required this.userID,

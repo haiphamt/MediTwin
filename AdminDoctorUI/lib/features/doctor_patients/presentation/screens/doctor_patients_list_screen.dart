@@ -29,7 +29,12 @@ class DoctorPatientsListScreen extends ConsumerWidget {
       ),
       body: patientsAsync.when(
         loading: () => const LoadingWidget(),
-        error: (e, _) => Center(child: Text('Lỗi: $e', style: const TextStyle(color: AppColors.error))),
+        error: (e, _) => Center(
+          child: Text(
+            'Lỗi: $e',
+            style: const TextStyle(color: AppColors.error),
+          ),
+        ),
         data: (patients) => ListView.builder(
           padding: const EdgeInsets.all(16),
           itemCount: patients.length,

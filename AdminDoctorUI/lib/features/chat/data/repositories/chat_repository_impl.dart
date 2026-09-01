@@ -28,12 +28,18 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
-  Future<Conversation> startNewConversation(String recipientUserID, String initialMessage) async {
+  Future<Conversation> startNewConversation(
+    String recipientUserID,
+    String initialMessage,
+  ) async {
     throw UnimplementedError('API chưa sẵn sàng');
   }
-  
+
   @override
-  Future<void> simulatePatientResponse(String conversationID, bool accept) async {
+  Future<void> simulatePatientResponse(
+    String conversationID,
+    bool accept,
+  ) async {
     throw UnimplementedError('Chỉ dùng cho mock data');
   }
 }

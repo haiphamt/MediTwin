@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'app_bottom_nav.dart';
 
 /// Shell widget dùng cho StatefulShellRoute.indexedStack.
-/// 
+///
 /// Cách hoạt động:
 /// - navigationShell.currentIndex = tab đang active
 /// - goBranch(index) = chuyển tab mà không push route mới
@@ -35,12 +35,13 @@ class _MainShellState extends State<MainShell>
     _fadeAnimation = Tween<double>(begin: 0.7, end: 1.0).animate(
       CurvedAnimation(parent: _tabAnimController, curve: Curves.easeOutCubic),
     );
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.015),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(parent: _tabAnimController, curve: Curves.easeOutCubic),
-    );
+    _slideAnimation =
+        Tween<Offset>(begin: const Offset(0, 0.015), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _tabAnimController,
+            curve: Curves.easeOutCubic,
+          ),
+        );
     _tabAnimController.value = 1.0;
   }
 

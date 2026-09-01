@@ -5,8 +5,12 @@ import '../../domain/entities/dashboard_data.dart';
 class RecentActivityItemWidget extends StatelessWidget {
   final RecentActivity activity;
   final VoidCallback? onTap;
-  
-  const RecentActivityItemWidget({super.key, required this.activity, this.onTap});
+
+  const RecentActivityItemWidget({
+    super.key,
+    required this.activity,
+    this.onTap,
+  });
 
   String _formatTime(DateTime time) {
     final diff = DateTime.now().difference(time);
@@ -18,17 +22,23 @@ class RecentActivityItemWidget extends StatelessWidget {
 
   IconData _getIcon() {
     switch (activity.type) {
-      case ActivityType.forum: return Icons.forum_outlined;
-      case ActivityType.chat: return Icons.chat_bubble_outline;
-      case ActivityType.access: return Icons.vpn_key_outlined;
+      case ActivityType.forum:
+        return Icons.forum_outlined;
+      case ActivityType.chat:
+        return Icons.chat_bubble_outline;
+      case ActivityType.access:
+        return Icons.vpn_key_outlined;
     }
   }
 
   Color _getColor() {
     switch (activity.type) {
-      case ActivityType.forum: return AppColors.tertiary;
-      case ActivityType.chat: return AppColors.secondary;
-      case ActivityType.access: return AppColors.primary;
+      case ActivityType.forum:
+        return AppColors.tertiary;
+      case ActivityType.chat:
+        return AppColors.secondary;
+      case ActivityType.access:
+        return AppColors.primary;
     }
   }
 
@@ -45,7 +55,10 @@ class RecentActivityItemWidget extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: color.withValues(alpha: 0.1), shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
               child: Icon(_getIcon(), color: color, size: 20),
             ),
             const SizedBox(width: 16),
@@ -53,16 +66,31 @@ class RecentActivityItemWidget extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(activity.title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                  Text(
+                    activity.title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
                   const SizedBox(height: 4),
                   Text(
-                    activity.description, 
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 12), 
-                    maxLines: 1, 
+                    activity.description,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                    ),
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 8),
-                  Text(_formatTime(activity.timestamp), style: const TextStyle(color: AppColors.textHint, fontSize: 10)),
+                  Text(
+                    _formatTime(activity.timestamp),
+                    style: const TextStyle(
+                      color: AppColors.textHint,
+                      fontSize: 10,
+                    ),
+                  ),
                 ],
               ),
             ),

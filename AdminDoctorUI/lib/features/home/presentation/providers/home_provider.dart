@@ -18,13 +18,13 @@ class HomeState {
   final bool isLoading;
   final DashboardData? data;
   final String? error;
-  
+
   const HomeState({this.isLoading = false, this.data, this.error});
-  
+
   HomeState copyWith({bool? isLoading, DashboardData? data, String? error}) =>
       HomeState(
-        isLoading: isLoading ?? this.isLoading, 
-        data: data ?? this.data, 
+        isLoading: isLoading ?? this.isLoading,
+        data: data ?? this.data,
         error: error, // overwrite error completely or pass null to clear
       );
 }
@@ -41,8 +41,10 @@ class HomeNotifier extends Notifier<HomeState> {
     try {
       final user = ref.read(authProvider).user;
       final isNewDoctor = user?.userID.startsWith('new_doctor') ?? false;
-      
-      final data = await ref.read(homeRepoProvider).getDashboardData(isEmpty: emptyMock || isNewDoctor);
+
+      final data = await ref
+          .read(homeRepoProvider)
+          .getDashboardData(isEmpty: emptyMock || isNewDoctor);
       state = HomeState(data: data);
     } catch (e) {
       state = HomeState(error: e.toString().replaceAll('Exception: ', ''));
@@ -50,4 +52,6 @@ class HomeNotifier extends Notifier<HomeState> {
   }
 }
 
-final homeProvider = NotifierProvider<HomeNotifier, HomeState>(HomeNotifier.new);
+final homeProvider = NotifierProvider<HomeNotifier, HomeState>(
+  HomeNotifier.new,
+);

@@ -97,7 +97,9 @@ class AppHeader extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       if (user != null)
-                        VerificationStatusBadge(status: user!.verificationStatus),
+                        VerificationStatusBadge(
+                          status: user!.verificationStatus,
+                        ),
                     ] else ...[
                       Text(
                         title ?? '',
@@ -135,8 +137,14 @@ class AppHeader extends StatelessWidget {
                       children: [
                         Center(
                           child: IconButton(
-                            icon: const Icon(Icons.notifications_none_rounded, color: Colors.white, size: 22),
-                            onPressed: onNotificationTap ?? () => context.pushNamed('notifications'),
+                            icon: const Icon(
+                              Icons.notifications_none_rounded,
+                              color: Colors.white,
+                              size: 22,
+                            ),
+                            onPressed:
+                                onNotificationTap ??
+                                () => context.pushNamed('notifications'),
                           ),
                         ),
                         if (unreadNotifications > 0)
@@ -149,7 +157,10 @@ class AppHeader extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: AppColors.error,
                                 shape: BoxShape.circle,
-                                border: Border.all(color: AppColors.primary, width: 1.5),
+                                border: Border.all(
+                                  color: AppColors.primary,
+                                  width: 1.5,
+                                ),
                               ),
                             ),
                           ),
@@ -167,7 +178,11 @@ class AppHeader extends StatelessWidget {
                           color: Colors.white,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.person_rounded, color: AppColors.primary, size: 24),
+                        child: const Icon(
+                          Icons.person_rounded,
+                          color: AppColors.primary,
+                          size: 24,
+                        ),
                       ),
                     ),
                   ],
@@ -196,14 +211,36 @@ class AppHeader extends StatelessWidget {
                   onChanged: onSearch,
                   decoration: InputDecoration(
                     hintText: searchHint,
-                    hintStyle: const TextStyle(color: AppColors.textHint, fontSize: 13.5),
-                    prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textHint, size: 22),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
-                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: const BorderSide(color: AppColors.primary, width: 1.5)),
+                    hintStyle: const TextStyle(
+                      color: AppColors.textHint,
+                      fontSize: 13.5,
+                    ),
+                    prefixIcon: const Icon(
+                      Icons.search_rounded,
+                      color: AppColors.textHint,
+                      size: 22,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(24),
+                      borderSide: BorderSide.none,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(24),
+                      borderSide: BorderSide.none,
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(24),
+                      borderSide: const BorderSide(
+                        color: AppColors.primary,
+                        width: 1.5,
+                      ),
+                    ),
                     filled: true,
                     fillColor: Colors.white,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 13,
+                    ),
                   ),
                 ),
               ),

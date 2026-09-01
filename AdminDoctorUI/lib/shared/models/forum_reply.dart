@@ -7,5 +7,13 @@ class ForumReply {
   final bool isVerifiedDoctor;
   final DateTime createdAt;
 
-  const ForumReply({required this.id, required this.postId, required this.authorId, required this.authorName, required this.content, this.isVerifiedDoctor = false, required this.createdAt});
+  const ForumReply({
+    required this.id,
+    required this.postId,
+    required this.authorId,
+    required this.authorName,
+    required this.content,
+    this.isVerifiedDoctor = false,
+    required this.createdAt,
+  });
 }

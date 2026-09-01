@@ -28,10 +28,14 @@ class _KpiCardState extends State<KpiCard> with SingleTickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
-    _valueAnimation = IntTween(begin: 0, end: widget.value).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1400),
     );
+    _valueAnimation = IntTween(
+      begin: 0,
+      end: widget.value,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
     _controller.forward();
   }
 
@@ -39,9 +43,10 @@ class _KpiCardState extends State<KpiCard> with SingleTickerProviderStateMixin {
   void didUpdateWidget(covariant KpiCard oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.value != widget.value) {
-      _valueAnimation = IntTween(begin: oldWidget.value, end: widget.value).animate(
-        CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
-      );
+      _valueAnimation = IntTween(begin: oldWidget.value, end: widget.value)
+          .animate(
+            CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
+          );
       _controller.forward(from: 0);
     }
   }
@@ -84,7 +89,10 @@ class _KpiCardState extends State<KpiCard> with SingleTickerProviderStateMixin {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: AppColors.border.withValues(alpha: 0.6), width: 1),
+              border: Border.all(
+                color: AppColors.border.withValues(alpha: 0.6),
+                width: 1,
+              ),
               boxShadow: [
                 BoxShadow(
                   color: widget.color.withValues(alpha: 0.06),

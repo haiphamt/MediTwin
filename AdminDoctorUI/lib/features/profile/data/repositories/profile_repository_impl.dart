@@ -33,7 +33,9 @@ class ProfileRepositoryImpl implements ProfileRepository {
   }
 
   @override
-  Future<NotificationSettings> updateNotificationSettings(NotificationSettings settings) async {
+  Future<NotificationSettings> updateNotificationSettings(
+    NotificationSettings settings,
+  ) async {
     throw UnimplementedError('API chưa sẵn sàng');
   }
 }

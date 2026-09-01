@@ -41,7 +41,9 @@ class ChatListItem extends StatelessWidget {
                     height: 54,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: isUnread ? Border.all(color: AppColors.primary, width: 2) : null,
+                      border: isUnread
+                          ? Border.all(color: AppColors.primary, width: 2)
+                          : null,
                     ),
                     child: CircleAvatar(
                       radius: 26,
@@ -50,7 +52,11 @@ class ChatListItem extends StatelessWidget {
                           ? NetworkImage(conversation.partnerAvatar!)
                           : null,
                       child: conversation.partnerAvatar == null
-                          ? const Icon(Icons.person, color: AppColors.primary, size: 28)
+                          ? const Icon(
+                              Icons.person,
+                              color: AppColors.primary,
+                              size: 28,
+                            )
                           : null,
                     ),
                   ),
@@ -85,7 +91,9 @@ class ChatListItem extends StatelessWidget {
                             conversation.partnerName,
                             style: TextStyle(
                               fontSize: 15,
-                              fontWeight: isUnread ? FontWeight.bold : FontWeight.w600,
+                              fontWeight: isUnread
+                                  ? FontWeight.bold
+                                  : FontWeight.w600,
                               color: AppColors.textPrimary,
                             ),
                             maxLines: 1,
@@ -96,8 +104,12 @@ class ChatListItem extends StatelessWidget {
                           _formatTime(conversation.lastMessageAt),
                           style: TextStyle(
                             fontSize: 12,
-                            color: isUnread ? AppColors.primary : AppColors.textHint,
-                            fontWeight: isUnread ? FontWeight.bold : FontWeight.normal,
+                            color: isUnread
+                                ? AppColors.primary
+                                : AppColors.textHint,
+                            fontWeight: isUnread
+                                ? FontWeight.bold
+                                : FontWeight.normal,
                           ),
                         ),
                       ],
@@ -107,11 +119,16 @@ class ChatListItem extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            conversation.lastMessageContent ?? 'Chưa có tin nhắn',
+                            conversation.lastMessageContent ??
+                                'Chưa có tin nhắn',
                             style: TextStyle(
                               fontSize: 13.5,
-                              color: isUnread ? AppColors.textPrimary : AppColors.textSecondary,
-                              fontWeight: isUnread ? FontWeight.w700 : FontWeight.normal,
+                              color: isUnread
+                                  ? AppColors.textPrimary
+                                  : AppColors.textSecondary,
+                              fontWeight: isUnread
+                                  ? FontWeight.w700
+                                  : FontWeight.normal,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -122,7 +139,10 @@ class ChatListItem extends StatelessWidget {
                         // Status pill / Unread counter badge
                         if (isUnread)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.primary,
                               borderRadius: BorderRadius.circular(10),
@@ -138,9 +158,14 @@ class ChatListItem extends StatelessWidget {
                           )
                         else if (conversation.status == 'pending')
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
-                              color: AppColors.moderateYellow.withValues(alpha: 0.15),
+                              color: AppColors.moderateYellow.withValues(
+                                alpha: 0.15,
+                              ),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: const Text(
@@ -164,4 +189,3 @@ class ChatListItem extends StatelessWidget {
     );
   }
 }
-

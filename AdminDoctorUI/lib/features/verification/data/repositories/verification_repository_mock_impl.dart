@@ -7,9 +7,14 @@ class VerificationRepositoryMockImpl implements VerificationRepository {
   static VerificationModel? _mockVerification;
 
   @override
-  Future<Verification> submitVerification(String licenseNumber, String specialty, String workplace, String evidenceFileURL) async {
+  Future<Verification> submitVerification(
+    String licenseNumber,
+    String specialty,
+    String workplace,
+    String evidenceFileURL,
+  ) async {
     await Future.delayed(const Duration(seconds: 2)); // Giả lập mạng
-    
+
     // Tạo bản ghi pending
     _mockVerification = VerificationModel.fromJson({
       'VerificationID': 'verif_${DateTime.now().millisecondsSinceEpoch}',
@@ -20,14 +25,14 @@ class VerificationRepositoryMockImpl implements VerificationRepository {
       'EvidenceFileURL': evidenceFileURL,
       'Status': 'pending', // Luôn chờ duyệt khi mới nộp
     });
-    
+
     return _mockVerification!.toEntity();
   }
 
   @override
   Future<Verification> getStatus() async {
     await Future.delayed(const Duration(seconds: 1)); // Giả lập mạng
-    
+
     // Nếu chưa nộp, trả về none
     if (_mockVerification == null) {
       return VerificationModel.fromJson({
@@ -36,7 +41,7 @@ class VerificationRepositoryMockImpl implements VerificationRepository {
         'Status': 'none',
       }).toEntity();
     }
-    
+
     return _mockVerification!.toEntity();
   }
 }

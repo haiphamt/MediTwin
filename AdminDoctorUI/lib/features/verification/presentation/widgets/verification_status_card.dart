@@ -5,7 +5,7 @@ import '../../../../core/widgets/app_card.dart';
 class VerificationStatusCard extends StatelessWidget {
   final String status;
   final String? reason;
-  
+
   const VerificationStatusCard({super.key, required this.status, this.reason});
 
   @override
@@ -20,25 +20,30 @@ class VerificationStatusCard extends StatelessWidget {
         color = AppColors.verifiedGreen;
         icon = Icons.verified_user_rounded;
         label = 'Tài khoản đã xác thực';
-        description = 'Bạn có đầy đủ quyền trả lời diễn đàn và tư vấn cho bệnh nhân.';
+        description =
+            'Bạn có đầy đủ quyền trả lời diễn đàn và tư vấn cho bệnh nhân.';
         break;
       case 'rejected':
         color = AppColors.rejectedRed;
         icon = Icons.gpp_bad_rounded;
         label = 'Hồ sơ bị từ chối';
-        description = reason ?? 'Vui lòng kiểm tra và cập nhật lại bằng cấp/chứng chỉ hành nghề.';
+        description =
+            reason ??
+            'Vui lòng kiểm tra và cập nhật lại bằng cấp/chứng chỉ hành nghề.';
         break;
       case 'pending':
         color = AppColors.pendingOrange;
         icon = Icons.hourglass_top_rounded;
         label = 'Đang chờ xét duyệt';
-        description = 'Ban quản trị MediTwin đang kiểm tra thông tin hành nghề của bạn.';
+        description =
+            'Ban quản trị MediTwin đang kiểm tra thông tin hành nghề của bạn.';
         break;
       default:
         color = AppColors.textSecondary;
         icon = Icons.badge_outlined;
         label = 'Chưa nộp hồ sơ';
-        description = 'Vui lòng điền thông tin và gửi hình ảnh chứng chỉ hành nghề.';
+        description =
+            'Vui lòng điền thông tin và gửi hình ảnh chứng chỉ hành nghề.';
     }
 
     return AppCard(

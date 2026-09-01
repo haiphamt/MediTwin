@@ -15,13 +15,14 @@ class RecentActivityModel {
     required this.timestamp,
   });
 
-  factory RecentActivityModel.fromJson(Map<String, dynamic> json) => RecentActivityModel(
-    id: json['id'],
-    type: json['type'],
-    title: json['title'],
-    description: json['description'],
-    timestamp: json['timestamp'],
-  );
+  factory RecentActivityModel.fromJson(Map<String, dynamic> json) =>
+      RecentActivityModel(
+        id: json['id'],
+        type: json['type'],
+        title: json['title'],
+        description: json['description'],
+        timestamp: json['timestamp'],
+      );
 
   RecentActivity toEntity() {
     ActivityType activityType;
@@ -70,9 +71,11 @@ class DashboardDataModel {
       unreadChatMessages: json['unreadChatMessages'] ?? 0,
       grantedPatients: json['grantedPatients'] ?? 0,
       publishedPosts: json['publishedPosts'] ?? 0,
-      recentActivities: (json['recentActivities'] as List?)
-          ?.map((e) => RecentActivityModel.fromJson(e))
-          .toList() ?? [],
+      recentActivities:
+          (json['recentActivities'] as List?)
+              ?.map((e) => RecentActivityModel.fromJson(e))
+              .toList() ??
+          [],
     );
   }
 

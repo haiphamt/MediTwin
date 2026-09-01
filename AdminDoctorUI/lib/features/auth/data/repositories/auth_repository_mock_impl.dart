@@ -6,15 +6,15 @@ class AuthRepositoryMockImpl implements AuthRepository {
   @override
   Future<AuthUser> login(String email, String password) async {
     await Future.delayed(const Duration(seconds: 2)); // Mock delay
-    
+
     if (email == 'error@meditwin.com') {
       throw Exception('Lỗi mạng giả lập, vui lòng thử lại.');
     }
-    
+
     if (password != '12345') {
       throw Exception('Sai email hoặc mật khẩu.');
     }
-    
+
     // Mock user based on email to test different states
     String status = 'approved';
     if (email == 'pending@meditwin.com') {
@@ -41,13 +41,19 @@ class AuthRepositoryMockImpl implements AuthRepository {
   }
 
   @override
-  Future<AuthUser> register(String fullName, String email, String phoneNumber, String password, String role) async {
+  Future<AuthUser> register(
+    String fullName,
+    String email,
+    String phoneNumber,
+    String password,
+    String role,
+  ) async {
     await Future.delayed(const Duration(seconds: 2)); // Mock delay
-    
+
     if (email == 'exist@meditwin.com') {
       throw Exception('Email này đã tồn tại trong hệ thống.');
     }
-    
+
     if (email == 'error@meditwin.com') {
       throw Exception('Lỗi máy chủ, vui lòng thử lại sau.');
     }

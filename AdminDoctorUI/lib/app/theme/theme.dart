@@ -77,8 +77,16 @@ ThemeData buildAppTheme() {
         borderSide: const BorderSide(color: AppColors.primary, width: 1.8),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      hintStyle: const TextStyle(fontFamily: fontFamily, color: AppColors.textHint, fontSize: 14),
-      labelStyle: const TextStyle(fontFamily: fontFamily, color: AppColors.textSecondary, fontSize: 14),
+      hintStyle: const TextStyle(
+        fontFamily: fontFamily,
+        color: AppColors.textHint,
+        fontSize: 14,
+      ),
+      labelStyle: const TextStyle(
+        fontFamily: fontFamily,
+        color: AppColors.textSecondary,
+        fontSize: 14,
+      ),
     ),
     cardTheme: CardThemeData(
       elevation: 0,

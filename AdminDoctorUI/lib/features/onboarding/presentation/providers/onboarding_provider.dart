@@ -7,7 +7,8 @@ class OnboardingState {
 
   OnboardingState copyWith({bool? hasCompletedOnboarding}) {
     return OnboardingState(
-      hasCompletedOnboarding: hasCompletedOnboarding ?? this.hasCompletedOnboarding,
+      hasCompletedOnboarding:
+          hasCompletedOnboarding ?? this.hasCompletedOnboarding,
     );
   }
 }
@@ -27,6 +28,7 @@ class OnboardingNotifier extends Notifier<OnboardingState> {
   }
 }
 
-final onboardingProvider = NotifierProvider<OnboardingNotifier, OnboardingState>(
-  OnboardingNotifier.new,
-);
+final onboardingProvider =
+    NotifierProvider<OnboardingNotifier, OnboardingState>(
+      OnboardingNotifier.new,
+    );

@@ -18,14 +18,18 @@ class ForumCommentItem extends StatefulWidget {
   State<ForumCommentItem> createState() => _ForumCommentItemState();
 }
 
-class _ForumCommentItemState extends State<ForumCommentItem> with SingleTickerProviderStateMixin {
+class _ForumCommentItemState extends State<ForumCommentItem>
+    with SingleTickerProviderStateMixin {
   late AnimationController _highlightController;
   late Animation<Color?> _highlightColor;
 
   @override
   void initState() {
     super.initState();
-    _highlightController = AnimationController(vsync: this, duration: const Duration(seconds: 2));
+    _highlightController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    );
     _highlightColor = ColorTween(
       begin: AppColors.primary.withValues(alpha: 0.1),
       end: Colors.transparent,
@@ -73,10 +77,17 @@ class _ForumCommentItemState extends State<ForumCommentItem> with SingleTickerPr
                     : _highlightColor.value,
                 borderRadius: BorderRadius.circular(14),
                 border: isDoctor
-                    ? Border.all(color: AppColors.primary.withValues(alpha: 0.15))
+                    ? Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.15),
+                      )
                     : null,
               ),
-              padding: EdgeInsets.only(left: paddingLeft + 12, top: 12, bottom: 12, right: 14),
+              padding: EdgeInsets.only(
+                left: paddingLeft + 12,
+                top: 12,
+                bottom: 12,
+                right: 14,
+              ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -87,7 +98,9 @@ class _ForumCommentItemState extends State<ForumCommentItem> with SingleTickerPr
                         : Colors.grey.shade200,
                     child: Icon(
                       isDoctor ? Icons.local_hospital : Icons.person,
-                      color: isDoctor ? AppColors.primary : Colors.grey.shade600,
+                      color: isDoctor
+                          ? AppColors.primary
+                          : Colors.grey.shade600,
                       size: 18,
                     ),
                   ),
@@ -111,24 +124,38 @@ class _ForumCommentItemState extends State<ForumCommentItem> with SingleTickerPr
                                           style: TextStyle(
                                             fontWeight: FontWeight.bold,
                                             fontSize: 13,
-                                            color: isDoctor ? AppColors.primary : AppColors.textPrimary,
+                                            color: isDoctor
+                                                ? AppColors.primary
+                                                : AppColors.textPrimary,
                                           ),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
-                                      if (widget.comment.isAuthorVerified || isDoctor) ...[
+                                      if (widget.comment.isAuthorVerified ||
+                                          isDoctor) ...[
                                         const SizedBox(width: 6),
                                         Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 6,
+                                            vertical: 2,
+                                          ),
                                           decoration: BoxDecoration(
-                                            color: AppColors.primary.withValues(alpha: 0.1),
-                                            borderRadius: BorderRadius.circular(6),
+                                            color: AppColors.primary.withValues(
+                                              alpha: 0.1,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              6,
+                                            ),
                                           ),
                                           child: const Row(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
-                                              Icon(Icons.verified, color: AppColors.primary, size: 12),
+                                              Icon(
+                                                Icons.verified,
+                                                color: AppColors.primary,
+                                                size: 12,
+                                              ),
                                               SizedBox(width: 2),
                                               Text(
                                                 'Bác sĩ',
@@ -147,15 +174,26 @@ class _ForumCommentItemState extends State<ForumCommentItem> with SingleTickerPr
                                   if (widget.comment.isAcceptedAnswer) ...[
                                     const SizedBox(height: 4),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 2,
+                                      ),
                                       decoration: BoxDecoration(
-                                        color: AppColors.verifiedGreen.withValues(alpha: 0.1),
+                                        color: AppColors.verifiedGreen
+                                            .withValues(alpha: 0.1),
                                         borderRadius: BorderRadius.circular(6),
-                                        border: Border.all(color: AppColors.verifiedGreen.withValues(alpha: 0.4)),
+                                        border: Border.all(
+                                          color: AppColors.verifiedGreen
+                                              .withValues(alpha: 0.4),
+                                        ),
                                       ),
                                       child: const Text(
                                         '✔ Câu trả lời hay nhất',
-                                        style: TextStyle(color: AppColors.verifiedGreen, fontSize: 10, fontWeight: FontWeight.bold),
+                                        style: TextStyle(
+                                          color: AppColors.verifiedGreen,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -164,7 +202,13 @@ class _ForumCommentItemState extends State<ForumCommentItem> with SingleTickerPr
                             ),
                             const SizedBox(width: 8),
                             if (!widget.comment.isAcceptedAnswer)
-                              Text(_formatTime(widget.comment.createdAt), style: const TextStyle(color: AppColors.textHint, fontSize: 11)),
+                              Text(
+                                _formatTime(widget.comment.createdAt),
+                                style: const TextStyle(
+                                  color: AppColors.textHint,
+                                  fontSize: 11,
+                                ),
+                              ),
                           ],
                         ),
                         const SizedBox(height: 6),
@@ -182,9 +226,20 @@ class _ForumCommentItemState extends State<ForumCommentItem> with SingleTickerPr
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.reply, size: 14, color: AppColors.primary),
+                              Icon(
+                                Icons.reply,
+                                size: 14,
+                                color: AppColors.primary,
+                              ),
                               SizedBox(width: 4),
-                              Text('Trả lời', style: TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.bold)),
+                              Text(
+                                'Trả lời',
+                                style: TextStyle(
+                                  color: AppColors.primary,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -196,14 +251,16 @@ class _ForumCommentItemState extends State<ForumCommentItem> with SingleTickerPr
             );
           },
         ),
-        
+
         // Recursive children rendering
         if (widget.comment.replies.isNotEmpty)
-          ...widget.comment.replies.map((reply) => ForumCommentItem(
-            comment: reply,
-            depth: widget.depth + 1,
-            onReply: widget.onReply,
-          )),
+          ...widget.comment.replies.map(
+            (reply) => ForumCommentItem(
+              comment: reply,
+              depth: widget.depth + 1,
+              onReply: widget.onReply,
+            ),
+          ),
       ],
     );
   }

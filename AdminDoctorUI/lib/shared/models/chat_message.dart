@@ -5,5 +5,11 @@ class ChatMessage {
   final String content;
   final DateTime createdAt;
 
-  const ChatMessage({required this.id, required this.conversationId, required this.senderId, required this.content, required this.createdAt});
+  const ChatMessage({
+    required this.id,
+    required this.conversationId,
+    required this.senderId,
+    required this.content,
+    required this.createdAt,
+  });
 }

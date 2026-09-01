@@ -15,5 +15,7 @@ abstract class ProfileRepository {
     required String evidenceFileURL,
   });
   Future<NotificationSettings> getNotificationSettings();
-  Future<NotificationSettings> updateNotificationSettings(NotificationSettings settings);
+  Future<NotificationSettings> updateNotificationSettings(
+    NotificationSettings settings,
+  );
 }

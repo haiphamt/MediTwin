@@ -19,11 +19,7 @@ class ChatListState {
   final List<Conversation>? conversations;
   final String? error;
 
-  const ChatListState({
-    this.isLoading = false,
-    this.conversations,
-    this.error,
-  });
+  const ChatListState({this.isLoading = false, this.conversations, this.error});
 
   ChatListState copyWith({
     bool? isLoading,
@@ -51,18 +47,27 @@ class ChatListNotifier extends Notifier<ChatListState> {
       final conversations = await ref.read(chatRepoProvider).getConversations();
       state = state.copyWith(isLoading: false, conversations: conversations);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString().replaceAll('Exception: ', ''));
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString().replaceAll('Exception: ', ''),
+      );
     }
   }
 }
 
-final chatListProvider = NotifierProvider<ChatListNotifier, ChatListState>(ChatListNotifier.new);
+final chatListProvider = NotifierProvider<ChatListNotifier, ChatListState>(
+  ChatListNotifier.new,
+);
 
 // Search Provider
-final chatSearchProvider = FutureProvider.family<List<PatientSearchResult>, String>((ref, query) async {
-  if (query.isEmpty) return [];
-  return ref.read(chatRepoProvider).searchPatients(query);
-});
+final chatSearchProvider =
+    FutureProvider.family<List<PatientSearchResult>, String>((
+      ref,
+      query,
+    ) async {
+      if (query.isEmpty) return [];
+      return ref.read(chatRepoProvider).searchPatients(query);
+    });
 
 // Detail Provider
 class ChatDetailState {
@@ -93,15 +98,20 @@ class ChatDetailState {
   }
 }
 
-final chatDetailProvider = StateNotifierProvider.family<ChatDetailNotifier, ChatDetailState, String>((ref, conversationID) {
-  return ChatDetailNotifier(ref, conversationID);
-});
+final chatDetailProvider =
+    StateNotifierProvider.family<ChatDetailNotifier, ChatDetailState, String>((
+      ref,
+      conversationID,
+    ) {
+      return ChatDetailNotifier(ref, conversationID);
+    });
 
 class ChatDetailNotifier extends StateNotifier<ChatDetailState> {
   final Ref ref;
   final String conversationID;
 
-  ChatDetailNotifier(this.ref, this.conversationID) : super(const ChatDetailState(isLoading: true)) {
+  ChatDetailNotifier(this.ref, this.conversationID)
+    : super(const ChatDetailState(isLoading: true)) {
     loadDetails();
   }
 
@@ -111,9 +121,16 @@ class ChatDetailNotifier extends StateNotifier<ChatDetailState> {
       final repo = ref.read(chatRepoProvider);
       final conversation = await repo.getConversationDetails(conversationID);
       final messages = await repo.getMessages(conversationID);
-      state = state.copyWith(isLoading: false, conversation: conversation, messages: messages);
+      state = state.copyWith(
+        isLoading: false,
+        conversation: conversation,
+        messages: messages,
+      );
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString().replaceAll('Exception: ', ''));
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString().replaceAll('Exception: ', ''),
+      );
     }
   }
 
@@ -121,24 +138,24 @@ class ChatDetailNotifier extends StateNotifier<ChatDetailState> {
     try {
       final repo = ref.read(chatRepoProvider);
       final newMessage = await repo.sendMessage(conversationID, content);
-      
+
       if (state.messages != null) {
         state = state.copyWith(messages: [...state.messages!, newMessage]);
       }
-      
+
       // Also update conversation's last message locally
       if (state.conversation != null) {
         state = state.copyWith(
           conversation: state.conversation!.copyWith(
             lastMessageContent: content,
             lastMessageAt: DateTime.now(),
-          )
+          ),
         );
       }
-      
+
       // Update the list provider so the main screen shows the new message
       ref.read(chatListProvider.notifier).loadConversations();
-      
+
       // TODO: WebSocket implementation will just add message on receive instead of polling
       // Mock Realtime Response
       _mockReceiveReply();
@@ -146,12 +163,12 @@ class ChatDetailNotifier extends StateNotifier<ChatDetailState> {
       state = state.copyWith(error: e.toString().replaceAll('Exception: ', ''));
     }
   }
-  
+
   void _mockReceiveReply() {
     if (AppConstants.useMockData) {
       Future.delayed(const Duration(seconds: 3), () async {
         if (!mounted) return;
-        // Force refresh from mock database (which might not have anything new, 
+        // Force refresh from mock database (which might not have anything new,
         // but if it did, this would fetch it. Since we want to inject a mock reply:)
         if (state.conversation != null) {
           final replyMsg = Message(
@@ -163,14 +180,14 @@ class ChatDetailNotifier extends StateNotifier<ChatDetailState> {
             isRead: false,
           );
           if (mounted && state.messages != null) {
-             state = state.copyWith(messages: [...state.messages!, replyMsg]);
-             ref.read(chatListProvider.notifier).loadConversations();
+            state = state.copyWith(messages: [...state.messages!, replyMsg]);
+            ref.read(chatListProvider.notifier).loadConversations();
           }
         }
       });
     }
   }
-  
+
   Future<void> simulatePatientResponse(bool accept) async {
     try {
       final repo = ref.read(chatRepoProvider);
@@ -184,13 +201,18 @@ class ChatDetailNotifier extends StateNotifier<ChatDetailState> {
 }
 
 // Start New Chat Notifier
-final chatNewNotifierProvider = Provider<ChatNewNotifier>((ref) => ChatNewNotifier(ref));
+final chatNewNotifierProvider = Provider<ChatNewNotifier>(
+  (ref) => ChatNewNotifier(ref),
+);
 
 class ChatNewNotifier {
   final Ref ref;
   ChatNewNotifier(this.ref);
 
-  Future<Conversation> startConversation(String patientID, String message) async {
+  Future<Conversation> startConversation(
+    String patientID,
+    String message,
+  ) async {
     final repo = ref.read(chatRepoProvider);
     final conv = await repo.startNewConversation(patientID, message);
     ref.read(chatListProvider.notifier).loadConversations();

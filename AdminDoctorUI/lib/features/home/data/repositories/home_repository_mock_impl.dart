@@ -27,38 +27,50 @@ class HomeRepositoryMockImpl implements HomeRepository {
           'id': 'a1',
           'type': 'forum',
           'title': 'Câu hỏi mới về huyết áp',
-          'description': 'Một bệnh nhân vừa đặt câu hỏi trong chuyên mục Tim mạch.',
-          'timestamp': DateTime.now().subtract(const Duration(minutes: 5)).toIso8601String(),
+          'description':
+              'Một bệnh nhân vừa đặt câu hỏi trong chuyên mục Tim mạch.',
+          'timestamp': DateTime.now()
+              .subtract(const Duration(minutes: 5))
+              .toIso8601String(),
         },
         {
           'id': 'a2',
           'type': 'chat',
           'title': 'Tin nhắn từ Trần Văn A',
           'description': 'Bác sĩ cho tôi hỏi về liều lượng thuốc được không?',
-          'timestamp': DateTime.now().subtract(const Duration(hours: 1)).toIso8601String(),
+          'timestamp': DateTime.now()
+              .subtract(const Duration(hours: 1))
+              .toIso8601String(),
         },
         {
           'id': 'a3',
           'type': 'access',
           'title': 'Được cấp quyền xem hồ sơ',
-          'description': 'Bệnh nhân Nguyễn Thị B vừa cấp quyền xem hồ sơ bệnh án.',
-          'timestamp': DateTime.now().subtract(const Duration(hours: 3)).toIso8601String(),
+          'description':
+              'Bệnh nhân Nguyễn Thị B vừa cấp quyền xem hồ sơ bệnh án.',
+          'timestamp': DateTime.now()
+              .subtract(const Duration(hours: 3))
+              .toIso8601String(),
         },
         {
           'id': 'a4',
           'type': 'forum',
           'title': 'Câu hỏi mới về dị ứng',
           'description': 'Câu hỏi cần giải đáp trong chuyên mục Da liễu.',
-          'timestamp': DateTime.now().subtract(const Duration(days: 1)).toIso8601String(),
+          'timestamp': DateTime.now()
+              .subtract(const Duration(days: 1))
+              .toIso8601String(),
         },
         {
           'id': 'a5',
           'type': 'chat',
           'title': 'Tin nhắn từ Lê C',
           'description': 'Cảm ơn bác sĩ đã tư vấn nhiệt tình.',
-          'timestamp': DateTime.now().subtract(const Duration(days: 1, hours: 2)).toIso8601String(),
+          'timestamp': DateTime.now()
+              .subtract(const Duration(days: 1, hours: 2))
+              .toIso8601String(),
         },
-      ]
+      ],
     }).toEntity();
   }
 }

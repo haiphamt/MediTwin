@@ -21,7 +21,11 @@ class ForumRepositoryImpl implements ForumRepository {
   }
 
   @override
-  Future<Comment> submitComment(String postID, String content, {String? parentCommentID}) async {
+  Future<Comment> submitComment(
+    String postID,
+    String content, {
+    String? parentCommentID,
+  }) async {
     // TODO: implement real API call
     throw UnimplementedError('API chưa sẵn sàng');
   }

@@ -21,7 +21,8 @@ class HomeScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProviderStateMixin {
+class _HomeScreenState extends ConsumerState<HomeScreen>
+    with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _headerOpacity;
   late Animation<Offset> _headerSlide;
@@ -31,21 +32,38 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
   @override
   void initState() {
     super.initState();
-    _animationController = AnimationController(vsync: this, duration: const Duration(milliseconds: 320));
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 320),
+    );
 
     _headerOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _animationController, curve: const Interval(0.0, 0.6, curve: Curves.easeOutCubic)),
+      CurvedAnimation(
+        parent: _animationController,
+        curve: const Interval(0.0, 0.6, curve: Curves.easeOutCubic),
+      ),
     );
-    _headerSlide = Tween<Offset>(begin: const Offset(0, 0.06), end: Offset.zero).animate(
-      CurvedAnimation(parent: _animationController, curve: const Interval(0.0, 0.6, curve: Curves.easeOutCubic)),
-    );
+    _headerSlide = Tween<Offset>(begin: const Offset(0, 0.06), end: Offset.zero)
+        .animate(
+          CurvedAnimation(
+            parent: _animationController,
+            curve: const Interval(0.0, 0.6, curve: Curves.easeOutCubic),
+          ),
+        );
 
     _listOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _animationController, curve: const Interval(0.3, 1.0, curve: Curves.easeOutCubic)),
+      CurvedAnimation(
+        parent: _animationController,
+        curve: const Interval(0.3, 1.0, curve: Curves.easeOutCubic),
+      ),
     );
-    _listSlide = Tween<Offset>(begin: const Offset(0, 0.04), end: Offset.zero).animate(
-      CurvedAnimation(parent: _animationController, curve: const Interval(0.3, 1.0, curve: Curves.easeOutCubic)),
-    );
+    _listSlide = Tween<Offset>(begin: const Offset(0, 0.04), end: Offset.zero)
+        .animate(
+          CurvedAnimation(
+            parent: _animationController,
+            curve: const Interval(0.3, 1.0, curve: Curves.easeOutCubic),
+          ),
+        );
 
     _animationController.forward();
   }
@@ -86,7 +104,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
                 opacity: _headerOpacity,
                 child: SlideTransition(
                   position: _headerSlide,
-                  child: _buildMedicalBlueHeroHeader(context, user, specialty, unreadChat + unreadForum),
+                  child: _buildMedicalBlueHeroHeader(
+                    context,
+                    user,
+                    specialty,
+                    unreadChat + unreadForum,
+                  ),
                 ),
               ),
 
@@ -164,7 +187,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
                                     letterSpacing: -0.2,
                                   ),
                                 ),
-                                if (homeState.data?.recentActivities.isNotEmpty ?? false)
+                                if (homeState
+                                        .data
+                                        ?.recentActivities
+                                        .isNotEmpty ??
+                                    false)
                                   TextButton(
                                     onPressed: () {},
                                     child: const Text(
@@ -186,11 +213,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
                                 message: homeState.error!,
                                 onRetry: _onRefresh,
                               )
-                            else if (homeState.data?.recentActivities.isEmpty ?? true)
+                            else if (homeState.data?.recentActivities.isEmpty ??
+                                true)
                               const EmptyStateWidget(
                                 icon: Icons.history_rounded,
                                 title: 'Chưa có hoạt động nào',
-                                message: 'Mọi thông báo, tin nhắn và tư vấn mới sẽ hiển thị tại đây.',
+                                message:
+                                    'Mọi thông báo, tin nhắn và tư vấn mới sẽ hiển thị tại đây.',
                               )
                             else
                               AppCard(
@@ -199,20 +228,32 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
                                 child: ListView.separated(
                                   shrinkWrap: true,
                                   physics: const NeverScrollableScrollPhysics(),
-                                  itemCount: homeState.data!.recentActivities.length,
-                                  separatorBuilder: (context, index) => const Divider(height: 1, color: AppColors.divider),
+                                  itemCount:
+                                      homeState.data!.recentActivities.length,
+                                  separatorBuilder: (context, index) =>
+                                      const Divider(
+                                        height: 1,
+                                        color: AppColors.divider,
+                                      ),
                                   itemBuilder: (context, index) {
                                     return AppFadeSlide(
                                       index: index,
                                       delayMs: 35,
-                                      duration: const Duration(milliseconds: 240),
+                                      duration: const Duration(
+                                        milliseconds: 240,
+                                      ),
                                       child: RecentActivityItemWidget(
-                                        activity: homeState.data!.recentActivities[index],
+                                        activity: homeState
+                                            .data!
+                                            .recentActivities[index],
                                         onTap: () {
-                                          final act = homeState.data!.recentActivities[index];
+                                          final act = homeState
+                                              .data!
+                                              .recentActivities[index];
                                           if (act.type == ActivityType.forum) {
                                             context.go('/forum');
-                                          } else if (act.type == ActivityType.chat) {
+                                          } else if (act.type ==
+                                              ActivityType.chat) {
                                             context.go('/chat');
                                           } else {
                                             context.pushNamed('notifications');
@@ -238,7 +279,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
   }
 
   /// Khung xanh hero header bác sĩ (Blue Header Container)
-  Widget _buildMedicalBlueHeroHeader(BuildContext context, dynamic user, String specialty, int totalUnread) {
+  Widget _buildMedicalBlueHeroHeader(
+    BuildContext context,
+    dynamic user,
+    String specialty,
+    int totalUnread,
+  ) {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.only(
@@ -270,7 +316,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
             children: [
               const Row(
                 children: [
-                  Icon(Icons.local_hospital_rounded, color: Colors.white, size: 24),
+                  Icon(
+                    Icons.local_hospital_rounded,
+                    color: Colors.white,
+                    size: 24,
+                  ),
                   SizedBox(width: 8),
                   Text(
                     'MediTwin Doctor',
@@ -294,7 +344,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
                       shape: BoxShape.circle,
                     ),
                     child: IconButton(
-                      icon: const Icon(Icons.notifications_none_rounded, color: Colors.white, size: 22),
+                      icon: const Icon(
+                        Icons.notifications_none_rounded,
+                        color: Colors.white,
+                        size: 22,
+                      ),
                       onPressed: () => context.pushNamed('notifications'),
                     ),
                   ),
@@ -307,9 +361,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
                         decoration: BoxDecoration(
                           color: AppColors.majorRed,
                           shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.primary, width: 1.5),
+                          border: Border.all(
+                            color: AppColors.primary,
+                            width: 1.5,
+                          ),
                         ),
-                        constraints: const BoxConstraints(minWidth: 12, minHeight: 12),
+                        constraints: const BoxConstraints(
+                          minWidth: 12,
+                          minHeight: 12,
+                        ),
                       ),
                     ),
                 ],
@@ -328,10 +388,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
                   height: 64,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.7), width: 2.5),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.7),
+                      width: 2.5,
+                    ),
                     color: Colors.white.withValues(alpha: 0.2),
                   ),
-                  child: const Icon(Icons.person_rounded, size: 40, color: Colors.white),
+                  child: const Icon(
+                    Icons.person_rounded,
+                    size: 40,
+                    color: Colors.white,
+                  ),
                 ),
               ),
               const SizedBox(width: 16),
@@ -378,25 +445,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
       padding: const EdgeInsets.all(16),
       borderRadius: 24,
       child: Column(
-        children: List.generate(3, (index) => const Padding(
-          padding: EdgeInsets.only(bottom: 16),
-          child: Row(
-            children: [
-              SkeletonWidget(width: 44, height: 44, borderRadius: 22),
-              SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SkeletonWidget(width: double.infinity, height: 16),
-                    SizedBox(height: 8),
-                    SkeletonWidget(width: 150, height: 12),
-                  ],
+        children: List.generate(
+          3,
+          (index) => const Padding(
+            padding: EdgeInsets.only(bottom: 16),
+            child: Row(
+              children: [
+                SkeletonWidget(width: 44, height: 44, borderRadius: 22),
+                SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SkeletonWidget(width: double.infinity, height: 16),
+                      SizedBox(height: 8),
+                      SkeletonWidget(width: 150, height: 12),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        )),
+        ),
       ),
     );
   }

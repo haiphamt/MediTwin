@@ -43,15 +43,19 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: '/',
     redirect: (context, state) {
       final isLoggedIn = authState.isLoggedIn;
-      final isOnboardingRoute = state.uri.path == '/onboarding' || state.uri.path == '/onboarding/features';
-      final isAuthRoute = state.uri.path == '/login' || state.uri.path == '/register';
+      final isOnboardingRoute =
+          state.uri.path == '/onboarding' ||
+          state.uri.path == '/onboarding/features';
+      final isAuthRoute =
+          state.uri.path == '/login' || state.uri.path == '/register';
 
       // ─── 1. Bác sĩ lần đầu mở app -> Hiển thị Onboarding ───
       if (!onboardingState.hasCompletedOnboarding && !isLoggedIn) {
         return isOnboardingRoute ? null : '/onboarding';
       }
 
-      if (isOnboardingRoute && (onboardingState.hasCompletedOnboarding || isLoggedIn)) {
+      if (isOnboardingRoute &&
+          (onboardingState.hasCompletedOnboarding || isLoggedIn)) {
         return isLoggedIn ? '/' : '/login';
       }
 
@@ -78,7 +82,8 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // === LOGIC VERIFICATION BÁC SĨ ===
       if (user?.role == UserRole.doctor) {
-        final isVerified = user?.verificationStatus == VerificationStatus.approved;
+        final isVerified =
+            user?.verificationStatus == VerificationStatus.approved;
         final isVerificationRoute = state.uri.path == '/verification';
         // Dùng startsWith để cover cả route con: /profile/personal,
         // /profile/certificates, /profile/notifications — bác sĩ pending
@@ -98,8 +103,9 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // Admin access control
       if (isAdmin) {
-        if (!state.uri.path.startsWith('/admin') && state.uri.path != '/profile') {
-           return '/admin/dashboard';
+        if (!state.uri.path.startsWith('/admin') &&
+            state.uri.path != '/profile') {
+          return '/admin/dashboard';
         }
         return null;
       }
@@ -195,9 +201,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => buildSlideTransitionPage(
           context: context,
           state: state,
-          child: ForumDetailScreen(
-            postID: state.pathParameters['id']!,
-          ),
+          child: ForumDetailScreen(postID: state.pathParameters['id']!),
         ),
       ),
 
@@ -217,9 +221,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => buildSlideTransitionPage(
           context: context,
           state: state,
-          child: ChatDetailScreen(
-            conversationID: state.pathParameters['id']!,
-          ),
+          child: ChatDetailScreen(conversationID: state.pathParameters['id']!),
         ),
       ),
 

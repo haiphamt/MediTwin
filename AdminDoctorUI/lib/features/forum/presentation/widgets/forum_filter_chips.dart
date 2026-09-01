@@ -23,7 +23,11 @@ class ForumFilterChips extends StatelessWidget {
           const SizedBox(width: 8),
           _buildChip('Chưa trả lời', 'unanswered', Icons.help_outline_rounded),
           const SizedBox(width: 8),
-          _buildChip('Đã trả lời', 'answered', Icons.check_circle_outline_rounded),
+          _buildChip(
+            'Đã trả lời',
+            'answered',
+            Icons.check_circle_outline_rounded,
+          ),
         ],
       ),
     );
@@ -44,7 +48,9 @@ class ForumFilterChips extends StatelessWidget {
             color: isSelected ? AppColors.primary : Colors.white,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: isSelected ? AppColors.primary : AppColors.border.withValues(alpha: 0.8),
+              color: isSelected
+                  ? AppColors.primary
+                  : AppColors.border.withValues(alpha: 0.8),
               width: 1,
             ),
             boxShadow: isSelected

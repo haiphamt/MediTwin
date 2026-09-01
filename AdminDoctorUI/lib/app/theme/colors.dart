@@ -45,4 +45,3 @@ class AppColors {
   static const Color divider = Color(0xFFF1F5F9);
   static const Color disabled = Color(0xFFCBD5E1);
 }
-

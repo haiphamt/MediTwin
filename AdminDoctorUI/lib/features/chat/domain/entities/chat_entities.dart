@@ -7,7 +7,7 @@ class Conversation {
   final String? sourceRefID;
   final DateTime createdAt;
   final DateTime? respondedAt;
-  
+
   // Extra fields for UI mapping
   final String partnerName;
   final String? partnerAvatar;

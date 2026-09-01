@@ -63,7 +63,7 @@ class Comment {
   final bool isAcceptedAnswer;
   final String status;
   final DateTime createdAt;
-  
+
   // This is used for UI rendering logic to hold children comments.
   final List<Comment> replies;
 

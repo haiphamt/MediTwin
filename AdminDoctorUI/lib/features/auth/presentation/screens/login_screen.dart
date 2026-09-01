@@ -35,16 +35,31 @@ class LoginScreen extends StatelessWidget {
                       color: Colors.white.withValues(alpha: 0.18),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.medical_services_outlined, color: Colors.white, size: 38),
+                    child: const Icon(
+                      Icons.medical_services_outlined,
+                      color: Colors.white,
+                      size: 38,
+                    ),
                   ),
                   const SizedBox(height: 12),
-                  const Text('MediTwin', style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.bold, letterSpacing: 0.5)),
+                  const Text(
+                    'MediTwin',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
                   const SizedBox(height: 2),
-                  const Text('Cổng Bác sĩ Chuyên khoa', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                  const Text(
+                    'Cổng Bác sĩ Chuyên khoa',
+                    style: TextStyle(color: Colors.white70, fontSize: 13),
+                  ),
                 ],
               ),
             ),
-            
+
             // Login Card overlapping header
             Transform.translate(
               offset: const Offset(0, -32),
@@ -62,9 +77,22 @@ class LoginScreen extends StatelessWidget {
                   ],
                   child: Column(
                     children: [
-                      const Text('Chào mừng bác sĩ', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                      const Text(
+                        'Chào mừng bác sĩ',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
                       const SizedBox(height: 6),
-                      const Text('Đăng nhập để quản lý tư vấn bệnh nhân', style: TextStyle(color: AppColors.textSecondary, fontSize: 13.5)),
+                      const Text(
+                        'Đăng nhập để quản lý tư vấn bệnh nhân',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 13.5,
+                        ),
+                      ),
                       const SizedBox(height: 28),
                       const LoginForm(),
                     ],
@@ -83,9 +111,20 @@ class LoginScreen extends StatelessWidget {
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('Đăng ký tài khoản Bác sĩ', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 14)),
+                        Text(
+                          'Đăng ký tài khoản Bác sĩ',
+                          style: TextStyle(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
                         SizedBox(width: 4),
-                        Icon(Icons.chevron_right_rounded, color: AppColors.primary, size: 20),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: AppColors.primary,
+                          size: 20,
+                        ),
                       ],
                     ),
                   ),
@@ -93,13 +132,22 @@ class LoginScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      _buildSecurityBadge(Icons.verified_user_outlined, 'Bảo mật Y tế'),
+                      _buildSecurityBadge(
+                        Icons.verified_user_outlined,
+                        'Bảo mật Y tế',
+                      ),
                       const SizedBox(width: 12),
-                      _buildSecurityBadge(Icons.lock_outline_rounded, 'Mã hóa 256-bit'),
+                      _buildSecurityBadge(
+                        Icons.lock_outline_rounded,
+                        'Mã hóa 256-bit',
+                      ),
                     ],
                   ),
                   const SizedBox(height: 32),
-                  const Text('© 2026 MediTwin Vietnam', style: TextStyle(color: AppColors.textHint, fontSize: 12)),
+                  const Text(
+                    '© 2026 MediTwin Vietnam',
+                    style: TextStyle(color: AppColors.textHint, fontSize: 12),
+                  ),
                 ],
               ),
             ),
@@ -121,7 +169,14 @@ class LoginScreen extends StatelessWidget {
         children: [
           Icon(icon, color: AppColors.primary, size: 15),
           const SizedBox(width: 6),
-          Text(text, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary, fontWeight: FontWeight.w500)),
+          Text(
+            text,
+            style: const TextStyle(
+              fontSize: 11.5,
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
         ],
       ),
     );

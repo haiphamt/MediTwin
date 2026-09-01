@@ -78,14 +78,28 @@ class _ProfileMenuItemState extends State<ProfileMenuItem> {
                 Expanded(
                   child: Text(
                     widget.title,
-                    style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                    style: const TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                 ),
                 if (widget.trailingText != null) ...[
-                  Text(widget.trailingText!, style: const TextStyle(fontSize: 12, color: AppColors.textHint)),
+                  Text(
+                    widget.trailingText!,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textHint,
+                    ),
+                  ),
                   const SizedBox(width: AppSpacing.xs),
                 ],
-                const Icon(Icons.chevron_right_rounded, color: AppColors.textHint, size: 22),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.textHint,
+                  size: 22,
+                ),
               ],
             ),
           ),

@@ -26,18 +26,34 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
           children: [
             Icon(Icons.warning_amber_rounded, color: AppColors.moderateYellow),
             SizedBox(width: 8),
-            Text('Cập nhật hồ sơ', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary, fontSize: 17)),
+            Text(
+              'Cập nhật hồ sơ',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+                fontSize: 17,
+              ),
+            ),
           ],
         ),
         content: const Text(
           'Cập nhật thông tin sẽ đưa hồ sơ về trạng thái Chờ duyệt lại, bạn sẽ tạm thời không thể sử dụng các tính năng cho tới khi được duyệt lại. Bạn có chắc chắn muốn tiếp tục?',
           style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
         ),
-        actionsPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        actionsPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 16,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Không', style: TextStyle(color: AppColors.textHint, fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Không',
+              style: TextStyle(
+                color: AppColors.textHint,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
           ElevatedButton(
             onPressed: () {
@@ -47,10 +63,15 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.moderateYellow,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             ),
-            child: const Text('Có, tiếp tục', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Có, tiếp tục',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -65,7 +86,10 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
       appBar: AppBar(
-        title: const Text('Chứng chỉ & Xác minh', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+        title: const Text(
+          'Chứng chỉ & Xác minh',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+        ),
         elevation: 0,
         scrolledUnderElevation: 0,
         backgroundColor: AppColors.primary,
@@ -73,14 +97,14 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
         leading: const Padding(
           padding: EdgeInsets.only(left: 12),
           child: Center(
-            child: AppBackButton(
-              variant: AppBackButtonVariant.light,
-            ),
+            child: AppBackButton(variant: AppBackButtonVariant.light),
           ),
         ),
       ),
       body: profile == null
-          ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+          ? const Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            )
           : SingleChildScrollView(
               padding: const EdgeInsets.all(20),
               child: _isEditing
@@ -94,29 +118,39 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Center(
-          child: VerificationStatusBadge(status: profile.status),
-        ),
+        Center(child: VerificationStatusBadge(status: profile.status)),
         const SizedBox(height: 24),
-        
+
         AppCard(
           borderRadius: 24,
           padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildInfoRow('Số CCHN / Giấy phép', profile.licenseNumber ?? 'BS-2026-MED', Icons.badge_outlined),
+              _buildInfoRow(
+                'Số CCHN / Giấy phép',
+                profile.licenseNumber ?? 'BS-2026-MED',
+                Icons.badge_outlined,
+              ),
               const Divider(height: 28, color: AppColors.divider),
-              
-              _buildInfoRow('Chuyên khoa', profile.specialty ?? 'Nội khoa', Icons.medical_services_outlined),
+
+              _buildInfoRow(
+                'Chuyên khoa',
+                profile.specialty ?? 'Nội khoa',
+                Icons.medical_services_outlined,
+              ),
               const Divider(height: 28, color: AppColors.divider),
-              
-              _buildInfoRow('Nơi công tác', profile.workplace ?? 'Bệnh viện Đa khoa Trung ương', Icons.local_hospital_outlined),
+
+              _buildInfoRow(
+                'Nơi công tác',
+                profile.workplace ?? 'Bệnh viện Đa khoa Trung ương',
+                Icons.local_hospital_outlined,
+              ),
             ],
           ),
         ),
         const SizedBox(height: 20),
-        
+
         AppCard(
           borderRadius: 24,
           padding: const EdgeInsets.all(20),
@@ -125,7 +159,11 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
             children: [
               const Text(
                 'Tệp đính kèm (CCCD & CCHN)',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 13, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 12),
               Container(
@@ -133,7 +171,9 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.scaffoldBg,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
+                  border: Border.all(
+                    color: AppColors.border.withValues(alpha: 0.6),
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -143,21 +183,40 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
                         color: AppColors.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(Icons.picture_as_pdf_rounded, color: AppColors.primary, size: 28),
+                      child: const Icon(
+                        Icons.picture_as_pdf_rounded,
+                        color: AppColors.primary,
+                        size: 28,
+                      ),
                     ),
                     const SizedBox(width: 14),
                     const Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('certificate_document.pdf', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
+                          Text(
+                            'certificate_document.pdf',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13.5,
+                            ),
+                          ),
                           SizedBox(height: 2),
-                          Text('2.4 MB', style: TextStyle(color: AppColors.textHint, fontSize: 12)),
+                          Text(
+                            '2.4 MB',
+                            style: TextStyle(
+                              color: AppColors.textHint,
+                              fontSize: 12,
+                            ),
+                          ),
                         ],
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.remove_red_eye_rounded, color: AppColors.primary),
+                      icon: const Icon(
+                        Icons.remove_red_eye_rounded,
+                        color: AppColors.primary,
+                      ),
                       onPressed: () {},
                     ),
                   ],
@@ -166,9 +225,9 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
             ],
           ),
         ),
-        
+
         const SizedBox(height: 36),
-        
+
         SizedBox(
           width: double.infinity,
           height: 52,
@@ -177,10 +236,19 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(26),
+              ),
               elevation: 2,
             ),
-            child: const Text('CẬP NHẬT HỒ SƠ', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, letterSpacing: 0.5)),
+            child: const Text(
+              'CẬP NHẬT HỒ SƠ',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 15,
+                letterSpacing: 0.5,
+              ),
+            ),
           ),
         ),
       ],
@@ -204,9 +272,22 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12.5)),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12.5,
+                ),
+              ),
               const SizedBox(height: 4),
-              Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15.5, color: AppColors.textPrimary)),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15.5,
+                  color: AppColors.textPrimary,
+                ),
+              ),
             ],
           ),
         ),

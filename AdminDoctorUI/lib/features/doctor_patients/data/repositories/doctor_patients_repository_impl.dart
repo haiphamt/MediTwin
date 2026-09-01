@@ -10,7 +10,17 @@ class DoctorPatientsRepositoryImpl implements DoctorPatientsRepository {
   @override
   Future<List<DoctorPatient>> getPatients() async {
     final list = await _remote.getPatients();
-    return list.map((j) { final m = DoctorPatientModel.fromJson(j); return DoctorPatient(id: m.id, name: m.name, email: m.email, age: m.age, gender: m.gender, lastVisit: m.lastVisit); }).toList();
+    return list.map((j) {
+      final m = DoctorPatientModel.fromJson(j);
+      return DoctorPatient(
+        id: m.id,
+        name: m.name,
+        email: m.email,
+        age: m.age,
+        gender: m.gender,
+        lastVisit: m.lastVisit,
+      );
+    }).toList();
   }
 
   @override

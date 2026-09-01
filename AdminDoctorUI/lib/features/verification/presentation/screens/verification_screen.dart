@@ -20,7 +20,11 @@ class VerificationScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text(
           'Xác minh tài khoản Bác sĩ',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.white),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 18,
+            color: Colors.white,
+          ),
         ),
         backgroundColor: AppColors.primary,
         elevation: 0,
@@ -30,9 +34,7 @@ class VerificationScreen extends ConsumerWidget {
             ? const Padding(
                 padding: EdgeInsets.only(left: 12),
                 child: Center(
-                  child: AppBackButton(
-                    variant: AppBackButtonVariant.light,
-                  ),
+                  child: AppBackButton(variant: AppBackButtonVariant.light),
                 ),
               )
             : null,
@@ -63,13 +65,23 @@ class VerificationScreen extends ConsumerWidget {
                       width: double.infinity,
                       height: 50,
                       child: OutlinedButton.icon(
-                        onPressed: () => ref.read(verificationProvider.notifier).checkStatus(),
+                        onPressed: () => ref
+                            .read(verificationProvider.notifier)
+                            .checkStatus(),
                         icon: const Icon(Icons.refresh_rounded, size: 20),
-                        label: const Text('Cập nhật trạng thái mới nhất', style: TextStyle(fontWeight: FontWeight.bold)),
+                        label: const Text(
+                          'Cập nhật trạng thái mới nhất',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.primary,
-                          side: const BorderSide(color: AppColors.primary, width: 1.5),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+                          side: const BorderSide(
+                            color: AppColors.primary,
+                            width: 1.5,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(25),
+                          ),
                         ),
                       ),
                     ),

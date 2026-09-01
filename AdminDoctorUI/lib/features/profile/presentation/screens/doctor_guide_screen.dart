@@ -12,7 +12,10 @@ class DoctorGuideScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
       appBar: AppBar(
-        title: const Text('Hướng dẫn Bác sĩ', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+        title: const Text(
+          'Hướng dẫn Bác sĩ',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+        ),
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
@@ -20,9 +23,7 @@ class DoctorGuideScreen extends StatelessWidget {
         leading: const Padding(
           padding: EdgeInsets.only(left: 12),
           child: Center(
-            child: AppBackButton(
-              variant: AppBackButtonVariant.light,
-            ),
+            child: AppBackButton(variant: AppBackButtonVariant.light),
           ),
         ),
       ),
@@ -48,7 +49,11 @@ class DoctorGuideScreen extends StatelessWidget {
               ),
               child: const Row(
                 children: [
-                  Icon(Icons.medical_services_outlined, color: Colors.white, size: 44),
+                  Icon(
+                    Icons.medical_services_outlined,
+                    color: Colors.white,
+                    size: 44,
+                  ),
                   SizedBox(width: 16),
                   Expanded(
                     child: Column(
@@ -56,12 +61,20 @@ class DoctorGuideScreen extends StatelessWidget {
                       children: [
                         Text(
                           'Cẩm nang Bác sĩ MediTwin',
-                          style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Colors.white),
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
                         ),
                         SizedBox(height: 4),
                         Text(
                           'Quy trình làm việc, trả lời tư vấn và xác thực hồ sơ chuyên môn',
-                          style: TextStyle(fontSize: 12.5, color: Colors.white70, height: 1.3),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: Colors.white70,
+                            height: 1.3,
+                          ),
                         ),
                       ],
                     ),
@@ -77,7 +90,8 @@ class DoctorGuideScreen extends StatelessWidget {
               icon: Icons.verified_user_outlined,
               iconColor: AppColors.verifiedGreen,
               title: 'Xác minh Chứng chỉ hành nghề',
-              content: '• Trường hợp 1: Bệnh viện bảo lãnh trực tiếp, tài khoản được tự động xác minh.\n'
+              content:
+                  '• Trường hợp 1: Bệnh viện bảo lãnh trực tiếp, tài khoản được tự động xác minh.\n'
                   '• Trường hợp 2: Bác sĩ tự đăng ký cần tải lên Giấy phép hành nghề & Giấy xác nhận công tác.\n'
                   '• Sau khi Admin phê duyệt, huy hiệu "Bác sĩ đã xác minh" sẽ xuất hiện trên mọi câu trả lời của bạn.',
             ),
@@ -88,7 +102,8 @@ class DoctorGuideScreen extends StatelessWidget {
               icon: Icons.forum_outlined,
               iconColor: AppColors.primary,
               title: 'Trả lời thắc mắc của bệnh nhân',
-              content: '• Chọn câu hỏi theo chủ đề hoặc dùng bộ lọc "Chưa trả lời".\n'
+              content:
+                  '• Chọn câu hỏi theo chủ đề hoặc dùng bộ lọc "Chưa trả lời".\n'
                   '• Mọi câu trả lời của bạn sẽ hiển thị huy hiệu Bác sĩ uy tín.\n'
                   '• Bệnh nhân có thể bấm "Nhắn tin riêng" từ câu trả lời của bạn để bắt đầu tư vấn trực tiếp.',
             ),
@@ -99,7 +114,8 @@ class DoctorGuideScreen extends StatelessWidget {
               icon: Icons.chat_bubble_outline_rounded,
               iconColor: AppColors.tertiary,
               title: 'Tư vấn trực tiếp & Lời mời trò chuyện',
-              content: '• Bác sĩ có thể tìm kiếm bệnh nhân qua Tên/SĐT và gửi lời mời tư vấn.\n'
+              content:
+                  '• Bác sĩ có thể tìm kiếm bệnh nhân qua Tên/SĐT và gửi lời mời tư vấn.\n'
                   '• Chỉ khi bệnh nhân chấp nhận lời mời, hai bên mới có thể trao đổi chính thức.\n'
                   '• Bấm nút (i) ở góc trên màn hình chat để xem thông tin, xóa cuộc trò chuyện hoặc báo cáo vi phạm.',
             ),
@@ -110,7 +126,8 @@ class DoctorGuideScreen extends StatelessWidget {
               icon: Icons.shield_outlined,
               iconColor: AppColors.moderateYellow,
               title: 'Bảo mật hồ sơ y tế bệnh nhân',
-              content: '• Bác sĩ chỉ xem được thông tin y tế chi tiết (Đơn thuốc, Xét nghiệm, Tiền sử bệnh) khi bệnh nhân cấp quyền qua PROFILE_SHARE.\n'
+              content:
+                  '• Bác sĩ chỉ xem được thông tin y tế chi tiết (Đơn thuốc, Xét nghiệm, Tiền sử bệnh) khi bệnh nhân cấp quyền qua PROFILE_SHARE.\n'
                   '• Quyền truy cập có thể thu hồi bất cứ lúc nào từ phía người dùng.\n'
                   '• Tuân thủ tuyệt đối quy định bảo mật thông tin y khoa quốc gia.',
             ),
@@ -126,7 +143,11 @@ class DoctorGuideScreen extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10, left: 4),
       child: Text(
         title,
-        style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+        style: const TextStyle(
+          fontSize: 14.5,
+          fontWeight: FontWeight.bold,
+          color: AppColors.textPrimary,
+        ),
       ),
     );
   }
@@ -158,12 +179,20 @@ class DoctorGuideScreen extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   content,
-                  style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.5),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                    height: 1.5,
+                  ),
                 ),
               ],
             ),

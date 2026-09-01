@@ -3,5 +3,9 @@ class FamilyMember {
   final String name;
   final String relationship;
 
-  const FamilyMember({required this.id, required this.name, required this.relationship});
+  const FamilyMember({
+    required this.id,
+    required this.name,
+    required this.relationship,
+  });
 }

@@ -3,10 +3,7 @@ import 'package:flutter/material.dart';
 class MedicalCrossHero extends StatelessWidget {
   final double size;
 
-  const MedicalCrossHero({
-    super.key,
-    this.size = 280,
-  });
+  const MedicalCrossHero({super.key, this.size = 280});
 
   @override
   Widget build(BuildContext context) {
@@ -127,14 +124,20 @@ class OrganicSweepPainter extends CustomPainter {
     final path = Path();
     path.moveTo(0, size.height * 0.44);
     path.cubicTo(
-      size.width * 0.35, size.height * 0.40,
-      size.width * 0.45, size.height * 0.65,
-      size.width * 0.62, size.height * 0.70,
+      size.width * 0.35,
+      size.height * 0.40,
+      size.width * 0.45,
+      size.height * 0.65,
+      size.width * 0.62,
+      size.height * 0.70,
     );
     path.cubicTo(
-      size.width * 0.80, size.height * 0.75,
-      size.width * 0.95, size.height * 0.68,
-      size.width, size.height * 0.70,
+      size.width * 0.80,
+      size.height * 0.75,
+      size.width * 0.95,
+      size.height * 0.68,
+      size.width,
+      size.height * 0.70,
     );
     path.lineTo(size.width, size.height);
     path.lineTo(0, size.height);
