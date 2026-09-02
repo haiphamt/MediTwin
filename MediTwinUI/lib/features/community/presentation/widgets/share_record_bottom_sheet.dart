@@ -36,87 +36,99 @@ class _ShareRecordBottomSheetState extends State<ShareRecordBottomSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey.shade300,
-                borderRadius: BorderRadius.circular(2),
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            'Chia sẻ hồ sơ y tế',
-            style: theme.textTheme.titleLarge,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Chọn hồ sơ y tế bạn muốn gửi vào cuộc trò chuyện này.',
-            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: 24),
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: _records.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 12),
-            itemBuilder: (context, index) {
-              final isSelected = _selectedIndex == index;
-              return InkWell(
-                onTap: () => setState(() => _selectedIndex = index),
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: isSelected ? theme.colorScheme.primaryContainer : theme.colorScheme.onSurface.withValues(alpha: 0.04),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: isSelected ? theme.colorScheme.primary : Colors.transparent,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.description_rounded,
-                        color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+            const SizedBox(height: 24),
+            Text('Chia sẻ hồ sơ y tế', style: theme.textTheme.titleLarge),
+            const SizedBox(height: 8),
+            Text(
+              'Chọn hồ sơ y tế bạn muốn gửi vào cuộc trò chuyện này.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 24),
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: _records.length,
+              separatorBuilder: (context, index) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                final isSelected = _selectedIndex == index;
+                return InkWell(
+                  onTap: () => setState(() => _selectedIndex = index),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? theme.colorScheme.primaryContainer
+                          : theme.colorScheme.onSurface.withValues(alpha: 0.04),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: isSelected
+                            ? theme.colorScheme.primary
+                            : Colors.transparent,
                       ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Text(
-                          _records[index],
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                            color: isSelected ? theme.colorScheme.onPrimaryContainer : theme.colorScheme.onSurface,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.description_rounded,
+                          color: isSelected
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Text(
+                            _records[index],
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                              color: isSelected
+                                  ? theme.colorScheme.onPrimaryContainer
+                                  : theme.colorScheme.onSurface,
+                            ),
                           ),
                         ),
-                      ),
-                      if (isSelected)
-                        Icon(Icons.check_circle_rounded, color: theme.colorScheme.primary),
-                    ],
+                        if (isSelected)
+                          Icon(
+                            Icons.check_circle_rounded,
+                            color: theme.colorScheme.primary,
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 32),
-          SizedBox(
-            width: double.infinity,
-            height: 56,
-            child: PrimaryButton(
-              text: 'Chia sẻ ngay',
-              onPressed: () {
-                if (_selectedIndex >= 0) {
-                  Navigator.pop(context);
-                  widget.onShare(_records[_selectedIndex]);
-                }
+                );
               },
             ),
-          ),
-        ],
+            const SizedBox(height: 32),
+            SizedBox(
+              width: double.infinity,
+              height: 56,
+              child: PrimaryButton(
+                text: 'Chia sẻ ngay',
+                onPressed: () {
+                  if (_selectedIndex >= 0) {
+                    Navigator.pop(context);
+                    widget.onShare(_records[_selectedIndex]);
+                  }
+                },
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 }

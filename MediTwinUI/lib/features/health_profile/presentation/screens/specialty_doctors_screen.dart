@@ -4,15 +4,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/shared_widgets/offline_banner_wrapper.dart';
-import '../../../community/presentation/providers/doctor_connection_provider.dart' as doc_conn;
+import '../../../community/presentation/providers/doctor_connection_provider.dart'
+    as doc_conn;
 
 class SpecialtyDoctorsScreen extends ConsumerWidget {
   final String specialtyName;
 
-  const SpecialtyDoctorsScreen({
-    super.key,
-    required this.specialtyName,
-  });
+  const SpecialtyDoctorsScreen({super.key, required this.specialtyName});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,7 +35,9 @@ class SpecialtyDoctorsScreen extends ConsumerWidget {
         return spec.contains('da liễu');
       }
       if (target.contains('răng hàm mặt') || target.contains('nha khoa')) {
-        return spec.contains('răng') || spec.contains('nha') || spec.contains('hàm');
+        return spec.contains('răng') ||
+            spec.contains('nha') ||
+            spec.contains('hàm');
       }
       if (target.contains('nhãn khoa') || target.contains('mắt')) {
         return spec.contains('nhãn') || spec.contains('mắt');
@@ -48,11 +48,17 @@ class SpecialtyDoctorsScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(specialtyName, style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(
+          specialtyName,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
         backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
+          icon: const Icon(
+            Icons.arrow_back_rounded,
+            color: AppColors.textPrimary,
+          ),
           onPressed: () => context.pop(),
         ),
         titleTextStyle: theme.textTheme.titleMedium?.copyWith(
@@ -67,7 +73,8 @@ class SpecialtyDoctorsScreen extends ConsumerWidget {
               : ListView.separated(
                   padding: const EdgeInsets.all(16),
                   itemCount: filtered.length,
-                  separatorBuilder: (context, index) => const SizedBox(height: 12),
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     final doc = filtered[index];
                     final conn = connNotifier.getConnection(doc.id);
@@ -121,9 +128,12 @@ class SpecialtyDoctorsScreen extends ConsumerWidget {
                   foregroundColor: AppColors.onPrimary,
                   elevation: 0,
                 ),
-                child: const Text('Quay lại', style: TextStyle(fontWeight: FontWeight.bold)),
+                child: const Text(
+                  'Quay lại',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
               ),
-            )
+            ),
           ],
         ),
       ),
@@ -140,11 +150,10 @@ class SpecialtyDoctorsScreen extends ConsumerWidget {
 
     return InkWell(
       onTap: () {
-        context.push('/doctor-profile', extra: {
-          'id': doc.id,
-          'name': doc.name,
-          'specialty': doc.specialty,
-        });
+        context.push(
+          '/doctor-profile',
+          extra: {'id': doc.id, 'name': doc.name, 'specialty': doc.specialty},
+        );
       },
       borderRadius: BorderRadius.circular(12),
       child: Container(
@@ -202,13 +211,17 @@ class SpecialtyDoctorsScreen extends ConsumerWidget {
                   const SizedBox(height: 4),
                   Text(
                     doc.specialty,
-                    style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                   if (doc.hospital.isNotEmpty) ...[
                     const SizedBox(height: 2),
                     Text(
                       doc.hospital,
-                      style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ],
                   const SizedBox(height: 12),
@@ -296,14 +309,16 @@ class SpecialtyDoctorsScreen extends ConsumerWidget {
         height: 32,
         child: ElevatedButton.icon(
           onPressed: () {
-            context.push('/chat', extra: {
-              'doctorId': doc.id,
-              'title': doc.name,
-              'isGroup': false,
-            });
+            context.push(
+              '/chat',
+              extra: {'doctorId': doc.id, 'title': doc.name, 'isGroup': false},
+            );
           },
           icon: const Icon(Icons.chat_rounded, size: 14),
-          label: const Text('Nhắn tin', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+          label: const Text(
+            'Nhắn tin',
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+          ),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
             foregroundColor: AppColors.onPrimary,
@@ -320,18 +335,24 @@ class SpecialtyDoctorsScreen extends ConsumerWidget {
         onPressed: connState == doc_conn.DoctorConnectionStatus.blocked
             ? null
             : () {
-                context.push('/doctor-profile', extra: {
-                  'id': doc.id,
-                  'name': doc.name,
-                  'specialty': doc.specialty,
-                });
+                context.push(
+                  '/doctor-profile',
+                  extra: {
+                    'id': doc.id,
+                    'name': doc.name,
+                    'specialty': doc.specialty,
+                  },
+                );
               },
         style: OutlinedButton.styleFrom(
           side: const BorderSide(color: AppColors.border),
           foregroundColor: AppColors.textPrimary,
           padding: const EdgeInsets.symmetric(horizontal: 12),
         ),
-        child: const Text('Xem hồ sơ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+        child: const Text(
+          'Xem hồ sơ',
+          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+        ),
       ),
     );
   }

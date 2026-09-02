@@ -24,11 +24,7 @@ enum DoctorConnectionStatus {
   blocked,
 }
 
-enum MessageStatus {
-  sending,
-  sent,
-  failed,
-}
+enum MessageStatus { sending, sent, failed }
 
 // ─────────────────────────────────────────────
 // Permissions: Patient controls what doctor sees
@@ -48,10 +44,10 @@ class ConnectionPermissions {
   });
 
   const ConnectionPermissions.allOff()
-      : shareProfile = false,
-        shareMedications = false,
-        shareAdherence = false,
-        shareMetrics = false;
+    : shareProfile = false,
+      shareMedications = false,
+      shareAdherence = false,
+      shareMetrics = false;
 
   ConnectionPermissions copyWith({
     bool? shareProfile,
@@ -269,24 +265,24 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
             'Bác sĩ Trần Văn A chuyên ngành Nội khoa tổng quát, có hơn 10 năm kinh nghiệm chẩn đoán và theo dõi các bệnh lý mãn tính. Ông là bác sĩ uy tín đã được xác minh trên MediTwin.',
         expertise:
             'Điều trị nội khoa tổng quát, tăng huyết áp, gout, tiểu đường.',
-        verifiedInfo:
-            'Giấy phép hành nghề số 012938/BYT cấp ngày 12/04/2018.',
+        verifiedInfo: 'Giấy phép hành nghề số 012938/BYT cấp ngày 12/04/2018.',
         avatar: 'A',
         yearsOfExperience: 10,
         education: [
           'Bác sĩ Đa khoa - Đại học Y Hà Nội (2012)',
-          'Thạc sĩ Y khoa chuyên ngành Nội khoa - Đại học Y Hà Nội (2015)'
+          'Thạc sĩ Y khoa chuyên ngành Nội khoa - Đại học Y Hà Nội (2015)',
         ],
         experienceTimeline: [
           '2015 - 2018: Bác sĩ Nội trú - Bệnh viện Bạch Mai',
-          '2018 - Nay: Bác sĩ điều trị, Khoa Nội tổng hợp - Bệnh viện Bạch Mai'
+          '2018 - Nay: Bác sĩ điều trị, Khoa Nội tổng hợp - Bệnh viện Bạch Mai',
         ],
         workingHours: 'Thứ 2 - Thứ 6: 08:00 - 17:00 | Thứ 7: 08:00 - 12:00',
-        clinicAddress: 'Phòng khám số 102, Tòa nhà Việt Nhật, Bệnh viện Bạch Mai, 78 Giải Phóng, Phương Mai, Đống Đa, Hà Nội',
+        clinicAddress:
+            'Phòng khám số 102, Tòa nhà Việt Nhật, Bệnh viện Bạch Mai, 78 Giải Phóng, Phương Mai, Đống Đa, Hà Nội',
         languages: ['Tiếng Việt', 'Tiếng Anh'],
         achievements: [
           'Bằng khen Thầy thuốc trẻ tiêu biểu Bệnh viện Bạch Mai (2020)',
-          'Tác giả 3 bài báo khoa học về quản lý bệnh đái tháo đường'
+          'Tác giả 3 bài báo khoa học về quản lý bệnh đái tháo đường',
         ],
         avatarUrl: null,
       ),
@@ -297,26 +293,25 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
         hospital: 'Viện Tim mạch Quốc gia',
         bio:
             'Bác sĩ Nguyễn Thị B chuyên tư vấn về phòng ngừa đột quỵ, theo dõi chỉ số huyết áp và sức khỏe tim mạch. Có phong cách tư vấn chuyên nghiệp, tận tâm.',
-        expertise:
-            'Tim mạch học lâm sàng, điện tâm đồ, kiểm soát huyết áp.',
-        verifiedInfo:
-            'Giấy phép hành nghề số 048293/BYT cấp ngày 20/09/2015.',
+        expertise: 'Tim mạch học lâm sàng, điện tâm đồ, kiểm soát huyết áp.',
+        verifiedInfo: 'Giấy phép hành nghề số 048293/BYT cấp ngày 20/09/2015.',
         avatar: 'B',
         yearsOfExperience: 12,
         education: [
           'Bác sĩ Y khoa - Đại học Y Dược TP.HCM (2010)',
-          'Bác sĩ chuyên khoa I chuyên ngành Tim mạch - Đại học Y Dược TP.HCM (2014)'
+          'Bác sĩ chuyên khoa I chuyên ngành Tim mạch - Đại học Y Dược TP.HCM (2014)',
         ],
         experienceTimeline: [
           '2011 - 2015: Bác sĩ Tim mạch - Bệnh viện Chợ Rẫy',
-          '2015 - Nay: Bác sĩ điều trị - Viện Tim mạch Quốc gia'
+          '2015 - Nay: Bác sĩ điều trị - Viện Tim mạch Quốc gia',
         ],
         workingHours: 'Thứ 2 - Thứ 6: 08:30 - 16:30',
-        clinicAddress: 'Khoa Tim mạch Lâm sàng, Viện Tim mạch Quốc gia, 78 Giải Phóng, Phương Mai, Đống Đa, Hà Nội',
+        clinicAddress:
+            'Khoa Tim mạch Lâm sàng, Viện Tim mạch Quốc gia, 78 Giải Phóng, Phương Mai, Đống Đa, Hà Nội',
         languages: ['Tiếng Việt', 'Tiếng Pháp'],
         achievements: [
           'Thành viên Hội Tim mạch học Việt Nam (VNHA)',
-          'Chứng chỉ Điện tâm đồ nâng cao từ Hiệp hội Tim mạch Hoa Kỳ (AHA)'
+          'Chứng chỉ Điện tâm đồ nâng cao từ Hiệp hội Tim mạch Hoa Kỳ (AHA)',
         ],
         avatarUrl: null,
       ),
@@ -329,24 +324,24 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
             'Bác sĩ Lê C chuyên theo dõi sức khỏe trẻ em, dinh dưỡng và tiêm chủng. Bác sĩ hỗ trợ tư vấn chăm sóc sức khỏe chủ động cho bé.',
         expertise:
             'Dinh dưỡng trẻ em, bệnh đường hô hấp nhi khoa, tư vấn tiêm chủng.',
-        verifiedInfo:
-            'Giấy phép hành nghề số 092837/BYT cấp ngày 05/11/2020.',
+        verifiedInfo: 'Giấy phép hành nghề số 092837/BYT cấp ngày 05/11/2020.',
         avatar: 'C',
         yearsOfExperience: 8,
         education: [
           'Bác sĩ chuyên khoa Nhi - Đại học Y Hà Nội (2014)',
-          'Chứng chỉ đào tạo chuyên sâu Nhi khoa - Bệnh viện Nhi Trung ương (2017)'
+          'Chứng chỉ đào tạo chuyên sâu Nhi khoa - Bệnh viện Nhi Trung ương (2017)',
         ],
         experienceTimeline: [
           '2015 - 2018: Bác sĩ lâm sàng - Khoa Nhi, Bệnh viện Xanh Pôn',
-          '2018 - Nay: Bác sĩ chuyên khoa - Bệnh viện Nhi Trung ương'
+          '2018 - Nay: Bác sĩ chuyên khoa - Bệnh viện Nhi Trung ương',
         ],
         workingHours: 'Thứ 2 - Thứ 6: 08:00 - 17:00 | Chủ nhật: 08:30 - 11:30',
-        clinicAddress: 'Phòng khám Nhi tự nguyện, Khoa Khám bệnh, Bệnh viện Nhi Trung ương, 18/879 La Thành, Đống Đa, Hà Nội',
+        clinicAddress:
+            'Phòng khám Nhi tự nguyện, Khoa Khám bệnh, Bệnh viện Nhi Trung ương, 18/879 La Thành, Đống Đa, Hà Nội',
         languages: ['Tiếng Việt', 'Tiếng Anh'],
         achievements: [
           'Bằng khen hoàn thành xuất sắc nhiệm vụ y tế cộng đồng (2021)',
-          'Tư vấn tiêm chủng phòng chống dịch bệnh trẻ em quốc gia'
+          'Tư vấn tiêm chủng phòng chống dịch bệnh trẻ em quốc gia',
         ],
         avatarUrl: null,
       ),
@@ -357,26 +352,25 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
         hospital: 'Bệnh viện Da liễu Trung ương',
         bio:
             'Bác sĩ Phạm Văn D chuyên điều trị các bệnh lý về da, dị ứng và tư vấn chăm sóc da liễu thẩm mỹ cho mọi lứa tuổi.',
-        expertise:
-            'Điều trị chàm, vảy nến, mụn trứng cá nặng, viêm da cơ địa.',
-        verifiedInfo:
-            'Giấy phép hành nghề số 039847/BYT cấp ngày 15/06/2012.',
+        expertise: 'Điều trị chàm, vảy nến, mụn trứng cá nặng, viêm da cơ địa.',
+        verifiedInfo: 'Giấy phép hành nghề số 039847/BYT cấp ngày 15/06/2012.',
         avatar: 'D',
         yearsOfExperience: 15,
         education: [
           'Bác sĩ Đa khoa - Học viện Quân y (2007)',
-          'Bác sĩ chuyên khoa II chuyên ngành Da liễu - Học viện Quân y (2011)'
+          'Bác sĩ chuyên khoa II chuyên ngành Da liễu - Học viện Quân y (2011)',
         ],
         experienceTimeline: [
           '2008 - 2012: Bác sĩ Da liễu - Bệnh viện Quân y 103',
-          '2012 - Nay: Bác sĩ điều trị - Bệnh viện Da liễu Trung ương'
+          '2012 - Nay: Bác sĩ điều trị - Bệnh viện Da liễu Trung ương',
         ],
         workingHours: 'Thứ 3, Thứ 5: 09:00 - 17:00 | Thứ 7: 08:00 - 16:00',
-        clinicAddress: 'Khoa Laser và Săn sóc da, Bệnh viện Da liễu Trung ương, 15A Phương Mai, Đống Đa, Hà Nội',
+        clinicAddress:
+            'Khoa Laser và Săn sóc da, Bệnh viện Da liễu Trung ương, 15A Phương Mai, Đống Đa, Hà Nội',
         languages: ['Tiếng Việt', 'Tiếng Anh'],
         achievements: [
           'Hội viên Hội Da liễu Việt Nam',
-          'Chứng chỉ công nghệ Laser thẩm mỹ quốc tế'
+          'Chứng chỉ công nghệ Laser thẩm mỹ quốc tế',
         ],
         avatarUrl: null,
       ),
@@ -387,26 +381,25 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
         hospital: 'Bệnh viện Răng Hàm Mặt Trung ương',
         bio:
             'Bác sĩ Hoàng Thị E chuyên khám răng trẻ em và người lớn, nhổ răng khôn không đau và điều trị tuỷ chuyên sâu.',
-        expertise:
-            'Nha khoa tổng quát, niềng răng thẩm mỹ, điều trị ê buốt.',
-        verifiedInfo:
-            'Giấy phép hành nghề số 083749/BYT cấp ngày 28/02/2017.',
+        expertise: 'Nha khoa tổng quát, niềng răng thẩm mỹ, điều trị ê buốt.',
+        verifiedInfo: 'Giấy phép hành nghề số 083749/BYT cấp ngày 28/02/2017.',
         avatar: 'E',
         yearsOfExperience: 9,
         education: [
           'Bác sĩ Răng Hàm Mặt - Đại học Y Hà Nội (2013)',
-          'Chứng chỉ Chỉnh nha lâm sàng nâng cao (2016)'
+          'Chứng chỉ Chỉnh nha lâm sàng nâng cao (2016)',
         ],
         experienceTimeline: [
           '2014 - 2017: Bác sĩ nha khoa - Nha khoa thẩm mỹ quốc tế',
-          '2017 - Nay: Bác sĩ khoa Răng hàm mặt - Bệnh viện Răng Hàm Mặt Trung ương'
+          '2017 - Nay: Bác sĩ khoa Răng hàm mặt - Bệnh viện Răng Hàm Mặt Trung ương',
         ],
         workingHours: 'Thứ 2 - Thứ 6: 08:00 - 16:30 | Thứ 7: 08:30 - 11:30',
-        clinicAddress: 'Khoa Nắn chỉnh răng, Bệnh viện Răng Hàm Mặt Trung ương, 40 Tràng Thi, Hoàn Kiếm, Hà Nội',
+        clinicAddress:
+            'Khoa Nắn chỉnh răng, Bệnh viện Răng Hàm Mặt Trung ương, 40 Tràng Thi, Hoàn Kiếm, Hà Nội',
         languages: ['Tiếng Việt', 'Tiếng Anh'],
         achievements: [
           'Hội viên Hội nắn chỉnh răng Việt Nam (VAO)',
-          'Tham gia báo cáo chuyên đề tại Hội nghị Nha khoa Quốc tế VIDEC'
+          'Tham gia báo cáo chuyên đề tại Hội nghị Nha khoa Quốc tế VIDEC',
         ],
         avatarUrl: null,
       ),
@@ -419,24 +412,24 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
             'Bác sĩ Ngô Văn F chuyên chẩn đoán tật khúc xạ, đo thị lực, tư vấn phẫu thuật cận thị và chăm sóc mắt học đường.',
         expertise:
             'Khám mắt tổng quát, tật khúc xạ, điều trị mỏi mắt kỹ thuật số.',
-        verifiedInfo:
-            'Giấy phép hành nghề số 054928/BYT cấp ngày 19/10/2019.',
+        verifiedInfo: 'Giấy phép hành nghề số 054928/BYT cấp ngày 19/10/2019.',
         avatar: 'F',
         yearsOfExperience: 7,
         education: [
           'Bác sĩ Đa khoa - Đại học Y Dược Thái Bình (2015)',
-          'Bác sĩ định hướng chuyên khoa Mắt - Đại học Y Hà Nội (2017)'
+          'Bác sĩ định hướng chuyên khoa Mắt - Đại học Y Hà Nội (2017)',
         ],
         experienceTimeline: [
           '2017 - 2019: Bác sĩ Mắt - Khoa Mắt Bệnh viện Hà Đông',
-          '2019 - Nay: Bác sĩ điều trị - Bệnh viện Mắt Trung ương'
+          '2019 - Nay: Bác sĩ điều trị - Bệnh viện Mắt Trung ương',
         ],
         workingHours: 'Thứ 2 - Thứ 6: 08:00 - 17:00',
-        clinicAddress: 'Khoa Khám bệnh chất lượng cao, Bệnh viện Mắt Trung ương, 85 Bà Triệu, Nguyễn Du, Hai Bà Trưng, Hà Nội',
+        clinicAddress:
+            'Khoa Khám bệnh chất lượng cao, Bệnh viện Mắt Trung ương, 85 Bà Triệu, Nguyễn Du, Hai Bà Trưng, Hà Nội',
         languages: ['Tiếng Việt', 'Tiếng Anh'],
         achievements: [
           'Chứng chỉ Phẫu thuật Phaco điều trị đục thuỷ tinh thể',
-          'Nhiều bài giảng chăm sóc mắt học đường cộng đồng'
+          'Nhiều bài giảng chăm sóc mắt học đường cộng đồng',
         ],
         avatarUrl: null,
       ),
@@ -444,20 +437,33 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
 
     final connections = [
       const DoctorConnection(
-          doctorId: 'doc_01', state: DoctorConnectionStatus.none),
+        doctorId: 'doc_01',
+        state: DoctorConnectionStatus.none,
+      ),
       const DoctorConnection(
-          doctorId: 'doc_02',
-          state: DoctorConnectionStatus.active,
-          permissions: ConnectionPermissions(
-              shareProfile: true, shareMedications: true)),
+        doctorId: 'doc_02',
+        state: DoctorConnectionStatus.active,
+        permissions: ConnectionPermissions(
+          shareProfile: true,
+          shareMedications: true,
+        ),
+      ),
       const DoctorConnection(
-          doctorId: 'doc_03', state: DoctorConnectionStatus.requested),
+        doctorId: 'doc_03',
+        state: DoctorConnectionStatus.requested,
+      ),
       const DoctorConnection(
-          doctorId: 'doc_04', state: DoctorConnectionStatus.rejected),
+        doctorId: 'doc_04',
+        state: DoctorConnectionStatus.rejected,
+      ),
       const DoctorConnection(
-          doctorId: 'doc_05', state: DoctorConnectionStatus.revoked),
+        doctorId: 'doc_05',
+        state: DoctorConnectionStatus.revoked,
+      ),
       const DoctorConnection(
-          doctorId: 'doc_06', state: DoctorConnectionStatus.blocked),
+        doctorId: 'doc_06',
+        state: DoctorConnectionStatus.blocked,
+      ),
     ];
 
     final Map<String, List<MessageModel>> messages = {
@@ -496,7 +502,8 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
         ),
         MessageModel(
           id: 'init_msg_04',
-          text: 'Tốt lắm, bạn nhớ giữ vệ sinh răng miệng và dùng bàn chải mềm nhé.',
+          text:
+              'Tốt lắm, bạn nhớ giữ vệ sinh răng miệng và dùng bàn chải mềm nhé.',
           isMe: false,
           senderName: 'BS. Hoàng Thị E',
           time: DateTime.now().subtract(const Duration(hours: 23)),
@@ -564,8 +571,12 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
     state = state.copyWith(
       connections: updatedConnections,
       auditLogs: [
-        _audit('Bệnh nhân', 'Gửi yêu cầu kết nối', doc.name,
-            'Chờ xác nhận (Quyền: ${permissions.activeLabels.join(", ")})'),
+        _audit(
+          'Bệnh nhân',
+          'Gửi yêu cầu kết nối',
+          doc.name,
+          'Chờ xác nhận (Quyền: ${permissions.activeLabels.join(", ")})',
+        ),
         ...state.auditLogs,
       ],
     );
@@ -618,8 +629,12 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
       connections: updatedConnections,
       messages: _appendMessage(doctorId, systemMsg),
       auditLogs: [
-        _audit('Bác sĩ', 'Chấp nhận kết nối', 'Bệnh nhân',
-            'Trạng thái → ACTIVE'),
+        _audit(
+          'Bác sĩ',
+          'Chấp nhận kết nối',
+          'Bệnh nhân',
+          'Trạng thái → ACTIVE',
+        ),
         ...state.auditLogs,
       ],
     );
@@ -644,7 +659,11 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
       connections: updatedConnections,
       auditLogs: [
         _audit(
-            'Bác sĩ', 'Từ chối kết nối', 'Bệnh nhân', 'Trạng thái → REJECTED'),
+          'Bác sĩ',
+          'Từ chối kết nối',
+          'Bệnh nhân',
+          'Trạng thái → REJECTED',
+        ),
         ...state.auditLogs,
       ],
     );
@@ -673,8 +692,12 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
       connections: updatedConnections,
       messages: _appendMessage(doctorId, systemMsg),
       auditLogs: [
-        _audit('Bệnh nhân', 'Ngắt kết nối', doc.name,
-            'Trạng thái → REVOKED, Mọi quyền = OFF'),
+        _audit(
+          'Bệnh nhân',
+          'Ngắt kết nối',
+          doc.name,
+          'Trạng thái → REVOKED, Mọi quyền = OFF',
+        ),
         ...state.auditLogs,
       ],
     );
@@ -703,8 +726,12 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
       connections: updatedConnections,
       messages: _appendMessage(doctorId, systemMsg),
       auditLogs: [
-        _audit('Bệnh nhân', 'Chặn bác sĩ', doc.name,
-            'Trạng thái → BLOCKED, Mọi quyền = OFF'),
+        _audit(
+          'Bệnh nhân',
+          'Chặn bác sĩ',
+          doc.name,
+          'Trạng thái → BLOCKED, Mọi quyền = OFF',
+        ),
         ...state.auditLogs,
       ],
     );
@@ -725,8 +752,12 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
     state = state.copyWith(
       connections: updatedConnections,
       auditLogs: [
-        _audit('Bệnh nhân', 'Cập nhật quyền truy cập', doc.name,
-            'Quyền: ${permissions.activeLabels.join(", ")}'),
+        _audit(
+          'Bệnh nhân',
+          'Cập nhật quyền truy cập',
+          doc.name,
+          'Quyền: ${permissions.activeLabels.join(", ")}',
+        ),
         ...state.auditLogs,
       ],
     );
@@ -737,7 +768,9 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
     final doctorMsgs = state.messages[doctorId];
     if (doctorMsgs == null || doctorMsgs.isEmpty) return;
 
-    final hasUnread = doctorMsgs.any((m) => !m.isMe && !m.isSystem && !m.isRead);
+    final hasUnread = doctorMsgs.any(
+      (m) => !m.isMe && !m.isSystem && !m.isRead,
+    );
     if (!hasUnread) return;
 
     final updatedMsgs = doctorMsgs.map((m) {
@@ -747,7 +780,9 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
       return m;
     }).toList();
 
-    final updatedMessagesMap = Map<String, List<MessageModel>>.from(state.messages);
+    final updatedMessagesMap = Map<String, List<MessageModel>>.from(
+      state.messages,
+    );
     updatedMessagesMap[doctorId] = updatedMsgs;
 
     state = state.copyWith(messages: updatedMessagesMap);
@@ -756,7 +791,12 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
   // ── Messaging (ACTIVE connections only) ──────
 
   /// Send a plain text message (patient or doctor role in simulator)
-  void sendMessage(String doctorId, String text, {required bool isMe, String? messageId}) {
+  void sendMessage(
+    String doctorId,
+    String text, {
+    required bool isMe,
+    String? messageId,
+  }) {
     final conn = getConnection(doctorId);
     // Guard: chat is ONLY available for ACTIVE connections
     if (conn.state != DoctorConnectionStatus.active) return;
@@ -781,7 +821,9 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
       // Retrying failed message
       final updated = [...msgs];
       updated[existingIndex] = msg;
-      final updatedMessagesMap = Map<String, List<MessageModel>>.from(state.messages);
+      final updatedMessagesMap = Map<String, List<MessageModel>>.from(
+        state.messages,
+      );
       updatedMessagesMap[doctorId] = updated;
       state = state.copyWith(messages: updatedMessagesMap);
     } else {
@@ -789,8 +831,12 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
       state = state.copyWith(
         messages: _appendMessage(doctorId, msg),
         auditLogs: [
-          _audit(isMe ? 'Bệnh nhân' : 'Bác sĩ', 'Gửi tin nhắn',
-              isMe ? doc.name : 'Bệnh nhân', 'Thành công'),
+          _audit(
+            isMe ? 'Bệnh nhân' : 'Bác sĩ',
+            'Gửi tin nhắn',
+            isMe ? doc.name : 'Bệnh nhân',
+            'Thành công',
+          ),
           ...state.auditLogs,
         ],
       );
@@ -806,14 +852,20 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
 
         if (isOffline) {
           final updated = [...currentMsgs];
-          updated[idx] = currentMsgs[idx].copyWith(status: MessageStatus.failed);
-          final updatedMessagesMap = Map<String, List<MessageModel>>.from(state.messages);
+          updated[idx] = currentMsgs[idx].copyWith(
+            status: MessageStatus.failed,
+          );
+          final updatedMessagesMap = Map<String, List<MessageModel>>.from(
+            state.messages,
+          );
           updatedMessagesMap[doctorId] = updated;
           state = state.copyWith(messages: updatedMessagesMap);
         } else {
           final updated = [...currentMsgs];
           updated[idx] = currentMsgs[idx].copyWith(status: MessageStatus.sent);
-          final updatedMessagesMap = Map<String, List<MessageModel>>.from(state.messages);
+          final updatedMessagesMap = Map<String, List<MessageModel>>.from(
+            state.messages,
+          );
           updatedMessagesMap[doctorId] = updated;
           state = state.copyWith(messages: updatedMessagesMap);
 
@@ -849,7 +901,9 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
   // ── Private Helpers ───────────────────────────
 
   Map<String, List<MessageModel>> _appendMessage(
-      String doctorId, MessageModel msg) {
+    String doctorId,
+    MessageModel msg,
+  ) {
     final updated = Map<String, List<MessageModel>>.from(state.messages);
     updated[doctorId] = [...(updated[doctorId] ?? []), msg];
     return updated;
@@ -866,8 +920,7 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
     );
   }
 
-  AuditEvent _audit(
-      String actor, String action, String target, String result) {
+  AuditEvent _audit(String actor, String action, String target, String result) {
     return AuditEvent(
       id: 'audit_${DateTime.now().millisecondsSinceEpoch}',
       actorRole: actor,
@@ -923,5 +976,5 @@ class DoctorConnectionNotifier extends Notifier<DoctorConnectionState> {
 // ─────────────────────────────────────────────
 final doctorConnectionProvider =
     NotifierProvider<DoctorConnectionNotifier, DoctorConnectionState>(() {
-  return DoctorConnectionNotifier();
-});
+      return DoctorConnectionNotifier();
+    });

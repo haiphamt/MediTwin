@@ -43,7 +43,10 @@ class DoctorProfileScreen extends ConsumerWidget {
         backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
+          icon: const Icon(
+            Icons.arrow_back_rounded,
+            color: AppColors.textPrimary,
+          ),
           onPressed: () => context.pop(),
         ),
         titleTextStyle: theme.textTheme.titleMedium?.copyWith(
@@ -63,7 +66,9 @@ class DoctorProfileScreen extends ConsumerWidget {
 
                 // ── Main Content Container ───────────────
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppConstants.padding),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppConstants.padding,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -82,7 +87,7 @@ class DoctorProfileScreen extends ConsumerWidget {
 
                       // Section 4: Verification & Security Policy
                       _buildVerificationAndPrivacySection(doc),
-                      
+
                       const SizedBox(height: 32),
                     ],
                   ),
@@ -105,10 +110,7 @@ class DoctorProfileScreen extends ConsumerWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            AppColors.accent.withOpacity(0.6),
-            AppColors.background,
-          ],
+          colors: [AppColors.accent.withOpacity(0.6), AppColors.background],
         ),
       ),
       padding: const EdgeInsets.only(top: 24, bottom: 20),
@@ -125,7 +127,7 @@ class DoctorProfileScreen extends ConsumerWidget {
                   color: AppColors.primary.withOpacity(0.15),
                   blurRadius: 16,
                   offset: const Offset(0, 8),
-                )
+                ),
               ],
               border: Border.all(color: Colors.white, width: 3),
             ),
@@ -224,7 +226,10 @@ class DoctorProfileScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _buildBadge(Icons.history_rounded, '${doc.yearsOfExperience} năm exp'),
+              _buildBadge(
+                Icons.history_rounded,
+                '${doc.yearsOfExperience} năm exp',
+              ),
               const SizedBox(width: 8),
               _buildBadge(Icons.language_rounded, doc.languages.first),
               if (doc.isVerified) ...[
@@ -330,7 +335,10 @@ class DoctorProfileScreen extends ConsumerWidget {
               final trimmed = item.trim();
               if (trimmed.isEmpty) return const SizedBox.shrink();
               return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.background,
                   borderRadius: BorderRadius.circular(AppConstants.radiusChip),
@@ -482,7 +490,11 @@ class DoctorProfileScreen extends ConsumerWidget {
           // Languages Spoken Row
           Row(
             children: [
-              const Icon(Icons.translate_rounded, size: 18, color: AppColors.textSecondary),
+              const Icon(
+                Icons.translate_rounded,
+                size: 18,
+                color: AppColors.textSecondary,
+              ),
               const SizedBox(width: 8),
               const Text(
                 'Ngôn ngữ tư vấn: ',
@@ -495,23 +507,30 @@ class DoctorProfileScreen extends ConsumerWidget {
               const SizedBox(width: 4),
               Expanded(
                 child: Wrap(
-                spacing: 6,
-                children: doc.languages.map((lang) => Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: AppColors.accent,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    lang,
-                    style: const TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                )).toList(),
-              ),
+                  spacing: 6,
+                  children: doc.languages
+                      .map(
+                        (lang) => Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.accent,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            lang,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                      )
+                      .toList(),
+                ),
               ),
             ],
           ),
@@ -556,7 +575,11 @@ class DoctorProfileScreen extends ConsumerWidget {
                     color: AppColors.accent,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.emoji_events_outlined, size: 14, color: AppColors.primary),
+                  child: const Icon(
+                    Icons.emoji_events_outlined,
+                    size: 14,
+                    color: AppColors.primary,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 const Text(
@@ -573,25 +596,35 @@ class DoctorProfileScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(left: 10.0),
               child: Column(
-                children: doc.achievements.map((ach) => Padding(
-                  padding: const EdgeInsets.only(bottom: 6.0),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('• ', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
-                      Expanded(
-                        child: Text(
-                          ach,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textSecondary,
-                            height: 1.4,
-                          ),
+                children: doc.achievements
+                    .map(
+                      (ach) => Padding(
+                        padding: const EdgeInsets.only(bottom: 6.0),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              '• ',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                            Expanded(
+                              child: Text(
+                                ach,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: AppColors.textSecondary,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                )).toList(),
+                    )
+                    .toList(),
               ),
             ),
           ],
@@ -641,17 +674,21 @@ class DoctorProfileScreen extends ConsumerWidget {
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: items.map((item) => Padding(
-                padding: const EdgeInsets.only(bottom: 8.0),
-                child: Text(
-                  item,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
-                    height: 1.4,
-                  ),
-                ),
-              )).toList(),
+              children: items
+                  .map(
+                    (item) => Padding(
+                      padding: const EdgeInsets.only(bottom: 8.0),
+                      child: Text(
+                        item,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  )
+                  .toList(),
             ),
           ),
         ),
@@ -812,11 +849,14 @@ class DoctorProfileScreen extends ConsumerWidget {
               height: 48,
               child: ElevatedButton.icon(
                 onPressed: () {
-                  context.push('/chat', extra: {
-                    'doctorId': doctorId,
-                    'title': doctorName,
-                    'isGroup': false,
-                  });
+                  context.push(
+                    '/chat',
+                    extra: {
+                      'doctorId': doctorId,
+                      'title': doctorName,
+                      'isGroup': false,
+                    },
+                  );
                 },
                 icon: const Icon(Icons.chat_outlined, size: 18),
                 label: const Text('Nhắn tin tư vấn'),
@@ -825,7 +865,9 @@ class DoctorProfileScreen extends ConsumerWidget {
                   foregroundColor: AppColors.onPrimary,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppConstants.radiusButton),
+                    borderRadius: BorderRadius.circular(
+                      AppConstants.radiusButton,
+                    ),
                   ),
                 ),
               ),
@@ -843,7 +885,9 @@ class DoctorProfileScreen extends ConsumerWidget {
                   side: const BorderSide(color: AppColors.primary),
                   foregroundColor: AppColors.primary,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppConstants.radiusButton),
+                    borderRadius: BorderRadius.circular(
+                      AppConstants.radiusButton,
+                    ),
                   ),
                 ),
               ),
@@ -904,7 +948,9 @@ class DoctorProfileScreen extends ConsumerWidget {
                   side: const BorderSide(color: AppColors.error),
                   foregroundColor: AppColors.error,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppConstants.radiusButton),
+                    borderRadius: BorderRadius.circular(
+                      AppConstants.radiusButton,
+                    ),
                   ),
                 ),
                 child: const Text('Hủy yêu cầu'),
@@ -925,7 +971,11 @@ class DoctorProfileScreen extends ConsumerWidget {
           child: const Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.block_rounded, color: AppColors.textSecondary, size: 16),
+              Icon(
+                Icons.block_rounded,
+                color: AppColors.textSecondary,
+                size: 16,
+              ),
               SizedBox(width: 8),
               Flexible(
                 child: Text(
@@ -977,7 +1027,11 @@ class DoctorProfileScreen extends ConsumerWidget {
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.error_outline_rounded, color: AppColors.error, size: 16),
+                  Icon(
+                    Icons.error_outline_rounded,
+                    color: AppColors.error,
+                    size: 16,
+                  ),
                   SizedBox(width: 8),
                   Flexible(
                     child: Text(
@@ -998,14 +1052,20 @@ class DoctorProfileScreen extends ConsumerWidget {
               width: double.infinity,
               height: 48,
               child: ElevatedButton(
-                onPressed: () =>
-                    _showConsentSheet(context, ref, connNotifier, isEdit: false),
+                onPressed: () => _showConsentSheet(
+                  context,
+                  ref,
+                  connNotifier,
+                  isEdit: false,
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: AppColors.onPrimary,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppConstants.radiusButton),
+                    borderRadius: BorderRadius.circular(
+                      AppConstants.radiusButton,
+                    ),
                   ),
                 ),
                 child: const Text('Kết nối lại'),
@@ -1028,7 +1088,11 @@ class DoctorProfileScreen extends ConsumerWidget {
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.info_outline_rounded, color: AppColors.textSecondary, size: 16),
+                  Icon(
+                    Icons.info_outline_rounded,
+                    color: AppColors.textSecondary,
+                    size: 16,
+                  ),
                   SizedBox(width: 8),
                   Flexible(
                     child: Text(
@@ -1050,11 +1114,14 @@ class DoctorProfileScreen extends ConsumerWidget {
               height: 48,
               child: OutlinedButton.icon(
                 onPressed: () {
-                  context.push('/chat', extra: {
-                    'doctorId': doctorId,
-                    'title': doctorName,
-                    'isGroup': false,
-                  });
+                  context.push(
+                    '/chat',
+                    extra: {
+                      'doctorId': doctorId,
+                      'title': doctorName,
+                      'isGroup': false,
+                    },
+                  );
                 },
                 icon: const Icon(Icons.history_rounded, size: 18),
                 label: const Text('Xem lịch sử nhắn tin'),
@@ -1062,7 +1129,9 @@ class DoctorProfileScreen extends ConsumerWidget {
                   side: const BorderSide(color: AppColors.primary),
                   foregroundColor: AppColors.primary,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppConstants.radiusButton),
+                    borderRadius: BorderRadius.circular(
+                      AppConstants.radiusButton,
+                    ),
                   ),
                 ),
               ),
@@ -1095,7 +1164,9 @@ class DoctorProfileScreen extends ConsumerWidget {
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppConstants.radiusBottomSheet)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppConstants.radiusBottomSheet),
+        ),
       ),
       builder: (ctx) {
         return StatefulBuilder(
@@ -1126,7 +1197,9 @@ class DoctorProfileScreen extends ConsumerWidget {
                     const SizedBox(height: 20),
 
                     Text(
-                      isEdit ? 'Quản lý quyền chia sẻ' : 'Yêu cầu kết nối & Quyền truy cập',
+                      isEdit
+                          ? 'Quản lý quyền chia sẻ'
+                          : 'Yêu cầu kết nối & Quyền truy cập',
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 18,
@@ -1167,7 +1240,8 @@ class DoctorProfileScreen extends ConsumerWidget {
                     const Divider(height: 1, color: AppColors.border),
                     _consentTile(
                       title: 'Chỉ số sức khỏe',
-                      subtitle: 'Chiều cao, cân nặng và chỉ số khối cơ thể (BMI).',
+                      subtitle:
+                          'Chiều cao, cân nặng và chỉ số khối cơ thể (BMI).',
                       value: shareMetrics,
                       onChanged: (v) => setSheet(() => shareMetrics = v),
                     ),
@@ -1186,9 +1260,13 @@ class DoctorProfileScreen extends ConsumerWidget {
                               style: OutlinedButton.styleFrom(
                                 side: const BorderSide(color: AppColors.error),
                                 foregroundColor: AppColors.error,
-                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(AppConstants.radiusButton),
+                                  borderRadius: BorderRadius.circular(
+                                    AppConstants.radiusButton,
+                                  ),
                                 ),
                               ),
                               child: const Text('Ngắt kết nối'),
@@ -1209,16 +1287,22 @@ class DoctorProfileScreen extends ConsumerWidget {
                                 );
                                 Navigator.pop(ctx);
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('Đã cập nhật quyền chia sẻ')),
+                                  const SnackBar(
+                                    content: Text('Đã cập nhật quyền chia sẻ'),
+                                  ),
                                 );
                               },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.primary,
                                 foregroundColor: AppColors.onPrimary,
                                 elevation: 0,
-                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(AppConstants.radiusButton),
+                                  borderRadius: BorderRadius.circular(
+                                    AppConstants.radiusButton,
+                                  ),
                                 ),
                               ),
                               child: const Text('Lưu'),
@@ -1243,7 +1327,11 @@ class DoctorProfileScreen extends ConsumerWidget {
                             );
                             Navigator.pop(ctx);
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Đã gửi yêu cầu kết nối tới bác sĩ')),
+                              const SnackBar(
+                                content: Text(
+                                  'Đã gửi yêu cầu kết nối tới bác sĩ',
+                                ),
+                              ),
                             );
                           },
                           style: ElevatedButton.styleFrom(
@@ -1251,7 +1339,9 @@ class DoctorProfileScreen extends ConsumerWidget {
                             foregroundColor: AppColors.onPrimary,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(AppConstants.radiusButton),
+                              borderRadius: BorderRadius.circular(
+                                AppConstants.radiusButton,
+                              ),
                             ),
                           ),
                           child: const Text('Gửi yêu cầu kết nối'),
@@ -1322,7 +1412,9 @@ class DoctorProfileScreen extends ConsumerWidget {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24.0), // beautiful dialog rounded corners
+          borderRadius: BorderRadius.circular(
+            24.0,
+          ), // beautiful dialog rounded corners
         ),
         title: const Text('Ngắt kết nối với bác sĩ?'),
         content: Text(
@@ -1341,12 +1433,17 @@ class DoctorProfileScreen extends ConsumerWidget {
               connNotifier.revokeConnection(doctorId);
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Đã ngắt kết nối với bác sĩ $doctorName')),
+                SnackBar(
+                  content: Text('Đã ngắt kết nối với bác sĩ $doctorName'),
+                ),
               );
             },
             child: const Text(
               'Ngắt kết nối',
-              style: TextStyle(color: AppColors.error, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: AppColors.error,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],

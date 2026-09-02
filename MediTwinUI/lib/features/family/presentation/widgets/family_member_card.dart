@@ -61,7 +61,7 @@ class FamilyMemberCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        member.name, 
+                        member.name,
                         style: theme.textTheme.titleMedium?.copyWith(
                           color: AppColors.textPrimary,
                           fontWeight: FontWeight.bold,
@@ -73,7 +73,10 @@ class FamilyMemberCard extends StatelessWidget {
                     if (member.isMe) ...[
                       const SizedBox(width: 8),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.primary.withAlpha(15),
                           borderRadius: BorderRadius.circular(8),
@@ -93,7 +96,9 @@ class FamilyMemberCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   member.role,
-                  style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
                 if (!member.isMe && member.hasSharedMedicine) ...[
                   const SizedBox(height: 8),
@@ -101,11 +106,18 @@ class FamilyMemberCard extends StatelessWidget {
                     onTap: onViewCabinetTap,
                     borderRadius: BorderRadius.circular(8),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 4,
+                        horizontal: 8,
+                      ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.medication_outlined, size: 16, color: AppColors.primary),
+                          const Icon(
+                            Icons.medication_outlined,
+                            size: 16,
+                            color: AppColors.primary,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             'Xem tủ thuốc',
@@ -125,7 +137,11 @@ class FamilyMemberCard extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.medication_outlined, size: 16, color: AppColors.textSecondary.withAlpha(120)),
+                        Icon(
+                          Icons.medication_outlined,
+                          size: 16,
+                          color: AppColors.textSecondary.withAlpha(120),
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           'Chưa chia sẻ tủ thuốc',
@@ -142,7 +158,10 @@ class FamilyMemberCard extends StatelessWidget {
           ),
           if (!member.isMe)
             IconButton(
-              icon: const Icon(Icons.more_vert_rounded, color: AppColors.textSecondary),
+              icon: const Icon(
+                Icons.more_vert_rounded,
+                color: AppColors.textSecondary,
+              ),
               onPressed: onMoreTap,
             ),
         ],

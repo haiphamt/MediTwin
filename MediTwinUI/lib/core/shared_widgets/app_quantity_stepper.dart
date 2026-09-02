@@ -34,7 +34,9 @@ class AppQuantityStepper extends StatelessWidget {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(100),
         border: Border.all(
-          color: isError ? AppColors.error : AppColors.border.withValues(alpha: 0.8),
+          color: isError
+              ? AppColors.error
+              : AppColors.border.withValues(alpha: 0.8),
           width: 1.0,
         ),
       ),

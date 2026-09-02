@@ -1,5 +1,3 @@
-
-
 enum MedicineType { prescription, otc }
 
 enum MedicineShape { pill, capsule, liquid, other }
@@ -11,7 +9,8 @@ class MedicineModel {
   final String name;
   final MedicineType type;
   final String? prescriptionId; // If linked to a prescription
-  final String? familyId; // If null, it's personal. If set, it's a family shared medicine
+  final String?
+  familyId; // If null, it's personal. If set, it's a family shared medicine
   final int? quantity; // For OTC and some custom meds
   final String? unit;
   final String? dosage;

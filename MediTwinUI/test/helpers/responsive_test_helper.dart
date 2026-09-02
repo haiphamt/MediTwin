@@ -9,9 +9,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class ResponsiveTestHelper {
   /// Representative responsive breakpoints.
   static const List<double> widths = [
-    320,  // Small mobile
-    375,  // Standard mobile
-    768,  // Tablet
+    320, // Small mobile
+    375, // Standard mobile
+    768, // Tablet
     1440, // Desktop
   ];
 
@@ -29,7 +29,10 @@ class ResponsiveTestHelper {
     required Widget Function(BuildContext context) builder,
     List<double> testWidths = widths,
     List<double> textScales = const [1.0, 1.5, 2.0],
-    List<Orientation> orientations = const [Orientation.portrait, Orientation.landscape],
+    List<Orientation> orientations = const [
+      Orientation.portrait,
+      Orientation.landscape,
+    ],
     List<Brightness> brightnesses = const [Brightness.light, Brightness.dark],
   }) async {
     final List<String> failures = [];
@@ -64,10 +67,13 @@ class ResponsiveTestHelper {
               // Set surface size
               final size = Size(finalWidth, finalHeight);
               await tester.binding.setSurfaceSize(size);
-              
+
               // Handle physical size mapping based on device pixel ratio
               const double pixelRatio = 3.0;
-              tester.view.physicalSize = Size(finalWidth * pixelRatio, finalHeight * pixelRatio);
+              tester.view.physicalSize = Size(
+                finalWidth * pixelRatio,
+                finalHeight * pixelRatio,
+              );
               tester.view.devicePixelRatio = pixelRatio;
 
               // Pump the widget wrapped in custom MediaQuery, Theme context, and single root ProviderScope
@@ -103,7 +109,7 @@ class ResponsiveTestHelper {
                 final lastError = failures.removeLast();
                 failures.add(
                   'Cấu hình lỗi: [Width: $width, Orientation: ${orientation.name}, Text Scale: $scale, Theme: ${brightness.name}]\n'
-                  'Lỗi cụ thể:\n$lastError\n'
+                  'Lỗi cụ thể:\n$lastError\n',
                 );
               }
             }
@@ -124,7 +130,7 @@ class ResponsiveTestHelper {
     if (failures.isNotEmpty) {
       throw TestFailure(
         'Hệ thống phát hiện lỗi layout/overflow khi kiểm thử Responsive:\n\n'
-        '${failures.join("\n----------------------------------------\n")}'
+        '${failures.join("\n----------------------------------------\n")}',
       );
     }
   }

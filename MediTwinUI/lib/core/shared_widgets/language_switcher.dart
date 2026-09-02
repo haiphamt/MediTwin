@@ -7,10 +7,7 @@ import '../theme/app_colors.dart';
 class LanguageSwitcher extends ConsumerWidget {
   final bool isCompact;
 
-  const LanguageSwitcher({
-    super.key,
-    this.isCompact = true,
-  });
+  const LanguageSwitcher({super.key, this.isCompact = true});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,10 +19,7 @@ class LanguageSwitcher extends ConsumerWidget {
       decoration: BoxDecoration(
         color: AppColors.background,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: AppColors.border,
-          width: 1,
-        ),
+        border: Border.all(color: AppColors.border, width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -37,7 +31,9 @@ class LanguageSwitcher extends ConsumerWidget {
             isSelected: isVi,
             onTap: () {
               if (!isVi) {
-                ref.read(appLocaleProvider.notifier).setLocale(const Locale('vi'));
+                ref
+                    .read(appLocaleProvider.notifier)
+                    .setLocale(const Locale('vi'));
               }
             },
           ),
@@ -49,7 +45,9 @@ class LanguageSwitcher extends ConsumerWidget {
             isSelected: !isVi,
             onTap: () {
               if (isVi) {
-                ref.read(appLocaleProvider.notifier).setLocale(const Locale('en'));
+                ref
+                    .read(appLocaleProvider.notifier)
+                    .setLocale(const Locale('en'));
               }
             },
           ),
@@ -87,10 +85,7 @@ class LanguageSwitcher extends ConsumerWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              flag,
-              style: const TextStyle(fontSize: 12),
-            ),
+            Text(flag, style: const TextStyle(fontSize: 12)),
             const SizedBox(width: 4),
             Text(
               label,

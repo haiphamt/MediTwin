@@ -38,11 +38,14 @@ class AiAssistantCard extends StatelessWidget {
                 children: [
                   Text(
                     l10n?.aiTitle ?? 'Trợ lý AI',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppColors.textPrimary),
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    l10n?.aiSubtitle ?? 'Bạn cần tư vấn về chế độ ăn uống sau khi uống thuốc không?',
+                    l10n?.aiSubtitle ??
+                        'Bạn cần tư vấn về chế độ ăn uống sau khi uống thuốc không?',
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: AppColors.textSecondary,
                       height: 1.4,
@@ -56,7 +59,10 @@ class AiAssistantCard extends StatelessWidget {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: AppColors.onPrimary,
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
                         shape: const StadiumBorder(),
                         elevation: 0,
                       ),
@@ -66,7 +72,11 @@ class AiAssistantCard extends StatelessWidget {
                           Flexible(
                             child: Text(
                               l10n?.askNow ?? 'Hỏi ngay',
-                              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: 0.3),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 15,
+                                letterSpacing: 0.3,
+                              ),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),

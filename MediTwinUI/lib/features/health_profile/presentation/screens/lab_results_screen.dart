@@ -53,7 +53,8 @@ class _LabResultsScreenState extends ConsumerState<LabResultsScreen> {
                 Text(l10n?.errorLoadingData ?? 'Lỗi tải kết quả xét nghiệm'),
                 const SizedBox(height: 12),
                 ElevatedButton(
-                  onPressed: () => ref.read(labResultsProvider.notifier).loadLabResults(),
+                  onPressed: () =>
+                      ref.read(labResultsProvider.notifier).loadLabResults(),
                   child: Text(l10n?.retry ?? 'Thử lại'),
                 ),
               ],
@@ -65,25 +66,32 @@ class _LabResultsScreenState extends ConsumerState<LabResultsScreen> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 64.0, horizontal: 24.0),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 64.0,
+                      horizontal: 24.0,
+                    ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
                           Icons.science_outlined,
                           size: 64,
-                          color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+                          color: theme.colorScheme.onSurfaceVariant.withValues(
+                            alpha: 0.5,
+                          ),
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          l10n?.emptyLabResults ?? 'Chưa có kết quả xét nghiệm nào',
+                          l10n?.emptyLabResults ??
+                              'Chưa có kết quả xét nghiệm nào',
                           style: theme.textTheme.titleMedium?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          l10n?.emptyLabResultsDesc ?? 'Nhấn vào biểu tượng "+" để thêm kết quả hoặc quét tài liệu.',
+                          l10n?.emptyLabResultsDesc ??
+                              'Nhấn vào biểu tượng "+" để thêm kết quả hoặc quét tài liệu.',
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
@@ -102,7 +110,9 @@ class _LabResultsScreenState extends ConsumerState<LabResultsScreen> {
               itemCount: results.length,
               itemBuilder: (context, index) {
                 final item = results[index];
-                final formattedDate = DateFormat('dd/MM/yyyy').format(item.date);
+                final formattedDate = DateFormat(
+                  'dd/MM/yyyy',
+                ).format(item.date);
                 return LabResultCard(
                   key: ValueKey('lab_result_${item.id}'),
                   title: item.title,
@@ -139,11 +149,20 @@ class _LabResultsScreenState extends ConsumerState<LabResultsScreen> {
                 await ref.read(labResultsProvider.notifier).deleteLabResult(id);
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(l10n?.success ?? 'Đã xóa kết quả xét nghiệm thành công.'), backgroundColor: Colors.redAccent),
+                    SnackBar(
+                      content: Text(
+                        l10n?.success ??
+                            'Đã xóa kết quả xét nghiệm thành công.',
+                      ),
+                      backgroundColor: Colors.redAccent,
+                    ),
                   );
                 }
               },
-              child: Text(l10n?.delete ?? 'Xóa', style: const TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(
+                l10n?.delete ?? 'Xóa',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         );

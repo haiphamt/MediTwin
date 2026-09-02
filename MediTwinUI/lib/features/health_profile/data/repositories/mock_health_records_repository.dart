@@ -56,7 +56,8 @@ class MockHealthRecordsRepositoryImpl implements HealthRecordsRepository {
       id: 'lr1',
       title: 'Xét nghiệm Máu Toàn Phần',
       date: DateTime.now().subtract(const Duration(days: 30)),
-      summary: 'Hồng cầu và bạch cầu trong giới hạn bình thường. Đường huyết lúc đói hơi cao (6.4 mmol/L).',
+      summary:
+          'Hồng cầu và bạch cầu trong giới hạn bình thường. Đường huyết lúc đói hơi cao (6.4 mmol/L).',
       status: 'Bất thường',
       doctorName: 'BS. Trần Văn A',
       labCenter: 'Bệnh viện Đa khoa Tâm Anh',
@@ -74,7 +75,8 @@ class MockHealthRecordsRepositoryImpl implements HealthRecordsRepository {
       id: 'lr3',
       title: 'Khám sức khỏe tổng quát',
       date: DateTime.now().subtract(const Duration(days: 200)),
-      summary: 'Mọi chỉ số sinh tồn và chức năng các cơ quan tim, phổi, thận đều bình thường.',
+      summary:
+          'Mọi chỉ số sinh tồn và chức năng các cơ quan tim, phổi, thận đều bình thường.',
       status: 'Bình thường',
       doctorName: 'BS. Nguyễn Văn Hùng',
       labCenter: 'Bệnh viện Chợ Rẫy',
@@ -83,7 +85,8 @@ class MockHealthRecordsRepositoryImpl implements HealthRecordsRepository {
       id: 'lr4',
       title: 'Xét nghiệm Nước tiểu (Tổng phân tích)',
       date: DateTime.now().subtract(const Duration(days: 250)),
-      summary: 'Các chỉ số pH, protein, đường trong nước tiểu nằm trong giới hạn cho phép.',
+      summary:
+          'Các chỉ số pH, protein, đường trong nước tiểu nằm trong giới hạn cho phép.',
       status: 'Bình thường',
       doctorName: 'BS. Hoàng Gia Bảo',
       labCenter: 'Trung tâm Xét nghiệm Diag',

@@ -36,4 +36,3 @@ class _HealthScreenState extends State<HealthScreen> {
     }
   }
 }
-

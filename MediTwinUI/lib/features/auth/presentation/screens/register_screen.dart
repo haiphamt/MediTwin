@@ -20,7 +20,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  
+
   bool _isLoading = false;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
@@ -58,7 +58,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(l10n?.success ?? 'Đăng ký tài khoản thành công! Vui lòng đăng nhập.'),
+        content: Text(
+          l10n?.success ?? 'Đăng ký tài khoản thành công! Vui lòng đăng nhập.',
+        ),
         backgroundColor: Colors.green,
       ),
     );
@@ -72,7 +74,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
-        title: Text(l10n?.registerTitle ?? 'Đăng ký tài khoản', style: const TextStyle(fontWeight: FontWeight.w600)),
+        title: Text(
+          l10n?.registerTitle ?? 'Đăng ký tài khoản',
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
         centerTitle: true,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
@@ -93,8 +98,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   controller: _nameController,
                   label: '${l10n?.fullName ?? "Họ và tên"} *',
                   hintText: l10n?.fullName ?? 'Nhập họ và tên',
-                  autovalidateMode: _hasAttemptedSubmit ? AutovalidateMode.always : AutovalidateMode.onUserInteraction,
-                  validator: (val) => AppValidators.required(val, context: context),
+                  autovalidateMode: _hasAttemptedSubmit
+                      ? AutovalidateMode.always
+                      : AutovalidateMode.onUserInteraction,
+                  validator: (val) =>
+                      AppValidators.required(val, context: context),
                 ),
                 const SizedBox(height: 20),
                 AppTextField(
@@ -103,7 +111,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   label: '${l10n?.phoneNumber ?? "Số điện thoại"} *',
                   hintText: l10n?.phoneHint ?? 'Nhập số điện thoại',
                   keyboardType: TextInputType.phone,
-                  autovalidateMode: _hasAttemptedSubmit ? AutovalidateMode.always : AutovalidateMode.onUserInteraction,
+                  autovalidateMode: _hasAttemptedSubmit
+                      ? AutovalidateMode.always
+                      : AutovalidateMode.onUserInteraction,
                   validator: (val) => AppValidators.phone(val, context),
                 ),
                 const SizedBox(height: 20),
@@ -113,14 +123,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   label: '${l10n?.password ?? "Mật khẩu"} *',
                   hintText: l10n?.passwordHint ?? 'Nhập mật khẩu',
                   obscureText: _obscurePassword,
-                  autovalidateMode: _hasAttemptedSubmit ? AutovalidateMode.always : AutovalidateMode.onUserInteraction,
+                  autovalidateMode: _hasAttemptedSubmit
+                      ? AutovalidateMode.always
+                      : AutovalidateMode.onUserInteraction,
                   validator: (val) => AppValidators.password(val, context),
                   suffixIcon: IconButton(
                     icon: Icon(
-                      _obscurePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+                      _obscurePassword
+                          ? Icons.visibility_off_rounded
+                          : Icons.visibility_rounded,
                       color: AppColors.textSecondary,
                     ),
-                    onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                    onPressed: () =>
+                        setState(() => _obscurePassword = !_obscurePassword),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -130,14 +145,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   label: '${l10n?.confirmPassword ?? "Xác nhận mật khẩu"} *',
                   hintText: l10n?.confirmPassword ?? 'Nhập lại mật khẩu',
                   obscureText: _obscureConfirmPassword,
-                  autovalidateMode: _hasAttemptedSubmit ? AutovalidateMode.always : AutovalidateMode.onUserInteraction,
-                  validator: (val) => AppValidators.confirmPassword(val, _passwordController.text, context),
+                  autovalidateMode: _hasAttemptedSubmit
+                      ? AutovalidateMode.always
+                      : AutovalidateMode.onUserInteraction,
+                  validator: (val) => AppValidators.confirmPassword(
+                    val,
+                    _passwordController.text,
+                    context,
+                  ),
                   suffixIcon: IconButton(
                     icon: Icon(
-                      _obscureConfirmPassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+                      _obscureConfirmPassword
+                          ? Icons.visibility_off_rounded
+                          : Icons.visibility_rounded,
                       color: AppColors.textSecondary,
                     ),
-                    onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
+                    onPressed: () => setState(
+                      () => _obscureConfirmPassword = !_obscureConfirmPassword,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 40),

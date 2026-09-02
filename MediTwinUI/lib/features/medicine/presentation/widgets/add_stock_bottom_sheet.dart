@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/shared_widgets/primary_button.dart';
 import '../../../../core/shared_widgets/app_text_field.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 
 import '../../domain/models/medicine_model.dart';
@@ -13,13 +14,11 @@ import 'dart:math' as math;
 class AddStockBottomSheet extends ConsumerStatefulWidget {
   final MedicineModel medicine;
 
-  const AddStockBottomSheet({
-    super.key,
-    required this.medicine,
-  });
+  const AddStockBottomSheet({super.key, required this.medicine});
 
   @override
-  ConsumerState<AddStockBottomSheet> createState() => _AddStockBottomSheetState();
+  ConsumerState<AddStockBottomSheet> createState() =>
+      _AddStockBottomSheetState();
 }
 
 class _AddStockBottomSheetState extends ConsumerState<AddStockBottomSheet> {
@@ -39,7 +38,9 @@ class _AddStockBottomSheetState extends ConsumerState<AddStockBottomSheet> {
     }
 
     if (amount > 0) {
-      ref.read(medicineListProvider.notifier).updateQuantity(widget.medicine.id, amount);
+      ref
+          .read(medicineListProvider.notifier)
+          .updateQuantity(widget.medicine.id, amount);
       Navigator.pop(context);
     }
   }
@@ -78,7 +79,9 @@ class _AddStockBottomSheetState extends ConsumerState<AddStockBottomSheet> {
           const SizedBox(height: 8),
           Text(
             l10n?.addStockSubtitle ?? 'Nhập số lượng bạn mới mua thêm.',
-            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 24),
           Row(
@@ -144,7 +147,9 @@ class _AddStockBottomSheetState extends ConsumerState<AddStockBottomSheet> {
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.primary : theme.colorScheme.onSurface.withValues(alpha: 0.04),
+            color: isSelected
+                ? AppColors.primary
+                : theme.colorScheme.onSurface.withValues(alpha: 0.04),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: isSelected ? AppColors.primary : Colors.transparent,

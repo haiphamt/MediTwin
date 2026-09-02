@@ -16,7 +16,8 @@ class MedicineCabinetView extends ConsumerStatefulWidget {
   const MedicineCabinetView({super.key, this.onSwitchView, this.familyId});
 
   @override
-  ConsumerState<MedicineCabinetView> createState() => _MedicineCabinetViewState();
+  ConsumerState<MedicineCabinetView> createState() =>
+      _MedicineCabinetViewState();
 }
 
 class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
@@ -30,7 +31,11 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isFamilyView ? (l10n?.sharedCabinetTitle ?? 'Tủ thuốc chung') : (l10n?.cabinetTitle ?? 'Tủ thuốc & Đơn thuốc')),
+        title: Text(
+          isFamilyView
+              ? (l10n?.sharedCabinetTitle ?? 'Tủ thuốc chung')
+              : (l10n?.cabinetTitle ?? 'Tủ thuốc & Đơn thuốc'),
+        ),
         centerTitle: true,
         automaticallyImplyLeading: isFamilyView,
         actions: [
@@ -47,22 +52,57 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
         children: [
           Expanded(
             child: RefreshIndicator(
-              onRefresh: () => ref.read(medicineListProvider.notifier).loadMedicines(),
+              onRefresh: () =>
+                  ref.read(medicineListProvider.notifier).loadMedicines(),
               child: medicineListAsync.when(
                 data: (medicines) {
                   return prescriptionListAsync.when(
                     data: (prescriptions) {
                       final meds = isFamilyView
-                          ? medicines.where((m) => m.familyId == widget.familyId && m.prescriptionId == null).toList()
-                          : medicines.where((m) => m.familyId == null && m.prescriptionId == null && (m.ownerName == null || m.ownerName == 'Nguyễn Văn A')).toList();
+                          ? medicines
+                                .where(
+                                  (m) =>
+                                      m.familyId == widget.familyId &&
+                                      m.prescriptionId == null,
+                                )
+                                .toList()
+                          : medicines
+                                .where(
+                                  (m) =>
+                                      m.familyId == null &&
+                                      m.prescriptionId == null &&
+                                      (m.ownerName == null ||
+                                          m.ownerName == 'Nguyễn Văn A'),
+                                )
+                                .toList();
 
                       final familyPrescriptions = isFamilyView
-                          ? prescriptions.where((p) => p.medicines.any((m) => m.familyId == widget.familyId)).toList()
-                          : prescriptions.where((p) => p.medicines.every((m) => m.familyId == null) && (p.ownerName == null || p.ownerName == 'Nguyễn Văn A')).toList();
+                          ? prescriptions
+                                .where(
+                                  (p) => p.medicines.any(
+                                    (m) => m.familyId == widget.familyId,
+                                  ),
+                                )
+                                .toList()
+                          : prescriptions
+                                .where(
+                                  (p) =>
+                                      p.medicines.every(
+                                        (m) => m.familyId == null,
+                                      ) &&
+                                      (p.ownerName == null ||
+                                          p.ownerName == 'Nguyễn Văn A'),
+                                )
+                                .toList();
 
-                      return _buildPersonalTab(context, meds, familyPrescriptions);
+                      return _buildPersonalTab(
+                        context,
+                        meds,
+                        familyPrescriptions,
+                      );
                     },
-                    loading: () => const Center(child: CircularProgressIndicator()),
+                    loading: () =>
+                        const Center(child: CircularProgressIndicator()),
                     error: (err, stack) => _buildError(theme),
                   );
                 },
@@ -82,11 +122,19 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.error_outline_rounded, size: 48, color: theme.colorScheme.error),
+          Icon(
+            Icons.error_outline_rounded,
+            size: 48,
+            color: theme.colorScheme.error,
+          ),
           const SizedBox(height: 16),
-          Text(l10n?.errorLoadingData ?? 'Đã xảy ra lỗi khi tải dữ liệu', style: theme.textTheme.titleMedium),
+          Text(
+            l10n?.errorLoadingData ?? 'Đã xảy ra lỗi khi tải dữ liệu',
+            style: theme.textTheme.titleMedium,
+          ),
           TextButton(
-            onPressed: () => ref.read(medicineListProvider.notifier).loadMedicines(),
+            onPressed: () =>
+                ref.read(medicineListProvider.notifier).loadMedicines(),
             child: Text(l10n?.retry ?? 'Thử lại'),
           ),
         ],
@@ -94,11 +142,15 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
     );
   }
 
-  Widget _buildPersonalTab(BuildContext context, List personalMeds, List prescriptions) {
+  Widget _buildPersonalTab(
+    BuildContext context,
+    List personalMeds,
+    List prescriptions,
+  ) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final isFamily = widget.familyId != null;
-    
+
     if (personalMeds.isEmpty && prescriptions.isEmpty) {
       return _buildEmptyState(context);
     }
@@ -122,7 +174,10 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
                   ),
                   const SizedBox(width: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.primary.withAlpha(25),
                       borderRadius: BorderRadius.circular(12),
@@ -164,17 +219,19 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
             ),
           )
         else
-          ...prescriptions.map((p) => Padding(
-            padding: const EdgeInsets.only(bottom: 16.0),
-            child: PrescriptionCard(
-              key: ValueKey('prescription_${p.id}'),
-              prescription: p,
-              onMedicineTap: (id) => context.push('/medicine-detail/$id'),
-              onTap: () => context.push('/prescription-detail/${p.id}'),
+          ...prescriptions.map(
+            (p) => Padding(
+              padding: const EdgeInsets.only(bottom: 16.0),
+              child: PrescriptionCard(
+                key: ValueKey('prescription_${p.id}'),
+                prescription: p,
+                onMedicineTap: (id) => context.push('/medicine-detail/$id'),
+                onTap: () => context.push('/prescription-detail/${p.id}'),
+              ),
             ),
-          )),
+          ),
         const SizedBox(height: 16),
-        
+
         // ── OTC Section Header ──
         Row(
           children: [
@@ -193,7 +250,10 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
                   ),
                   const SizedBox(width: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.primary.withAlpha(25),
                       borderRadius: BorderRadius.circular(12),
@@ -243,14 +303,16 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
             ),
           )
         else
-          ...personalMeds.map((m) => Padding(
-            padding: const EdgeInsets.only(bottom: 16.0),
-            child: MedicineCard(
-              key: ValueKey('medicine_${m.id}'),
-              medicine: m,
-              onTap: () => context.push('/medicine-detail/${m.id}'),
+          ...personalMeds.map(
+            (m) => Padding(
+              padding: const EdgeInsets.only(bottom: 16.0),
+              child: MedicineCard(
+                key: ValueKey('medicine_${m.id}'),
+                medicine: m,
+                onTap: () => context.push('/medicine-detail/${m.id}'),
+              ),
             ),
-          )),
+          ),
       ],
     );
   }
@@ -262,11 +324,17 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.medication_rounded, size: 80, color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5)),
+          Icon(
+            Icons.medication_rounded,
+            size: 80,
+            color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+          ),
           const SizedBox(height: 24),
           Text(
             l10n?.emptyCabinetTitle ?? 'Tủ thuốc trống',
-            style: theme.textTheme.titleLarge?.copyWith(color: theme.colorScheme.onSurface),
+            style: theme.textTheme.titleLarge?.copyWith(
+              color: theme.colorScheme.onSurface,
+            ),
           ),
           const SizedBox(height: 8),
           Text(

@@ -53,7 +53,8 @@ class _VaccinesScreenState extends ConsumerState<VaccinesScreen> {
                 Text(l10n?.errorLoadingData ?? 'Lỗi tải danh sách tiêm chủng'),
                 const SizedBox(height: 12),
                 ElevatedButton(
-                  onPressed: () => ref.read(vaccinesProvider.notifier).loadVaccines(),
+                  onPressed: () =>
+                      ref.read(vaccinesProvider.notifier).loadVaccines(),
                   child: Text(l10n?.retry ?? 'Thử lại'),
                 ),
               ],
@@ -67,11 +68,17 @@ class _VaccinesScreenState extends ConsumerState<VaccinesScreen> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(16),
               children: [
-                _buildSectionHeader(context, l10n?.vaccineScheduleTitle ?? 'Lịch hẹn tiêm chủng'),
+                _buildSectionHeader(
+                  context,
+                  l10n?.vaccineScheduleTitle ?? 'Lịch hẹn tiêm chủng',
+                ),
                 const SizedBox(height: 8),
                 _buildVaccineList(context, schedules),
                 const SizedBox(height: 16),
-                _buildSectionHeader(context, l10n?.vaccineHistoryTitle ?? 'Lịch sử tiêm chủng'),
+                _buildSectionHeader(
+                  context,
+                  l10n?.vaccineHistoryTitle ?? 'Lịch sử tiêm chủng',
+                ),
                 const SizedBox(height: 8),
                 _buildVaccineList(context, history),
               ],
@@ -86,9 +93,9 @@ class _VaccinesScreenState extends ConsumerState<VaccinesScreen> {
     return Text(
       title,
       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.bold,
-          ),
+        color: AppColors.textPrimary,
+        fontWeight: FontWeight.bold,
+      ),
     );
   }
 
@@ -103,7 +110,13 @@ class _VaccinesScreenState extends ConsumerState<VaccinesScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.vaccines_outlined, size: 48, color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5)),
+              Icon(
+                Icons.vaccines_outlined,
+                size: 48,
+                color: theme.colorScheme.onSurfaceVariant.withValues(
+                  alpha: 0.5,
+                ),
+              ),
               const SizedBox(height: 12),
               Text(
                 l10n?.emptyVaccines ?? 'Chưa có dữ liệu',
@@ -129,18 +142,26 @@ class _VaccinesScreenState extends ConsumerState<VaccinesScreen> {
             side: const BorderSide(color: AppColors.border, width: 1),
           ),
           child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 8,
+            ),
             leading: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: AppColors.primary.withAlpha(20),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.vaccines_rounded, color: AppColors.primary),
+              child: const Icon(
+                Icons.vaccines_rounded,
+                color: AppColors.primary,
+              ),
             ),
             title: Text(
               vax.name,
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
             subtitle: Padding(
               padding: const EdgeInsets.only(top: 4.0),
@@ -151,7 +172,9 @@ class _VaccinesScreenState extends ConsumerState<VaccinesScreen> {
                   const SizedBox(height: 4),
                   Text(
                     '${l10n?.date ?? "Ngày"}: $formattedDate',
-                    style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ],
               ),
@@ -167,13 +190,15 @@ class _VaccinesScreenState extends ConsumerState<VaccinesScreen> {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final formattedDate = DateFormat('dd/MM/yyyy').format(vaccine.date);
-    
+
     showModalBottomSheet(
       context: context,
       backgroundColor: theme.colorScheme.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppConstants.radiusBottomSheet)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppConstants.radiusBottomSheet),
+        ),
       ),
       builder: (context) {
         return SafeArea(
@@ -187,7 +212,12 @@ class _VaccinesScreenState extends ConsumerState<VaccinesScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(l10n?.vaccineDetailTitle ?? 'Chi tiết tiêm chủng', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+                      Text(
+                        l10n?.vaccineDetailTitle ?? 'Chi tiết tiêm chủng',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       IconButton(
                         icon: const Icon(Icons.close),
                         onPressed: () => Navigator.pop(context),
@@ -203,18 +233,53 @@ class _VaccinesScreenState extends ConsumerState<VaccinesScreen> {
                         color: AppColors.primary.withAlpha(20),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.vaccines_rounded, color: AppColors.primary),
+                      child: const Icon(
+                        Icons.vaccines_rounded,
+                        color: AppColors.primary,
+                      ),
                     ),
-                    title: Text(vaccine.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                    title: Text(
+                      vaccine.name,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
+                    ),
                     subtitle: Text(vaccine.dose),
                   ),
                   const Divider(height: 32),
-                  _buildDetailRow(context, l10n?.status ?? 'Trạng thái', vaccine.isScheduled ? (l10n?.statusScheduled ?? 'Hẹn lịch tiêm') : (l10n?.statusCompleted ?? 'Đã tiêm')),
-                  _buildDetailRow(context, l10n?.date ?? 'Ngày thực hiện', formattedDate),
-                  _buildDetailRow(context, l10n?.location ?? 'Nơi tiêm', vaccine.location ?? (l10n?.guest ?? 'Chưa cập nhật')),
-                  _buildDetailRow(context, l10n?.batchNumber ?? 'Số lô (Batch)', vaccine.batch ?? (l10n?.guest ?? 'Chưa cập nhật')),
-                  _buildDetailRow(context, l10n?.doctor ?? 'Bác sĩ thực hiện', vaccine.doctor ?? (l10n?.guest ?? 'Chưa cập nhật')),
-                  _buildDetailRow(context, l10n?.reactions ?? 'Phản ứng sau tiêm', vaccine.reactions ?? (l10n?.emptyReminders ?? 'Không có')),
+                  _buildDetailRow(
+                    context,
+                    l10n?.status ?? 'Trạng thái',
+                    vaccine.isScheduled
+                        ? (l10n?.statusScheduled ?? 'Hẹn lịch tiêm')
+                        : (l10n?.statusCompleted ?? 'Đã tiêm'),
+                  ),
+                  _buildDetailRow(
+                    context,
+                    l10n?.date ?? 'Ngày thực hiện',
+                    formattedDate,
+                  ),
+                  _buildDetailRow(
+                    context,
+                    l10n?.location ?? 'Nơi tiêm',
+                    vaccine.location ?? (l10n?.guest ?? 'Chưa cập nhật'),
+                  ),
+                  _buildDetailRow(
+                    context,
+                    l10n?.batchNumber ?? 'Số lô (Batch)',
+                    vaccine.batch ?? (l10n?.guest ?? 'Chưa cập nhật'),
+                  ),
+                  _buildDetailRow(
+                    context,
+                    l10n?.doctor ?? 'Bác sĩ thực hiện',
+                    vaccine.doctor ?? (l10n?.guest ?? 'Chưa cập nhật'),
+                  ),
+                  _buildDetailRow(
+                    context,
+                    l10n?.reactions ?? 'Phản ứng sau tiêm',
+                    vaccine.reactions ?? (l10n?.emptyReminders ?? 'Không có'),
+                  ),
                   const Divider(height: 32),
                   OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
@@ -223,7 +288,10 @@ class _VaccinesScreenState extends ConsumerState<VaccinesScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
                     icon: const Icon(Icons.delete_outline_rounded),
-                    label: Text(l10n?.delete ?? 'Xóa lịch sử tiêm chủng', style: const TextStyle(fontWeight: FontWeight.bold)),
+                    label: Text(
+                      l10n?.delete ?? 'Xóa lịch sử tiêm chủng',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
                     onPressed: () => _confirmDelete(context, vaccine.id),
                   ),
                   const SizedBox(height: 16),
@@ -257,11 +325,19 @@ class _VaccinesScreenState extends ConsumerState<VaccinesScreen> {
                 await ref.read(vaccinesProvider.notifier).deleteVaccine(id);
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(l10n?.success ?? 'Đã xóa thông tin tiêm chủng.'), backgroundColor: Colors.redAccent),
+                    SnackBar(
+                      content: Text(
+                        l10n?.success ?? 'Đã xóa thông tin tiêm chủng.',
+                      ),
+                      backgroundColor: Colors.redAccent,
+                    ),
                   );
                 }
               },
-              child: Text(l10n?.delete ?? 'Xóa', style: const TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(
+                l10n?.delete ?? 'Xóa',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         );

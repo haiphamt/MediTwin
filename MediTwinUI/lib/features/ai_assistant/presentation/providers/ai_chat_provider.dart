@@ -43,7 +43,12 @@ class AiChatNotifier extends Notifier<List<AiMessage>> {
   }
 
   void updateMessageText(String id, String text, {bool isStreaming = false}) {
-    state = state.map((m) => m.id == id ? m.copyWith(text: text, isStreaming: isStreaming) : m).toList();
+    state = state
+        .map(
+          (m) =>
+              m.id == id ? m.copyWith(text: text, isStreaming: isStreaming) : m,
+        )
+        .toList();
   }
 
   void deleteMessage(String id) {

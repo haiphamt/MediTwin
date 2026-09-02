@@ -146,7 +146,7 @@ Mỗi feature độc lập chứa 3 tầng Clean Architecture:
 * Lớp Bottom Sheet: `...BottomSheet` trong tệp `..._bottom_sheet.dart`.
 
 ### 🛡️ 3. Tự động kiểm tra các ràng buộc phát triển
-Dự án đã tích hợp kịch bản kiểm tra tự động các ràng buộc thiết kế, cấu trúc đặt tên, các thư viện bị cấm (như neumorphic hay glassmorphism), kiểm tra các chuỗi UI cứng không được quốc tế hóa, đồng thời bắt buộc tự động kiểm tra việc dọn dẹp tệp tạm (`.tmp`, `.temp`, `.log`, `.bak` và các tệp báo cáo nháp) và duy trì trạng thái Git Worktree sạch sẽ (không có các tệp chưa cam kết hoặc tệp untracked).
+Dự án đã tích hợp kịch bản kiểm tra tự động các ràng buộc thiết kế (gradient trên Button/Card), cấu trúc đặt tên (`snake_case` và hậu tố Clean Architecture), đồng thời bắt buộc tự động kiểm tra việc dọn dẹp tệp tạm (`.tmp`, `.temp`, `.log`, `.bak` và các tệp báo cáo nháp) và duy trì trạng thái Git Worktree sạch sẽ (không có các tệp chưa cam kết hoặc tệp untracked).
 
 Trước khi thực hiện commit mã nguồn, bạn hãy chạy lệnh sau:
 ```bash

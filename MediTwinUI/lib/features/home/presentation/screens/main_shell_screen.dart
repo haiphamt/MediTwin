@@ -8,10 +8,7 @@ import '../../../../core/shared_widgets/offline_banner_wrapper.dart';
 class MainShellScreen extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
-  const MainShellScreen({
-    super.key,
-    required this.navigationShell,
-  });
+  const MainShellScreen({super.key, required this.navigationShell});
 
   void _goBranch(int index) {
     navigationShell.goBranch(

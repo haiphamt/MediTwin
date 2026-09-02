@@ -14,23 +14,35 @@ class ReminderSection extends ConsumerWidget {
   String _getMealTimingName(BuildContext context, MealTiming timing) {
     final l10n = AppLocalizations.of(context);
     switch (timing) {
-      case MealTiming.before: return l10n?.mealTimingBefore ?? 'Trước ăn';
-      case MealTiming.after: return l10n?.mealTimingAfter ?? 'Sau ăn';
-      case MealTiming.withMeal: return l10n?.mealTimingWithMeal ?? 'Trong bữa ăn';
-      case MealTiming.none: return l10n?.mealTimingNone ?? 'Không quan trọng';
+      case MealTiming.before:
+        return l10n?.mealTimingBefore ?? 'Trước ăn';
+      case MealTiming.after:
+        return l10n?.mealTimingAfter ?? 'Sau ăn';
+      case MealTiming.withMeal:
+        return l10n?.mealTimingWithMeal ?? 'Trong bữa ăn';
+      case MealTiming.none:
+        return l10n?.mealTimingNone ?? 'Không quan trọng';
     }
   }
 
   IconData _getMealTimingIcon(MealTiming timing) {
     switch (timing) {
-      case MealTiming.before: return Icons.alarm_rounded;
-      case MealTiming.after: return Icons.done_all_rounded;
-      case MealTiming.withMeal: return Icons.flatware_rounded;
-      case MealTiming.none: return Icons.restaurant_menu_rounded;
+      case MealTiming.before:
+        return Icons.alarm_rounded;
+      case MealTiming.after:
+        return Icons.done_all_rounded;
+      case MealTiming.withMeal:
+        return Icons.flatware_rounded;
+      case MealTiming.none:
+        return Icons.restaurant_menu_rounded;
     }
   }
 
-  Future<void> _editReminderTime(BuildContext context, WidgetRef ref, int index) async {
+  Future<void> _editReminderTime(
+    BuildContext context,
+    WidgetRef ref,
+    int index,
+  ) async {
     final state = ref.read(addMedicineFormProvider);
     final time = await showTimePicker(
       context: context,
@@ -42,7 +54,9 @@ class ReminderSection extends ConsumerWidget {
       ),
     );
     if (time != null) {
-      ref.read(addMedicineFormProvider.notifier).updateReminderTime(index, time);
+      ref
+          .read(addMedicineFormProvider.notifier)
+          .updateReminderTime(index, time);
     }
   }
 
@@ -72,7 +86,8 @@ class ReminderSection extends ConsumerWidget {
         children: [
           // ── Switch Header Card ──
           InkWell(
-            onTap: () => formNotifier.setRemindersEnabled(!formState.remindersEnabled),
+            onTap: () =>
+                formNotifier.setRemindersEnabled(!formState.remindersEnabled),
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Row(
@@ -80,14 +95,16 @@ class ReminderSection extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: formState.remindersEnabled 
+                      color: formState.remindersEnabled
                           ? AppColors.primary.withValues(alpha: 0.12)
                           : AppColors.offlineIndicator.withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
-                      Icons.alarm_on_rounded, 
-                      color: formState.remindersEnabled ? AppColors.primary : AppColors.textSecondary,
+                      Icons.alarm_on_rounded,
+                      color: formState.remindersEnabled
+                          ? AppColors.primary
+                          : AppColors.textSecondary,
                       size: 20,
                     ),
                   ),
@@ -106,9 +123,11 @@ class ReminderSection extends ConsumerWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          formState.remindersEnabled 
-                              ? (l10n?.remindersEnabled ?? 'Đang bật lịch nhắc nhở')
-                              : (l10n?.remindersDisabled ?? 'Bật để nhận thông báo uống thuốc'),
+                          formState.remindersEnabled
+                              ? (l10n?.remindersEnabled ??
+                                    'Đang bật lịch nhắc nhở')
+                              : (l10n?.remindersDisabled ??
+                                    'Bật để nhận thông báo uống thuốc'),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: AppColors.textSecondary,
                             fontSize: 12,
@@ -129,7 +148,7 @@ class ReminderSection extends ConsumerWidget {
               ),
             ),
           ),
-          
+
           AnimatedCrossFade(
             firstChild: const SizedBox.shrink(),
             secondChild: Container(
@@ -159,7 +178,8 @@ class ReminderSection extends ConsumerWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              l10n?.timesPerDaySubtitle ?? 'Số cữ thuốc trong một ngày',
+                              l10n?.timesPerDaySubtitle ??
+                                  'Số cữ thuốc trong một ngày',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: AppColors.textSecondary,
                               ),
@@ -178,7 +198,7 @@ class ReminderSection extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  
+
                   // ── Time selection list ──
                   Text(
                     l10n?.tapToEditTime ?? 'Các khung giờ (Chạm để sửa)',
@@ -191,24 +211,36 @@ class ReminderSection extends ConsumerWidget {
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: formState.reminderTimes.asMap().entries.map((entry) {
+                    children: formState.reminderTimes.asMap().entries.map((
+                      entry,
+                    ) {
                       final idx = entry.key;
                       final time = entry.value;
-                      final timeStr = '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+                      final timeStr =
+                          '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
                       return InkWell(
                         onTap: () => _editReminderTime(context, ref, idx),
                         borderRadius: BorderRadius.circular(12),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 8,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.primary.withValues(alpha: 0.08),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+                            border: Border.all(
+                              color: AppColors.primary.withValues(alpha: 0.2),
+                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.access_time_rounded, size: 14, color: AppColors.primary),
+                              const Icon(
+                                Icons.access_time_rounded,
+                                size: 14,
+                                color: AppColors.primary,
+                              ),
                               const SizedBox(width: 6),
                               Text(
                                 timeStr,
@@ -224,7 +256,7 @@ class ReminderSection extends ConsumerWidget {
                     }).toList(),
                   ),
                   const SizedBox(height: 20),
-                  
+
                   // ── Meal Timings selection ──
                   Text(
                     l10n?.mealRelation ?? 'Dùng thuốc',
@@ -245,15 +277,20 @@ class ReminderSection extends ConsumerWidget {
                             onTap: () => formNotifier.setMealTiming(timing),
                             borderRadius: BorderRadius.circular(24),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 10,
+                              ),
                               decoration: BoxDecoration(
-                                color: isSelected 
-                                    ? AppColors.primary 
-                                    : theme.colorScheme.onSurface.withValues(alpha: 0.04),
+                                color: isSelected
+                                    ? AppColors.primary
+                                    : theme.colorScheme.onSurface.withValues(
+                                        alpha: 0.04,
+                                      ),
                                 borderRadius: BorderRadius.circular(24),
                                 border: Border.all(
-                                  color: isSelected 
-                                      ? AppColors.primary 
+                                  color: isSelected
+                                      ? AppColors.primary
                                       : Colors.transparent,
                                 ),
                               ),
@@ -261,21 +298,32 @@ class ReminderSection extends ConsumerWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
-                                    _getMealTimingIcon(timing), 
-                                    size: 15, 
-                                    color: isSelected ? Colors.white : AppColors.textSecondary,
+                                    _getMealTimingIcon(timing),
+                                    size: 15,
+                                    color: isSelected
+                                        ? Colors.white
+                                        : AppColors.textSecondary,
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
                                     _getMealTimingName(context, timing),
-                                    style: theme.textTheme.labelMedium?.copyWith(
-                                      color: isSelected ? Colors.white : AppColors.textPrimary,
-                                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                                    ),
+                                    style: theme.textTheme.labelMedium
+                                        ?.copyWith(
+                                          color: isSelected
+                                              ? Colors.white
+                                              : AppColors.textPrimary,
+                                          fontWeight: isSelected
+                                              ? FontWeight.w600
+                                              : FontWeight.normal,
+                                        ),
                                   ),
                                   if (isSelected) ...[
                                     const SizedBox(width: 6),
-                                    const Icon(Icons.check_rounded, size: 14, color: Colors.white),
+                                    const Icon(
+                                      Icons.check_rounded,
+                                      size: 14,
+                                      color: Colors.white,
+                                    ),
                                   ],
                                 ],
                               ),
@@ -286,7 +334,7 @@ class ReminderSection extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  
+
                   // ── Notes text area ──
                   AppTextField(
                     controller: formNotifier.reminderNoteController,

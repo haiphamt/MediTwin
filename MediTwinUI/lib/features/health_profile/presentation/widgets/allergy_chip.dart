@@ -31,7 +31,6 @@ class AllergyChip extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-
         ],
       ),
     );

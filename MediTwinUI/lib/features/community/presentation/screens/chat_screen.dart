@@ -37,8 +37,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
-
-
   @override
   void dispose() {
     _messageController.dispose();
@@ -75,13 +73,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     // Mark messages as read when building if active
     if (conn.state == doc_conn.DoctorConnectionStatus.active) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        ref.read(doc_conn.doctorConnectionProvider.notifier).markAsRead(widget.doctorId);
+        ref
+            .read(doc_conn.doctorConnectionProvider.notifier)
+            .markAsRead(widget.doctorId);
       });
     }
 
     // Chat is only available for active or revoked connections
-    final bool canShowChat = conn.state == doc_conn.DoctorConnectionStatus.active ||
-                             conn.state == doc_conn.DoctorConnectionStatus.revoked;
+    final bool canShowChat =
+        conn.state == doc_conn.DoctorConnectionStatus.active ||
+        conn.state == doc_conn.DoctorConnectionStatus.revoked;
 
     if (!canShowChat) {
       return _buildLockedScreen(context, conn.state, doc);
@@ -101,8 +102,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               Expanded(
                 child: ListView.builder(
                   controller: _scrollController,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   itemCount: messages.length,
                   itemBuilder: (context, index) {
                     final msg = messages[index];
@@ -161,29 +164,38 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.lock_outline_rounded,
-                  size: 40, color: AppColors.textSecondary),
+              const Icon(
+                Icons.lock_outline_rounded,
+                size: 40,
+                color: AppColors.textSecondary,
+              ),
               const SizedBox(height: 20),
               const Text(
                 'Cuộc trò chuyện chưa khả dụng',
                 style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 16,
-                    color: AppColors.textPrimary),
+                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                  color: AppColors.textPrimary,
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
               Text(
                 '$statusLabel. Chỉ có thể nhắn tin khi kết nối ở trạng thái Hoạt động.',
                 style: const TextStyle(
-                    color: AppColors.textSecondary, fontSize: 14, height: 1.5),
+                  color: AppColors.textSecondary,
+                  fontSize: 14,
+                  height: 1.5,
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 28),
               TextButton(
                 onPressed: () => context.pop(),
-                child: const Text('Quay lại',
-                    style: TextStyle(color: AppColors.primary)),
+                child: const Text(
+                  'Quay lại',
+                  style: TextStyle(color: AppColors.primary),
+                ),
               ),
             ],
           ),
@@ -195,12 +207,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   // ── App Bar ───────────────────────────────────
 
   PreferredSizeWidget _buildAppBar(
-      BuildContext context, doc_conn.DoctorModel doc) {
+    BuildContext context,
+    doc_conn.DoctorModel doc,
+  ) {
     return AppBar(
       backgroundColor: AppColors.surface,
       elevation: 0,
       leading: IconButton(
-        icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
+        icon: const Icon(
+          Icons.arrow_back_rounded,
+          color: AppColors.textPrimary,
+        ),
         onPressed: () => context.pop(),
       ),
       title: Row(
@@ -211,9 +228,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             child: Text(
               doc.avatar,
               style: const TextStyle(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 13),
+                color: AppColors.primary,
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+              ),
             ),
           ),
           const SizedBox(width: 10),
@@ -236,14 +254,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     ),
                     const SizedBox(width: 4),
                     if (doc.isVerified)
-                      const Icon(Icons.verified_rounded,
-                          color: AppColors.primary, size: 13),
+                      const Icon(
+                        Icons.verified_rounded,
+                        color: AppColors.primary,
+                        size: 13,
+                      ),
                   ],
                 ),
                 Text(
                   doc.specialty,
                   style: const TextStyle(
-                      color: AppColors.textSecondary, fontSize: 11),
+                    color: AppColors.textSecondary,
+                    fontSize: 11,
+                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
@@ -253,22 +276,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       ),
       actions: [
         IconButton(
-          icon: const Icon(Icons.info_outline_rounded,
-              color: AppColors.textSecondary),
+          icon: const Icon(
+            Icons.info_outline_rounded,
+            color: AppColors.textSecondary,
+          ),
           tooltip: 'Hồ sơ bác sĩ',
           onPressed: () {
-            context.push('/doctor-profile', extra: {
-              'id': doc.id,
-              'name': doc.name,
-              'specialty': doc.specialty,
-            });
+            context.push(
+              '/doctor-profile',
+              extra: {
+                'id': doc.id,
+                'name': doc.name,
+                'specialty': doc.specialty,
+              },
+            );
           },
         ),
       ],
     );
   }
-
-
 
   // ── Privacy Status Banner (patient view) ─────
 
@@ -287,12 +313,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       child: Row(
         children: [
           Icon(
-            labels.isEmpty
-                ? Icons.lock_outline_rounded
-                : Icons.share_outlined,
-            color: labels.isEmpty
-                ? AppColors.textSecondary
-                : AppColors.primary,
+            labels.isEmpty ? Icons.lock_outline_rounded : Icons.share_outlined,
+            color: labels.isEmpty ? AppColors.textSecondary : AppColors.primary,
             size: 13,
           ),
           const SizedBox(width: 8),
@@ -300,7 +322,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             child: Text(
               text,
               style: const TextStyle(
-                  fontSize: 12, color: AppColors.textSecondary),
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -338,9 +362,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         child: Text(
           msg.text,
           style: const TextStyle(
-              fontSize: 11,
-              color: AppColors.textSecondary,
-              fontStyle: FontStyle.italic),
+            fontSize: 11,
+            color: AppColors.textSecondary,
+            fontStyle: FontStyle.italic,
+          ),
           textAlign: TextAlign.center,
         ),
       ),
@@ -372,12 +397,22 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.description_rounded, color: AppColors.primary, size: 20),
+                    const Icon(
+                      Icons.description_rounded,
+                      color: AppColors.primary,
+                      size: 20,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        isOutgoing ? 'Bạn đã chia sẻ hồ sơ' : 'Bệnh nhân đã chia sẻ hồ sơ',
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.primary),
+                        isOutgoing
+                            ? 'Bạn đã chia sẻ hồ sơ'
+                            : 'Bệnh nhân đã chia sẻ hồ sơ',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                          color: AppColors.primary,
+                        ),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -395,12 +430,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 const SizedBox(height: 8),
                 const Row(
                   children: [
-                    Icon(Icons.lock_person_rounded, size: 12, color: AppColors.textSecondary),
+                    Icon(
+                      Icons.lock_person_rounded,
+                      size: 12,
+                      color: AppColors.textSecondary,
+                    ),
                     SizedBox(width: 4),
                     Expanded(
                       child: Text(
                         'Bác sĩ đã được cấp quyền truy cập',
-                        style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ),
                   ],
@@ -413,7 +455,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     children: [
                       Text(
                         '${msg.time.hour.toString().padLeft(2, "0")}:${msg.time.minute.toString().padLeft(2, "0")}',
-                        style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
+                        style: const TextStyle(
+                          fontSize: 10,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                       if (isOutgoing) ...[
                         const SizedBox(width: 4),
@@ -446,9 +491,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               bottomLeft: Radius.circular(isOutgoing ? 14 : 2),
               bottomRight: Radius.circular(isOutgoing ? 2 : 14),
             ),
-            border: isOutgoing
-                ? null
-                : Border.all(color: AppColors.border),
+            border: isOutgoing ? null : Border.all(color: AppColors.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -467,8 +510,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               Text(
                 msg.text,
                 style: TextStyle(
-                  color:
-                      isOutgoing ? AppColors.onPrimary : AppColors.textPrimary,
+                  color: isOutgoing
+                      ? AppColors.onPrimary
+                      : AppColors.textPrimary,
                   fontSize: 14,
                   height: 1.4,
                 ),
@@ -525,12 +569,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             const SizedBox(width: 2),
             GestureDetector(
               onTap: () {
-                ref.read(doc_conn.doctorConnectionProvider.notifier).sendMessage(
-                  widget.doctorId,
-                  msg.text,
-                  isMe: true,
-                  messageId: msg.id,
-                );
+                ref
+                    .read(doc_conn.doctorConnectionProvider.notifier)
+                    .sendMessage(
+                      widget.doctorId,
+                      msg.text,
+                      isMe: true,
+                      messageId: msg.id,
+                    );
               },
               child: const Text(
                 'Gửi lại',
@@ -557,10 +603,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         } else {
           return const Text(
             '✓',
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 10,
-            ),
+            style: TextStyle(color: Colors.white70, fontSize: 10),
           );
         }
     }
@@ -574,7 +617,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppConstants.radiusBottomSheet)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppConstants.radiusBottomSheet),
+        ),
       ),
       builder: (context) => ShareRecordBottomSheet(
         onShare: (record) {
@@ -611,7 +656,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           child: const Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.info_outline_rounded, color: AppColors.textSecondary, size: 18),
+              Icon(
+                Icons.info_outline_rounded,
+                color: AppColors.textSecondary,
+                size: 18,
+              ),
               SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -644,7 +693,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           IconButton(
-            icon: const Icon(Icons.add_circle_outline_rounded, color: AppColors.primary, size: 28),
+            icon: const Icon(
+              Icons.add_circle_outline_rounded,
+              color: AppColors.primary,
+              size: 28,
+            ),
             onPressed: () => _showShareRecordSheet(connNotifier),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
@@ -688,11 +741,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final text = _messageController.text.trim();
     if (text.isEmpty) return;
 
-    connNotifier.sendMessage(
-      widget.doctorId,
-      text,
-      isMe: true,
-    );
+    connNotifier.sendMessage(widget.doctorId, text, isMe: true);
     _messageController.clear();
   }
 
@@ -712,7 +761,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setSheet) {
@@ -742,15 +792,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     const Text(
                       'Quản lý quyền chia sẻ',
                       style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 17,
-                          color: AppColors.textPrimary),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 17,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     const Text(
                       'Bác sĩ chỉ xem được các danh mục bạn bật.',
                       style: TextStyle(
-                          color: AppColors.textSecondary, fontSize: 13),
+                        color: AppColors.textSecondary,
+                        fontSize: 13,
+                      ),
                     ),
                     const SizedBox(height: 20),
                     _consentTile(
@@ -790,11 +843,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                               _confirmRevoke(context, connNotifier);
                             },
                             style: OutlinedButton.styleFrom(
-                              side:
-                                  const BorderSide(color: AppColors.error),
+                              side: const BorderSide(color: AppColors.error),
                               foregroundColor: AppColors.error,
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 13),
+                              padding: const EdgeInsets.symmetric(vertical: 13),
                             ),
                             child: const Text('Ngắt kết nối'),
                           ),
@@ -815,16 +866,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                               Navigator.pop(ctx);
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
-                                    content:
-                                        Text('Đã cập nhật quyền chia sẻ')),
+                                  content: Text('Đã cập nhật quyền chia sẻ'),
+                                ),
                               );
                             },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,
                               foregroundColor: AppColors.onPrimary,
                               elevation: 0,
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 13),
+                              padding: const EdgeInsets.symmetric(vertical: 13),
                             ),
                             child: const Text('Lưu'),
                           ),
@@ -856,15 +906,22 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                        color: AppColors.textPrimary)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text(subtitle,
-                    style: const TextStyle(
-                        color: AppColors.textSecondary, fontSize: 12)),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
               ],
             ),
           ),
@@ -880,7 +937,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   void _confirmRevoke(
-      BuildContext context, doc_conn.DoctorConnectionNotifier connNotifier) {
+    BuildContext context,
+    doc_conn.DoctorConnectionNotifier connNotifier,
+  ) {
     final doc = connNotifier.getDoctor(widget.doctorId);
     showDialog(
       context: context,
@@ -888,12 +947,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         backgroundColor: AppColors.surface,
         title: const Text('Ngắt kết nối?'),
         content: Text(
-            'Hành động này sẽ hủy liên kết hoàn toàn với ${doc.name}. Bác sĩ sẽ không thể xem dữ liệu và kênh chat sẽ đóng.'),
+          'Hành động này sẽ hủy liên kết hoàn toàn với ${doc.name}. Bác sĩ sẽ không thể xem dữ liệu và kênh chat sẽ đóng.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Hủy',
-                style: TextStyle(color: AppColors.textSecondary)),
+            child: const Text(
+              'Hủy',
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
           ),
           TextButton(
             onPressed: () {
@@ -901,13 +963,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               Navigator.pop(ctx);
               context.pop(); // Exit chat screen
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                    content: Text('Đã ngắt kết nối với ${doc.name}')),
+                SnackBar(content: Text('Đã ngắt kết nối với ${doc.name}')),
               );
             },
-            child: const Text('Ngắt kết nối',
-                style: TextStyle(
-                    color: AppColors.error, fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Ngắt kết nối',
+              style: TextStyle(
+                color: AppColors.error,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),

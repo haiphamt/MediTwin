@@ -1,4 +1,3 @@
-
 import 'medicine_model.dart';
 
 class PrescriptionModel {
@@ -23,7 +22,9 @@ class PrescriptionModel {
   });
 
   String get displayTitle {
-    final raw = (title != null && title!.trim().isNotEmpty) ? title!.trim() : diagnosis;
+    final raw = (title != null && title!.trim().isNotEmpty)
+        ? title!.trim()
+        : diagnosis;
     if (raw.toLowerCase().startsWith('đơn thuốc ')) {
       final stripped = raw.substring(10).trim();
       if (stripped.isNotEmpty) return stripped;
@@ -34,7 +35,6 @@ class PrescriptionModel {
     }
     return raw;
   }
-
 
   PrescriptionModel copyWith({
     String? id,
@@ -58,4 +58,3 @@ class PrescriptionModel {
     );
   }
 }
-

@@ -4,7 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/shared_widgets/offline_banner_wrapper.dart';
-import '../../../community/presentation/providers/doctor_connection_provider.dart' as doc_conn;
+import '../../../community/presentation/providers/doctor_connection_provider.dart'
+    as doc_conn;
 import '../widgets/health_dropdown_menu.dart';
 
 class DoctorCenterView extends ConsumerStatefulWidget {
@@ -44,9 +45,15 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
 
     // Filter doctors based on search query
     final filteredDoctors = connState.doctors.where((d) {
-      final nameMatches = d.name.toLowerCase().contains(_searchQuery.toLowerCase());
-      final specialtyMatches = d.specialty.toLowerCase().contains(_searchQuery.toLowerCase());
-      final hospitalMatches = d.hospital.toLowerCase().contains(_searchQuery.toLowerCase());
+      final nameMatches = d.name.toLowerCase().contains(
+        _searchQuery.toLowerCase(),
+      );
+      final specialtyMatches = d.specialty.toLowerCase().contains(
+        _searchQuery.toLowerCase(),
+      );
+      final hospitalMatches = d.hospital.toLowerCase().contains(
+        _searchQuery.toLowerCase(),
+      );
       return nameMatches || specialtyMatches || hospitalMatches;
     }).toList();
 
@@ -55,8 +62,8 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
       final conn = connNotifier.getConnection(doc.id);
       final messages = connState.messages[doc.id] ?? [];
       return conn.state == doc_conn.DoctorConnectionStatus.active ||
-             conn.state == doc_conn.DoctorConnectionStatus.revoked ||
-             messages.isNotEmpty;
+          conn.state == doc_conn.DoctorConnectionStatus.revoked ||
+          messages.isNotEmpty;
     }).toList();
 
     // Sort conversations: unread first, then by last message time (newest first)
@@ -64,14 +71,22 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
       final aMessages = connState.messages[a.id] ?? [];
       final bMessages = connState.messages[b.id] ?? [];
 
-      final aUnreadCount = aMessages.where((m) => !m.isMe && !m.isSystem && !m.isRead).length;
-      final bUnreadCount = bMessages.where((m) => !m.isMe && !m.isSystem && !m.isRead).length;
+      final aUnreadCount = aMessages
+          .where((m) => !m.isMe && !m.isSystem && !m.isRead)
+          .length;
+      final bUnreadCount = bMessages
+          .where((m) => !m.isMe && !m.isSystem && !m.isRead)
+          .length;
 
       if (aUnreadCount > 0 && bUnreadCount == 0) return -1;
       if (bUnreadCount > 0 && aUnreadCount == 0) return 1;
 
-      final aLastTime = aMessages.isNotEmpty ? aMessages.last.time : DateTime.fromMillisecondsSinceEpoch(0);
-      final bLastTime = bMessages.isNotEmpty ? bMessages.last.time : DateTime.fromMillisecondsSinceEpoch(0);
+      final aLastTime = aMessages.isNotEmpty
+          ? aMessages.last.time
+          : DateTime.fromMillisecondsSinceEpoch(0);
+      final bLastTime = bMessages.isNotEmpty
+          ? bMessages.last.time
+          : DateTime.fromMillisecondsSinceEpoch(0);
 
       if (aLastTime.isAfter(bLastTime)) return -1;
       if (bLastTime.isAfter(aLastTime)) return 1;
@@ -83,17 +98,41 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
     final featuredDocsList = connState.doctors.where((doc) {
       final conn = connNotifier.getConnection(doc.id);
       return conn.state == doc_conn.DoctorConnectionStatus.none ||
-             conn.state == doc_conn.DoctorConnectionStatus.requested ||
-             conn.state == doc_conn.DoctorConnectionStatus.rejected;
+          conn.state == doc_conn.DoctorConnectionStatus.requested ||
+          conn.state == doc_conn.DoctorConnectionStatus.rejected;
     }).toList();
 
     final specialties = [
-      {'name': 'Nội khoa', 'icon': Icons.healing_rounded, 'color': const Color(0xFFE0F2FE)},
-      {'name': 'Tim mạch', 'icon': Icons.favorite_rounded, 'color': const Color(0xFFFCE7F3)},
-      {'name': 'Nhi khoa', 'icon': Icons.child_care_rounded, 'color': const Color(0xFFFEF3C7)},
-      {'name': 'Da liễu', 'icon': Icons.clean_hands_rounded, 'color': const Color(0xFFD1FAE5)},
-      {'name': 'Răng hàm mặt', 'icon': Icons.mood_rounded, 'color': const Color(0xFFEDE9FE)},
-      {'name': 'Nhãn khoa', 'icon': Icons.visibility_rounded, 'color': const Color(0xFFE2E8F0)},
+      {
+        'name': 'Nội khoa',
+        'icon': Icons.healing_rounded,
+        'color': const Color(0xFFE0F2FE),
+      },
+      {
+        'name': 'Tim mạch',
+        'icon': Icons.favorite_rounded,
+        'color': const Color(0xFFFCE7F3),
+      },
+      {
+        'name': 'Nhi khoa',
+        'icon': Icons.child_care_rounded,
+        'color': const Color(0xFFFEF3C7),
+      },
+      {
+        'name': 'Da liễu',
+        'icon': Icons.clean_hands_rounded,
+        'color': const Color(0xFFD1FAE5),
+      },
+      {
+        'name': 'Răng hàm mặt',
+        'icon': Icons.mood_rounded,
+        'color': const Color(0xFFEDE9FE),
+      },
+      {
+        'name': 'Nhãn khoa',
+        'icon': Icons.visibility_rounded,
+        'color': const Color(0xFFE2E8F0),
+      },
     ];
 
     final mainContent = OfflineBannerWrapper(
@@ -103,7 +142,10 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
             // Search Input (Minimal, Calm, healthcare)
             if (!widget.showConversationsOnly)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 12.0,
+                ),
                 child: Container(
                   decoration: BoxDecoration(
                     color: AppColors.surface,
@@ -119,14 +161,20 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                     },
                     decoration: const InputDecoration(
                       hintText: 'Tìm theo tên, chuyên khoa hoặc bệnh viện...',
-                      prefixIcon: Icon(Icons.search_rounded, color: AppColors.textSecondary),
+                      prefixIcon: Icon(
+                        Icons.search_rounded,
+                        color: AppColors.textSecondary,
+                      ),
                       border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
                     ),
                   ),
                 ),
               ),
-            
+
             // Content
             Expanded(
               child: SingleChildScrollView(
@@ -135,7 +183,8 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (_searchQuery.isNotEmpty && !widget.showConversationsOnly) ...[
+                    if (_searchQuery.isNotEmpty &&
+                        !widget.showConversationsOnly) ...[
                       Text(
                         'KẾT QUẢ TÌM KIẾM (${filteredDoctors.length})',
                         style: theme.textTheme.labelMedium?.copyWith(
@@ -157,7 +206,9 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                           alignment: Alignment.center,
                           child: Text(
                             'Không tìm thấy bác sĩ phù hợp.',
-                            style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                         )
                       else
@@ -165,11 +216,17 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: filteredDoctors.length,
-                          separatorBuilder: (context, index) => const SizedBox(height: 12),
+                          separatorBuilder: (context, index) =>
+                              const SizedBox(height: 12),
                           itemBuilder: (context, index) {
                             final doc = filteredDoctors[index];
                             final conn = connNotifier.getConnection(doc.id);
-                            return _buildDoctorCard(context, ref, doc, conn.state);
+                            return _buildDoctorCard(
+                              context,
+                              ref,
+                              doc,
+                              conn.state,
+                            );
                           },
                         ),
                     ] else ...[
@@ -177,11 +234,14 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                         if (!widget.showConversationsOnly) ...[
                           // Bác sĩ đã kết nối & Quyền riêng tư Card
                           GestureDetector(
-                            onTap: () => _showConnectedDoctorsPrivacyScreen(context),
+                            onTap: () =>
+                                _showConnectedDoctorsPrivacyScreen(context),
                             child: Container(
                               margin: const EdgeInsets.only(bottom: 24),
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 20, vertical: 16),
+                                horizontal: 20,
+                                vertical: 16,
+                              ),
                               decoration: BoxDecoration(
                                 color: AppColors.surface,
                                 borderRadius: BorderRadius.circular(16),
@@ -189,33 +249,40 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                               ),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.privacy_tip_outlined,
-                                      color: AppColors.primary),
+                                  const Icon(
+                                    Icons.privacy_tip_outlined,
+                                    color: AppColors.primary,
+                                  ),
                                   const SizedBox(width: 16),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         const Text(
                                           'Bác sĩ đã kết nối & Quyền riêng tư',
                                           style: TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 15,
-                                              color: AppColors.textPrimary),
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 15,
+                                            color: AppColors.textPrimary,
+                                          ),
                                         ),
                                         const SizedBox(height: 2),
                                         Text(
                                           'Xem bác sĩ đã kết nối và điều chỉnh quyền chia sẻ dữ liệu.',
                                           style: TextStyle(
-                                              color: AppColors.textSecondary
-                                                  .withValues(alpha: 0.8),
-                                              fontSize: 12),
+                                            color: AppColors.textSecondary
+                                                .withValues(alpha: 0.8),
+                                            fontSize: 12,
+                                          ),
                                         ),
                                       ],
                                     ),
                                   ),
-                                  const Icon(Icons.chevron_right_rounded,
-                                      color: AppColors.textSecondary),
+                                  const Icon(
+                                    Icons.chevron_right_rounded,
+                                    color: AppColors.textSecondary,
+                                  ),
                                 ],
                               ),
                             ),
@@ -246,7 +313,9 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                             alignment: Alignment.center,
                             child: Text(
                               'Chưa có cuộc trò chuyện với bác sĩ.',
-                              style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
                             ),
                           )
                         else
@@ -254,15 +323,20 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             itemCount: conversationDocs.length,
-                            separatorBuilder: (context, index) => const SizedBox(height: 12),
+                            separatorBuilder: (context, index) =>
+                                const SizedBox(height: 12),
                             itemBuilder: (context, index) {
                               final doc = conversationDocs[index];
                               final conn = connNotifier.getConnection(doc.id);
-                              return _buildConversationItem(context, doc, conn.state);
+                              return _buildConversationItem(
+                                context,
+                                doc,
+                                conn.state,
+                              );
                             },
                           ),
                       ],
-                      
+
                       if (!widget.showConversationsOnly) ...[
                         const SizedBox(height: 28),
 
@@ -288,7 +362,9 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                             alignment: Alignment.center,
                             child: Text(
                               'Không có đề xuất bác sĩ mới nào.',
-                              style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
                             ),
                           )
                         else
@@ -297,11 +373,16 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                             child: ListView.separated(
                               scrollDirection: Axis.horizontal,
                               itemCount: featuredDocsList.length,
-                              separatorBuilder: (context, index) => const SizedBox(width: 12),
+                              separatorBuilder: (context, index) =>
+                                  const SizedBox(width: 12),
                               itemBuilder: (context, index) {
                                 final doc = featuredDocsList[index];
                                 final conn = connNotifier.getConnection(doc.id);
-                                return _buildFeaturedDoctorCard(context, doc, conn.state);
+                                return _buildFeaturedDoctorCard(
+                                  context,
+                                  doc,
+                                  conn.state,
+                                );
                               },
                             ),
                           ),
@@ -322,14 +403,18 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: specialties.length,
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 3,
-                            crossAxisSpacing: 12,
-                            mainAxisSpacing: 12,
-                            childAspectRatio: 1.1,
-                          ),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 3,
+                                crossAxisSpacing: 12,
+                                mainAxisSpacing: 12,
+                                childAspectRatio: 1.1,
+                              ),
                           itemBuilder: (context, index) {
-                            return _buildSpecialtyCard(context, specialties[index]);
+                            return _buildSpecialtyCard(
+                              context,
+                              specialties[index],
+                            );
                           },
                         ),
                       ],
@@ -379,12 +464,16 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
     final connStateData = ref.watch(doc_conn.doctorConnectionProvider);
     final messages = connStateData.messages[doc.id] ?? [];
     final lastMessage = messages.isNotEmpty ? messages.last : null;
-    final unreadCount = messages.where((m) => !m.isMe && !m.isSystem && !m.isRead).length;
+    final unreadCount = messages
+        .where((m) => !m.isMe && !m.isSystem && !m.isRead)
+        .length;
 
     final lastMsgText = lastMessage != null
         ? (lastMessage.isSystem
-            ? lastMessage.text
-            : (lastMessage.isMe ? 'Bạn: ${lastMessage.text}' : lastMessage.text))
+              ? lastMessage.text
+              : (lastMessage.isMe
+                    ? 'Bạn: ${lastMessage.text}'
+                    : lastMessage.text))
         : 'Bắt đầu cuộc trò chuyện...';
 
     final lastMsgTimeStr = lastMessage != null
@@ -393,11 +482,10 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
 
     return InkWell(
       onTap: () {
-        context.push('/chat', extra: {
-          'doctorId': doc.id,
-          'title': doc.name,
-          'isGroup': false,
-        });
+        context.push(
+          '/chat',
+          extra: {'doctorId': doc.id, 'title': doc.name, 'isGroup': false},
+        );
       },
       borderRadius: BorderRadius.circular(16),
       child: Container(
@@ -453,8 +541,12 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                   Text(
                     lastMsgText,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: unreadCount > 0 ? AppColors.textPrimary : AppColors.textSecondary,
-                      fontWeight: unreadCount > 0 ? FontWeight.w600 : FontWeight.normal,
+                      color: unreadCount > 0
+                          ? AppColors.textPrimary
+                          : AppColors.textSecondary,
+                      fontWeight: unreadCount > 0
+                          ? FontWeight.w600
+                          : FontWeight.normal,
                       fontSize: 13,
                     ),
                     maxLines: 1,
@@ -481,7 +573,10 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                 if (unreadCount > 0) ...[
                   const SizedBox(height: 6),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: const BoxDecoration(
                       color: AppColors.primary,
                       shape: BoxShape.circle,
@@ -518,11 +613,10 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
   ) {
     return InkWell(
       onTap: () {
-        context.push('/doctor-profile', extra: {
-          'id': doc.id,
-          'name': doc.name,
-          'specialty': doc.specialty,
-        });
+        context.push(
+          '/doctor-profile',
+          extra: {'id': doc.id, 'name': doc.name, 'specialty': doc.specialty},
+        );
       },
       borderRadius: BorderRadius.circular(16),
       child: Container(
@@ -537,77 +631,89 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-
-            CircleAvatar(
-              radius: 24,
-              backgroundColor: AppColors.accent,
-              child: Text(
-                doc.avatar,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primary,
-                  fontSize: 16,
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: AppColors.accent,
+                child: Text(
+                  doc.avatar,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                    fontSize: 16,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              doc.name,
-              style: const TextStyle(
+              const SizedBox(height: 8),
+              Text(
+                doc.name,
+                style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 13,
-                  color: AppColors.textPrimary),
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 2),
-            Text(
-              doc.specialty,
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 8),
-            ElevatedButton(
-              onPressed: () {
-                context.push('/doctor-profile', extra: {
-                  'id': doc.id,
-                  'name': doc.name,
-                  'specialty': doc.specialty,
-                });
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary.withAlpha(20),
-                foregroundColor: AppColors.primary,
-                elevation: 0,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                minimumSize: const Size(80, 28),
+                  color: AppColors.textPrimary,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              child: Text(
-                connState == doc_conn.DoctorConnectionStatus.requested
-                    ? 'Đang chờ'
-                    : 'Kết nối',
-                style:
-                    const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+              const SizedBox(height: 2),
+              Text(
+                doc.specialty,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 11,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-            ),
-          ],
+              const SizedBox(height: 8),
+              ElevatedButton(
+                onPressed: () {
+                  context.push(
+                    '/doctor-profile',
+                    extra: {
+                      'id': doc.id,
+                      'name': doc.name,
+                      'specialty': doc.specialty,
+                    },
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary.withAlpha(20),
+                  foregroundColor: AppColors.primary,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
+                  ),
+                  minimumSize: const Size(80, 28),
+                ),
+                child: Text(
+                  connState == doc_conn.DoctorConnectionStatus.requested
+                      ? 'Đang chờ'
+                      : 'Kết nối',
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
-}
-
+    );
+  }
 
   // ── Specialty Category Card ───────────────────────────
 
   Widget _buildSpecialtyCard(BuildContext context, Map<String, dynamic> spec) {
     return InkWell(
       onTap: () {
-        context.push('/specialty-doctors',
-            extra: {'specialtyName': spec['name']});
+        context.push(
+          '/specialty-doctors',
+          extra: {'specialtyName': spec['name']},
+        );
       },
       borderRadius: BorderRadius.circular(12),
       child: Container(
@@ -622,35 +728,36 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: spec['color'] as Color,
-                shape: BoxShape.circle,
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: spec['color'] as Color,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  spec['icon'] as IconData,
+                  color: AppColors.primary,
+                  size: 22,
+                ),
               ),
-              child: Icon(spec['icon'] as IconData,
-                  color: AppColors.primary, size: 22),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              spec['name'] as String,
-              style: const TextStyle(
+              const SizedBox(height: 8),
+              Text(
+                spec['name'] as String,
+                style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary),
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
+                  color: AppColors.textPrimary,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
-}
-
-
+    );
+  }
 
   Widget _buildDoctorCard(
     BuildContext context,
@@ -662,12 +769,16 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
     final connStateData = ref.watch(doc_conn.doctorConnectionProvider);
     final messages = connStateData.messages[doc.id] ?? [];
     final lastMessage = messages.isNotEmpty ? messages.last : null;
-    final unreadCount = messages.where((m) => !m.isMe && !m.isSystem && !m.isRead).length;
+    final unreadCount = messages
+        .where((m) => !m.isMe && !m.isSystem && !m.isRead)
+        .length;
 
     final lastMsgText = lastMessage != null
         ? (lastMessage.isSystem
-            ? lastMessage.text
-            : (lastMessage.isMe ? 'Bạn: ${lastMessage.text}' : lastMessage.text))
+              ? lastMessage.text
+              : (lastMessage.isMe
+                    ? 'Bạn: ${lastMessage.text}'
+                    : lastMessage.text))
         : null;
 
     final lastMsgTimeStr = lastMessage != null
@@ -676,11 +787,10 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
 
     return InkWell(
       onTap: () {
-        context.push('/doctor-profile', extra: {
-          'id': doc.id,
-          'name': doc.name,
-          'specialty': doc.specialty,
-        });
+        context.push(
+          '/doctor-profile',
+          extra: {'id': doc.id, 'name': doc.name, 'specialty': doc.specialty},
+        );
       },
       borderRadius: BorderRadius.circular(12),
       child: Container(
@@ -707,7 +817,7 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
               ),
             ),
             const SizedBox(width: 16),
-            
+
             // Info
             Expanded(
               child: Column(
@@ -725,10 +835,11 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                                 Flexible(
                                   child: Text(
                                     doc.name,
-                                    style: theme.textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.textPrimary,
-                                    ),
+                                    style: theme.textTheme.titleMedium
+                                        ?.copyWith(
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColors.textPrimary,
+                                        ),
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
@@ -767,7 +878,9 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                     const SizedBox(height: 2),
                     Text(
                       doc.hospital,
-                      style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ],
 
@@ -780,8 +893,12 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                           child: Text(
                             lastMsgText,
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: unreadCount > 0 ? AppColors.textPrimary : AppColors.textSecondary,
-                              fontWeight: unreadCount > 0 ? FontWeight.w600 : FontWeight.normal,
+                              color: unreadCount > 0
+                                  ? AppColors.textPrimary
+                                  : AppColors.textSecondary,
+                              fontWeight: unreadCount > 0
+                                  ? FontWeight.w600
+                                  : FontWeight.normal,
                               fontSize: 13,
                             ),
                             maxLines: 1,
@@ -791,7 +908,10 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                         if (unreadCount > 0) ...[
                           const SizedBox(width: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.primary,
                               borderRadius: BorderRadius.circular(10),
@@ -815,7 +935,7 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                     ),
                   ],
                   const SizedBox(height: 12),
-                  
+
                   // Contextual action button depending on connection state
                   _buildActionBar(context, ref, doc, connState),
                 ],
@@ -841,11 +961,14 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
           children: [
             ElevatedButton.icon(
               onPressed: () {
-                context.push('/chat', extra: {
-                  'doctorId': doc.id,
-                  'title': doc.name,
-                  'isGroup': false,
-                });
+                context.push(
+                  '/chat',
+                  extra: {
+                    'doctorId': doc.id,
+                    'title': doc.name,
+                    'isGroup': false,
+                  },
+                );
               },
               icon: const Icon(Icons.chat_rounded, size: 16),
               label: const Text('Nhắn tin'),
@@ -853,7 +976,10 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                 backgroundColor: AppColors.primary,
                 foregroundColor: AppColors.onPrimary,
                 elevation: 0,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
               ),
             ),
             const SizedBox(width: 8),
@@ -864,7 +990,10 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
               style: OutlinedButton.styleFrom(
                 side: const BorderSide(color: AppColors.border),
                 foregroundColor: AppColors.textPrimary,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
               ),
               child: const Text('Quyền'),
             ),
@@ -882,13 +1011,20 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
               ),
               child: const Text(
                 'Đang chờ...',
-                style: TextStyle(color: AppColors.warning, fontSize: 13, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  color: AppColors.warning,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             const SizedBox(width: 8),
             TextButton(
               onPressed: () => connNotifier.cancelRequest(doc.id),
-              child: const Text('Hủy yêu cầu', style: TextStyle(color: AppColors.error, fontSize: 13)),
+              child: const Text(
+                'Hủy yêu cầu',
+                style: TextStyle(color: AppColors.error, fontSize: 13),
+              ),
             ),
           ],
         );
@@ -901,17 +1037,31 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
           onPressed: connState == doc_conn.DoctorConnectionStatus.blocked
               ? null
               : () {
-                  context.push('/doctor-profile', extra: {
-                    'id': doc.id,
-                    'name': doc.name,
-                    'specialty': doc.specialty,
-                  });
+                  context.push(
+                    '/doctor-profile',
+                    extra: {
+                      'id': doc.id,
+                      'name': doc.name,
+                      'specialty': doc.specialty,
+                    },
+                  );
                 },
           icon: const Icon(Icons.person_add_rounded, size: 16),
-          label: Text(connState == doc_conn.DoctorConnectionStatus.blocked ? 'Đã chặn' : 'Xem & Kết nối'),
+          label: Text(
+            connState == doc_conn.DoctorConnectionStatus.blocked
+                ? 'Đã chặn'
+                : 'Xem & Kết nối',
+          ),
           style: OutlinedButton.styleFrom(
-            side: BorderSide(color: connState == doc_conn.DoctorConnectionStatus.blocked ? AppColors.border : AppColors.primary),
-            foregroundColor: connState == doc_conn.DoctorConnectionStatus.blocked ? AppColors.textSecondary : AppColors.primary,
+            side: BorderSide(
+              color: connState == doc_conn.DoctorConnectionStatus.blocked
+                  ? AppColors.border
+                  : AppColors.primary,
+            ),
+            foregroundColor:
+                connState == doc_conn.DoctorConnectionStatus.blocked
+                ? AppColors.textSecondary
+                : AppColors.primary,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           ),
         );
@@ -919,11 +1069,15 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
   }
 
   // Opens the permissions editor bottom sheet for active doctors
-  void _showPermissionsBottomSheet(BuildContext context, WidgetRef ref, String doctorId) {
+  void _showPermissionsBottomSheet(
+    BuildContext context,
+    WidgetRef ref,
+    String doctorId,
+  ) {
     final connNotifier = ref.read(doc_conn.doctorConnectionProvider.notifier);
     final conn = connNotifier.getConnection(doctorId);
     final doc = connNotifier.getDoctor(doctorId);
-    
+
     bool shareProfile = conn.permissions.shareProfile;
     bool shareMedications = conn.permissions.shareMedications;
     bool shareAdherence = conn.permissions.shareAdherence;
@@ -941,9 +1095,9 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
           builder: (context, setModalState) {
             return SafeArea(
               child: Padding(
-                padding: const EdgeInsets.all(24.0).copyWith(
-                  bottom: MediaQuery.of(context).padding.bottom + 16,
-                ),
+                padding: const EdgeInsets.all(
+                  24.0,
+                ).copyWith(bottom: MediaQuery.of(context).padding.bottom + 16),
                 child: SingleChildScrollView(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -962,15 +1116,19 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                       const SizedBox(height: 20),
                       Text(
                         'Quản lý quyền chia sẻ dữ liệu',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         'Bác sĩ ${doc.name} chỉ được phép xem các danh mục thông tin mà bạn chọn chia sẻ bên dưới.',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                       const SizedBox(height: 20),
-                      
+
                       _buildPermissionSwitchTile(
                         title: 'Hồ sơ sức khỏe cơ bản',
                         subtitle: 'Họ tên, tuổi, số điện thoại, email của bạn.',
@@ -982,7 +1140,8 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                       const Divider(height: 1),
                       _buildPermissionSwitchTile(
                         title: 'Thuốc đang sử dụng',
-                        subtitle: 'Danh sách và thông tin chi tiết các loại thuốc trong tủ thuốc của bạn.',
+                        subtitle:
+                            'Danh sách và thông tin chi tiết các loại thuốc trong tủ thuốc của bạn.',
                         value: shareMedications,
                         onChanged: (val) {
                           setModalState(() => shareMedications = val);
@@ -991,7 +1150,8 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                       const Divider(height: 1),
                       _buildPermissionSwitchTile(
                         title: 'Lịch sử uống thuốc',
-                        subtitle: 'Lịch nhắc thuốc và mức độ tuân thủ uống thuốc hằng ngày.',
+                        subtitle:
+                            'Lịch nhắc thuốc và mức độ tuân thủ uống thuốc hằng ngày.',
                         value: shareAdherence,
                         onChanged: (val) {
                           setModalState(() => shareAdherence = val);
@@ -1000,13 +1160,14 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                       const Divider(height: 1),
                       _buildPermissionSwitchTile(
                         title: 'Chỉ số sức khỏe',
-                        subtitle: 'Các chỉ số chiều cao, cân nặng, BMI hiện tại.',
+                        subtitle:
+                            'Các chỉ số chiều cao, cân nặng, BMI hiện tại.',
                         value: shareMetrics,
                         onChanged: (val) {
                           setModalState(() => shareMetrics = val);
                         },
                       ),
-                      
+
                       const SizedBox(height: 24),
                       Row(
                         children: [
@@ -1014,12 +1175,18 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                             child: OutlinedButton(
                               onPressed: () {
                                 Navigator.pop(context);
-                                _confirmRevokeConnection(context, ref, doctorId);
+                                _confirmRevokeConnection(
+                                  context,
+                                  ref,
+                                  doctorId,
+                                );
                               },
                               style: OutlinedButton.styleFrom(
                                 side: const BorderSide(color: AppColors.error),
                                 foregroundColor: AppColors.error,
-                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
                               ),
                               child: const Text('Ngắt kết nối'),
                             ),
@@ -1039,14 +1206,20 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                                 );
                                 Navigator.pop(context);
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('Đã cập nhật quyền thành công')),
+                                  const SnackBar(
+                                    content: Text(
+                                      'Đã cập nhật quyền thành công',
+                                    ),
+                                  ),
                                 );
                               },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.primary,
                                 foregroundColor: AppColors.onPrimary,
                                 elevation: 0,
-                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
                               ),
                               child: const Text('Lưu thay đổi'),
                             ),
@@ -1081,12 +1254,18 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                  ),
                 ),
               ],
             ),
@@ -1102,7 +1281,11 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
     );
   }
 
-  void _confirmRevokeConnection(BuildContext context, WidgetRef ref, String doctorId) {
+  void _confirmRevokeConnection(
+    BuildContext context,
+    WidgetRef ref,
+    String doctorId,
+  ) {
     final connNotifier = ref.read(doc_conn.doctorConnectionProvider.notifier);
     final doc = connNotifier.getDoctor(doctorId);
 
@@ -1112,21 +1295,34 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
         return AlertDialog(
           backgroundColor: AppColors.surface,
           title: const Text('Ngắt kết nối với bác sĩ?'),
-          content: Text('Hành động này sẽ ngắt kết nối hoàn toàn với bác sĩ ${doc.name}. Bác sĩ sẽ không thể xem bất kỳ dữ liệu nào của bạn và cuộc trò chuyện sẽ bị đóng.'),
+          content: Text(
+            'Hành động này sẽ ngắt kết nối hoàn toàn với bác sĩ ${doc.name}. Bác sĩ sẽ không thể xem bất kỳ dữ liệu nào của bạn và cuộc trò chuyện sẽ bị đóng.',
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Hủy', style: TextStyle(color: AppColors.textSecondary)),
+              child: const Text(
+                'Hủy',
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
             ),
             TextButton(
               onPressed: () {
                 connNotifier.revokeConnection(doctorId);
                 Navigator.pop(context);
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Đã ngắt kết nối với bác sĩ ${doc.name}')),
+                  SnackBar(
+                    content: Text('Đã ngắt kết nối với bác sĩ ${doc.name}'),
+                  ),
                 );
               },
-              child: const Text('Ngắt kết nối', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.bold)),
+              child: const Text(
+                'Ngắt kết nối',
+                style: TextStyle(
+                  color: AppColors.error,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ],
         );
@@ -1148,21 +1344,24 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
         return StatefulBuilder(
           builder: (context, setModalState) {
             final connState = ref.watch(doc_conn.doctorConnectionProvider);
-            final connNotifier =
-                ref.read(doc_conn.doctorConnectionProvider.notifier);
+            final connNotifier = ref.read(
+              doc_conn.doctorConnectionProvider.notifier,
+            );
 
             // Show active and pending connections
             final activeConnList = connState.connections
-                .where((c) =>
-                    c.state == doc_conn.DoctorConnectionStatus.active ||
-                    c.state == doc_conn.DoctorConnectionStatus.requested)
+                .where(
+                  (c) =>
+                      c.state == doc_conn.DoctorConnectionStatus.active ||
+                      c.state == doc_conn.DoctorConnectionStatus.requested,
+                )
                 .toList();
 
             return SafeArea(
               child: Container(
-                padding: const EdgeInsets.all(24).copyWith(
-                  bottom: MediaQuery.of(context).padding.bottom + 16,
-                ),
+                padding: const EdgeInsets.all(
+                  24,
+                ).copyWith(bottom: MediaQuery.of(context).padding.bottom + 16),
                 constraints: BoxConstraints(
                   maxHeight: MediaQuery.of(context).size.height * 0.85,
                 ),
@@ -1184,15 +1383,18 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                     const Text(
                       'Bác sĩ đã kết nối & Quyền riêng tư',
                       style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 18,
-                          color: AppColors.textPrimary),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     const Text(
                       'Xem danh sách bác sĩ đã kết nối và điều chỉnh quyền truy cập thông tin sức khỏe của bạn.',
-                      style:
-                          TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 13,
+                      ),
                     ),
                     const SizedBox(height: 24),
 
@@ -1202,21 +1404,26 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                         child: Center(
                           child: Column(
                             children: [
-                              const Icon(Icons.privacy_tip_outlined,
-                                  size: 44, color: AppColors.textSecondary),
+                              const Icon(
+                                Icons.privacy_tip_outlined,
+                                size: 44,
+                                color: AppColors.textSecondary,
+                              ),
                               const SizedBox(height: 16),
                               const Text(
                                 'Chưa có kết nối bác sĩ nào',
                                 style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.textPrimary),
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.textPrimary,
+                                ),
                               ),
                               const SizedBox(height: 4),
                               const Text(
                                 'Bạn có thể gửi yêu cầu kết nối từ hồ sơ bác sĩ.',
                                 style: TextStyle(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 12),
+                                  color: AppColors.textSecondary,
+                                  fontSize: 12,
+                                ),
                                 textAlign: TextAlign.center,
                               ),
                               const SizedBox(height: 24),
@@ -1243,7 +1450,8 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                           itemBuilder: (context, index) {
                             final conn = activeConnList[index];
                             final doc = connNotifier.getDoctor(conn.doctorId);
-                            final isPending = conn.state ==
+                            final isPending =
+                                conn.state ==
                                 doc_conn.DoctorConnectionStatus.requested;
 
                             return Column(
@@ -1254,10 +1462,13 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                                     CircleAvatar(
                                       radius: 20,
                                       backgroundColor: AppColors.accent,
-                                      child: Text(doc.avatar,
-                                          style: const TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              color: AppColors.primary)),
+                                      child: Text(
+                                        doc.avatar,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
                                     ),
                                     const SizedBox(width: 12),
                                     Expanded(
@@ -1265,38 +1476,54 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          Text(doc.name,
-                                              style: const TextStyle(
-                                                  fontWeight: FontWeight.bold,
-                                                  color: AppColors.textPrimary),
-                                              overflow: TextOverflow.ellipsis),
-                                          Text(doc.specialty,
-                                              style: const TextStyle(
-                                                  color:
-                                                      AppColors.textSecondary,
-                                                  fontSize: 12),
-                                              overflow: TextOverflow.ellipsis),
+                                          Text(
+                                            doc.name,
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              color: AppColors.textPrimary,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                          Text(
+                                            doc.specialty,
+                                            style: const TextStyle(
+                                              color: AppColors.textSecondary,
+                                              fontSize: 12,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
                                         ],
                                       ),
                                     ),
                                     if (isPending)
                                       Container(
                                         padding: const EdgeInsets.symmetric(
-                                            horizontal: 8, vertical: 4),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.warning.withAlpha(20),
-                                          borderRadius:
-                                              BorderRadius.circular(4),
+                                          horizontal: 8,
+                                          vertical: 4,
                                         ),
-                                        child: const Text('Chờ duyệt',
-                                            style: TextStyle(
-                                                color: AppColors.warning,
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.bold)),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.warning.withAlpha(
+                                            20,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            4,
+                                          ),
+                                        ),
+                                        child: const Text(
+                                          'Chờ duyệt',
+                                          style: TextStyle(
+                                            color: AppColors.warning,
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
                                       )
                                     else
-                                      const Icon(Icons.verified_user_outlined,
-                                          color: AppColors.success, size: 18),
+                                      const Icon(
+                                        Icons.verified_user_outlined,
+                                        color: AppColors.success,
+                                        size: 18,
+                                      ),
                                   ],
                                 ),
 
@@ -1310,7 +1537,8 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                                     },
                                     style: OutlinedButton.styleFrom(
                                       side: const BorderSide(
-                                          color: AppColors.error),
+                                        color: AppColors.error,
+                                      ),
                                       foregroundColor: AppColors.error,
                                       visualDensity: VisualDensity.compact,
                                     ),
@@ -1320,9 +1548,10 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                                   const Text(
                                     'Quyền truy cập:',
                                     style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColors.textSecondary),
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.textSecondary,
+                                    ),
                                   ),
                                   const SizedBox(height: 8),
                                   Wrap(
@@ -1330,71 +1559,92 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                                     runSpacing: 8,
                                     children: [
                                       _buildPermissionChip(
-                                          doc.id,
-                                          'Hồ sơ sức khỏe cơ bản',
-                                          conn.permissions.shareProfile,
-                                          (val) {
-                                        connNotifier.updatePermissions(
-                                            doc.id,
-                                            conn.permissions
-                                                .copyWith(shareProfile: val));
-                                        setModalState(() {});
-                                      }),
-                                      _buildPermissionChip(
-                                          doc.id,
-                                          'Thuốc đang sử dụng',
-                                          conn.permissions.shareMedications,
-                                          (val) {
-                                        connNotifier.updatePermissions(
+                                        doc.id,
+                                        'Hồ sơ sức khỏe cơ bản',
+                                        conn.permissions.shareProfile,
+                                        (val) {
+                                          connNotifier.updatePermissions(
                                             doc.id,
                                             conn.permissions.copyWith(
-                                                shareMedications: val));
-                                        setModalState(() {});
-                                      }),
+                                              shareProfile: val,
+                                            ),
+                                          );
+                                          setModalState(() {});
+                                        },
+                                      ),
                                       _buildPermissionChip(
-                                          doc.id,
-                                          'Lịch sử uống thuốc',
-                                          conn.permissions.shareAdherence,
-                                          (val) {
-                                        connNotifier.updatePermissions(
+                                        doc.id,
+                                        'Thuốc đang sử dụng',
+                                        conn.permissions.shareMedications,
+                                        (val) {
+                                          connNotifier.updatePermissions(
                                             doc.id,
-                                            conn.permissions
-                                                .copyWith(shareAdherence: val));
-                                        setModalState(() {});
-                                      }),
+                                            conn.permissions.copyWith(
+                                              shareMedications: val,
+                                            ),
+                                          );
+                                          setModalState(() {});
+                                        },
+                                      ),
                                       _buildPermissionChip(
-                                          doc.id,
-                                          'Chỉ số sức khỏe',
-                                          conn.permissions.shareMetrics,
-                                          (val) {
-                                        connNotifier.updatePermissions(
+                                        doc.id,
+                                        'Lịch sử uống thuốc',
+                                        conn.permissions.shareAdherence,
+                                        (val) {
+                                          connNotifier.updatePermissions(
                                             doc.id,
-                                            conn.permissions
-                                                .copyWith(shareMetrics: val));
-                                        setModalState(() {});
-                                      }),
+                                            conn.permissions.copyWith(
+                                              shareAdherence: val,
+                                            ),
+                                          );
+                                          setModalState(() {});
+                                        },
+                                      ),
+                                      _buildPermissionChip(
+                                        doc.id,
+                                        'Chỉ số sức khỏe',
+                                        conn.permissions.shareMetrics,
+                                        (val) {
+                                          connNotifier.updatePermissions(
+                                            doc.id,
+                                            conn.permissions.copyWith(
+                                              shareMetrics: val,
+                                            ),
+                                          );
+                                          setModalState(() {});
+                                        },
+                                      ),
                                     ],
                                   ),
                                   const SizedBox(height: 12),
                                   TextButton.icon(
                                     onPressed: () {
                                       _confirmRevokeInSettings(
-                                          context, doc.id, doc.name, () {
-                                        setModalState(() {});
-                                      });
+                                        context,
+                                        doc.id,
+                                        doc.name,
+                                        () {
+                                          setModalState(() {});
+                                        },
+                                      );
                                     },
-                                    icon: const Icon(Icons.link_off_rounded,
-                                        size: 16, color: AppColors.error),
+                                    icon: const Icon(
+                                      Icons.link_off_rounded,
+                                      size: 16,
+                                      color: AppColors.error,
+                                    ),
                                     label: const Text(
                                       'Ngắt kết nối hoàn toàn',
                                       style: TextStyle(
-                                          color: AppColors.error,
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.bold),
+                                        color: AppColors.error,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                     style: TextButton.styleFrom(
-                                        padding: EdgeInsets.zero,
-                                        minimumSize: Size.zero),
+                                      padding: EdgeInsets.zero,
+                                      minimumSize: Size.zero,
+                                    ),
                                   ),
                                 ],
                               ],
@@ -1412,29 +1662,42 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
     );
   }
 
-  Widget _buildPermissionChip(String docId, String label,
-      bool isActive, ValueChanged<bool> onChanged) {
+  Widget _buildPermissionChip(
+    String docId,
+    String label,
+    bool isActive,
+    ValueChanged<bool> onChanged,
+  ) {
     return FilterChip(
-      label: Text(label,
-          style: TextStyle(
-              fontSize: 11,
-              color: isActive ? Colors.white : AppColors.textPrimary,
-              fontWeight: FontWeight.bold)),
+      label: Text(
+        label,
+        style: TextStyle(
+          fontSize: 11,
+          color: isActive ? Colors.white : AppColors.textPrimary,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
       selected: isActive,
       onSelected: onChanged,
       selectedColor: AppColors.primary,
       backgroundColor: AppColors.background,
       checkmarkColor: Colors.white,
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(6),
-          side: BorderSide(
-              color: isActive ? Colors.transparent : AppColors.border)),
+        borderRadius: BorderRadius.circular(6),
+        side: BorderSide(
+          color: isActive ? Colors.transparent : AppColors.border,
+        ),
+      ),
       visualDensity: VisualDensity.compact,
     );
   }
 
-  void _confirmRevokeInSettings(BuildContext context,
-      String doctorId, String doctorName, VoidCallback onRevokedCallback) {
+  void _confirmRevokeInSettings(
+    BuildContext context,
+    String doctorId,
+    String doctorName,
+    VoidCallback onRevokedCallback,
+  ) {
     final connNotifier = ref.read(doc_conn.doctorConnectionProvider.notifier);
     showDialog(
       context: context,
@@ -1443,12 +1706,15 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
           backgroundColor: AppColors.surface,
           title: const Text('Ngắt kết nối với bác sĩ?'),
           content: Text(
-              'Hành động này sẽ hủy kết nối hoàn toàn với bác sĩ $doctorName. Bác sĩ sẽ không thể truy cập dữ liệu và kênh chat sẽ đóng.'),
+            'Hành động này sẽ hủy kết nối hoàn toàn với bác sĩ $doctorName. Bác sĩ sẽ không thể truy cập dữ liệu và kênh chat sẽ đóng.',
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Hủy',
-                  style: TextStyle(color: AppColors.textSecondary)),
+              child: const Text(
+                'Hủy',
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
             ),
             TextButton(
               onPressed: () {
@@ -1457,12 +1723,17 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                 onRevokedCallback();
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                      content: Text('Đã ngắt kết nối với bác sĩ $doctorName')),
+                    content: Text('Đã ngắt kết nối với bác sĩ $doctorName'),
+                  ),
                 );
               },
-              child: const Text('Ngắt kết nối',
-                  style: TextStyle(
-                      color: AppColors.error, fontWeight: FontWeight.bold)),
+              child: const Text(
+                'Ngắt kết nối',
+                style: TextStyle(
+                  color: AppColors.error,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ],
         );

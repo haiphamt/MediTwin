@@ -74,7 +74,8 @@ class CommunityPostsNotifier extends AsyncNotifier<List<CommunityPost>> {
         final idx = current.indexWhere((p) => p.id == postId);
         if (idx != -1) {
           final post = current[idx];
-          final updatedComments = List<String>.from(post.comments)..add(comment);
+          final updatedComments = List<String>.from(post.comments)
+            ..add(comment);
           current[idx] = post.copyWith(comments: updatedComments);
           state = AsyncData(current);
         }
@@ -85,6 +86,7 @@ class CommunityPostsNotifier extends AsyncNotifier<List<CommunityPost>> {
   }
 }
 
-final communityPostsProvider = AsyncNotifierProvider<CommunityPostsNotifier, List<CommunityPost>>(() {
-  return CommunityPostsNotifier();
-});
+final communityPostsProvider =
+    AsyncNotifierProvider<CommunityPostsNotifier, List<CommunityPost>>(() {
+      return CommunityPostsNotifier();
+    });

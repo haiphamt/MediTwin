@@ -18,26 +18,37 @@ class HomeReminders extends AsyncNotifier<List<ReminderModel>> {
   Future<void> markAsTaken(String id) async {
     final previousState = state;
     state = const AsyncLoading();
-    
+
     try {
       await ref.read(homeRepositoryProvider).markReminderAsTaken(id);
       final list = await ref.read(homeRepositoryProvider).getTodayReminders();
       final reminder = list.firstWhere((r) => r.id == id);
-      
+
       if (reminder.medicineId != null) {
-        await ref.read(medicineListProvider.notifier).updateQuantity(reminder.medicineId!, -1);
+        await ref
+            .read(medicineListProvider.notifier)
+            .updateQuantity(reminder.medicineId!, -1);
       } else if (reminder.isPrescription && reminder.subMedicines != null) {
         final medicines = await ref.read(medicineListProvider.future);
         for (final sub in reminder.subMedicines!) {
           final name = sub['name'] ?? '';
           final matched = medicines.firstWhere(
-            (m) => name.toLowerCase().contains(m.name.toLowerCase()) || m.name.toLowerCase().contains(name.toLowerCase()),
-            orElse: () => const MedicineModel(id: '', name: '', type: MedicineType.otc),
+            (m) =>
+                name.toLowerCase().contains(m.name.toLowerCase()) ||
+                m.name.toLowerCase().contains(name.toLowerCase()),
+            orElse: () =>
+                const MedicineModel(id: '', name: '', type: MedicineType.otc),
           );
           if (matched.id.isNotEmpty) {
             final dosageStr = sub['dosage'] ?? '1';
-            final count = int.tryParse(RegExp(r'\d+').firstMatch(dosageStr)?.group(0) ?? '1') ?? 1;
-            await ref.read(medicineListProvider.notifier).updateQuantity(matched.id, -count);
+            final count =
+                int.tryParse(
+                  RegExp(r'\d+').firstMatch(dosageStr)?.group(0) ?? '1',
+                ) ??
+                1;
+            await ref
+                .read(medicineListProvider.notifier)
+                .updateQuantity(matched.id, -count);
           }
         }
       }
@@ -52,6 +63,7 @@ class HomeReminders extends AsyncNotifier<List<ReminderModel>> {
   }
 }
 
-final homeRemindersProvider = AsyncNotifierProvider<HomeReminders, List<ReminderModel>>(() {
-  return HomeReminders();
-});
+final homeRemindersProvider =
+    AsyncNotifierProvider<HomeReminders, List<ReminderModel>>(() {
+      return HomeReminders();
+    });

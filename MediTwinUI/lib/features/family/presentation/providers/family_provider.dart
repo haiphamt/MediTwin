@@ -12,6 +12,10 @@ final familyListProvider = FutureProvider<List<FamilyModel>>((ref) async {
   return ref.watch(familyRepositoryProvider).getFamilies();
 });
 
-final familyMembersProvider = FutureProvider.family<List<FamilyMemberModel>, String>((ref, familyId) async {
-  return ref.watch(familyRepositoryProvider).getMembers(familyId);
-});
+final familyMembersProvider =
+    FutureProvider.family<List<FamilyMemberModel>, String>((
+      ref,
+      familyId,
+    ) async {
+      return ref.watch(familyRepositoryProvider).getMembers(familyId);
+    });

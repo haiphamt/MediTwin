@@ -34,8 +34,13 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
       builder: (context) {
         return AlertDialog(
           backgroundColor: Theme.of(context).colorScheme.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppConstants.radiusCard)),
-          title: Text(l10n?.familyTitle ?? 'Tạo nhóm gia đình mới', style: const TextStyle(fontWeight: FontWeight.bold)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppConstants.radiusCard),
+          ),
+          title: Text(
+            l10n?.familyTitle ?? 'Tạo nhóm gia đình mới',
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
           content: Form(
             key: formKey,
             child: Column(
@@ -48,7 +53,8 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
                   hintText: 'VD: Gia đình Lê, Gia đình Nội...',
                   validator: (val) {
                     if (val == null || val.trim().isEmpty) {
-                      return l10n?.valRequired ?? 'Vui lòng nhập tên nhóm gia đình.';
+                      return l10n?.valRequired ??
+                          'Vui lòng nhập tên nhóm gia đình.';
                     }
                     return null;
                   },
@@ -59,12 +65,15 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(l10n?.cancel ?? 'Hủy', style: const TextStyle(color: AppColors.textSecondary)),
+              child: Text(
+                l10n?.cancel ?? 'Hủy',
+                style: const TextStyle(color: AppColors.textSecondary),
+              ),
             ),
             TextButton(
               onPressed: () async {
                 if (!formKey.currentState!.validate()) return;
-                
+
                 final newFamily = FamilyModel(
                   id: 'f_${DateTime.now().millisecondsSinceEpoch}',
                   name: nameController.text.trim(),
@@ -82,13 +91,21 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
                   });
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('${l10n?.success ?? "Đã tạo nhóm gia đình"} "${newFamily.name}"'),
+                      content: Text(
+                        '${l10n?.success ?? "Đã tạo nhóm gia đình"} "${newFamily.name}"',
+                      ),
                       backgroundColor: Colors.green,
                     ),
                   );
                 }
               },
-              child: Text(l10n?.create ?? 'Tạo mới', style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
+              child: Text(
+                l10n?.create ?? 'Tạo mới',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primary,
+                ),
+              ),
             ),
           ],
         );
@@ -105,24 +122,32 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
     final prescriptionListAsync = ref.watch(prescriptionListProvider);
 
     return familyListAsync.when(
-      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (error, stack) => Scaffold(body: _buildError(theme)),
       data: (families) {
         if (families.isEmpty) {
           return Scaffold(
             appBar: AppBar(
-              title: Text(l10n?.familyTitle ?? 'Gia đình', style: const TextStyle(fontWeight: FontWeight.bold)),
+              title: Text(
+                l10n?.familyTitle ?? 'Gia đình',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
               centerTitle: true,
             ),
             body: _buildEmptyFamilyState(context),
           );
         }
 
-        if (_selectedFamilyId.isEmpty || !families.any((f) => f.id == _selectedFamilyId)) {
+        if (_selectedFamilyId.isEmpty ||
+            !families.any((f) => f.id == _selectedFamilyId)) {
           _selectedFamilyId = families.first.id;
         }
 
-        final selectedFamily = families.firstWhere((f) => f.id == _selectedFamilyId, orElse: () => families.first);
+        final selectedFamily = families.firstWhere(
+          (f) => f.id == _selectedFamilyId,
+          orElse: () => families.first,
+        );
 
         return Scaffold(
           appBar: AppBar(
@@ -130,7 +155,9 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
               initialValue: _selectedFamilyId,
               position: PopupMenuPosition.under,
               offset: const Offset(0, 8),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -146,7 +173,10 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
                     ),
                   ),
                   const SizedBox(width: 4),
-                  Icon(Icons.keyboard_arrow_down_rounded, color: theme.colorScheme.onSurface),
+                  Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    color: theme.colorScheme.onSurface,
+                  ),
                 ],
               ),
               itemBuilder: (context) {
@@ -156,7 +186,7 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
                     child: Text(family.name),
                   );
                 }).toList();
-                
+
                 items.add(
                   PopupMenuItem<String>(
                     value: 'create_new',
@@ -164,12 +194,15 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
                       children: [
                         const Icon(Icons.add_rounded, size: 20),
                         const SizedBox(width: 8),
-                        Text(l10n?.create ?? 'Tạo mới', style: const TextStyle(fontWeight: FontWeight.bold)),
+                        Text(
+                          l10n?.create ?? 'Tạo mới',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ],
                     ),
                   ),
                 );
-                
+
                 return items;
               },
               onSelected: (String newValue) {
@@ -200,21 +233,36 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
             onRefresh: () async {
               ref.invalidate(familyListProvider);
               await ref.read(medicineListProvider.notifier).loadMedicines();
-              await ref.read(prescriptionListProvider.notifier).loadPrescriptions();
+              await ref
+                  .read(prescriptionListProvider.notifier)
+                  .loadPrescriptions();
             },
             child: medicineListAsync.when(
               data: (medicines) {
                 return prescriptionListAsync.when(
                   data: (prescriptions) {
                     final familyMeds = medicines
-                        .where((m) => m.familyId == _selectedFamilyId && m.prescriptionId == null)
+                        .where(
+                          (m) =>
+                              m.familyId == _selectedFamilyId &&
+                              m.prescriptionId == null,
+                        )
                         .toList();
                     final familyPrescriptions = prescriptions
-                        .where((p) => p.medicines.any((m) => m.familyId == _selectedFamilyId))
+                        .where(
+                          (p) => p.medicines.any(
+                            (m) => m.familyId == _selectedFamilyId,
+                          ),
+                        )
                         .toList();
-                    return _buildFamilyTab(context, familyMeds, familyPrescriptions);
+                    return _buildFamilyTab(
+                      context,
+                      familyMeds,
+                      familyPrescriptions,
+                    );
                   },
-                  loading: () => const Center(child: CircularProgressIndicator()),
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
                   error: (error, stack) => _buildError(theme),
                 );
               },
@@ -240,7 +288,11 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.medical_services_outlined, size: 80, color: theme.colorScheme.onSurfaceVariant.withAlpha(128)),
+            Icon(
+              Icons.medical_services_outlined,
+              size: 80,
+              color: theme.colorScheme.onSurfaceVariant.withAlpha(128),
+            ),
             const SizedBox(height: 24),
             Text(
               l10n?.emptyCabinetTitle ?? 'Tủ thuốc gia đình trống',
@@ -248,7 +300,8 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              l10n?.emptyCabinetDesc ?? 'Chưa có thuốc nào được thêm cho gia đình này.',
+              l10n?.emptyCabinetDesc ??
+                  'Chưa có thuốc nào được thêm cho gia đình này.',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -263,7 +316,9 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
           ],
@@ -290,7 +345,10 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
                   ),
                   const SizedBox(width: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.primary.withAlpha(25),
                       borderRadius: BorderRadius.circular(12),
@@ -332,17 +390,19 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
             ),
           )
         else
-          ...familyPrescriptions.map((p) => Padding(
-            padding: const EdgeInsets.only(bottom: 16.0),
-            child: PrescriptionCard(
-              key: ValueKey('prescription_${p.id}'),
-              prescription: p,
-              onMedicineTap: (id) => context.push('/medicine-detail/$id'),
-              onTap: () => context.push('/prescription-detail/${p.id}'),
+          ...familyPrescriptions.map(
+            (p) => Padding(
+              padding: const EdgeInsets.only(bottom: 16.0),
+              child: PrescriptionCard(
+                key: ValueKey('prescription_${p.id}'),
+                prescription: p,
+                onMedicineTap: (id) => context.push('/medicine-detail/$id'),
+                onTap: () => context.push('/prescription-detail/${p.id}'),
+              ),
             ),
-          )),
+          ),
         const SizedBox(height: 16),
-        
+
         // ── OTC Section Header ──
         Row(
           children: [
@@ -361,7 +421,10 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
                   ),
                   const SizedBox(width: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.primary.withAlpha(25),
                       borderRadius: BorderRadius.circular(12),
@@ -411,14 +474,16 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
             ),
           )
         else
-          ...familyMeds.map((m) => Padding(
-            padding: const EdgeInsets.only(bottom: 16.0),
-            child: MedicineCard(
-              key: ValueKey('medicine_${m.id}'),
-              medicine: m,
-              onTap: () => context.push('/medicine-detail/${m.id}'),
+          ...familyMeds.map(
+            (m) => Padding(
+              padding: const EdgeInsets.only(bottom: 16.0),
+              child: MedicineCard(
+                key: ValueKey('medicine_${m.id}'),
+                medicine: m,
+                onTap: () => context.push('/medicine-detail/${m.id}'),
+              ),
             ),
-          )),
+          ),
       ],
     );
   }
@@ -432,7 +497,11 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.family_restroom_rounded, size: 80, color: theme.colorScheme.onSurfaceVariant.withAlpha(128)),
+            Icon(
+              Icons.family_restroom_rounded,
+              size: 80,
+              color: theme.colorScheme.onSurfaceVariant.withAlpha(128),
+            ),
             const SizedBox(height: 24),
             Text(
               l10n?.emptyFamilyTitle ?? 'Chưa tham gia gia đình nào',
@@ -440,7 +509,8 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              l10n?.emptyFamilyDesc ?? 'Tạo hoặc tham gia nhóm gia đình để chia sẻ tủ thuốc và theo dõi sức khỏe người thân.',
+              l10n?.emptyFamilyDesc ??
+                  'Tạo hoặc tham gia nhóm gia đình để chia sẻ tủ thuốc và theo dõi sức khỏe người thân.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -454,7 +524,9 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
           ],
@@ -469,9 +541,16 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.error_outline_rounded, size: 48, color: theme.colorScheme.error),
+          Icon(
+            Icons.error_outline_rounded,
+            size: 48,
+            color: theme.colorScheme.error,
+          ),
           const SizedBox(height: 16),
-          Text(l10n?.errorLoadingData ?? 'Đã xảy ra lỗi khi tải dữ liệu', style: theme.textTheme.titleMedium),
+          Text(
+            l10n?.errorLoadingData ?? 'Đã xảy ra lỗi khi tải dữ liệu',
+            style: theme.textTheme.titleMedium,
+          ),
           TextButton(
             onPressed: () => ref.invalidate(familyListProvider),
             child: Text(l10n?.retry ?? 'Thử lại'),

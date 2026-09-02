@@ -14,14 +14,14 @@ class CommunityScreen extends ConsumerStatefulWidget {
   ConsumerState<CommunityScreen> createState() => _CommunityScreenState();
 }
 
-class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTickerProviderStateMixin {
+class _CommunityScreenState extends ConsumerState<CommunityScreen>
+    with SingleTickerProviderStateMixin {
   final TextEditingController _searchController = TextEditingController();
   late TabController _tabController;
   String _searchQuery = '';
   String _selectedFilter = 'all';
   int _currentSection = 0; // 0 = Tin nhắn, 1 = Bài viết
   bool _showDoctorExplore = false; // toggles doctor explore overlay in messages
-
 
   @override
   void dispose() {
@@ -42,18 +42,27 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
 
     // Section label for dropdown
     final sectionLabels = ['Tin nhắn', 'Bài viết'];
-    final sectionIcons = [Icons.chat_bubble_outline_rounded, Icons.article_outlined];
+    final sectionIcons = [
+      Icons.chat_bubble_outline_rounded,
+      Icons.article_outlined,
+    ];
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Cộng đồng', style: TextStyle(fontWeight: FontWeight.w600)),
+        title: const Text(
+          'Cộng đồng',
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
         centerTitle: true,
         scrolledUnderElevation: 0,
         elevation: 0,
         actions: [
           // Section dropdown
           PopupMenuButton<int>(
-            icon: Icon(sectionIcons[_currentSection], color: theme.colorScheme.primary),
+            icon: Icon(
+              sectionIcons[_currentSection],
+              color: theme.colorScheme.primary,
+            ),
             tooltip: sectionLabels[_currentSection],
             onSelected: (index) {
               setState(() {
@@ -63,35 +72,48 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                 _searchController.clear();
               });
             },
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             elevation: 8,
-            itemBuilder: (context) => List.generate(sectionLabels.length, (index) {
-              final isSelected = _currentSection == index;
-              return PopupMenuItem<int>(
-                value: index,
-                child: Row(
-                  children: [
-                    Icon(
-                      sectionIcons[index],
-                      size: 20,
-                      color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        sectionLabels[index],
-                        style: TextStyle(
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                          color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurface,
+            itemBuilder: (context) =>
+                List.generate(sectionLabels.length, (index) {
+                  final isSelected = _currentSection == index;
+                  return PopupMenuItem<int>(
+                    value: index,
+                    child: Row(
+                      children: [
+                        Icon(
+                          sectionIcons[index],
+                          size: 20,
+                          color: isSelected
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.onSurfaceVariant,
                         ),
-                      ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            sectionLabels[index],
+                            style: TextStyle(
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.w500,
+                              color: isSelected
+                                  ? theme.colorScheme.primary
+                                  : theme.colorScheme.onSurface,
+                            ),
+                          ),
+                        ),
+                        if (isSelected)
+                          Icon(
+                            Icons.check_rounded,
+                            size: 18,
+                            color: theme.colorScheme.primary,
+                          ),
+                      ],
                     ),
-                    if (isSelected)
-                      Icon(Icons.check_rounded, size: 18, color: theme.colorScheme.primary),
-                  ],
-                ),
-              );
-            }),
+                  );
+                }),
           ),
         ],
       ),
@@ -99,7 +121,10 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
         duration: const Duration(milliseconds: 200),
         child: _currentSection == 0
             ? _buildMessagesSection(context)
-            : KeyedSubtree(key: const ValueKey('posts'), child: _buildPostListTab(context)),
+            : KeyedSubtree(
+                key: const ValueKey('posts'),
+                child: _buildPostListTab(context),
+              ),
       ),
       // FAB for creating group (messages) or post (bài viết)
       floatingActionButton: _currentSection == 0
@@ -134,7 +159,11 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
             child: Row(
               children: [
                 const SizedBox(width: 12),
-                Icon(Icons.search_rounded, size: 20, color: AppColors.textSecondary),
+                Icon(
+                  Icons.search_rounded,
+                  size: 20,
+                  color: AppColors.textSecondary,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: TextField(
@@ -167,7 +196,11 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                     },
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Icon(Icons.close_rounded, size: 18, color: AppColors.textSecondary),
+                      child: Icon(
+                        Icons.close_rounded,
+                        size: 18,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   )
                 else
@@ -202,27 +235,39 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
               child: Row(
                 children: [
                   Icon(
-                    _showDoctorExplore ? Icons.chat_rounded : Icons.person_search_rounded,
+                    _showDoctorExplore
+                        ? Icons.chat_rounded
+                        : Icons.person_search_rounded,
                     size: 20,
-                    color: _showDoctorExplore ? theme.colorScheme.primary : AppColors.textSecondary,
+                    color: _showDoctorExplore
+                        ? theme.colorScheme.primary
+                        : AppColors.textSecondary,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      _showDoctorExplore ? 'Quay lại danh sách tin nhắn' : 'Tìm bác sĩ để kết nối & tư vấn',
+                      _showDoctorExplore
+                          ? 'Quay lại danh sách tin nhắn'
+                          : 'Tìm bác sĩ để kết nối & tư vấn',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
-                        color: _showDoctorExplore ? theme.colorScheme.primary : AppColors.textSecondary,
+                        color: _showDoctorExplore
+                            ? theme.colorScheme.primary
+                            : AppColors.textSecondary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   Icon(
-                    _showDoctorExplore ? Icons.arrow_back_rounded : Icons.arrow_forward_ios_rounded,
+                    _showDoctorExplore
+                        ? Icons.arrow_back_rounded
+                        : Icons.arrow_forward_ios_rounded,
                     size: 16,
-                    color: _showDoctorExplore ? theme.colorScheme.primary : AppColors.textSecondary,
+                    color: _showDoctorExplore
+                        ? theme.colorScheme.primary
+                        : AppColors.textSecondary,
                   ),
                 ],
               ),
@@ -232,8 +277,16 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
         // ── Content ──
         Expanded(
           child: _showDoctorExplore
-              ? const DoctorCenterView(key: ValueKey('doctor_explore'), isNested: true, showExploreOnly: true)
-              : const DoctorCenterView(key: ValueKey('conversations'), isNested: true, showConversationsOnly: true),
+              ? const DoctorCenterView(
+                  key: ValueKey('doctor_explore'),
+                  isNested: true,
+                  showExploreOnly: true,
+                )
+              : const DoctorCenterView(
+                  key: ValueKey('conversations'),
+                  isNested: true,
+                  showConversationsOnly: true,
+                ),
         ),
       ],
     );
@@ -357,18 +410,29 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                             ),
                             decoration: InputDecoration(
                               hintText: 'VD: Tư vấn sức khỏe gia đình',
-                              hintStyle: TextStyle(color: AppColors.textSecondary.withAlpha(153)),
+                              hintStyle: TextStyle(
+                                color: AppColors.textSecondary.withAlpha(153),
+                              ),
                               filled: true,
                               fillColor: AppColors.background,
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(14),
-                                borderSide: const BorderSide(color: AppColors.border, width: 1.5),
+                                borderSide: const BorderSide(
+                                  color: AppColors.border,
+                                  width: 1.5,
+                                ),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(14),
-                                borderSide: const BorderSide(color: AppColors.primary, width: 2),
+                                borderSide: const BorderSide(
+                                  color: AppColors.primary,
+                                  width: 2,
+                                ),
                               ),
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 14,
+                              ),
                             ),
                           ),
 
@@ -386,7 +450,10 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                               ),
                               const SizedBox(width: 8),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
                                 decoration: BoxDecoration(
                                   color: AppColors.primary.withAlpha(20),
                                   borderRadius: BorderRadius.circular(20),
@@ -448,12 +515,17 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                                 onTap: () {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
-                                      content: Text('Chức năng thêm thành viên sẽ sớm được cập nhật'),
+                                      content: Text(
+                                        'Chức năng thêm thành viên sẽ sớm được cập nhật',
+                                      ),
                                     ),
                                   );
                                 },
                                 child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 8,
+                                  ),
                                   decoration: BoxDecoration(
                                     border: Border.all(
                                       color: AppColors.primary.withAlpha(100),
@@ -466,14 +538,19 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      const Icon(Icons.add_rounded, size: 16, color: AppColors.primary),
+                                      const Icon(
+                                        Icons.add_rounded,
+                                        size: 16,
+                                        color: AppColors.primary,
+                                      ),
                                       const SizedBox(width: 4),
                                       Text(
                                         'Thêm',
-                                        style: theme.textTheme.labelMedium?.copyWith(
-                                          color: AppColors.primary,
-                                          fontWeight: FontWeight.w600,
-                                        ),
+                                        style: theme.textTheme.labelMedium
+                                            ?.copyWith(
+                                              color: AppColors.primary,
+                                              fontWeight: FontWeight.w600,
+                                            ),
                                       ),
                                     ],
                                   ),
@@ -491,7 +568,10 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                             child: DecoratedBox(
                               decoration: BoxDecoration(
                                 gradient: const LinearGradient(
-                                  colors: [Color(0xFF5B8DEF), Color(0xFF7BA7F7)],
+                                  colors: [
+                                    Color(0xFF5B8DEF),
+                                    Color(0xFF7BA7F7),
+                                  ],
                                   begin: Alignment.centerLeft,
                                   end: Alignment.centerRight,
                                 ),
@@ -510,10 +590,14 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                                   if (name.isEmpty) {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
-                                        content: const Text('Vui lòng nhập tên nhóm'),
+                                        content: const Text(
+                                          'Vui lòng nhập tên nhóm',
+                                        ),
                                         behavior: SnackBarBehavior.floating,
                                         shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(12),
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
                                         ),
                                       ),
                                     );
@@ -524,7 +608,9 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                                     SnackBar(
                                       content: Text(
                                         '✓  Đã tạo nhóm "$name" thành công!',
-                                        style: const TextStyle(color: Colors.white),
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                        ),
                                       ),
                                       backgroundColor: AppColors.success,
                                       behavior: SnackBarBehavior.floating,
@@ -534,10 +620,16 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                                     ),
                                   );
                                 },
-                                icon: const Icon(Icons.group_add_rounded, size: 20),
+                                icon: const Icon(
+                                  Icons.group_add_rounded,
+                                  size: 20,
+                                ),
                                 label: const Text(
                                   'Tạo nhóm',
-                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                  ),
                                 ),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.transparent,
@@ -608,9 +700,6 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
     );
   }
 
-
-
-
   void _showCreatePostDialog(BuildContext context, String defaultTag) {
     final titleController = TextEditingController();
     final contentController = TextEditingController();
@@ -623,8 +712,13 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
           builder: (context, setDialogState) {
             return AlertDialog(
               backgroundColor: Theme.of(context).colorScheme.surface,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-              title: const Text('Tạo bài viết mới', style: TextStyle(fontWeight: FontWeight.bold)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              title: const Text(
+                'Tạo bài viết mới',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -647,7 +741,10 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                       maxLines: 4,
                     ),
                     const SizedBox(height: 16),
-                    const Text('Phân loại:', style: TextStyle(fontWeight: FontWeight.bold)),
+                    const Text(
+                      'Phân loại:',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
@@ -657,7 +754,8 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                           selected: selectedTag == 'Hỏi đáp',
                           selectedColor: AppColors.primary.withAlpha(50),
                           onSelected: (selected) {
-                            if (selected) setDialogState(() => selectedTag = 'Hỏi đáp');
+                            if (selected)
+                              setDialogState(() => selectedTag = 'Hỏi đáp');
                           },
                         ),
                         ChoiceChip(
@@ -665,7 +763,8 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                           selected: selectedTag == 'Chia sẻ',
                           selectedColor: AppColors.primary.withAlpha(50),
                           onSelected: (selected) {
-                            if (selected) setDialogState(() => selectedTag = 'Chia sẻ');
+                            if (selected)
+                              setDialogState(() => selectedTag = 'Chia sẻ');
                           },
                         ),
                       ],
@@ -676,7 +775,10 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Hủy', style: TextStyle(color: AppColors.textSecondary)),
+                  child: const Text(
+                    'Hủy',
+                    style: TextStyle(color: AppColors.textSecondary),
+                  ),
                 ),
                 TextButton(
                   onPressed: () {
@@ -685,16 +787,27 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                     if (title.isNotEmpty && content.isNotEmpty) {
                       final lowercaseTitle = title.toLowerCase();
                       final lowercaseContent = content.toLowerCase();
-                      final sensitiveWords = ['uống thuốc', 'bệnh án', 'đơn thuốc', 'xét nghiệm', 'huyết áp', 'tiểu đường', 'hen phế quản', 'sức khỏe cá nhân', 'chỉ số'];
-                      
+                      final sensitiveWords = [
+                        'uống thuốc',
+                        'bệnh án',
+                        'đơn thuốc',
+                        'xét nghiệm',
+                        'huyết áp',
+                        'tiểu đường',
+                        'hen phế quản',
+                        'sức khỏe cá nhân',
+                        'chỉ số',
+                      ];
+
                       bool containsSensitive = false;
                       for (var word in sensitiveWords) {
-                        if (lowercaseTitle.contains(word) || lowercaseContent.contains(word)) {
+                        if (lowercaseTitle.contains(word) ||
+                            lowercaseContent.contains(word)) {
                           containsSensitive = true;
                           break;
                         }
                       }
-                      
+
                       void doPublish() {
                         final newPost = CommunityPost(
                           id: 'p_${DateTime.now().millisecondsSinceEpoch}',
@@ -708,10 +821,18 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                           comments: [],
                         );
 
-                        ref.read(communityPostsProvider.notifier).addPost(newPost);
+                        ref
+                            .read(communityPostsProvider.notifier)
+                            .addPost(newPost);
                         Navigator.pop(context);
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Đăng bài viết thành công!', style: TextStyle(color: Colors.white)), backgroundColor: Colors.green),
+                          const SnackBar(
+                            content: Text(
+                              'Đăng bài viết thành công!',
+                              style: TextStyle(color: Colors.white),
+                            ),
+                            backgroundColor: Colors.green,
+                          ),
                         );
                       }
 
@@ -720,9 +841,13 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                           context: context,
                           builder: (context) {
                             return AlertDialog(
-                              backgroundColor: Theme.of(context).colorScheme.surface,
+                              backgroundColor: Theme.of(
+                                context,
+                              ).colorScheme.surface,
                               title: const Text('Cảnh báo bảo mật thông tin'),
-                              content: const Text('Bài viết của bạn có thể chứa thông tin sức khỏe cá nhân nhạy cảm. Bạn có chắc chắn muốn chia sẻ công khai nội dung này trên Cộng đồng không?'),
+                              content: const Text(
+                                'Bài viết của bạn có thể chứa thông tin sức khỏe cá nhân nhạy cảm. Bạn có chắc chắn muốn chia sẻ công khai nội dung này trên Cộng đồng không?',
+                              ),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(context),
@@ -733,7 +858,13 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                                     Navigator.pop(context);
                                     doPublish();
                                   },
-                                  child: const Text('Vẫn đăng', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.orange)),
+                                  child: const Text(
+                                    'Vẫn đăng',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.orange,
+                                    ),
+                                  ),
                                 ),
                               ],
                             );
@@ -744,11 +875,21 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                       }
                     } else {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Vui lòng nhập đầy đủ tiêu đề và nội dung')),
+                        const SnackBar(
+                          content: Text(
+                            'Vui lòng nhập đầy đủ tiêu đề và nội dung',
+                          ),
+                        ),
                       );
                     }
                   },
-                  child: const Text('Đăng', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
+                  child: const Text(
+                    'Đăng',
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ],
             );
@@ -775,7 +916,9 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                 onTap: () {
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Đã sao chép liên kết vào bộ nhớ tạm')),
+                    const SnackBar(
+                      content: Text('Đã sao chép liên kết vào bộ nhớ tạm'),
+                    ),
                   );
                 },
               ),
@@ -791,12 +934,22 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.report_gmailerrorred_rounded, color: Colors.red),
-                title: const Text('Báo cáo vi phạm', style: TextStyle(color: Colors.red)),
+                leading: const Icon(
+                  Icons.report_gmailerrorred_rounded,
+                  color: Colors.red,
+                ),
+                title: const Text(
+                  'Báo cáo vi phạm',
+                  style: TextStyle(color: Colors.red),
+                ),
                 onTap: () {
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Cảm ơn bạn đã báo cáo. Chúng tôi sẽ xem xét bài viết này.')),
+                    const SnackBar(
+                      content: Text(
+                        'Cảm ơn bạn đã báo cáo. Chúng tôi sẽ xem xét bài viết này.',
+                      ),
+                    ),
                   );
                 },
               ),
@@ -828,7 +981,11 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
               child: Row(
                 children: [
                   const SizedBox(width: 12),
-                  Icon(Icons.search_rounded, size: 20, color: AppColors.textSecondary),
+                  Icon(
+                    Icons.search_rounded,
+                    size: 20,
+                    color: AppColors.textSecondary,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: TextField(
@@ -861,7 +1018,11 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                       },
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 10),
-                        child: Icon(Icons.close_rounded, size: 18, color: AppColors.textSecondary),
+                        child: Icon(
+                          Icons.close_rounded,
+                          size: 18,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     )
                   else
@@ -874,7 +1035,8 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
           Expanded(
             child: postsAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, stack) => const Center(child: Text('Lỗi tải bài viết cộng đồng')),
+              error: (err, stack) =>
+                  const Center(child: Text('Lỗi tải bài viết cộng đồng')),
               data: (posts) {
                 // 1. Filter by search query
                 var filtered = posts;
@@ -891,7 +1053,9 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                 } else if (_selectedFilter == 'share') {
                   filtered = filtered.where((p) => p.tag == 'Chia sẻ').toList();
                 } else if (_selectedFilter == 'mine') {
-                  filtered = filtered.where((p) => p.authorName == 'Tiền Lê').toList();
+                  filtered = filtered
+                      .where((p) => p.authorName == 'Tiền Lê')
+                      .toList();
                 }
 
                 if (filtered.isEmpty) {
@@ -899,7 +1063,10 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                     return _buildEmptySearchState();
                   } else {
                     return ListView(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 16,
+                      ),
                       children: [
                         _buildCreatePostSection(context),
                         _buildEmptyState(),
@@ -909,7 +1076,10 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                 }
 
                 return ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 16,
+                  ),
                   itemCount: filtered.length + 1,
                   itemBuilder: (context, index) {
                     if (index == 0) {
@@ -981,12 +1151,18 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.post_add_rounded, size: 64, color: theme.colorScheme.onSurfaceVariant.withAlpha(120)),
+          Icon(
+            Icons.post_add_rounded,
+            size: 64,
+            color: theme.colorScheme.onSurfaceVariant.withAlpha(120),
+          ),
           const SizedBox(height: 16),
           Text(
-            _selectedFilter == 'mine' 
+            _selectedFilter == 'mine'
                 ? 'Bạn chưa đăng bài viết nào'
-                : (_selectedFilter == 'qa' ? 'Chưa có câu hỏi nào' : 'Chưa có bài viết nào'),
+                : (_selectedFilter == 'qa'
+                      ? 'Chưa có câu hỏi nào'
+                      : 'Chưa có bài viết nào'),
             style: theme.textTheme.titleMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.bold,
@@ -1017,7 +1193,13 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.search_off_rounded, size: 64, color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5)),
+              Icon(
+                Icons.search_off_rounded,
+                size: 64,
+                color: theme.colorScheme.onSurfaceVariant.withValues(
+                  alpha: 0.5,
+                ),
+              ),
               const SizedBox(height: 16),
               Text(
                 'Không tìm thấy bài viết phù hợp',
@@ -1064,14 +1246,19 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                 child: GestureDetector(
                   onTap: () => _showCreatePostDialog(context, 'Hỏi đáp'),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.background,
                       borderRadius: BorderRadius.circular(24),
                     ),
                     child: Text(
                       'Bạn có câu hỏi hay muốn chia sẻ điều gì?',
-                      style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ),
@@ -1083,9 +1270,33 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(child: _buildPostAction(context, Icons.question_answer_rounded, 'Hỏi đáp', Colors.orange, () => _showCreatePostDialog(context, 'Hỏi đáp'))),
-              Expanded(child: _buildPostAction(context, Icons.article_rounded, 'Chia sẻ', Colors.green, () => _showCreatePostDialog(context, 'Chia sẻ'))),
-              Expanded(child: _buildPostAction(context, Icons.photo_library_rounded, 'Hình ảnh', Colors.blue, () => _showCreatePostDialog(context, 'Chia sẻ'))),
+              Expanded(
+                child: _buildPostAction(
+                  context,
+                  Icons.question_answer_rounded,
+                  'Hỏi đáp',
+                  Colors.orange,
+                  () => _showCreatePostDialog(context, 'Hỏi đáp'),
+                ),
+              ),
+              Expanded(
+                child: _buildPostAction(
+                  context,
+                  Icons.article_rounded,
+                  'Chia sẻ',
+                  Colors.green,
+                  () => _showCreatePostDialog(context, 'Chia sẻ'),
+                ),
+              ),
+              Expanded(
+                child: _buildPostAction(
+                  context,
+                  Icons.photo_library_rounded,
+                  'Hình ảnh',
+                  Colors.blue,
+                  () => _showCreatePostDialog(context, 'Chia sẻ'),
+                ),
+              ),
             ],
           ),
         ],
@@ -1093,7 +1304,13 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
     );
   }
 
-  Widget _buildPostAction(BuildContext context, IconData icon, String label, Color color, VoidCallback onTap) {
+  Widget _buildPostAction(
+    BuildContext context,
+    IconData icon,
+    String label,
+    Color color,
+    VoidCallback onTap,
+  ) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
@@ -1107,7 +1324,10 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
             Flexible(
               child: Text(
                 label,
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -1152,17 +1372,28 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                           Flexible(
                             child: Text(
                               post.authorName,
-                              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           if (isDoctor) ...[
                             const SizedBox(width: 4),
-                            const Icon(Icons.verified, color: AppColors.primary, size: 12),
+                            const Icon(
+                              Icons.verified,
+                              color: AppColors.primary,
+                              size: 12,
+                            ),
                           ],
                         ],
                       ),
-                      Text(post.time, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                      Text(
+                        post.time,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -1181,20 +1412,29 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
               ),
               child: Text(
                 post.tag,
-                style: const TextStyle(fontSize: 11, color: AppColors.primary, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
             const SizedBox(height: 12),
             Text(
               post.title,
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 8),
             Text(
               post.content,
-              style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary, height: 1.4),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: AppColors.textSecondary,
+                height: 1.4,
+              ),
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
             ),
@@ -1206,11 +1446,15 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                 Expanded(
                   child: _buildInteractionButton(
                     context,
-                    post.isLiked ? Icons.thumb_up_rounded : Icons.thumb_up_outlined,
+                    post.isLiked
+                        ? Icons.thumb_up_rounded
+                        : Icons.thumb_up_outlined,
                     '${post.likes} Thích',
                     isActive: post.isLiked,
                     onTap: () {
-                      ref.read(communityPostsProvider.notifier).toggleLike(post.id);
+                      ref
+                          .read(communityPostsProvider.notifier)
+                          .toggleLike(post.id);
                     },
                   ),
                 ),
@@ -1231,7 +1475,9 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
                     'Chia sẻ',
                     onTap: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Liên kết bài viết đã được sao chép!')),
+                        const SnackBar(
+                          content: Text('Liên kết bài viết đã được sao chép!'),
+                        ),
                       );
                     },
                   ),
@@ -1244,7 +1490,13 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
     );
   }
 
-  Widget _buildInteractionButton(BuildContext context, IconData icon, String label, {required VoidCallback onTap, bool isActive = false}) {
+  Widget _buildInteractionButton(
+    BuildContext context,
+    IconData icon,
+    String label, {
+    required VoidCallback onTap,
+    bool isActive = false,
+  }) {
     final color = isActive ? AppColors.primary : AppColors.textSecondary;
     return InkWell(
       onTap: onTap,
@@ -1259,7 +1511,11 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> with SingleTi
             Flexible(
               child: Text(
                 label,
-                style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 12),
+                style: TextStyle(
+                  color: color,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12,
+                ),
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
               ),

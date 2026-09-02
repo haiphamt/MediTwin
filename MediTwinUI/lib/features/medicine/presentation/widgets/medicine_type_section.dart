@@ -40,7 +40,9 @@ class MedicineTypeSection extends ConsumerWidget {
                 isSelected: formState.selectedType == MedicineType.prescription,
                 onSelected: (selected) {
                   if (selected) {
-                    ref.read(addMedicineFormProvider.notifier).setType(MedicineType.prescription);
+                    ref
+                        .read(addMedicineFormProvider.notifier)
+                        .setType(MedicineType.prescription);
                   }
                 },
               ),
@@ -51,7 +53,9 @@ class MedicineTypeSection extends ConsumerWidget {
                 isSelected: formState.selectedType == MedicineType.otc,
                 onSelected: (selected) {
                   if (selected) {
-                    ref.read(addMedicineFormProvider.notifier).setType(MedicineType.otc);
+                    ref
+                        .read(addMedicineFormProvider.notifier)
+                        .setType(MedicineType.otc);
                   }
                 },
               ),

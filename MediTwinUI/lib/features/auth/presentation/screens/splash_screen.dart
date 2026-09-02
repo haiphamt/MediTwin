@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -44,7 +43,11 @@ class _SplashScreenState extends State<SplashScreen> {
                   ),
                 ],
               ),
-              child: Icon(Icons.health_and_safety_rounded, size: 60, color: theme.colorScheme.primary),
+              child: Icon(
+                Icons.health_and_safety_rounded,
+                size: 60,
+                color: theme.colorScheme.primary,
+              ),
             ),
             const SizedBox(height: 24),
             Text(

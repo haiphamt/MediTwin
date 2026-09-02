@@ -27,7 +27,7 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
   final _batchController = TextEditingController();
   final _doctorController = TextEditingController();
   final _reactionsController = TextEditingController();
-  
+
   DateTime? _selectedDate;
   bool _isScheduled = false;
 
@@ -52,9 +52,9 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: Theme.of(context).colorScheme.copyWith(
-              primary: AppColors.primary,
-            ),
+            colorScheme: Theme.of(
+              context,
+            ).colorScheme.copyWith(primary: AppColors.primary),
           ),
           child: child!,
         );
@@ -73,7 +73,9 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n?.valRequired ?? 'Vui lòng chọn ngày tiêm chủng.')),
+        SnackBar(
+          content: Text(l10n?.valRequired ?? 'Vui lòng chọn ngày tiêm chủng.'),
+        ),
       );
       return;
     }
@@ -83,10 +85,18 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
       name: _nameController.text.trim(),
       date: _selectedDate!,
       dose: _doseController.text.trim(),
-      location: _locationController.text.trim().isEmpty ? null : _locationController.text.trim(),
-      batch: _batchController.text.trim().isEmpty ? null : _batchController.text.trim(),
-      doctor: _doctorController.text.trim().isEmpty ? null : _doctorController.text.trim(),
-      reactions: _reactionsController.text.trim().isEmpty ? null : _reactionsController.text.trim(),
+      location: _locationController.text.trim().isEmpty
+          ? null
+          : _locationController.text.trim(),
+      batch: _batchController.text.trim().isEmpty
+          ? null
+          : _batchController.text.trim(),
+      doctor: _doctorController.text.trim().isEmpty
+          ? null
+          : _doctorController.text.trim(),
+      reactions: _reactionsController.text.trim().isEmpty
+          ? null
+          : _reactionsController.text.trim(),
       isScheduled: _isScheduled,
     );
 
@@ -95,7 +105,12 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n?.success ?? 'Đã lưu thông tin tiêm chủng thành công!'), backgroundColor: Colors.green),
+        SnackBar(
+          content: Text(
+            l10n?.success ?? 'Đã lưu thông tin tiêm chủng thành công!',
+          ),
+          backgroundColor: Colors.green,
+        ),
       );
       context.pop(true);
     }
@@ -109,7 +124,10 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(l10n?.addVaccineTitle ?? 'Thêm thông tin tiêm chủng', style: const TextStyle(fontWeight: FontWeight.w600)),
+        title: Text(
+          l10n?.addVaccineTitle ?? 'Thêm thông tin tiêm chủng',
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
         centerTitle: true,
         scrolledUnderElevation: 0,
         elevation: 0,
@@ -125,7 +143,10 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
             children: [
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20.0,
+                    vertical: 16.0,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -133,8 +154,10 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
                         controller: _nameController,
                         label: l10n?.vaccineName ?? "Tên vắc xin",
                         isRequired: true,
-                        hintText: l10n?.vaccineName ?? 'VD: Cúm mùa, Viêm gan B...',
-                        validator: (val) => AppValidators.required(val, context: context),
+                        hintText:
+                            l10n?.vaccineName ?? 'VD: Cúm mùa, Viêm gan B...',
+                        validator: (val) =>
+                            AppValidators.required(val, context: context),
                       ),
                       const SizedBox(height: 16),
                       AppTextField(
@@ -142,7 +165,8 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
                         label: l10n?.dosage ?? "Liều lượng / Mũi tiêm",
                         isRequired: true,
                         hintText: l10n?.dosage ?? 'VD: Mũi 1, Mũi nhắc lại...',
-                        validator: (val) => AppValidators.required(val, context: context),
+                        validator: (val) =>
+                            AppValidators.required(val, context: context),
                       ),
                       const SizedBox(height: 16),
                       AppTextField(
@@ -150,8 +174,15 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
                         label: l10n?.vaccineDate ?? "Ngày tiêm",
                         isRequired: true,
                         hintText: 'DD/MM/YYYY',
-                        suffixIcons: const [Icon(Icons.calendar_today_rounded, color: AppColors.textSecondary, size: 20)],
-                        validator: (val) => AppValidators.required(val, context: context),
+                        suffixIcons: const [
+                          Icon(
+                            Icons.calendar_today_rounded,
+                            color: AppColors.textSecondary,
+                            size: 20,
+                          ),
+                        ],
+                        validator: (val) =>
+                            AppValidators.required(val, context: context),
                         onTap: () => _selectDate(context),
                         readOnly: true,
                       ),
@@ -159,7 +190,8 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
                       AppTextField(
                         controller: _locationController,
                         label: l10n?.location ?? 'Nơi tiêm chủng',
-                        hintText: l10n?.location ?? 'VD: VNVC, Trạm Y tế Phường...',
+                        hintText:
+                            l10n?.location ?? 'VD: VNVC, Trạm Y tế Phường...',
                       ),
                       const SizedBox(height: 16),
                       AppTextField(
@@ -177,7 +209,9 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
                       AppTextField(
                         controller: _reactionsController,
                         label: l10n?.reactions ?? 'Phản ứng sau tiêm',
-                        hintText: l10n?.reactions ?? 'VD: Sốt nhẹ 38 độ, đau chỗ tiêm...',
+                        hintText:
+                            l10n?.reactions ??
+                            'VD: Sốt nhẹ 38 độ, đau chỗ tiêm...',
                         isExpandable: true,
                         minHeight: 76,
                         maxHeight: 140,
@@ -198,7 +232,11 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
                                 color: AppColors.primary.withValues(alpha: 0.1),
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(Icons.event_available_rounded, color: AppColors.primary, size: 20),
+                              child: const Icon(
+                                Icons.event_available_rounded,
+                                color: AppColors.primary,
+                                size: 20,
+                              ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -206,7 +244,8 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    l10n?.statusScheduled ?? 'Đặt làm lịch hẹn trong tương lai',
+                                    l10n?.statusScheduled ??
+                                        'Đặt làm lịch hẹn trong tương lai',
                                     style: theme.textTheme.bodyMedium?.copyWith(
                                       fontWeight: FontWeight.w600,
                                       color: AppColors.textPrimary,
@@ -214,7 +253,8 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    l10n?.reminders ?? 'Đánh dấu nếu đây là mũi tiêm bạn chuẩn bị thực hiện',
+                                    l10n?.reminders ??
+                                        'Đánh dấu nếu đây là mũi tiêm bạn chuẩn bị thực hiện',
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: AppColors.textSecondary,
                                     ),
@@ -225,7 +265,9 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
                             Switch(
                               value: _isScheduled,
                               activeColor: AppColors.primary,
-                              activeTrackColor: AppColors.primary.withValues(alpha: 0.3),
+                              activeTrackColor: AppColors.primary.withValues(
+                                alpha: 0.3,
+                              ),
                               onChanged: (val) {
                                 setState(() {
                                   _isScheduled = val;
@@ -244,7 +286,9 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
                 padding: const EdgeInsets.all(16),
                 decoration: const BoxDecoration(
                   color: AppColors.surface,
-                  border: Border(top: BorderSide(color: AppColors.border, width: 1)),
+                  border: Border(
+                    top: BorderSide(color: AppColors.border, width: 1),
+                  ),
                 ),
                 child: SizedBox(
                   width: double.infinity,

@@ -283,7 +283,6 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
     ),
   ];
 
-
   @override
   Future<List<MedicineModel>> getMedicines() async {
     await Future.delayed(const Duration(milliseconds: 300));
@@ -303,17 +302,19 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
   Future<void> addMedicine(MedicineModel medicine) async {
     await Future.delayed(const Duration(milliseconds: 200));
     _mockData.add(medicine);
-    
+
     // Log transaction
-    _mockTransactions.add(CabinetItemTransaction(
-      id: 'tx_${DateTime.now().millisecondsSinceEpoch}',
-      medicineId: medicine.id,
-      userName: 'Nguyễn Văn A',
-      type: 'add',
-      quantityDelta: medicine.quantity ?? 0,
-      createdAt: DateTime.now(),
-      notes: 'Thêm thuốc mới vào tủ',
-    ));
+    _mockTransactions.add(
+      CabinetItemTransaction(
+        id: 'tx_${DateTime.now().millisecondsSinceEpoch}',
+        medicineId: medicine.id,
+        userName: 'Nguyễn Văn A',
+        type: 'add',
+        quantityDelta: medicine.quantity ?? 0,
+        createdAt: DateTime.now(),
+        notes: 'Thêm thuốc mới vào tủ',
+      ),
+    );
   }
 
   @override
@@ -323,18 +324,20 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
     if (index != -1) {
       final prev = _mockData[index];
       _mockData[index] = medicine;
-      
+
       final delta = (medicine.quantity ?? 0) - (prev.quantity ?? 0);
       if (delta != 0) {
-        _mockTransactions.add(CabinetItemTransaction(
-          id: 'tx_${DateTime.now().millisecondsSinceEpoch}',
-          medicineId: medicine.id,
-          userName: 'Nguyễn Văn A',
-          type: delta > 0 ? 'refill' : 'consume',
-          quantityDelta: delta,
-          createdAt: DateTime.now(),
-          notes: 'Chỉnh sửa thông tin thuốc',
-        ));
+        _mockTransactions.add(
+          CabinetItemTransaction(
+            id: 'tx_${DateTime.now().millisecondsSinceEpoch}',
+            medicineId: medicine.id,
+            userName: 'Nguyễn Văn A',
+            type: delta > 0 ? 'refill' : 'consume',
+            quantityDelta: delta,
+            createdAt: DateTime.now(),
+            notes: 'Chỉnh sửa thông tin thuốc',
+          ),
+        );
       }
     }
   }
@@ -349,16 +352,18 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
       _mockData[index] = current.copyWith(
         quantity: newQuantity < 0 ? 0 : newQuantity,
       );
-      
-      _mockTransactions.add(CabinetItemTransaction(
-        id: 'tx_${DateTime.now().millisecondsSinceEpoch}',
-        medicineId: id,
-        userName: current.familyId != null ? 'Trần Thị B' : 'Nguyễn Văn A',
-        type: delta > 0 ? 'refill' : 'consume',
-        quantityDelta: delta,
-        createdAt: DateTime.now(),
-        notes: delta > 0 ? 'Bổ sung thêm thuốc' : 'Đã sử dụng thuốc',
-      ));
+
+      _mockTransactions.add(
+        CabinetItemTransaction(
+          id: 'tx_${DateTime.now().millisecondsSinceEpoch}',
+          medicineId: id,
+          userName: current.familyId != null ? 'Trần Thị B' : 'Nguyễn Văn A',
+          type: delta > 0 ? 'refill' : 'consume',
+          quantityDelta: delta,
+          createdAt: DateTime.now(),
+          notes: delta > 0 ? 'Bổ sung thêm thuốc' : 'Đã sử dụng thuốc',
+        ),
+      );
     }
   }
 
@@ -376,30 +381,35 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
     for (final med in prescription.medicines) {
       final newMed = med.copyWith(prescriptionId: prescription.id);
       _mockData.add(newMed);
-      
-      _mockTransactions.add(CabinetItemTransaction(
-        id: 'tx_${DateTime.now().millisecondsSinceEpoch}',
-        medicineId: newMed.id,
-        userName: 'Nguyễn Văn A',
-        type: 'add',
-        quantityDelta: newMed.quantity ?? 0,
-        createdAt: DateTime.now(),
-        notes: 'Thêm theo đơn thuốc: ${prescription.diagnosis}',
-      ));
+
+      _mockTransactions.add(
+        CabinetItemTransaction(
+          id: 'tx_${DateTime.now().millisecondsSinceEpoch}',
+          medicineId: newMed.id,
+          userName: 'Nguyễn Văn A',
+          type: 'add',
+          quantityDelta: newMed.quantity ?? 0,
+          createdAt: DateTime.now(),
+          notes: 'Thêm theo đơn thuốc: ${prescription.diagnosis}',
+        ),
+      );
     }
   }
 
   @override
   Future<void> deletePrescription(String id) async {
     await Future.delayed(const Duration(milliseconds: 200));
-    
+
     // Find medicines belonging to this prescription to remove their transactions
-    final medsToRemove = _mockData.where((m) => m.prescriptionId == id).map((m) => m.id).toList();
+    final medsToRemove = _mockData
+        .where((m) => m.prescriptionId == id)
+        .map((m) => m.id)
+        .toList();
     _mockTransactions.removeWhere((tx) => medsToRemove.contains(tx.medicineId));
-    
+
     // Remove the medicines
     _mockData.removeWhere((m) => m.prescriptionId == id);
-    
+
     // Remove the prescription
     _mockPrescriptions.removeWhere((p) => p.id == id);
   }
@@ -424,15 +434,16 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
       final newPrescriptionQty = currentPrescriptionQty + delta;
       if (newPrescriptionQty >= 1) {
         _mockPrescriptions[index] = p.copyWith(quantity: newPrescriptionQty);
-        
+
         // Update each medicine inside this prescription by its dosage
-        for (final med in _mockData.where((m) => m.prescriptionId == id).toList()) {
+        for (final med
+            in _mockData.where((m) => m.prescriptionId == id).toList()) {
           final medIndex = _mockData.indexWhere((m) => m.id == med.id);
           if (medIndex != -1) {
             final currentMed = _mockData[medIndex];
             final dosageValue = _parseDosage(currentMed.dosage);
             final newMedQty = (currentMed.quantity ?? 0) + delta * dosageValue;
-            
+
             _mockData[medIndex] = currentMed.copyWith(
               quantity: newMedQty < 0 ? 0 : newMedQty,
             );
@@ -443,7 +454,9 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
   }
 
   @override
-  Future<List<CabinetItemTransaction>> getTransactions(String medicineId) async {
+  Future<List<CabinetItemTransaction>> getTransactions(
+    String medicineId,
+  ) async {
     await Future.delayed(const Duration(milliseconds: 100));
     return _mockTransactions.where((tx) => tx.medicineId == medicineId).toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
