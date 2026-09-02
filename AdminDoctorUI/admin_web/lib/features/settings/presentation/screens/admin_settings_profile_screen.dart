@@ -177,9 +177,12 @@ class _AdminSettingsProfileScreenState
                     ),
                   ),
                   validator: (v) {
-                    if (v!.isEmpty) return 'Bắt buộc nhập xác nhận';
-                    if (v != newCtrl.text)
+                    if (v!.isEmpty) {
+                      return 'Bắt buộc nhập xác nhận';
+                    }
+                    if (v != newCtrl.text) {
                       return 'Mật khẩu xác nhận không khớp';
+                    }
                     return null;
                   },
                 ),

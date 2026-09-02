@@ -62,11 +62,15 @@ class UserListNotifier extends StateNotifier<UserListState> {
       final kpis = await _repository.getUserKpis();
 
       int estimatedTotal = kpis.totalUsers;
-      if (state.currentTab == 'active') estimatedTotal = kpis.activeUsers;
-      if (state.currentTab == 'disabled')
+      if (state.currentTab == 'active') {
+        estimatedTotal = kpis.activeUsers;
+      }
+      if (state.currentTab == 'disabled') {
         estimatedTotal = kpis.totalUsers - kpis.activeUsers;
-      if (state.currentTab == 'verified')
+      }
+      if (state.currentTab == 'verified') {
         estimatedTotal = kpis.totalUsers ~/ 5; // mock estimate
+      }
 
       final users = await _repository.getUsers(
         tab: state.currentTab,

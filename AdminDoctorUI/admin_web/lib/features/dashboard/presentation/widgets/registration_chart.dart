@@ -144,8 +144,9 @@ class _RegistrationChartState extends State<RegistrationChart> {
                           sideTitles: SideTitles(
                             showTitles: true,
                             getTitlesWidget: (value, meta) {
-                              if (value % 5 != 0)
+                              if (value % 5 != 0) {
                                 return const SizedBox.shrink();
+                              }
                               return Text(
                                 value.toInt().toString(),
                                 style: const TextStyle(

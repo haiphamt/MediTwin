@@ -63,13 +63,16 @@ class DoctorListNotifier extends StateNotifier<DoctorListState> {
 
       // Calculate total count based on active tab for pagination
       int estimatedTotal = kpis.totalDoctors;
-      if (state.currentStatusTab == 'pending')
+      if (state.currentStatusTab == 'pending') {
         estimatedTotal = kpis.pendingDoctors;
-      if (state.currentStatusTab == 'verified')
+      }
+      if (state.currentStatusTab == 'verified') {
         estimatedTotal = kpis.verifiedDoctors;
-      if (state.currentStatusTab == 'rejected')
+      }
+      if (state.currentStatusTab == 'rejected') {
         estimatedTotal =
             kpis.totalDoctors - kpis.pendingDoctors - kpis.verifiedDoctors;
+      }
 
       final doctors = await _repository.getDoctors(
         status: state.currentStatusTab,

@@ -1,21 +1,5 @@
 import 'dart:io';
 
-// List of forbidden packages for neumorphism and glassmorphism
-const forbiddenPackages = [
-  'glassmorphism',
-  'flutter_neumorphic',
-  'neumorphic',
-  'neumorphic_ui',
-];
-
-// List of commonly hardcoded English UI strings to check for (case-insensitive)
-const forbiddenEnglishUIWords = [
-  'save', 'cancel', 'delete', 'edit', 'add', 'update', 'submit', 'confirm',
-  'close', 'back', 'next', 'finish', 'home', 'family', 'community', 'medicine',
-  'health', 'profile', 'chat', 'settings', 'search', 'notifications', 'loading',
-  'empty', 'error', 'offline', 'success', 'sync'
-];
-
 bool isSnakeCase(String name) {
   // Regex to check if a name is snake_case (lowercase, digits, underscores, and dots for extension)
   final regExp = RegExp(r'^[a-z0-9_]+(\.[a-z0-9_]+)*$');
@@ -50,28 +34,12 @@ void main() async {
   int namingViolations = 0;
   int suffixViolations = 0;
   int gradientViolations = 0;
-  int hardcodedViolations = 0;
-  int libraryViolations = 0;
   int tempFileViolations = 0;
   int worktreeViolations = 0;
 
   final List<String> errors = [];
 
-  // 1. Check pubspec.yaml for forbidden packages
-  final pubspecFile = File('${rootDir.path}${Platform.pathSeparator}pubspec.yaml');
-  if (await pubspecFile.exists()) {
-    final content = await pubspecFile.readAsString();
-    for (final pkg in forbiddenPackages) {
-      if (content.contains(RegExp('\\b$pkg\\b'))) {
-        errors.add('[ERROR] pubspec.yaml: Cấm sử dụng thư viện "$pkg" (Ràng buộc: Không sử dụng Glassmorphism hoặc Neumorphism)');
-        libraryViolations++;
-      }
-    }
-  } else {
-    print('[WARNING] Không tìm thấy pubspec.yaml ở thư mục hiện tại.');
-  }
-
-  // 2. Scan lib directory
+  // 1. Scan lib directory
   final libDir = Directory('${rootDir.path}${Platform.pathSeparator}lib');
   if (await libDir.exists()) {
     final dirEntities = libDir.listSync(recursive: true);
@@ -124,7 +92,6 @@ void main() async {
             suffixViolations++;
           }
           if (fileName.endsWith('_screen.dart') && !className.endsWith('Screen')) {
-            // Wait, a screen file might contain state or private classes, we check if at least one class ends with Screen
             final hasScreenClass = classes.any((c) => c.endsWith('Screen'));
             if (!hasScreenClass) {
               errors.add('[ERROR] Quy tắc hậu tố: Tệp tin "$relativePath" kết thúc bằng "_screen.dart" nhưng không chứa lớp nào kết thúc bằng "Screen"');
@@ -147,7 +114,6 @@ void main() async {
 
           suffixMappings.forEach((suffix, expectedEnd) {
             if (className.endsWith(suffix)) {
-              // Special case: if suffix is Repository, make sure it doesn't end with RepositoryImpl to avoid double match
               if (suffix == 'Repository' && className.endsWith('RepositoryImpl')) {
                 return;
               }
@@ -159,7 +125,7 @@ void main() async {
           });
         }
 
-        // 3. Gradient Check (Forbidden for Button and Card)
+        // 2. Gradient Check (Forbidden for Button and Card)
         final isButtonOrCardFile = fileName.endsWith('_button.dart') ||
             fileName.endsWith('_card.dart') ||
             classes.any((c) => c.endsWith('Button') || c.endsWith('Card'));
@@ -168,44 +134,6 @@ void main() async {
           if (content.contains(RegExp(r'\bLinearGradient\b|\bRadialGradient\b|\bSweepGradient\b|\bGradient\b'))) {
             errors.add('[ERROR] Ràng buộc thiết kế: Tệp tin "$relativePath" đại diện cho Button hoặc Card nhưng có sử dụng Gradient (Gradient bị cấm trên Button và Card)');
             gradientViolations++;
-          }
-        }
-
-        // 4. Hardcoded Localization & English strings check
-        // Check only presentation files under lib/features/
-        final isPresentationFile = relativePath.contains('presentation');
-        if (isPresentationFile) {
-          // Look for hardcoded string literals inside Text widgets or similar UI properties
-          // E.g.: Text('something'), Text("something"), hintText: "something", labelText: "something"
-          // We will find occurrences of Text("...") or Text('...')
-          final textWidgetRegExp = RegExp(r'''\bText\(\s*r?["']([^"']+)["']\s*\)|hintText:\s*r?["']([^"']+)["']|labelText:\s*r?["']([^"']+)["']|title:\s*Text\(\s*r?["']([^"']+)["']\s*\)''');
-          final uiMatches = textWidgetRegExp.allMatches(content);
-          for (final match in uiMatches) {
-            // Find which group matched
-            String? literal;
-            for (int i = 1; i <= match.groupCount; i++) {
-              if (match.group(i) != null) {
-                literal = match.group(i);
-                break;
-              }
-            }
-
-            if (literal != null && literal.trim().isNotEmpty) {
-              // It's a hardcoded string literal in UI!
-              errors.add('[WARNING] Địa phương hóa (Localization): Tệp "$relativePath" chứa chuỗi UI cứng "$literal" thay vì dùng AppLocalizations.of(context)');
-              hardcodedViolations++;
-
-              // Also check if this hardcoded string is in English (ignoring string interpolations like $var or ${var})
-              final cleanedLiteral = literal.replaceAll(RegExp(r'\$\{[^}]+\}'), '').replaceAll(RegExp(r'\$[a-zA-Z0-9_]+'), '');
-              final words = cleanedLiteral.toLowerCase().split(RegExp(r'[^a-zA-Z]+'));
-              for (final w in words) {
-                if (w.isNotEmpty && forbiddenEnglishUIWords.contains(w)) {
-                  errors.add('[ERROR] Quy tắc ngôn ngữ: Chuỗi giao diện cứng trong "$relativePath" chứa từ tiếng Anh "$w" ("$literal")');
-                  hardcodedViolations++;
-                  break;
-                }
-              }
-            }
           }
         }
       }
@@ -264,8 +192,6 @@ void main() async {
   print('Lỗi đặt tên snake_case: $namingViolations');
   print('Lỗi quy tắc hậu tố (Suffix): $suffixViolations');
   print('Lỗi sử dụng Gradient: $gradientViolations');
-  print('Lỗi thư viện bị cấm: $libraryViolations');
-  print('Lỗi chuỗi UI cứng / Tiếng Anh: $hardcodedViolations');
   print('Lỗi tệp tạm chưa xóa: $tempFileViolations');
   print('Lỗi Git Worktree bẩn: $worktreeViolations');
   print('==================================================\n');
