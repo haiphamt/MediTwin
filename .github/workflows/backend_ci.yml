@@ -1,0 +1,63 @@
+name: Backend (FastAPI Engine) CI
+
+on:
+  push:
+    branches: [ main, master, dev, develop, backend, 'feature/backend/**', 'fix/backend/**' ]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend_ci.yml'
+      - 'scripts/check_branch_ownership.dart'
+  pull_request:
+    branches: [ main, master, dev, develop, backend ]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend_ci.yml'
+      - 'scripts/check_branch_ownership.dart'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  branch_ownership:
+    name: Verify Branch Ownership & Scope
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Dart
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Enforce Branch Scope
+        run: dart run scripts/check_branch_ownership.dart
+
+  backend_test:
+    name: Backend - Unit & Integration Tests
+    runs-on: ubuntu-latest
+    needs: branch_ownership
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Python Dependencies
+        run: |
+          cd backend
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Pytest Suite
+        run: |
+          cd backend
+          pytest tests/ -v
