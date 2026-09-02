@@ -1,142 +1,174 @@
-# PROJECT STATUS - MEDITWIN
+# TIẾN ĐỘ VÀ LỘ TRÌNH PHÁT TRIỂN HỆ THỐNG MEDITWIN
 
-> **Bảng điều phối tiến độ trung tâm**  
-> **Cập nhật lần cuối**: 2026-09-02  
-> **Quy tắc**: Mỗi lần hoàn thành task phải cập nhật checklist và ghi vào mục `CHANGELOG`.
+Tài liệu này dùng để theo dõi tình trạng phát triển của dự án MediTwin: phần nào đã làm, phần nào đang làm và công việc tiếp theo cần thực hiện.
 
----
-
-## 1. CURRENT STATUS (TRẠNG THÁI HIỆN TẠI)
-
-* **Tài liệu Kỹ thuật (`docs/`)**: `DONE` — Đã hoàn thành 100% SSOT (Quy tắc nghiệp vụ, Use Cases, Functional Requirements, API Specs 11 phân hệ, 3 file SQL CSDL, Ma trận RTM).
-* **Backend API (`backend/`)**: `IN PROGRESS` — Đã dựng khung FastAPI và module Tủ thuốc (`cabinet`). Chưa có Auth, Lịch trình, Đồng bộ, AI.
-* **Patient App (`MediTwinUI`)**: `PARTIAL` — UI/UX các màn hình chính đã dựng xong, hiện chạy trên **Mock Repositories**, chưa nối SQLite & Backend.
-* **Doctor & Admin Web (`AdminDoctorUI`)**: `PARTIAL` — Giao diện duyệt bác sĩ và quản trị đã dựng, chạy trên **In-memory state**, chưa nối Backend API.
-
----
-
-## 2. CURRENT TASK (CÔNG VIỆC ĐANG LÀM)
-
-* **Task hiện tại**: Triển khai Backend **Xác thực & Phân quyền** (`backend/app/modules/auth`) và kết nối CSDL PostgreSQL thực tế.
-* **Mục tiêu**: Cung cấp JWT Bearer Token, API Đăng ký/Đăng nhập, và middleware `get_current_user` làm nền tảng cho toàn bộ các API phía sau.
-
----
-
-## 3. MODULE STATUS (BẢNG TRẠNG THÁI PHÂN HỆ)
-
-| Phân hệ / Tính năng | Backend API | Mobile / Web Client | CSDL & Local Storage | Trạng thái Tổng |
-| :--- | :---: | :---: | :---: | :---: |
-| **Tài liệu SSOT & Thiết kế CSDL** | `DONE` | `DONE` | `DONE` | `DONE` |
-| **Xác thực & Phân quyền (Auth & RBAC)** | `TODO` | `PARTIAL` (Mock) | `DONE` (Schema) | `PARTIAL` |
-| **Quản lý Tủ thuốc & Tồn kho (Cabinet)** | `DONE` | `PARTIAL` (Mock) | `DONE` (Schema) | `IN PROGRESS` |
-| **Lịch trình & Báo thức Ngoại tuyến** | `TODO` | `PARTIAL` (Mock) | `DONE` (Schema) | `PARTIAL` |
-| **Nhật ký Uống thuốc & Chuỗi Tuân thủ** | `TODO` | `PARTIAL` (Mock) | `DONE` (Schema) | `PARTIAL` |
-| **Chăm sóc Gia đình & Cảnh báo Người thân** | `TODO` | `PARTIAL` (Mock) | `DONE` (Schema) | `PARTIAL` |
-| **Đơn thuốc & Số hóa OCR** | `TODO` | `PARTIAL` (Mock UI) | `DONE` (Schema) | `TODO` |
-| **Lưu trữ Cục bộ SQLite & Đồng bộ Sync** | `TODO` | `TODO` | `DONE` (Schema) | `TODO` |
-| **Trợ lý AI Hướng dẫn Thuốc (RAG 24h)** | `TODO` | `PARTIAL` (Mock UI) | `DONE` (Schema) | `TODO` |
-| **Tư vấn Bác sĩ & Diễn đàn Y tế** | `TODO` | `PARTIAL` (Mock) | `DONE` (Schema) | `PARTIAL` |
-| **Quản trị Web Admin & Xét duyệt Bác sĩ** | `TODO` | `PARTIAL` (Mock) | `DONE` (Schema) | `PARTIAL` |
+### Danh mục tài liệu tham chiếu chi tiết
+- [`docs/01-tong-quan/tong-quan-du-an.md`](file:///d:/AISC26/docs/01-tong-quan/tong-quan-du-an.md) — Tổng quan bài toán, mục tiêu và phạm vi hệ thống.
+- [`docs/01-tong-quan/vai-tro-va-phan-quyen.md`](file:///d:/AISC26/docs/01-tong-quan/vai-tro-va-phan-quyen.md) — Định nghĩa tác nhân, vai trò gia đình và ma trận phân quyền.
+- [`docs/01-tong-quan/thuat-ngu-he-thong.md`](file:///d:/AISC26/docs/01-tong-quan/thuat-ngu-he-thong.md) — Giải thích thuật ngữ Y tế và Công nghệ.
+- [`docs/02-nghiep-vu/quy-tac-nghiep-vu.md`](file:///d:/AISC26/docs/02-nghiep-vu/quy-tac-nghiep-vu.md) — Danh mục các quy tắc nghiệp vụ cốt lõi (BR).
+- [`docs/02-nghiep-vu/dac-ta-use-case.md`](file:///d:/AISC26/docs/02-nghiep-vu/dac-ta-use-case.md) — Bảng đặc tả 23 Use Case (UC01 – UC23).
+- [`docs/02-nghiep-vu/dac-ta-tinh-nang.md`](file:///d:/AISC26/docs/02-nghiep-vu/dac-ta-tinh-nang.md) — Đặc tả 13 tính năng chính của MediTwin.
+- [`docs/02-nghiep-vu/user-stories.md`](file:///d:/AISC26/docs/02-nghiep-vu/user-stories.md) — Danh sách User Story và tiêu chí nghiệm thu.
+- [`docs/03-yeu-cau/yeu-cau-chuc-nang.md`](file:///d:/AISC26/docs/03-yeu-cau/yeu-cau-chuc-nang.md) — Yêu cầu chức năng kiểm thử được (FR).
+- [`docs/03-yeu-cau/ma-tran-truy-vet.md`](file:///d:/AISC26/docs/03-yeu-cau/ma-tran-truy-vet.md) — Ma trận đối soát truy vết xuyên suốt (RTM).
+- [`docs/04-giao-dien/danh-sach-man-hinh.md`](file:///d:/AISC26/docs/04-giao-dien/danh-sach-man-hinh.md) — Danh sách các màn hình Bệnh nhân, Bác sĩ và Web Admin.
+- [`docs/05-kien-truc/kien-truc-tong-the.md`](file:///d:/AISC26/docs/05-kien-truc/kien-truc-tong-the.md) — Sơ đồ kiến trúc tổng thể và cơ chế Offline-First & Sync.
+- [`docs/05-kien-truc/thiet-ke-co-so-du-lieu.md`](file:///d:/AISC26/docs/05-kien-truc/thiet-ke-co-so-du-lieu.md) — Cấu trúc 3 CSDL (PostgreSQL, SQLite, Drug DB).
+- [`docs/05-kien-truc/dac-ta-api.md`](file:///d:/AISC26/docs/05-kien-truc/dac-ta-api.md) — Danh mục endpoint API các phân hệ.
+- [`docs/06-quy-trinh/quy-chuan-lap-trinh.md`](file:///d:/AISC26/docs/06-quy-trinh/quy-chuan-lap-trinh.md) — Quy chuẩn code Flutter, FastAPI, mã hóa UTF-8.
+- [`docs/06-quy-trinh/ke-hoach-kiem-thu.md`](file:///d:/AISC26/docs/06-quy-trinh/ke-hoach-kiem-thu.md) — Chiến lược kiểm thử tự động và kịch bản test mẫu.
 
 ---
 
-## 4. CHECKLIST CHI TIẾT (DONE / DOING / TODO)
-
-### ✅ DONE (ĐÃ HOÀN THÀNH)
-- [x] **Tài liệu SSOT**: Hoàn thành toàn bộ `docs/` (Quy tắc nghiệp vụ, Use Cases, Functional Requirements, API Specs, Test Strategy).
-- [x] **Lược đồ CSDL**: Hoàn thiện 3 file SQL (`system-db.sql`, `drug-db.sql`, `local-sqlite.sql`).
-- [x] **Backend Core & Tủ thuốc**:
-  - [x] Cấu hình FastAPI, CORS, kết nối SQLAlchemy (`backend/app/core`).
-  - [x] CRUD Tủ thuốc & Stepper cập nhật tồn kho (`backend/app/modules/cabinet`).
-- [x] **Giao diện Mẫu (Client UI Prototype)**:
-  - [x] `MediTwinUI`: Màn hình Trang chủ Today View, Tủ thuốc, Form tạo lịch, Preview OCR, Chat AI, Hồ sơ sức khỏe (Mock Data).
-  - [x] `AdminDoctorUI`: Màn hình Nộp CCHN, Chat tư vấn, Dialog duyệt bác sĩ (`reject_reason_dialog.dart`), Bảng quản lý người dùng (In-memory).
-- [x] **Chuẩn hóa Đa ngôn ngữ (VI / EN) cho `MediTwinUI`**:
-  - [x] Hệ thống `flutter_localizations` chuẩn với hơn 200 translation keys trong `.arb`.
-  - [x] Language Switcher song ngữ trên màn hình Đăng nhập và Cài đặt, cập nhật ngay lập tức toàn app không cần restart.
-  - [x] Loại bỏ 100% hardcoded strings trong toàn bộ các màn hình, dialog, bottom sheet, validation, error/empty states.
-  - [x] Đảm bảo Responsive theo chuẩn `AGENTS.md`, 100% pass bộ test `responsive_layout_test.dart` từ 320dp đến 1440dp.
-- [x] **Chuẩn mã hóa**: 100% UTF-8 không BOM, LF line endings, công cụ tự động `check_encoding.dart`.
-
-### 🔄 DOING (ĐANG THỰC HIỆN)
-- [/] **Xác thực & Quản lý Người dùng (Auth Module)**:
-  - [ ] Lập trình models, schemas, service, router cho `backend/app/modules/auth`.
-  - [ ] Tạo bảng `users`, `devices`, `refresh_tokens` trên PostgreSQL.
-  - [ ] Middleware `get_current_user` xác thực JWT token.
-
-### 🔲 TODO (CHƯA LÀM)
-
-#### Backend Gateway (`backend/`)
-- [ ] **Xác thực & Tài khoản**: `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`.
-- [ ] **Xác thực Bác sĩ**: `POST /verification/submit`, `GET /verification/status`, `POST /admin/verifications/{id}/review`.
-- [ ] **Tra cứu Thuốc**: Ingest danh mục Drug DB, `GET /drugs/search` (Fuzzy Trigram).
-- [ ] **Lịch trình & Nhật ký Uống thuốc**:
-  - [ ] `POST /schedules`, `GET /schedules/today`.
-  - [ ] `POST /intakes/confirm` (tự động trừ kho, tính Adherence & Streak).
-  - [ ] `POST /intakes/compensate` (uống bù trong 48h).
-- [ ] **Nhóm Gia đình & Người phụ thuộc**: `POST /family`, `POST /family/{id}/invitations`, `POST /family/{id}/dependents`.
-- [ ] **Cảnh báo Người thân**: Background worker phát hiện 2 liều missed liên tiếp $\rightarrow$ Bắn FCM (Cooldown 4h).
-- [ ] **Số hóa OCR**: `POST /ocr/upload` kết nối Celery worker + OpenCV/Tesseract.
-- [ ] **Đồng bộ Ngoại tuyến (Sync)**: `POST /sync/push` (batch change_log), `GET /sync/pull?since={ts}`.
-- [ ] **Trợ lý AI**: `POST /ai/consent` (token 24h), `POST /ai/query` (Google Gemini RAG + Guardrails).
-- [ ] **Diễn đàn & Chat Realtime**: CRUD Topics/Posts/Comments, WebSocket Gateway `/chat/ws`.
-- [ ] **Quản trị Web**: `PATCH /admin/users/{id}/status`, `GET /admin/verifications`.
-
-#### Patient Mobile App (`MediTwinUI`)
-- [ ] **Lưu trữ Cục bộ**: Tích hợp `sqflite_sqlcipher` theo `local-sqlite.sql` thay thế Mock Repositories.
-- [ ] **Kết nối Auth**: Nối API Login/Register, lưu token vào `flutter_secure_storage`.
-- [ ] **Báo thức Ngoại tuyến**: Đăng ký Exact Alarms cục bộ 7 ngày tới (`android_alarm_manager_plus`).
-- [ ] **Cổng Cấp quyền AI**: Chặn gửi tin nếu chưa duyệt `AIConsentBottomSheet` (mặc định OFF, 24h).
-- [ ] **Đồng bộ Sync**: Lắng nghe mạng, tự động đẩy `change_log` lên `/sync/push`.
-- [ ] **Kết nối API Toàn bộ**: Thay thế các Mock Repository bằng Remote/Local Repository thật.
-
-#### Doctor App & Admin Web (`AdminDoctorUI`)
-- [ ] **Xác thực Bác sĩ**: Nối API nộp CCHN và kiểm tra trạng thái duyệt thật.
-- [ ] **Kết nối Web Admin**: Nối API `/admin/verifications` và `/admin/users` vào `admin_web`.
-- [ ] **Chat Realtime**: Tích hợp WebSocket client trao đổi tin nhắn và Thẻ Đơn thuốc.
+## 🟢 GIAI ĐOẠN 1: TÀI LIỆU SSOT & THIẾT KẾ HẠ TẦNG (Hoàn thành 100%)
+- [x] Hoàn thiện tài liệu nghiệp vụ, đặc tả 11 phân hệ và quy tắc vận hành hệ thống.
+- [x] Thiết kế và chuẩn hóa 3 tệp cơ sở dữ liệu: CSDL trung tâm PostgreSQL (`system-db.sql`), Danh mục thuốc chuẩn (`drug-db.sql`), CSDL cục bộ SQLite (`local-sqlite.sql`).
+- [x] Thiết lập bộ quy chuẩn giao diện co giãn Responsive đa thiết bị (tối thiểu 320dp đến máy tính bảng).
+- [x] Thiết lập hệ thống kiểm tra tự động mã hóa UTF-8 sạch (`scripts/check_encoding.dart`).
+- [x] Cấu hình pipeline CI/CD GitHub Actions kiểm tra định dạng `dart format`, phân tích tĩnh `flutter analyze` và chạy unit/widget test tự động.
 
 ---
 
-## 5. BLOCKERS & DEPENDENCIES
+## 🟢 GIAI ĐOẠN 2: XÂY DỰNG KHUNG GIAO DIỆN CLIENT (MOCK UI) (Hoàn thành 100%)
 
-### Dependencies cốt lõi
-1. **Module Auth** là nền tảng tiên quyết: Các module Tủ thuốc, Lịch trình, Gia đình, AI, Chat đều cần `userID` từ JWT token.
-2. **Lưu trữ SQLite cục bộ** trên `MediTwinUI` là nền tảng cho tính năng Ngoại tuyến (Offline-First) và Đồng bộ (Sync Engine).
-3. **Lịch trình & Nhật ký Uống thuốc** phụ thuộc trực tiếp vào Thuốc trong tủ và Hồ sơ người phụ thuộc.
+### 1. Ứng dụng Bệnh nhân (MediTwinUI - Flutter Mobile)
+- [x] **Xác thực & Khởi động**: Màn hình Chào mừng (Onboarding), Đăng nhập, Đăng ký, Quên mật khẩu.
+- [x] **Trang chủ & Lịch trình trong ngày**: Bảng điều khiển Today View, danh sách cữ thuốc theo buổi sáng/trưa/chiều/tối, theo dõi tâm trạng.
+- [x] **Quản lý Tủ thuốc & Tồn kho**: Danh sách thẻ thuốc cá nhân, bộ tăng giảm số lượng tồn kho nhanh, thêm thuốc thủ công và nộp đơn thuốc.
+- [x] **Hồ sơ Sức khỏe & Y tế**: Quản lý chỉ số sinh tồn (vitals), lịch sử tiêm chủng vaccine, kết quả xét nghiệm cận lâm sàng.
+- [x] **Nhóm Gia đình**: Danh sách thành viên, quản lý người phụ thuộc, chia sẻ tủ thuốc và phân quyền xem hồ sơ.
+- [x] **Cộng đồng & Kết nối Bác sĩ**: Bảng tin thảo luận sức khỏe, danh bạ bác sĩ theo chuyên khoa, giao diện phòng chat tư vấn 1-1.
+- [x] **Trợ lý Ảo AI**: Màn hình hỏi đáp sức khỏe AI kèm hộp thoại cấp quyền truy cập dữ liệu tạm thời.
+- [x] **Đa ngôn ngữ & Cài đặt**: Tích hợp chuyển đổi ngôn ngữ song ngữ Tiếng Việt / Tiếng Anh tức thì, trang quản lý hồ sơ cá nhân.
 
-### Blockers hiện tại
-* *Không có blocker kỹ thuật*: Toàn bộ tài liệu SSOT, lược đồ CSDL và hợp đồng API đã hoàn thiện đầy đủ.
-
----
-
-## 6. NEXT ACTIONS (CÁC BƯỚC TIẾP THEO THEO THỨ TỰ ƯU TIÊN)
-
-1. **[Ưu tiên 1] Lập trình Backend Module Xác thực (`backend/app/modules/auth`)**:
-   - Viết User Model, băm mật khẩu (`bcrypt`), JWT Token Service, Router Register & Login.
-   - Viết dependency `get_current_user` để bảo vệ các route.
-   - *Dependency*: Bắt đầu được ngay.
-
-2. **[Ưu tiên 2] Lập trình Backend Module Lịch trình & Nhật ký Uống thuốc (`backend/app/modules/schedule`)**:
-   - Viết CRUD Lịch trình, API Today View, Xác nhận cữ thuốc (tự động trừ tồn kho và tính chuỗi Streak).
-   - *Dependency*: Cần module Auth và Tủ thuốc.
-
-3. **[Ưu tiên 3] Xây dựng Tầng SQLite Local Database trên `MediTwinUI`**:
-   - Tạo SQLite Database Helper theo `local-sqlite.sql`, chuyển đổi Mock Repository sang SQLite cục bộ.
-   - *Dependency*: Có thể làm song song độc lập với Backend.
-
-4. **[Ưu tiên 4] Lập trình Backend Duyệt Bác sĩ & Nối API vào `AdminDoctorUI/admin_web`**:
-   - API duyệt Bác sĩ kèm lý do từ chối bắt buộc, nối thẳng vào giao diện Web Admin.
-   - *Dependency*: Cần module Auth.
+### 2. Phân hệ Bác sĩ & Web Quản trị (AdminDoctorUI)
+- [x] **Ứng dụng Bác sĩ (Mobile)**: Giao diện nộp hồ sơ chứng chỉ hành nghề, danh sách phòng khám và phòng chat tư vấn bệnh nhân.
+- [x] **Trang Quản trị Web (Admin Web)**: Bảng điều khiển KPI tổng quan, biểu đồ đăng ký người dùng, danh sách xét duyệt bác sĩ (kèm dialog nhập lý do từ chối), danh sách quản lý tài khoản người dùng.
 
 ---
 
-## 7. CHANGELOG (LỊCH SỬ CẬP NHẬT TIẾN ĐỘ)
+## 🟡 GIAI ĐOẠN 3: BACKEND CORE & XÁC THỰC PHÂN QUYỀN (Đang thực hiện)
 
-* **2026-09-02**:
-  - Hoàn thành chuẩn hóa hệ thống đa ngôn ngữ song ngữ (Tiếng Việt / English) cho 100% giao diện `MediTwinUI`.
-  - Tích hợp Language Switcher trên màn hình Đăng nhập và Profile Settings.
-  - Vượt qua 100% kiểm thử tĩnh `flutter analyze` (0 warnings) và kiểm thử giao diện `flutter test` (27/27 passed).
-  - Hoàn thành Refinement toàn bộ hệ thống tài liệu `docs/` (Đạt chuẩn SSOT 10/10).
-  - Chuẩn hóa thời hạn AI Consent 24 giờ trên toàn bộ tài liệu và bổ sung bảng `ai_consents` vào CSDL.
-  - Viết đầy đủ Hợp đồng API 11 phân hệ và Ma trận truy vết RTM khép kín 26 mục.
-  - Khởi tạo và tinh gọn bảng điều phối tiến độ `PROJECT_STATUS.md` theo định dạng checklist tự nhiên, dễ theo dõi.
+### Phía Backend (FastAPI + PostgreSQL)
+- [x] Khởi tạo khung dự án FastAPI, cấu hình CORS, kết nối SQLAlchemy và quản lý cấu hình tập trung.
+- [x] Viết module CRUD Tủ thuốc cơ bản (`backend/app/modules/cabinet`).
+- [/] **Phân hệ Xác thực & Phân quyền (Auth & RBAC)**:
+  - [ ] Tạo bảng `users`, `devices`, `refresh_tokens` trong PostgreSQL.
+  - [ ] Băm mật khẩu an toàn (`bcrypt`), xử lý đăng ký, đăng nhập và cấp phát JWT Access/Refresh Token.
+  - [ ] Viết middleware dependency `get_current_user` kiểm tra token và phân quyền 3 nhóm: Bệnh nhân, Bác sĩ, Quản trị viên.
+  - [ ] Viết API đổi mật khẩu và thu hồi phiên đăng nhập thiết bị.
+
+### Phía Frontend (MediTwinUI & AdminDoctorUI)
+- [ ] Tích hợp lưu trữ bảo mật `flutter_secure_storage` lưu JWT token.
+- [ ] Chuyển đổi màn hình Đăng nhập/Đăng ký từ Mock sang gọi API Backend thật.
+- [ ] Tự động chuyển hướng màn hình dựa trên vai trò người dùng (Bệnh nhân ➔ MediTwinUI Shell, Bác sĩ/Admin ➔ AdminDoctorUI Shell).
+
+---
+
+## ⚪ GIAI ĐOẠN 4: TỦ THUỐC, TRA CỨU & ĐƠN THUỐC (Chưa thực hiện)
+
+### Phía Backend
+- [ ] Import dữ liệu danh mục thuốc mẫu vào PostgreSQL (`drug-db.sql`).
+- [ ] Xây dựng API tra cứu thuốc thông minh (tìm kiếm mờ Fuzzy Trigram).
+- [ ] Xây dựng API CRUD Tủ thuốc cá nhân và gia đình hoàn chỉnh (hỗ trợ thuốc chuẩn và thuốc tự nhập `IsCustomDrug`).
+- [ ] Xây dựng API Quản lý Đơn thuốc và lưu danh mục thuốc kèm theo đơn.
+- [ ] Xây dựng luồng đọc ảnh đơn thuốc (OCR) hỗ trợ nhận dạng và trích xuất danh sách thuốc để điền trước biểu mẫu.
+
+### Phía Frontend (MediTwinUI)
+- [ ] Kết nối API tra cứu danh mục thuốc chuẩn khi người dùng gõ tìm kiếm.
+- [ ] Nối API thêm/sửa/xóa thuốc và tăng giảm số lượng tồn kho với Backend.
+- [ ] Nối API lưu đơn thuốc và hiển thị kết quả quét OCR để người dùng kiểm tra trước khi lưu.
+
+---
+
+## ⚪ GIAI ĐOẠN 5: LỊCH TRÌNH, NHẬT KÝ UỐNG THUỐC & BÁO THỨC CỤC BỘ (Chưa thực hiện)
+
+### Phía Backend
+- [ ] Xây dựng API tạo lịch trình uống thuốc (theo buổi hoặc theo giờ cố định).
+- [ ] Xây dựng API lấy danh sách cữ thuốc cần uống trong ngày (Today Schedule View).
+- [ ] Xây dựng API Xác nhận uống thuốc (`/intakes/confirm`): tự động trừ số lượng trong tủ thuốc, tính toán tỷ lệ tuân thủ và cộng chuỗi ngày uống đúng giờ (Streak).
+- [ ] Xây dựng API Uống bù thuốc trong khoảng thời gian cho phép (tối đa 48 giờ).
+
+### Phía Frontend (MediTwinUI)
+- [ ] Tích hợp dịch vụ Báo thức & Thông báo ngoại tuyến (`flutter_local_notifications` / Alarm Manager) lên lịch trước 7 ngày trên máy.
+- [ ] Nối thao tác bấm "Đã uống" / "Bỏ qua" trên giao diện với xử lý cập nhật trạng thái và trừ kho.
+- [ ] Hiển thị thông số chuỗi tuân thủ điều trị (Streak) trực quan trên bảng điều khiển.
+
+---
+
+## ⚪ GIAI ĐOẠN 6: NHÓM GIA ĐÌNH & CẢNH BÁO TỰ ĐỘNG (Chưa thực hiện)
+
+### Phía Backend
+- [ ] Xây dựng API Quản lý Nhóm gia đình: tạo nhóm, mời thành viên qua mã/số điện thoại, phân quyền đại diện cho Người phụ thuộc.
+- [ ] Xây dựng API chia sẻ tủ thuốc cá nhân ở chế độ chỉ xem (VIEW_ONLY) giữa các thành viên.
+- [ ] Xây dựng Background Worker tự động quét dữ liệu: phát hiện khi bệnh nhân bỏ lỡ 2 cữ thuốc liên tiếp để bắn thông báo khẩn (FCM Push Notification) đến người thân phụ trách, áp dụng thời gian chờ chống spam 4 giờ.
+
+### Phía Frontend (MediTwinUI)
+- [ ] Nối API tạo nhóm gia đình, gửi lời mời và thiết lập quyền hạn thành viên.
+- [ ] Hiển thị tủ thuốc dùng chung của gia đình và tủ thuốc được chia sẻ.
+- [ ] Xử lý nhận và mở thông báo đẩy khẩn cấp khi người thân quên uống thuốc.
+
+---
+
+## ⚪ GIAI ĐOẠN 7: LƯU TRỮ SQLITE CỤC BỘ & ĐỒNG BỘ NGOẠI TUYẾN (Chưa thực hiện)
+
+### Phía Frontend (MediTwinUI)
+- [ ] Khởi tạo cơ sở dữ liệu SQLite cục bộ trên thiết bị theo đúng lược đồ `local-sqlite.sql`.
+- [ ] Thay thế hoàn toàn tầng Mock Repositories bằng Local Repositories đọc/ghi trực tiếp vào SQLite.
+- [ ] Xây dựng bảng ghi nhật ký thay đổi (`sync_change_log`) ghi lại mọi thao tác thêm/sửa/xóa khi thiết bị ngoại tuyến (Offline).
+- [ ] Xây dựng bộ điều phối đồng bộ (Sync Manager): lắng nghe trạng thái kết nối mạng, tự động đẩy dữ liệu cục bộ lên máy chủ và kéo dữ liệu mới nhất về khi có Internet.
+
+### Phía Backend
+- [ ] Xây dựng API nhận gói đồng bộ đẩy lên (`POST /sync/push`) xử lý hợp nhất dữ liệu và giải quyết xung đột theo mốc thời gian.
+- [ ] Xây dựng API kéo dữ liệu cập nhật (`GET /sync/pull?since={timestamp}`).
+
+---
+
+## ⚪ GIAI ĐOẠN 8: TRỢ LÝ SỨC KHỎE AI & TƯ VẤN BÁC SĨ (Chưa thực hiện)
+
+### 1. Phân hệ Trợ lý AI (Google Gemini + RAG)
+- [ ] **Backend**: Xây dựng API cấp quyền truy cập dữ liệu tạm thời (có thời hạn 24 giờ), xây dựng luồng AI tổng hợp ngữ cảnh (đơn thuốc, hồ sơ sức khỏe) kèm lớp kiểm duyệt an toàn y khoa.
+- [ ] **Frontend**: Nối hộp thoại cấp quyền rõ ràng trước khi mở phiên chat, xử lý gửi câu hỏi và nhận câu trả lời từ AI theo luồng thời gian thực.
+
+### 2. Phân hệ Bác sĩ & Tư vấn 1-1
+- [ ] **Backend**: Xây dựng luồng gửi yêu cầu kết nối bệnh nhân - bác sĩ, xây dựng cổng WebSocket phục vụ nhắn tin thời gian thực và đính kèm thẻ dữ liệu y tế.
+- [ ] **Frontend Bệnh nhân**: Gửi yêu cầu tư vấn, chọn đính kèm thẻ đơn thuốc hoặc phiếu xét nghiệm vào cuộc trò chuyện.
+- [ ] **Frontend Bác sĩ**: Nhận thông báo yêu cầu kết nối, chấp nhận/từ chối và trao đổi trực tiếp với bệnh nhân.
+
+---
+
+## ⚪ GIAI ĐOẠN 9: QUẢN TRỊ HỆ THỐNG & DUYỆT BÁC SĨ (Chưa thực hiện)
+
+### Phía Backend
+- [ ] Xây dựng API nộp hồ sơ chứng chỉ hành nghề của bác sĩ (tải ảnh chứng chỉ, giấy phép).
+- [ ] Xây dựng API lấy danh sách hồ sơ chờ duyệt cho quản trị viên.
+- [ ] Xây dựng API phê duyệt (cấp tích xanh) hoặc từ chối bác sĩ (bắt buộc nhập lý do từ chối rõ ràng).
+- [ ] Xây dựng API khóa/mở khóa tài khoản người dùng và thống kê tổng quan hệ thống.
+
+### Phía Frontend (Admin Web)
+- [ ] Nối API danh sách xét duyệt bác sĩ, tích hợp gửi lý do từ chối qua hộp thoại.
+- [ ] Nối API thống kê số liệu lên các thẻ KPI và biểu đồ tăng trưởng.
+- [ ] Nối bảng danh sách người dùng và thao tác cập nhật trạng thái tài khoản.
+
+---
+
+## ⚪ GIAI ĐOẠN 10: KIỂM THỬ TỔNG THỂ & TRIỂN KHAI (Chưa thực hiện)
+- [ ] Chạy kiểm thử tích hợp toàn bộ các luồng End-to-End giữa Mobile App và Backend.
+- [ ] Kiểm thử khả năng hoạt động ngoại tuyến (ngắt mạng hoàn toàn, thao tác dữ liệu, bật mạng trở lại và kiểm tra đồng bộ).
+- [ ] Đóng gói và chuẩn bị môi trường chạy Docker cho Backend FastAPI, PostgreSQL và Redis.
+- [ ] Đóng gói bản cài đặt Android APK / iOS và triển khai trang Web Quản trị.
+
+---
+
+## 🔴 RÀNG BUỘC VÀ QUY TẮC BẮT BUỘC (MANDATORY RULES)
+
+1. **Nguyên tắc Đồng bộ Tiến độ:**
+   - Mỗi khi hoàn thành một tính năng nhỏ hoặc một bước trong lộ trình, phải cập nhật đánh dấu `[x]` vào tệp `PROJECT_STATUS.md` này.
+2. **Nguyên tắc Ngoại tuyến (Offline-First):**
+   - Ứng dụng bệnh nhân phải đảm bảo xem được tủ thuốc, lịch nhắc và bấm xác nhận uống thuốc ngay cả khi không có kết nối Internet.
+3. **Nguyên tắc Bảo mật Quyền riêng tư AI:**
+   - Trợ lý AI chỉ được phép đọc dữ liệu khi người dùng chủ động tích chọn và quyền truy cập tự động hết hạn sau 24 giờ.
+4. **Nguyên tắc Kiểm tra và Dọn dẹp:**
+   - Mọi thay đổi mã nguồn trước khi commit phải vượt qua `dart format`, `flutter analyze` và `scripts/check_encoding.dart`.
+   - Các tệp tạm phát sinh trong quá trình chạy thử nghiệm phải được xóa sạch để giữ thư mục làm việc luôn gọn gàng.
