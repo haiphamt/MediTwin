@@ -176,25 +176,32 @@ class AddMedicineFormNotifier extends Notifier<AddMedicineFormState> {
   bool validate(bool isAddingToPrescription) {
     if (!isAddingToPrescription &&
         state.selectedType == MedicineType.prescription) {
-      if (AppValidators.required(prescriptionNameController.text) != null)
+      if (AppValidators.required(prescriptionNameController.text) != null) {
         return false;
+      }
     }
     if (!state.isUnknownName &&
-        AppValidators.required(nameController.text) != null)
+        AppValidators.required(nameController.text) != null) {
       return false;
-    if (AppValidators.positiveNumber(quantityController.text) != null)
+    }
+    if (AppValidators.positiveNumber(quantityController.text) != null) {
       return false;
+    }
     if (AppValidators.required(unitController.text) != null) return false;
-    if (AppValidators.positiveNumber(dosageController.text) != null)
+    if (AppValidators.positiveNumber(dosageController.text) != null) {
       return false;
-    if (AppValidators.positiveNumber(frequencyController.text) != null)
+    }
+    if (AppValidators.positiveNumber(frequencyController.text) != null) {
       return false;
+    }
     if (!state.useDateRange &&
-        AppValidators.positiveNumber(durationController.text) != null)
+        AppValidators.positiveNumber(durationController.text) != null) {
       return false;
+    }
     if (state.useDateRange &&
-        (state.startDate == null || state.endDate == null))
+        (state.startDate == null || state.endDate == null)) {
       return false;
+    }
     return true;
   }
 }
