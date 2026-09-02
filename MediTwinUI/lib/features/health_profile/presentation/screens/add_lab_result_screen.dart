@@ -365,8 +365,9 @@ class _AddLabResultScreenState extends ConsumerState<AddLabResultScreen> {
                                   label: l10n?.statusNormal ?? 'Bình thường',
                                   isSelected: _status == 'Bình thường',
                                   onSelected: (selected) {
-                                    if (selected)
+                                    if (selected) {
                                       setState(() => _status = 'Bình thường');
+                                    }
                                   },
                                 ),
                               ),
@@ -377,8 +378,9 @@ class _AddLabResultScreenState extends ConsumerState<AddLabResultScreen> {
                                   label: l10n?.statusWarning ?? 'Bất thường',
                                   isSelected: _status == 'Bất thường',
                                   onSelected: (selected) {
-                                    if (selected)
+                                    if (selected) {
                                       setState(() => _status = 'Bất thường');
+                                    }
                                   },
                                 ),
                               ),

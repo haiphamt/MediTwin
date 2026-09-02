@@ -238,18 +238,21 @@ class _EditSheetState extends State<_EditSheet> {
 
   String _bmiTip(BuildContext context, double b) {
     final isEn = AppLocalizations.of(context)?.localeName == 'en';
-    if (b < 18.5)
+    if (b < 18.5) {
       return isEn
           ? 'Consider increasing\nnutrition & protein.'
           : 'Nên tăng cường dinh dưỡng\nvà bổ sung protein.';
-    if (b < 25)
+    }
+    if (b < 25) {
       return isEn
           ? 'Great! Keep up\na healthy lifestyle.'
           : 'Tuyệt vời! Duy trì\nlối sống lành mạnh.';
-    if (b < 30)
+    }
+    if (b < 30) {
       return isEn
           ? 'Monitor your diet\nand exercise habits.'
           : 'Cần kiểm soát chế độ\năn uống và tập luyện.';
+    }
     return isEn
         ? 'Consult a doctor\nfor weight guidance.'
         : 'Nên tham khảo bác sĩ\nvề chế độ giảm cân.';

@@ -754,8 +754,9 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen>
                           selected: selectedTag == 'Hỏi đáp',
                           selectedColor: AppColors.primary.withAlpha(50),
                           onSelected: (selected) {
-                            if (selected)
+                            if (selected) {
                               setDialogState(() => selectedTag = 'Hỏi đáp');
+                            }
                           },
                         ),
                         ChoiceChip(
@@ -763,8 +764,9 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen>
                           selected: selectedTag == 'Chia sẻ',
                           selectedColor: AppColors.primary.withAlpha(50),
                           onSelected: (selected) {
-                            if (selected)
+                            if (selected) {
                               setDialogState(() => selectedTag = 'Chia sẻ');
+                            }
                           },
                         ),
                       ],

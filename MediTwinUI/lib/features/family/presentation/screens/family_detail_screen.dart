@@ -277,10 +277,11 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                             label: 'Thành viên',
                             isSelected: selectedRole == 'Thành viên',
                             onSelected: (selected) {
-                              if (selected)
+                              if (selected) {
                                 setDialogState(
                                   () => selectedRole = 'Thành viên',
                                 );
+                              }
                             },
                           ),
                         ),
@@ -291,8 +292,9 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                             label: 'Quản lý',
                             isSelected: selectedRole == 'Quản lý',
                             onSelected: (selected) {
-                              if (selected)
+                              if (selected) {
                                 setDialogState(() => selectedRole = 'Quản lý');
+                              }
                             },
                           ),
                         ),
@@ -409,10 +411,11 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                             label: 'Thành viên',
                             isSelected: selectedRole == 'Thành viên',
                             onSelected: (selected) {
-                              if (selected)
+                              if (selected) {
                                 setDialogState(
                                   () => selectedRole = 'Thành viên',
                                 );
+                              }
                             },
                           ),
                         ),
@@ -423,8 +426,9 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                             label: 'Quản lý',
                             isSelected: selectedRole == 'Quản lý',
                             onSelected: (selected) {
-                              if (selected)
+                              if (selected) {
                                 setDialogState(() => selectedRole = 'Quản lý');
+                              }
                             },
                           ),
                         ),

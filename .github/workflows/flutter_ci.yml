@@ -38,11 +38,11 @@ jobs:
       - name: Check if MediTwinUI exists
         id: check_dir
         run: |
-          if [ -d "MediTwinUI" ]; then
+          if [ -f "MediTwinUI/pubspec.yaml" ]; then
             echo "exists=true" >> $GITHUB_OUTPUT
           else
             echo "exists=false" >> $GITHUB_OUTPUT
-            echo "MediTwinUI directory not found. Skipping MediTwinUI checks for this branch."
+            echo "MediTwinUI pubspec.yaml not found. Skipping MediTwinUI checks for this branch."
           fi
 
       - name: Setup Flutter
@@ -88,11 +88,11 @@ jobs:
       - name: Check if AdminDoctorUI exists
         id: check_dir
         run: |
-          if [ -d "AdminDoctorUI" ]; then
+          if [ -f "AdminDoctorUI/pubspec.yaml" ]; then
             echo "exists=true" >> $GITHUB_OUTPUT
           else
             echo "exists=false" >> $GITHUB_OUTPUT
-            echo "AdminDoctorUI directory not found. Skipping AdminDoctorUI checks for this branch."
+            echo "AdminDoctorUI pubspec.yaml not found. Skipping AdminDoctorUI checks for this branch."
           fi
 
       - name: Setup Flutter
@@ -129,17 +129,23 @@ jobs:
       - name: AdminDoctorUI/admin_web - Install Dependencies
         if: steps.check_dir.outputs.exists == 'true'
         run: |
-          cd AdminDoctorUI/admin_web
-          flutter pub get
+          if [ -f "AdminDoctorUI/admin_web/pubspec.yaml" ]; then
+            cd AdminDoctorUI/admin_web
+            flutter pub get
+          fi
 
       - name: AdminDoctorUI/admin_web - Check Code Formatting
         if: steps.check_dir.outputs.exists == 'true'
         run: |
-          cd AdminDoctorUI/admin_web
-          dart format --output=none --set-exit-if-changed lib
+          if [ -f "AdminDoctorUI/admin_web/pubspec.yaml" ]; then
+            cd AdminDoctorUI/admin_web
+            dart format --output=none --set-exit-if-changed lib
+          fi
 
       - name: AdminDoctorUI/admin_web - Static Code Analysis
         if: steps.check_dir.outputs.exists == 'true'
         run: |
-          cd AdminDoctorUI/admin_web
-          flutter analyze
+          if [ -f "AdminDoctorUI/admin_web/pubspec.yaml" ]; then
+            cd AdminDoctorUI/admin_web
+            flutter analyze
+          fi
