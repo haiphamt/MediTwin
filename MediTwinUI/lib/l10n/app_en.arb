@@ -278,7 +278,7 @@
   "postsTab": "Forum",
   
   "healthProfileTitle": "Health Profile",
-  "vitalsTitle": "Vital Signs",
+  "vitalsTitle": "Health Metrics",
   "bloodPressure": "Blood Pressure",
   "heartRate": "Heart Rate",
   "bloodSugar": "Blood Sugar",
@@ -483,5 +483,193 @@
   "valPositiveNumberEmpty": "Please enter a value.",
   "valPositiveNumberNotNum": "Value must be a valid number.",
   "valPositiveNumberNegative": "Value cannot be negative.",
-  "valPositiveNumberZero": "Value must be greater than 0."
+  "valPositiveNumberZero": "Value must be greater than 0.",
+
+  "aiGreeting": "Hello {name}",
+  "@aiGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiGreetingSubtitle": "How can I help with your health today?",
+  "aiCapabilities": "AI Capabilities",
+  "aiCapDrugConsult": "Medication\nConsultation",
+  "aiCapLabAnalysis": "Lab Result\nAnalysis",
+  "aiCapHealthReminder": "Health\nReminders",
+  "aiSuggestedQuestions": "Suggested Questions",
+  "aiPromptBloodTest": "Analyze my latest blood test results",
+  "aiPromptFluMeds": "Can I take flu medicine with blood pressure medicine?",
+  "aiPromptDiabetesDiet": "Dietary plan for diabetes",
+  "aiPromptHeadache": "How to relieve headaches effectively?",
+  "aiDataSharing": "Medical Data Sharing",
+  "aiDataSharingSubtitle": "Select data you want AI to use for more personalized and accurate responses.",
+  "aiShareMeds": "Current Medications",
+  "aiShareMedsSubtitle": "Helps AI check for drug interactions",
+  "aiShareLabs": "Lab Test Results",
+  "aiShareLabsSubtitle": "Helps AI advise based on health metrics",
+  "aiSavePreferences": "Save Preferences",
+  "aiCopied": "Copied to clipboard!",
+  "aiAttachImage": "Attach Image",
+  "aiTakePhoto": "Take New Photo",
+  "aiPhotoLibrary": "Photo Library",
+  "aiImageSupportHint": "Supported: prescriptions, lab results, symptom photos",
+  "aiCapturedPhoto": "Captured photo",
+  "aiLabPhoto": "Lab result.jpg",
+  "aiImageAttachedHint": "Attached image · Tap X to remove",
+  "aiRecordingWithSec": "Recording... {seconds}s",
+  "@aiRecordingWithSec": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "aiVoiceRecognizing": "Recognizing voice...",
+  "aiInputHint": "Ask AI Health Assistant...",
+  "aiChipAnalyze": "Analyze Results",
+  "aiChipFlu": "Check Flu Meds",
+  "aiChipDiabetes": "Diabetes Diet",
+
+  "communityMessagesTab": "Messages",
+  "communityPostsTab": "Posts",
+  "communitySearchPlaceholder": "Search doctors, messages...",
+  "communityFilterAll": "All",
+  "communityFilterUnread": "Unread",
+  "communityFilterDoctors": "Doctors",
+  "communityFilterGroups": "Groups",
+  "communityNoConversations": "No conversations yet",
+  "communityNoConversationsDesc": "Start connecting with doctors or create a chat group",
+  "communityExploreDoctors": "Explore Doctors",
+  "communitySpecialistDoctors": "Specialist Doctors",
+  "communityCreateGroup": "Create New Group",
+  "communityCreateGroupTitle": "Create Chat Group",
+  "communityGroupName": "Group Name",
+  "communitySelectMembers": "Select Members",
+  "communityDiscussionTab": "Discussions",
+  "communityAskDoctorTab": "Ask Doctor",
+  "communityExperienceTab": "Experience",
+  "communitySearchPosts": "Search posts, symptoms...",
+  "communityAskPrompt": "Any health questions today?",
+  "communityCreatePost": "Post",
+  "communityCreatePostTitle": "Create New Post",
+  "communityPostTitleLabel": "Post Title",
+  "communityPostContentLabel": "Detailed Content",
+  "communitySelectCategory": "Select Category",
+  "communityCategoryHealth": "General Health",
+  "communityCategoryNutrition": "Nutrition",
+  "communityCategoryMeds": "Medication",
+  "communityCategoryFitness": "Fitness & Exercise",
+  "communityNoPosts": "No posts in this category yet",
+  "communityBeFirstPost": "Be the first to share a question or experience!",
+  "communityPostDetail": "Post Details",
+  "communityComments": "Comments",
+  "communityWriteComment": "Write a comment...",
+  "communityCopyPostLink": "Copy post link",
+  "communityPostLinkCopied": "Post link copied to clipboard",
+  "communityReportPost": "Report violation",
+  "communityReportThanks": "Thank you for reporting. We will review this post.",
+  "communityShareRecord": "Share Medical Record",
+  "communityShareRecordDesc": "Select medical record to share in this chat.",
+  "communityCurrentCabinet": "Current Medicine Cabinet",
+  "communityBloodTestRecord": "Blood Test Result (10/07/2026)",
+  "communityUltrasoundRecord": "Abdominal Ultrasound Result (15/06/2026)",
+  "communitySendRecord": "Send Record",
+
+  "doctorProfileTitle": "Doctor Profile",
+  "doctorVerified": "Verified Doctor",
+  "doctorSpecialtyLabel": "Specialty",
+  "doctorWorkplaceLabel": "Workplace",
+  "doctorExperienceYears": "{years} years experience",
+  "@doctorExperienceYears": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "doctorBioTitle": "About & Expertise",
+  "doctorScheduleTitle": "Working Hours & Location",
+  "doctorEducationTitle": "Education & Experience Timeline",
+  "doctorVerificationTitle": "Verification & Privacy",
+  "doctorConnectBtn": "Connect for Consultation",
+  "doctorChatBtn": "Message Doctor",
+  "doctorPendingConnection": "Connection Pending Confirmation",
+  "doctorConnectionActive": "Active Connection",
+  "doctorDisconnect": "Disconnect",
+  "doctorDisconnectConfirm": "Are you sure you want to disconnect from this doctor?",
+  "chatInputPlaceholder": "Enter question or describe symptoms…",
+  "chatConnectionEnded": "Connection with doctor has ended. You cannot send new messages.",
+  "chatSharedRecord": "Shared medical record",
+  "chatDoctorGrantedAccess": "Doctor granted access",
+  "chatManagePermissions": "Manage Sharing Permissions",
+  "chatNoDataShared": "No data shared",
+  "chatSharingLabels": "Sharing: {labels}",
+  "@chatSharingLabels": {
+    "placeholders": {
+      "labels": {
+        "type": "String"
+      }
+    }
+  },
+  "shareBasicHealthProfile": "Basic Health Profile",
+  "shareBasicHealthProfileSubtitle": "Name, age, phone number, and email.",
+  "shareMedicationList": "Active Medications",
+  "shareMedicationListSubtitle": "List of medications in cabinet.",
+  "shareAdherenceHistory": "Adherence History",
+  "shareAdherenceHistorySubtitle": "Reminder history and actual adherence rate.",
+  "shareHealthMetrics": "Health Metrics",
+  "shareHealthMetricsSubtitle": "Height, weight, and BMI index.",
+  "requestConnectionTitle": "Connection Request & Access Permissions",
+  "requestConnectionSubtitle": "You have full control over what the doctor can view. Doctors do not have default access to your data.",
+  "connectionPending": "Connection request pending confirmation",
+  "connectionRejected": "Connection request was rejected",
+  "connectionDisconnected": "Connection disconnected",
+  "reconnectCTA": "Reconnect",
+  "viewChatHistoryCTA": "View Message History",
+  "cancelRequestCTA": "Cancel Request",
+  "connectionCancelled": "Connection request cancelled",
+  "connectionRequestSent": "Connection request sent to doctor",
+  "sendConnectionRequest": "Send Connection Request",
+  "permissionsUpdated": "Sharing permissions updated",
+  "confirmDisconnectTitle": "Disconnect?",
+  "confirmDisconnectContent": "This will completely disconnect from {doctorName}. The doctor will not be able to view data and the chat will close.",
+  "@confirmDisconnectContent": {
+    "placeholders": {
+      "doctorName": {
+        "type": "String"
+      }
+    }
+  },
+  "disconnectedWithDoctor": "Disconnected with {doctorName}",
+  "@disconnectedWithDoctor": {
+    "placeholders": {
+      "doctorName": {
+        "type": "String"
+      }
+    }
+  },
+  "disconnectAction": "Disconnect",
+  "chatConsultationCTA": "Consultation Chat",
+  "waitingDoctorConfirmation": "Waiting for doctor confirmation…",
+  "connectWithDoctorCTA": "Connect with Doctor",
+  "aboutAndSpecialty": "About & Specialty",
+  "keyStrengths": "Key Strengths",
+  "scheduleAndLocation": "Working Hours & Location",
+  "consultationHours": "Working Hours",
+  "educationAndExperience": "Education & Experience",
+  "educationAndDegrees": "Education & Degrees",
+  "workHistory": "Work History",
+  "notableAchievements": "Notable Achievements",
+  "verificationAndPrivacy": "Verification & Privacy",
+  "licenseInfo": "Practicing License Information",
+  "securityPolicyTitle": "MediTwin Security Policy",
+  "securityPolicyText": "Your medical data is your absolute personal property. Doctors can only view medications, health metrics, or specific records you explicitly agree to share.",
+  "verifiedBadge": "Verified",
+  "aiRetry": "Retry",
+  "chatInputHint": "Enter question or describe symptoms…",
+  "managePermissionsSubtitle": "The doctor can only view categories you enable.",
+  "errorGeneric": "An error occurred. Please try again.",
+  "unavailable": "Unavailable"
 }

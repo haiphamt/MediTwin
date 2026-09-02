@@ -8,6 +8,7 @@ import '../../../../core/shared_widgets/offline_banner_wrapper.dart';
 import '../../../../core/shared_widgets/app_text_field.dart';
 import '../widgets/share_record_bottom_sheet.dart';
 import '../providers/doctor_connection_provider.dart' as doc_conn;
+import '../../../../l10n/app_localizations.dart';
 
 // ============================================================
 // ChatScreen — Private Doctor–Patient messaging
@@ -132,22 +133,28 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     doc_conn.DoctorConnectionStatus status,
     doc_conn.DoctorModel doc,
   ) {
+    final l10n = AppLocalizations.of(context);
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
     String statusLabel;
     switch (status) {
       case doc_conn.DoctorConnectionStatus.requested:
-        statusLabel = 'Yêu cầu kết nối đang chờ xác nhận';
+        statusLabel =
+            l10n?.connectionPending ?? 'Yêu cầu kết nối đang chờ xác nhận';
         break;
       case doc_conn.DoctorConnectionStatus.rejected:
-        statusLabel = 'Yêu cầu kết nối đã bị từ chối';
+        statusLabel =
+            l10n?.connectionRejected ?? 'Yêu cầu kết nối đã bị từ chối';
         break;
       case doc_conn.DoctorConnectionStatus.revoked:
-        statusLabel = 'Kết nối đã bị ngắt';
+        statusLabel = l10n?.connectionDisconnected ?? 'Kết nối đã bị ngắt';
         break;
       case doc_conn.DoctorConnectionStatus.blocked:
-        statusLabel = 'Bác sĩ này đã bị chặn';
+        statusLabel = isEn
+            ? 'This doctor has been blocked'
+            : 'Bác sĩ này đã bị chặn';
         break;
       default:
-        statusLabel = 'Chưa có kết nối';
+        statusLabel = isEn ? 'No connection' : 'Chưa có kết nối';
     }
 
     return Scaffold(
@@ -170,9 +177,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 color: AppColors.textSecondary,
               ),
               const SizedBox(height: 20),
-              const Text(
-                'Cuộc trò chuyện chưa khả dụng',
-                style: TextStyle(
+              Text(
+                isEn ? 'Chat Unavailable' : 'Cuộc trò chuyện chưa khả dụng',
+                style: const TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 16,
                   color: AppColors.textPrimary,
@@ -181,7 +188,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                '$statusLabel. Chỉ có thể nhắn tin khi kết nối ở trạng thái Hoạt động.',
+                isEn
+                    ? '$statusLabel. Messaging is only available when connection is Active.'
+                    : '$statusLabel. Chỉ có thể nhắn tin khi kết nối ở trạng thái Hoạt động.',
                 style: const TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 14,
@@ -192,9 +201,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               const SizedBox(height: 28),
               TextButton(
                 onPressed: () => context.pop(),
-                child: const Text(
-                  'Quay lại',
-                  style: TextStyle(color: AppColors.primary),
+                child: Text(
+                  l10n?.back ?? 'Quay lại',
+                  style: const TextStyle(color: AppColors.primary),
                 ),
               ),
             ],
@@ -210,6 +219,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     BuildContext context,
     doc_conn.DoctorModel doc,
   ) {
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
     return AppBar(
       backgroundColor: AppColors.surface,
       elevation: 0,
@@ -280,7 +290,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             Icons.info_outline_rounded,
             color: AppColors.textSecondary,
           ),
-          tooltip: 'Hồ sơ bác sĩ',
+          tooltip: isEn ? 'Doctor Profile' : 'Hồ sơ bác sĩ',
           onPressed: () {
             context.push(
               '/doctor-profile',
@@ -299,10 +309,33 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   // ── Privacy Status Banner (patient view) ─────
 
   Widget _buildPrivacyBanner(doc_conn.ConnectionPermissions permissions) {
-    final labels = permissions.activeLabels;
+    final l10n = AppLocalizations.of(context);
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+    final labels = <String>[];
+    if (permissions.shareProfile) {
+      labels.add(
+        l10n?.shareBasicHealthProfile ??
+            (isEn ? 'Health Profile' : 'Hồ sơ sức khỏe'),
+      );
+    }
+    if (permissions.shareMedications) {
+      labels.add(l10n?.shareMedicationList ?? (isEn ? 'Medications' : 'Thuốc'));
+    }
+    if (permissions.shareAdherence) {
+      labels.add(
+        l10n?.shareAdherenceHistory ??
+            (isEn ? 'Medication History' : 'Lịch sử uống thuốc'),
+      );
+    }
+    if (permissions.shareMetrics) {
+      labels.add(l10n?.shareHealthMetrics ?? (isEn ? 'Metrics' : 'Chỉ số'));
+    }
+
     final text = labels.isEmpty
-        ? 'Không chia sẻ dữ liệu'
-        : 'Đang chia sẻ: ${labels.join(", ")}';
+        ? (isEn ? 'No data shared' : 'Không chia sẻ dữ liệu')
+        : (isEn
+              ? 'Sharing: ${labels.join(", ")}'
+              : 'Đang chia sẻ: ${labels.join(", ")}');
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
@@ -330,11 +363,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
           GestureDetector(
             onTap: () => _showPermissionsSheet(context),
-            child: const Padding(
-              padding: EdgeInsets.only(left: 8),
+            child: Padding(
+              padding: const EdgeInsets.only(left: 8),
               child: Text(
-                'Quản lý',
-                style: TextStyle(
+                isEn ? 'Manage' : 'Quản lý',
+                style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: AppColors.primary,
@@ -547,6 +580,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   Widget _buildStatusIndicator(doc_conn.MessageModel msg) {
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
     switch (msg.status) {
       case doc_conn.MessageStatus.sending:
         return const SizedBox(
@@ -578,9 +612,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       messageId: msg.id,
                     );
               },
-              child: const Text(
-                'Gửi lại',
-                style: TextStyle(
+              child: Text(
+                isEn ? 'Resend' : 'Gửi lại',
+                style: const TextStyle(
                   color: Colors.redAccent,
                   fontWeight: FontWeight.bold,
                   fontSize: 9,
@@ -635,6 +669,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   Widget _buildInputArea(doc_conn.DoctorConnectionNotifier connNotifier) {
     final conn = connNotifier.getConnection(widget.doctorId);
+    final l10n = AppLocalizations.of(context);
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
 
     if (conn.state == doc_conn.DoctorConnectionStatus.revoked) {
       return Container(
@@ -653,19 +689,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppColors.border),
           ),
-          child: const Row(
+          child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
+              const Icon(
                 Icons.info_outline_rounded,
                 color: AppColors.textSecondary,
                 size: 18,
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Kết nối với bác sĩ đã kết thúc. Bạn không thể gửi tin nhắn mới.',
-                  style: TextStyle(
+                  isEn
+                      ? 'Connection with doctor has ended. You cannot send new messages.'
+                      : 'Kết nối với bác sĩ đã kết thúc. Bạn không thể gửi tin nhắn mới.',
+                  style: const TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
@@ -714,7 +752,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               borderRadius: 20,
               fillColor: AppColors.background,
               borderColor: Colors.transparent,
-              hintText: 'Nhập câu hỏi hoặc mô tả triệu chứng…',
+              hintText:
+                  l10n?.chatInputHint ?? 'Nhập câu hỏi hoặc mô tả triệu chứng…',
               hintStyle: const TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 14,
@@ -750,6 +789,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   void _showPermissionsSheet(BuildContext context) {
     final connNotifier = ref.read(doc_conn.doctorConnectionProvider.notifier);
     final conn = connNotifier.getConnection(widget.doctorId);
+    final l10n = AppLocalizations.of(context);
 
     bool shareProfile = conn.permissions.shareProfile;
     bool shareMedications = conn.permissions.shareMedications;
@@ -789,47 +829,59 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    const Text(
-                      'Quản lý quyền chia sẻ',
-                      style: TextStyle(
+                    Text(
+                      l10n?.managePermissionsTitle ?? 'Quản lý quyền chia sẻ',
+                      style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 17,
                         color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
-                      'Bác sĩ chỉ xem được các danh mục bạn bật.',
-                      style: TextStyle(
+                    Text(
+                      l10n?.managePermissionsSubtitle ??
+                          'Bác sĩ chỉ xem được các danh mục bạn bật.',
+                      style: const TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 13,
                       ),
                     ),
                     const SizedBox(height: 20),
                     _consentTile(
-                      title: 'Hồ sơ sức khỏe cơ bản',
-                      subtitle: 'Họ tên, tuổi, số điện thoại, email.',
+                      title:
+                          l10n?.shareBasicHealthProfile ??
+                          'Hồ sơ sức khỏe cơ bản',
+                      subtitle:
+                          l10n?.shareBasicHealthProfileSubtitle ??
+                          'Họ tên, tuổi, số điện thoại, email.',
                       value: shareProfile,
                       onChanged: (v) => setSheet(() => shareProfile = v),
                     ),
                     const Divider(height: 1),
                     _consentTile(
-                      title: 'Thuốc đang sử dụng',
-                      subtitle: 'Danh sách thuốc trong tủ thuốc.',
+                      title: l10n?.shareMedicationList ?? 'Thuốc đang sử dụng',
+                      subtitle:
+                          l10n?.shareMedicationListSubtitle ??
+                          'Danh sách thuốc trong tủ thuốc.',
                       value: shareMedications,
                       onChanged: (v) => setSheet(() => shareMedications = v),
                     ),
                     const Divider(height: 1),
                     _consentTile(
-                      title: 'Lịch sử uống thuốc',
-                      subtitle: 'Lịch báo và tỷ lệ tuân thủ thực tế.',
+                      title:
+                          l10n?.shareAdherenceHistory ?? 'Lịch sử uống thuốc',
+                      subtitle:
+                          l10n?.shareAdherenceHistorySubtitle ??
+                          'Lịch báo và tỷ lệ tuân thủ thực tế.',
                       value: shareAdherence,
                       onChanged: (v) => setSheet(() => shareAdherence = v),
                     ),
                     const Divider(height: 1),
                     _consentTile(
-                      title: 'Chỉ số sức khỏe',
-                      subtitle: 'Chiều cao, cân nặng, chỉ số BMI.',
+                      title: l10n?.shareHealthMetrics ?? 'Chỉ số sức khỏe',
+                      subtitle:
+                          l10n?.shareHealthMetricsSubtitle ??
+                          'Chiều cao, cân nặng, chỉ số BMI.',
                       value: shareMetrics,
                       onChanged: (v) => setSheet(() => shareMetrics = v),
                     ),
@@ -847,7 +899,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                               foregroundColor: AppColors.error,
                               padding: const EdgeInsets.symmetric(vertical: 13),
                             ),
-                            child: const Text('Ngắt kết nối'),
+                            child: Text(
+                              l10n?.disconnectAction ?? 'Ngắt kết nối',
+                            ),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -865,8 +919,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                               );
                               Navigator.pop(ctx);
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Đã cập nhật quyền chia sẻ'),
+                                SnackBar(
+                                  content: Text(
+                                    l10n?.permissionsUpdated ??
+                                        'Đã cập nhật quyền chia sẻ',
+                                  ),
                                 ),
                               );
                             },
@@ -876,7 +933,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                               elevation: 0,
                               padding: const EdgeInsets.symmetric(vertical: 13),
                             ),
-                            child: const Text('Lưu'),
+                            child: Text(l10n?.save ?? 'Lưu'),
                           ),
                         ),
                       ],
@@ -941,20 +998,22 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     doc_conn.DoctorConnectionNotifier connNotifier,
   ) {
     final doc = connNotifier.getDoctor(widget.doctorId);
+    final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surface,
-        title: const Text('Ngắt kết nối?'),
+        title: Text(l10n?.confirmDisconnectTitle ?? 'Ngắt kết nối?'),
         content: Text(
-          'Hành động này sẽ hủy liên kết hoàn toàn với ${doc.name}. Bác sĩ sẽ không thể xem dữ liệu và kênh chat sẽ đóng.',
+          l10n?.confirmDisconnectContent(doc.name) ??
+              'Hành động này sẽ hủy liên kết hoàn toàn với ${doc.name}. Bác sĩ sẽ không thể xem dữ liệu và kênh chat sẽ đóng.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text(
-              'Hủy',
-              style: TextStyle(color: AppColors.textSecondary),
+            child: Text(
+              l10n?.cancel ?? 'Hủy',
+              style: const TextStyle(color: AppColors.textSecondary),
             ),
           ),
           TextButton(
@@ -963,12 +1022,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               Navigator.pop(ctx);
               context.pop(); // Exit chat screen
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Đã ngắt kết nối với ${doc.name}')),
+                SnackBar(
+                  content: Text(
+                    l10n?.disconnectedWithDoctor(doc.name) ??
+                        'Đã ngắt kết nối với ${doc.name}',
+                  ),
+                ),
               );
             },
-            child: const Text(
-              'Ngắt kết nối',
-              style: TextStyle(
+            child: Text(
+              l10n?.disconnectAction ?? 'Ngắt kết nối',
+              style: const TextStyle(
                 color: AppColors.error,
                 fontWeight: FontWeight.bold,
               ),

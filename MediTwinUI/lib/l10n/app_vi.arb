@@ -278,7 +278,7 @@
   "postsTab": "Diễn đàn",
   
   "healthProfileTitle": "Sức khỏe",
-  "vitalsTitle": "Chỉ số sinh tồn",
+  "vitalsTitle": "Chỉ số sức khỏe",
   "bloodPressure": "Huyết áp",
   "heartRate": "Nhịp tim",
   "bloodSugar": "Đường huyết",
@@ -483,5 +483,193 @@
   "valPositiveNumberEmpty": "Vui lòng nhập giá trị.",
   "valPositiveNumberNotNum": "Giá trị phải là chữ số.",
   "valPositiveNumberNegative": "Giá trị không được âm.",
-  "valPositiveNumberZero": "Giá trị phải lớn hơn 0."
+  "valPositiveNumberZero": "Giá trị phải lớn hơn 0.",
+
+  "aiGreeting": "Chào {name}",
+  "@aiGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiGreetingSubtitle": "Tôi có thể giúp gì cho sức khỏe của bạn hôm nay?",
+  "aiCapabilities": "Khả năng của AI",
+  "aiCapDrugConsult": "Tư vấn\nthuốc",
+  "aiCapLabAnalysis": "Phân tích\nxét nghiệm",
+  "aiCapHealthReminder": "Nhắc nhở\nsức khỏe",
+  "aiSuggestedQuestions": "Gợi ý câu hỏi",
+  "aiPromptBloodTest": "Phân tích xét nghiệm máu gần nhất của tôi",
+  "aiPromptFluMeds": "Tôi có thể uống thuốc cúm chung với thuốc huyết áp không?",
+  "aiPromptDiabetesDiet": "Thực đơn ăn kiêng cho người tiểu đường",
+  "aiPromptHeadache": "Làm sao để giảm đau đầu hiệu quả?",
+  "aiDataSharing": "Chia sẻ dữ liệu y tế",
+  "aiDataSharingSubtitle": "Chọn dữ liệu bạn muốn AI sử dụng để cung cấp câu trả lời cá nhân hóa chính xác hơn.",
+  "aiShareMeds": "Thuốc đang dùng",
+  "aiShareMedsSubtitle": "Giúp AI kiểm tra tương tác thuốc",
+  "aiShareLabs": "Kết quả xét nghiệm",
+  "aiShareLabsSubtitle": "Giúp AI tư vấn dựa trên chỉ số sức khỏe",
+  "aiSavePreferences": "Lưu tùy chọn",
+  "aiCopied": "Đã sao chép vào bộ nhớ tạm!",
+  "aiAttachImage": "Đính kèm ảnh",
+  "aiTakePhoto": "Chụp ảnh mới",
+  "aiPhotoLibrary": "Thư viện ảnh",
+  "aiImageSupportHint": "Hỗ trợ: đơn thuốc, kết quả xét nghiệm, hình ảnh triệu chứng",
+  "aiCapturedPhoto": "Ảnh vừa chụp",
+  "aiLabPhoto": "Ảnh xét nghiệm.jpg",
+  "aiImageAttachedHint": "Ảnh đính kèm · Nhấn X để xóa",
+  "aiRecordingWithSec": "Đang ghi âm... {seconds}s",
+  "@aiRecordingWithSec": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "aiVoiceRecognizing": "Đang nhận dạng giọng nói...",
+  "aiInputHint": "Hỏi trợ lý AI sức khỏe...",
+  "aiChipAnalyze": "Phân tích kết quả",
+  "aiChipFlu": "Tra cứu thuốc cúm",
+  "aiChipDiabetes": "Thực đơn tiểu đường",
+
+  "communityMessagesTab": "Tin nhắn",
+  "communityPostsTab": "Bài viết",
+  "communitySearchPlaceholder": "Tìm bác sĩ, tin nhắn...",
+  "communityFilterAll": "Tất cả",
+  "communityFilterUnread": "Chưa đọc",
+  "communityFilterDoctors": "Bác sĩ",
+  "communityFilterGroups": "Nhóm",
+  "communityNoConversations": "Chưa có cuộc trò chuyện nào",
+  "communityNoConversationsDesc": "Bắt đầu kết nối với bác sĩ hoặc tạo nhóm trò chuyện",
+  "communityExploreDoctors": "Tìm kiếm bác sĩ",
+  "communitySpecialistDoctors": "Bác sĩ chuyên khoa",
+  "communityCreateGroup": "Tạo nhóm mới",
+  "communityCreateGroupTitle": "Tạo nhóm trò chuyện",
+  "communityGroupName": "Tên nhóm",
+  "communitySelectMembers": "Chọn thành viên",
+  "communityDiscussionTab": "Thảo luận",
+  "communityAskDoctorTab": "Hỏi bác sĩ",
+  "communityExperienceTab": "Kinh nghiệm",
+  "communitySearchPosts": "Tìm kiếm bài viết, triệu chứng...",
+  "communityAskPrompt": "Bạn có thắc mắc gì về sức khỏe hôm nay?",
+  "communityCreatePost": "Đăng bài",
+  "communityCreatePostTitle": "Tạo bài viết mới",
+  "communityPostTitleLabel": "Tiêu đề bài viết",
+  "communityPostContentLabel": "Nội dung chi tiết",
+  "communitySelectCategory": "Chọn chuyên mục",
+  "communityCategoryHealth": "Sức khỏe chung",
+  "communityCategoryNutrition": "Dinh dưỡng",
+  "communityCategoryMeds": "Sử dụng thuốc",
+  "communityCategoryFitness": "Vận động & Thể thao",
+  "communityNoPosts": "Chưa có bài viết nào trong mục này",
+  "communityBeFirstPost": "Hãy là người đầu tiên chia sẻ câu hỏi hoặc kinh nghiệm!",
+  "communityPostDetail": "Chi tiết bài viết",
+  "communityComments": "Bình luận",
+  "communityWriteComment": "Viết bình luận...",
+  "communityCopyPostLink": "Sao chép liên kết bài viết",
+  "communityPostLinkCopied": "Đã sao chép liên kết vào bộ nhớ tạm",
+  "communityReportPost": "Báo cáo vi phạm",
+  "communityReportThanks": "Cảm ơn bạn đã báo cáo. Chúng tôi sẽ xem xét bài viết này.",
+  "communityShareRecord": "Chia sẻ hồ sơ y tế",
+  "communityShareRecordDesc": "Chọn hồ sơ y tế bạn muốn gửi vào cuộc trò chuyện này.",
+  "communityCurrentCabinet": "Tủ thuốc hiện tại",
+  "communityBloodTestRecord": "Kết quả Xét nghiệm máu (10/07/2026)",
+  "communityUltrasoundRecord": "Kết quả Siêu âm ổ bụng (15/06/2026)",
+  "communitySendRecord": "Gửi hồ sơ",
+
+  "doctorProfileTitle": "Hồ sơ Bác sĩ",
+  "doctorVerified": "Bác sĩ đã xác minh",
+  "doctorSpecialtyLabel": "Chuyên khoa",
+  "doctorWorkplaceLabel": "Nơi công tác",
+  "doctorExperienceYears": "{years} năm kinh nghiệm",
+  "@doctorExperienceYears": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "doctorBioTitle": "Giới thiệu & Chuyên môn",
+  "doctorScheduleTitle": "Lịch làm việc & Địa điểm",
+  "doctorEducationTitle": "Quá trình đào tạo & Công tác",
+  "doctorVerificationTitle": "Xác minh & Bảo mật",
+  "doctorConnectBtn": "Kết nối tư vấn",
+  "doctorChatBtn": "Nhắn tin tư vấn",
+  "doctorPendingConnection": "Đang chờ xác nhận kết nối",
+  "doctorConnectionActive": "Kết nối đang hoạt động",
+  "doctorDisconnect": "Ngắt kết nối",
+  "doctorDisconnectConfirm": "Bạn có chắc muốn ngắt kết nối với bác sĩ này?",
+  "chatInputPlaceholder": "Nhập câu hỏi hoặc mô tả triệu chứng…",
+  "chatConnectionEnded": "Kết nối với bác sĩ đã kết thúc. Bạn không thể gửi tin nhắn mới.",
+  "chatSharedRecord": "Đã chia sẻ hồ sơ",
+  "chatDoctorGrantedAccess": "Bác sĩ đã được cấp quyền truy cập",
+  "chatManagePermissions": "Quản lý quyền chia sẻ",
+  "chatNoDataShared": "Không chia sẻ dữ liệu",
+  "chatSharingLabels": "Đang chia sẻ: {labels}",
+  "@chatSharingLabels": {
+    "placeholders": {
+      "labels": {
+        "type": "String"
+      }
+    }
+  },
+  "shareBasicHealthProfile": "Hồ sơ sức khỏe cơ bản",
+  "shareBasicHealthProfileSubtitle": "Họ tên, tuổi, số điện thoại, email.",
+  "shareMedicationList": "Thuốc đang sử dụng",
+  "shareMedicationListSubtitle": "Danh sách thuốc trong tủ thuốc.",
+  "shareAdherenceHistory": "Lịch sử uống thuốc",
+  "shareAdherenceHistorySubtitle": "Lịch báo và tỷ lệ tuân thủ thực tế.",
+  "shareHealthMetrics": "Chỉ số sức khỏe",
+  "shareHealthMetricsSubtitle": "Chiều cao, cân nặng, chỉ số BMI.",
+  "requestConnectionTitle": "Yêu cầu kết nối & Quyền truy cập",
+  "requestConnectionSubtitle": "Bạn kiểm soát hoàn toàn những thông tin bác sĩ có thể xem. Bác sĩ không mặc định có quyền truy cập dữ liệu của bạn.",
+  "connectionPending": "Yêu cầu kết nối đang chờ xác nhận",
+  "connectionRejected": "Yêu cầu kết nối đã bị từ chối",
+  "connectionDisconnected": "Kết nối đã bị ngắt",
+  "reconnectCTA": "Kết nối lại",
+  "viewChatHistoryCTA": "Xem lịch sử nhắn tin",
+  "cancelRequestCTA": "Hủy yêu cầu",
+  "connectionCancelled": "Đã hủy yêu cầu kết nối",
+  "connectionRequestSent": "Đã gửi yêu cầu kết nối tới bác sĩ",
+  "sendConnectionRequest": "Gửi yêu cầu kết nối",
+  "permissionsUpdated": "Đã cập nhật quyền chia sẻ",
+  "confirmDisconnectTitle": "Ngắt kết nối?",
+  "confirmDisconnectContent": "Hành động này sẽ hủy liên kết hoàn toàn với {doctorName}. Bác sĩ sẽ không thể xem dữ liệu và kênh chat sẽ đóng.",
+  "@confirmDisconnectContent": {
+    "placeholders": {
+      "doctorName": {
+        "type": "String"
+      }
+    }
+  },
+  "disconnectedWithDoctor": "Đã ngắt kết nối với {doctorName}",
+  "@disconnectedWithDoctor": {
+    "placeholders": {
+      "doctorName": {
+        "type": "String"
+      }
+    }
+  },
+  "disconnectAction": "Ngắt kết nối",
+  "chatConsultationCTA": "Nhắn tin tư vấn",
+  "waitingDoctorConfirmation": "Đang chờ bác sĩ xác nhận…",
+  "connectWithDoctorCTA": "Kết nối với bác sĩ",
+  "aboutAndSpecialty": "Giới thiệu & Chuyên khoa",
+  "keyStrengths": "Thế mạnh chuyên sâu",
+  "scheduleAndLocation": "Lịch làm việc & Nơi công tác",
+  "consultationHours": "Giờ làm việc",
+  "educationAndExperience": "Đào tạo & Kinh nghiệm",
+  "educationAndDegrees": "Học vấn & Bằng cấp",
+  "workHistory": "Lịch sử công tác",
+  "notableAchievements": "Thành tựu nổi bật",
+  "verificationAndPrivacy": "Xác thực & Bảo mật",
+  "licenseInfo": "Thông tin Giấy phép hành nghề",
+  "securityPolicyTitle": "Quy tắc bảo mật MediTwin",
+  "securityPolicyText": "Dữ liệu y khoa của bạn là quyền sở hữu cá nhân tuyệt đối. Bác sĩ chỉ có quyền truy cập xem các đơn thuốc, chỉ số sức khỏe hoặc tệp tin y tế cụ thể mà bạn đồng ý chia sẻ qua phòng chat 1-1.",
+  "verifiedBadge": "Đã xác minh",
+  "aiRetry": "Thử lại",
+  "chatInputHint": "Nhập câu hỏi hoặc mô tả triệu chứng…",
+  "managePermissionsSubtitle": "Bác sĩ chỉ xem được các danh mục bạn bật.",
+  "errorGeneric": "Đã xảy ra lỗi. Vui lòng thử lại.",
+  "unavailable": "Không khả dụng"
 }

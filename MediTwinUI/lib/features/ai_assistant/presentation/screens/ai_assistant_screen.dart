@@ -9,7 +9,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../auth/presentation/providers/user_provider.dart';
 import '../providers/ai_chat_provider.dart';
 import '../../../../core/shared_widgets/primary_button.dart';
-import '../../../../core/shared_widgets/app_text_field.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class AiAssistantScreen extends ConsumerStatefulWidget {
   const AiAssistantScreen({super.key});
@@ -45,19 +45,6 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
       _attachedImageLabel != null ||
       _voiceTranscript.isNotEmpty;
 
-  final List<String> _suggestedPrompts = [
-    'Phân tích xét nghiệm máu gần nhất của tôi',
-    'Tôi có thể uống thuốc cúm chung với thuốc huyết áp không?',
-    'Thực đơn ăn kiêng cho người tiểu đường',
-    'Làm sao để giảm đau đầu hiệu quả?',
-  ];
-
-  final List<Map<String, dynamic>> _capabilities = [
-    {'icon': Icons.medical_services_outlined, 'title': 'Tư vấn\nthuốc'},
-    {'icon': Icons.bar_chart_rounded, 'title': 'Phân tích\nxét nghiệm'},
-    {'icon': Icons.calendar_today_outlined, 'title': 'Nhắc nhở\nsức khỏe'},
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -91,6 +78,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
       builder: (context) => StatefulBuilder(
         builder: (context, setModalState) {
           final theme = Theme.of(context);
+          final l10n = AppLocalizations.of(context);
           return Container(
             padding: EdgeInsets.only(
               bottom: MediaQuery.of(context).viewInsets.bottom + 24,
@@ -108,7 +96,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                     children: [
                       Flexible(
                         child: Text(
-                          'Chia sẻ dữ liệu y tế',
+                          l10n?.aiDataSharing ?? 'Chia sẻ dữ liệu y tế',
                           style: theme.textTheme.titleLarge?.copyWith(
                             color: AppColors.textPrimary,
                             fontWeight: FontWeight.bold,
@@ -127,7 +115,8 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Chọn dữ liệu bạn muốn AI sử dụng để cung cấp câu trả lời cá nhân hóa chính xác hơn.',
+                    l10n?.aiDataSharingSubtitle ??
+                        'Chọn dữ liệu bạn muốn AI sử dụng để cung cấp câu trả lời cá nhân hóa chính xác hơn.',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: AppColors.textSecondary,
                     ),
@@ -135,16 +124,17 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                   const SizedBox(height: 24),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text(
-                      'Thuốc đang dùng',
-                      style: TextStyle(
+                    title: Text(
+                      l10n?.aiShareMeds ?? 'Thuốc đang dùng',
+                      style: const TextStyle(
                         fontWeight: FontWeight.w600,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    subtitle: const Text(
-                      'Giúp AI kiểm tra tương tác thuốc',
-                      style: TextStyle(color: AppColors.textSecondary),
+                    subtitle: Text(
+                      l10n?.aiShareMedsSubtitle ??
+                          'Giúp AI kiểm tra tương tác thuốc',
+                      style: const TextStyle(color: AppColors.textSecondary),
                     ),
                     value: _shareMeds,
                     onChanged: (val) => setModalState(() => _shareMeds = val!),
@@ -152,16 +142,17 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                   ),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text(
-                      'Kết quả xét nghiệm',
-                      style: TextStyle(
+                    title: Text(
+                      l10n?.aiShareLabs ?? 'Kết quả xét nghiệm',
+                      style: const TextStyle(
                         fontWeight: FontWeight.w600,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    subtitle: const Text(
-                      'Giúp AI tư vấn dựa trên chỉ số sức khỏe',
-                      style: TextStyle(color: AppColors.textSecondary),
+                    subtitle: Text(
+                      l10n?.aiShareLabsSubtitle ??
+                          'Giúp AI tư vấn dựa trên chỉ số sức khỏe',
+                      style: const TextStyle(color: AppColors.textSecondary),
                     ),
                     value: _shareLabs,
                     onChanged: (val) => setModalState(() => _shareLabs = val!),
@@ -171,7 +162,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                   SizedBox(
                     height: 50,
                     child: PrimaryButton(
-                      text: 'Lưu tùy chọn',
+                      text: l10n?.aiSavePreferences ?? 'Lưu tùy chọn',
                       onPressed: () => Navigator.pop(context),
                     ),
                   ),
@@ -185,6 +176,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
   }
 
   void _sendMessage(String text) {
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
     final hasContent =
         text.trim().isNotEmpty ||
         _attachedImageLabel != null ||
@@ -196,7 +188,9 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
         ? text.trim()
         : (_voiceTranscript.isNotEmpty
               ? _voiceTranscript
-              : '[Đã gửi ảnh: $_attachedImageLabel]');
+              : (isEn
+                    ? '[Sent photo: $_attachedImageLabel]'
+                    : '[Đã gửi ảnh: $_attachedImageLabel]'));
 
     _textController.clear();
     // Reset attachment & voice state
@@ -228,62 +222,107 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
 
     if (query.contains('xét nghiệm') ||
         query.contains('glucose') ||
-        query.contains('máu')) {
+        query.contains('máu') ||
+        query.contains('blood') ||
+        query.contains('lab')) {
       if (!_shareLabs) {
-        aiResponseText =
-            'Chào bạn, bạn chưa chia sẻ dữ liệu xét nghiệm của mình. Để tôi phân tích chỉ số xét nghiệm, vui lòng chọn cấp quyền truy cập "Kết quả xét nghiệm" trong bảng cài đặt riêng tư.';
+        aiResponseText = isEn
+            ? 'Hello, you have not shared your lab test data. To analyze lab metrics, please enable "Lab Test Results" in privacy settings.'
+            : 'Chào bạn, bạn chưa chia sẻ dữ liệu xét nghiệm của mình. Để tôi phân tích chỉ số xét nghiệm, vui lòng chọn cấp quyền truy cập "Kết quả xét nghiệm" trong bảng cài đặt riêng tư.';
       } else {
-        aiResponseText =
-            'Dựa trên kết quả xét nghiệm máu gần nhất của bạn:\n'
-            '* **Glucose (Đường huyết lúc đói)**: **6.4 mmol/L** (Cao hơn mức bình thường 3.9 - 5.6 mmol/L). Đây là dấu hiệu của giai đoạn *tiền tiểu đường*.\n'
-            '* **Khuyến nghị lối sống**:\n'
-            '  1. Hạn chế tinh bột tinh chế (cơm trắng, bánh mì), đồ uống có đường.\n'
-            '  2. Tăng cường rau xanh, protein sạch và chất xơ.\n'
-            '  3. Tập thể dục nhẹ nhàng ít nhất 30 phút mỗi ngày.\n'
-            '  4. Đo lại Glucose máu sau 3 tháng để đánh giá tiến triển.\n\n'
-            '```\n'
-            'Glucose: 6.4 mmol/L (Normal: 3.9 - 5.6)\n'
-            '```';
+        aiResponseText = isEn
+            ? 'Based on your latest blood test results:\n'
+                  '* **Glucose (Fasting Blood Sugar)**: **6.4 mmol/L** (Higher than normal reference 3.9 - 5.6 mmol/L). This indicates *pre-diabetes* stage.\n'
+                  '* **Lifestyle Recommendations**:\n'
+                  '  1. Restrict refined carbohydrates (white rice, white bread) and sweetened beverages.\n'
+                  '  2. Increase fresh green vegetables, lean proteins, and fiber.\n'
+                  '  3. Engage in moderate physical exercise for at least 30 minutes daily.\n'
+                  '  4. Retest fasting blood glucose in 3 months to monitor progress.\n\n'
+                  '```\n'
+                  'Glucose: 6.4 mmol/L (Normal: 3.9 - 5.6)\n'
+                  '```'
+            : 'Dựa trên kết quả xét nghiệm máu gần nhất của bạn:\n'
+                  '* **Glucose (Đường huyết lúc đói)**: **6.4 mmol/L** (Cao hơn mức bình thường 3.9 - 5.6 mmol/L). Đây là dấu hiệu của giai đoạn *tiền tiểu đường*.\n'
+                  '* **Khuyến nghị lối sống**:\n'
+                  '  1. Hạn chế tinh bột tinh chế (cơm trắng, bánh mì), đồ uống có đường.\n'
+                  '  2. Tăng cường rau xanh, protein sạch và chất xơ.\n'
+                  '  3. Tập thể dục nhẹ nhàng ít nhất 30 phút mỗi ngày.\n'
+                  '  4. Đo lại Glucose máu sau 3 tháng để đánh giá tiến triển.\n\n'
+                  '```\n'
+                  'Glucose: 6.4 mmol/L (Normal: 3.9 - 5.6)\n'
+                  '```';
       }
-    } else if (query.contains('thuốc cúm') || query.contains('huyết áp')) {
+    } else if (query.contains('thuốc cúm') ||
+        query.contains('huyết áp') ||
+        query.contains('flu') ||
+        query.contains('blood pressure') ||
+        query.contains('hypertension')) {
       if (!_shareMeds) {
-        aiResponseText =
-            'Chào bạn, bạn chưa chia sẻ dữ liệu thuốc của mình. Để tôi kiểm tra tương tác thuốc, vui lòng chọn cấp quyền truy cập "Thuốc đang dùng" trong bảng cài đặt riêng tư.';
+        aiResponseText = isEn
+            ? 'Hello, you have not shared your medication data. To check drug interactions, please enable "Current Medications" in privacy settings.'
+            : 'Chào bạn, bạn chưa chia sẻ dữ liệu thuốc của mình. Để tôi kiểm tra tương tác thuốc, vui lòng chọn cấp quyền truy cập "Thuốc đang dùng" trong bảng cài đặt riêng tư.';
       } else {
-        aiResponseText =
-            'Việc kết hợp thuốc cảm cúm với thuốc điều trị tăng huyết áp cần đặc biệt thận trọng:\n'
-            '* **Cảnh báo tương tác**: Các dòng thuốc cảm cúm (như Panadol cảm cúm, Decolgen) thường chứa hoạt chất co mạch **Phenylephrine** hoặc **Pseudoephedrine**. Các chất này có thể làm **co mạch máu** gây tăng huyết áp đột ngột và giảm hiệu lực của thuốc huyết áp bạn đang uống.\n'
-            '* **Giải pháp khuyên dùng**:\n'
-            '  1. Nên chọn Paracetamol đơn chất để hạ sốt/giảm đau đầu thông thường.\n'
-            '  2. Tránh các chế phẩm cảm cúm phối hợp có nhãn chứa chữ "Co-congestant" hoặc "chất co mạch".\n'
-            '  3. Kiểm tra huyết áp thường xuyên hơn trong thời gian cảm cúm.\n\n'
-            '```\n'
-            'Phenylephrine / Pseudoephedrine + Anti-hypertensives = Risk of hypertensive crisis\n'
-            '```';
+        aiResponseText = isEn
+            ? 'Combining common cold/flu drugs with antihypertensives requires caution:\n'
+                  '* **Interaction Warning**: Multi-symptom cold medications frequently contain vasoconstrictors like **Phenylephrine** or **Pseudoephedrine**. These constrict blood vessels, causing sudden blood pressure spikes and reducing the efficacy of your hypertension medication.\n'
+                  '* **Recommendations**:\n'
+                  '  1. Use single-ingredient Paracetamol / Acetaminophen for fever and mild headache.\n'
+                  '  2. Avoid combination products labeled "Decongestant" or containing vasoconstrictors.\n'
+                  '  3. Monitor your blood pressure regularly while managing flu symptoms.\n\n'
+                  '```\n'
+                  'Phenylephrine / Pseudoephedrine + Anti-hypertensives = Risk of hypertensive crisis\n'
+                  '```'
+            : 'Việc kết hợp thuốc cảm cúm với thuốc điều trị tăng huyết áp cần đặc biệt thận trọng:\n'
+                  '* **Cảnh báo tương tác**: Các dòng thuốc cảm cúm (như Panadol cảm cúm, Decolgen) thường chứa hoạt chất co mạch **Phenylephrine** hoặc **Pseudoephedrine**. Các chất này có thể làm **co mạch máu** gây tăng huyết áp đột ngột và giảm hiệu lực của thuốc huyết áp bạn đang uống.\n'
+                  '* **Giải pháp khuyên dùng**:\n'
+                  '  1. Nên chọn Paracetamol đơn chất để hạ sốt/giảm đau đầu thông thường.\n'
+                  '  2. Tránh các chế phẩm cảm cúm phối hợp có nhãn chứa chữ "Co-congestant" hoặc "chất co mạch".\n'
+                  '  3. Kiểm tra huyết áp thường xuyên hơn trong thời gian cảm cúm.\n\n'
+                  '```\n'
+                  'Phenylephrine / Pseudoephedrine + Anti-hypertensives = Risk of hypertensive crisis\n'
+                  '```';
       }
-    } else if (query.contains('ăn kiêng') || query.contains('tiểu đường')) {
+    } else if (query.contains('ăn kiêng') ||
+        query.contains('tiểu đường') ||
+        query.contains('diet') ||
+        query.contains('diabetes')) {
       if (!_shareLabs && !_shareMeds) {
-        aiResponseText =
-            'Chào bạn, chế độ ăn kiêng cho bệnh tiểu đường cần dựa trên chỉ số đường huyết và các thuốc bạn đang dùng. Vui lòng cấp quyền truy cập "Thuốc đang dùng" hoặc "Kết quả xét nghiệm" để tôi tư vấn chính xác nhất.';
+        aiResponseText = isEn
+            ? 'Hello, dietary advice for diabetes requires knowing your blood sugar and medications. Please grant access to "Current Medications" or "Lab Test Results" for the most accurate guidance.'
+            : 'Chào bạn, chế độ ăn kiêng cho bệnh tiểu đường cần dựa trên chỉ số đường huyết và các thuốc bạn đang dùng. Vui lòng cấp quyền truy cập "Thuốc đang dùng" hoặc "Kết quả xét nghiệm" để tôi tư vấn chính xác nhất.';
       } else {
-        aiResponseText =
-            'Chế độ dinh dưỡng lành mạnh cho người bệnh tiểu đường/tiền tiểu đường:\n'
-            '* **Nguyên tắc ăn uống**:\n'
-            '  1. Ăn đúng giờ, không bỏ bữa để tránh hạ đường huyết.\n'
-            '  2. Chia nhỏ khẩu phần ăn thành nhiều bữa phụ trong ngày.\n'
-            '  3. Thay thế tinh bột nhanh bằng tinh bột hấp thu chậm (gạo lứt, yến mạch).\n'
-            '  4. Ăn trái cây ít ngọt (bưởi, ổi, táo) và tránh hoa quả sấy khô.\n\n'
-            '```\n'
-            'Ăn uống khoa học = Kiểm soát đường huyết hiệu quả\n'
-            '```';
+        aiResponseText = isEn
+            ? 'Healthy dietary guidelines for diabetes / pre-diabetes:\n'
+                  '* **Core Principles**:\n'
+                  '  1. Eat meals on a consistent schedule to prevent hypoglycemia.\n'
+                  '  2. Divide your food into smaller, balanced portions throughout the day.\n'
+                  '  3. Replace simple carbs with complex, low-GI whole grains (brown rice, oats, quinoa).\n'
+                  '  4. Choose low-sugar fruits (grapefruit, guava, berries) and avoid dried fruits.\n\n'
+                  '```\n'
+                  'Balanced Nutrition = Effective Blood Glucose Management\n'
+                  '```'
+            : 'Chế độ dinh dưỡng lành mạnh cho người bệnh tiểu đường/tiền tiểu đường:\n'
+                  '* **Nguyên tắc ăn uống**:\n'
+                  '  1. Ăn đúng giờ, không bỏ bữa để tránh hạ đường huyết.\n'
+                  '  2. Chia nhỏ khẩu phần ăn thành nhiều bữa phụ trong ngày.\n'
+                  '  3. Thay thế tinh bột nhanh bằng tinh bột hấp thu chậm (gạo lứt, yến mạch).\n'
+                  '  4. Ăn trái cây ít ngọt (bưởi, ổi, táo) và tránh hoa quả sấy khô.\n\n'
+                  '```\n'
+                  'Ăn uống khoa học = Kiểm soát đường huyết hiệu quả\n'
+                  '```';
       }
     } else {
-      aiResponseText =
-          'Chào bạn! Tôi là Trợ lý AI chăm sóc sức khỏe của bạn. Tôi có thể hỗ trợ các thông tin sau:\n'
-          '* **Nhắc nhở uống thuốc**: Hướng dẫn dùng thuốc an toàn.\n'
-          '* **Phân tích chỉ số**: Giải thích các chỉ số xét nghiệm huyết học, sinh hóa.\n'
-          '* **Chăm sóc y tế**: Tư vấn triệu chứng và hướng dẫn phòng ngừa.\n\n'
-          'Bạn cần tôi giải đáp thắc mắc nào hôm nay?';
+      aiResponseText = isEn
+          ? 'Hello! I am your AI Health Assistant. I can support you with:\n'
+                '* **Medication Advice**: Safe administration and interaction checks.\n'
+                '* **Lab Analysis**: Explaining hematology and biochemistry metrics.\n'
+                '* **Medical Consultation**: Symptom guidance and preventive care.\n\n'
+                'What health questions can I answer for you today?'
+          : 'Chào bạn! Tôi là Trợ lý AI chăm sóc sức khỏe của bạn. Tôi có thể hỗ trợ các thông tin sau:\n'
+                '* **Nhắc nhở uống thuốc**: Hướng dẫn dùng thuốc an toàn.\n'
+                '* **Phân tích chỉ số**: Giải thích các chỉ số xét nghiệm huyết học, sinh hóa.\n'
+                '* **Chăm sóc y tế**: Tư vấn triệu chứng và hướng dẫn phòng ngừa.\n\n'
+                'Bạn cần tôi giải đáp thắc mắc nào hôm nay?';
     }
 
     Future.delayed(const Duration(milliseconds: 1200), () {
@@ -362,10 +401,11 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
   }
 
   void _copyToClipboard(String text) {
+    final l10n = AppLocalizations.of(context);
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Đã sao chép vào bộ nhớ tạm!'),
+      SnackBar(
+        content: Text(l10n?.aiCopied ?? 'Đã sao chép vào bộ nhớ tạm!'),
         backgroundColor: Colors.green,
       ),
     );
@@ -374,12 +414,14 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
   @override
   Widget build(BuildContext context) {
     final messages = ref.watch(aiChatProvider);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text(
-          'Trợ lý AI',
-          style: TextStyle(fontWeight: FontWeight.w600),
+        title: Text(
+          l10n?.navAI ?? 'Trợ lý AI',
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         centerTitle: true,
         backgroundColor: AppColors.surface,
@@ -389,19 +431,27 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
           IconButton(
             icon: const Icon(Icons.tune_rounded),
             onPressed: _showPrivacyBottomSheet,
-            tooltip: 'Tùy chỉnh dữ liệu chia sẻ',
+            tooltip:
+                l10n?.managePermissionsTitle ?? 'Tùy chỉnh dữ liệu chia sẻ',
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: messages.isEmpty
-                ? _buildWelcomeScreen()
-                : _buildChatScreen(messages),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 840),
+            child: Column(
+              children: [
+                Expanded(
+                  child: messages.isEmpty
+                      ? _buildWelcomeScreen()
+                      : _buildChatScreen(messages),
+                ),
+                _buildInputArea(messages),
+              ],
+            ),
           ),
-          _buildInputArea(messages),
-        ],
+        ),
       ),
     );
   }
@@ -409,6 +459,30 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
   Widget _buildWelcomeScreen() {
     final userName = ref.watch(userProvider)?.fullName ?? 'Tiền Lê';
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+
+    final capabilities = [
+      {
+        'icon': Icons.medical_services_outlined,
+        'title': l10n?.aiCapDrugConsult ?? 'Tư vấn\nthuốc',
+      },
+      {
+        'icon': Icons.bar_chart_rounded,
+        'title': l10n?.aiCapLabAnalysis ?? 'Phân tích\nxét nghiệm',
+      },
+      {
+        'icon': Icons.calendar_today_outlined,
+        'title': l10n?.aiCapHealthReminder ?? 'Nhắc nhở\nsức khỏe',
+      },
+    ];
+
+    final suggestedPrompts = [
+      l10n?.aiPromptBloodTest ?? 'Phân tích xét nghiệm máu gần nhất của tôi',
+      l10n?.aiPromptFluMeds ??
+          'Tôi có thể uống thuốc cúm chung với thuốc huyết áp không?',
+      l10n?.aiPromptDiabetesDiet ?? 'Thực đơn ăn kiêng cho người tiểu đường',
+      l10n?.aiPromptHeadache ?? 'Làm sao để giảm đau đầu hiệu quả?',
+    ];
 
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
@@ -417,7 +491,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
         children: [
           const SizedBox(height: 8),
           Text(
-            'Chào $userName',
+            l10n?.aiGreeting(userName) ?? 'Chào $userName',
             style: theme.textTheme.headlineMedium?.copyWith(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.bold,
@@ -426,7 +500,8 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
           ),
           const SizedBox(height: 8),
           Text(
-            'Tôi có thể giúp gì cho sức khỏe của bạn hôm nay?',
+            l10n?.aiGreetingSubtitle ??
+                'Tôi có thể giúp gì cho sức khỏe của bạn hôm nay?',
             style: theme.textTheme.titleMedium?.copyWith(
               color: AppColors.textSecondary,
               height: 1.4,
@@ -435,7 +510,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
           ),
           const SizedBox(height: 32),
           Text(
-            'Khả năng của AI',
+            l10n?.aiCapabilities ?? 'Khả năng của AI',
             style: theme.textTheme.titleSmall?.copyWith(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.bold,
@@ -445,12 +520,12 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: _capabilities
+            children: capabilities
                 .map(
                   (cap) => Expanded(
                     child: Container(
                       margin: EdgeInsets.only(
-                        right: cap == _capabilities.last ? 0 : 12,
+                        right: cap == capabilities.last ? 0 : 12,
                       ),
                       padding: const EdgeInsets.symmetric(
                         vertical: 24,
@@ -492,7 +567,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
           ),
           const SizedBox(height: 32),
           Text(
-            'Gợi ý câu hỏi',
+            l10n?.aiSuggestedQuestions ?? 'Gợi ý câu hỏi',
             style: theme.textTheme.titleSmall?.copyWith(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.bold,
@@ -500,7 +575,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
             ),
           ),
           const SizedBox(height: 16),
-          ..._suggestedPrompts.map(
+          ...suggestedPrompts.map(
             (prompt) => Padding(
               padding: const EdgeInsets.only(bottom: 12.0),
               child: Material(
@@ -582,6 +657,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
   }
 
   Widget _buildTypingIndicator() {
+    final l10n = AppLocalizations.of(context);
     return Align(
       alignment: Alignment.centerLeft,
       child: Row(
@@ -609,19 +685,19 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
               ),
               border: Border.all(color: AppColors.border, width: 1),
             ),
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Đang suy nghĩ',
-                  style: TextStyle(
+                  l10n?.aiThinking ?? 'Đang suy nghĩ',
+                  style: const TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 13,
                     fontStyle: FontStyle.italic,
                   ),
                 ),
-                SizedBox(width: 8),
-                SizedBox(
+                const SizedBox(width: 8),
+                const SizedBox(
                   width: 12,
                   height: 12,
                   child: CircularProgressIndicator(
@@ -639,6 +715,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
 
   Widget _buildMessageBubble(AiMessage msg, String precedingQuery) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final isMe = msg.isMe;
     final text = msg.text;
     final timeStr = DateFormat('HH:mm').format(msg.time);
@@ -715,7 +792,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                       IconButton(
                         icon: const Icon(Icons.copy_rounded, size: 16),
                         onPressed: () => _copyToClipboard(text),
-                        tooltip: 'Sao chép',
+                        tooltip: l10n?.copyCode ?? 'Sao chép',
                         constraints: const BoxConstraints(),
                         padding: const EdgeInsets.all(6),
                         color: AppColors.textSecondary,
@@ -725,7 +802,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                           icon: const Icon(Icons.refresh_rounded, size: 16),
                           onPressed: () =>
                               _regenerateResponse(msg.id, precedingQuery),
-                          tooltip: 'Thử lại',
+                          tooltip: l10n?.aiRetry ?? 'Thử lại',
                           constraints: const BoxConstraints(),
                           padding: const EdgeInsets.all(6),
                           color: AppColors.textSecondary,
@@ -909,6 +986,8 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
 
   // ── Camera / Gallery sheet ──────────────────────────────────────────────
   void _showImageSourceSheet() {
+    final l10n = AppLocalizations.of(context);
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -934,7 +1013,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
             ),
             const SizedBox(height: 20),
             Text(
-              'Đính kèm ảnh',
+              l10n?.aiAttachImage ?? 'Đính kèm ảnh',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
@@ -946,11 +1025,15 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                 Expanded(
                   child: _buildImageSourceTile(
                     icon: Icons.camera_alt_rounded,
-                    label: 'Chụp ảnh mới',
+                    label: l10n?.aiTakePhoto ?? 'Chụp ảnh mới',
                     color: AppColors.primary,
                     onTap: () {
                       Navigator.pop(context);
-                      setState(() => _attachedImageLabel = 'Ảnh vừa chụp');
+                      setState(
+                        () => _attachedImageLabel = isEn
+                            ? 'Captured photo'
+                            : 'Ảnh vừa chụp',
+                      );
                     },
                   ),
                 ),
@@ -958,12 +1041,14 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                 Expanded(
                   child: _buildImageSourceTile(
                     icon: Icons.photo_library_rounded,
-                    label: 'Thư viện ảnh',
+                    label: l10n?.aiPhotoLibrary ?? 'Thư viện ảnh',
                     color: const Color(0xFF7C3AED),
                     onTap: () {
                       Navigator.pop(context);
                       setState(
-                        () => _attachedImageLabel = 'Ảnh xét nghiệm.jpg',
+                        () => _attachedImageLabel = isEn
+                            ? 'Lab result.jpg'
+                            : 'Ảnh xét nghiệm.jpg',
                       );
                     },
                   ),
@@ -972,7 +1057,8 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
             ),
             const SizedBox(height: 8),
             Text(
-              'Hỗ trợ: đơn thuốc, kết quả xét nghiệm, hình ảnh triệu chứng',
+              l10n?.aiImageSupportHint ??
+                  'Hỗ trợ: đơn thuốc, kết quả xét nghiệm, hình ảnh triệu chứng',
               textAlign: TextAlign.center,
               style: Theme.of(
                 context,
@@ -1019,12 +1105,14 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
 
   // ── Voice / STT ─────────────────────────────────────────────────────────
   void _toggleVoiceRecording() {
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
     if (_isRecording) {
       // Stop recording → commit transcript
       _voiceTimer?.cancel();
       _waveController.stop();
-      final transcript =
-          'Phân tích kết quả xét nghiệm gần nhất của tôi'; // simulated
+      final transcript = isEn
+          ? 'Analyze my latest blood test results'
+          : 'Phân tích kết quả xét nghiệm gần nhất của tôi';
       setState(() {
         _isRecording = false;
         _voiceTranscript = transcript;
@@ -1069,11 +1157,14 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
   }
 
   Widget _buildInputArea(List<AiMessage> messages) {
+    final hasAttachment = _attachedImageLabel != null;
+    final l10n = AppLocalizations.of(context);
+
     return Container(
       padding: EdgeInsets.only(
         left: 16,
         right: 16,
-        top: 12,
+        top: 8,
         bottom: 12 + MediaQuery.of(context).padding.bottom,
       ),
       decoration: const BoxDecoration(
@@ -1082,85 +1173,60 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // ── Quick action chips ────────────────────────────────────────────
           if (messages.isNotEmpty && !_isTyping)
             Padding(
-              padding: const EdgeInsets.only(bottom: 10.0),
+              padding: const EdgeInsets.only(bottom: 8.0),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    _buildQuickActionChip('Phân tích kết quả'),
-                    _buildQuickActionChip('Tra cứu thuốc cúm'),
-                    _buildQuickActionChip('Thực đơn tiểu đường'),
+                    _buildQuickActionChip(
+                      l10n?.aiChipAnalyze ?? 'Phân tích kết quả',
+                    ),
+                    _buildQuickActionChip(
+                      l10n?.aiChipFlu ?? 'Tra cứu thuốc cúm',
+                    ),
+                    _buildQuickActionChip(
+                      l10n?.aiChipDiabetes ?? 'Thực đơn tiểu đường',
+                    ),
                   ],
                 ),
               ),
             ),
 
-          // ── Image thumbnail preview ───────────────────────────────────────
-          if (_attachedImageLabel != null)
+          // ── Attached image preview chip ───────────────────────────────────
+          if (hasAttachment)
             Padding(
               padding: const EdgeInsets.only(bottom: 8.0),
-              child: Row(
-                children: [
-                  Container(
-                    height: 60,
-                    width: 60,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withAlpha(20),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: AppColors.primary.withAlpha(60),
-                        width: 1.5,
-                      ),
-                    ),
-                    child: Stack(
-                      children: [
-                        // Thumbnail placeholder
-                        Center(
-                          child: Icon(
-                            Icons.image_rounded,
-                            color: AppColors.primary,
-                            size: 28,
-                          ),
-                        ),
-                        // Remove button
-                        Positioned(
-                          top: -4,
-                          right: -4,
-                          child: GestureDetector(
-                            onTap: () =>
-                                setState(() => _attachedImageLabel = null),
-                            child: Container(
-                              padding: const EdgeInsets.all(2),
-                              decoration: BoxDecoration(
-                                color: Colors.red.shade500,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: Colors.white,
-                                  width: 1.5,
-                                ),
-                              ),
-                              child: const Icon(
-                                Icons.close_rounded,
-                                size: 12,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withAlpha(15),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: AppColors.primary.withAlpha(60),
+                      width: 1,
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.image_rounded,
+                        size: 20,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
                           _attachedImageLabel!,
                           style: const TextStyle(
                             fontSize: 13,
@@ -1170,18 +1236,26 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Ảnh đính kèm · Nhấn X để xóa',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: AppColors.textSecondary.withAlpha(180),
+                      ),
+                      const SizedBox(width: 8),
+                      GestureDetector(
+                        onTap: () => setState(() => _attachedImageLabel = null),
+                        child: Container(
+                          padding: const EdgeInsets.all(2),
+                          decoration: const BoxDecoration(
+                            color: AppColors.border,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.close_rounded,
+                            size: 14,
+                            color: AppColors.textSecondary,
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
 
@@ -1197,12 +1271,12 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
               ),
               child: Row(
                 children: [
-                  // Wave bars
                   Row(children: List.generate(9, (i) => _buildWaveBar(i))),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Đang ghi âm... ${_voiceSeconds}s',
+                      l10n?.aiRecordingWithSec(_voiceSeconds) ??
+                          'Đang ghi âm... ${_voiceSeconds}s',
                       style: TextStyle(
                         color: Colors.red.shade700,
                         fontWeight: FontWeight.w600,
@@ -1229,141 +1303,154 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
               ),
             ),
 
-          // ── Main input row ────────────────────────────────────────────────
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              // Text field with inline camera + mic icons
-              Expanded(
-                child: AppTextField(
-                  controller: _textController,
-                  isExpandable: true,
-                  minHeight: 44,
-                  maxHeight: 120,
-                  textInputAction: TextInputAction.send,
-                  onSubmitted: (val) => _sendMessage(val),
-                  borderRadius: 22,
-                  fillColor: AppColors.background,
-                  borderColor: _isRecording
-                      ? Colors.red.shade300
-                      : AppColors.border.withAlpha(180),
-                  hintText: _isRecording
-                      ? 'Đang nhận dạng giọng nói...'
-                      : 'Hỏi AI sức khỏe...',
-                  hintStyle: TextStyle(
+          // ── Main unified input container ──────────────────────────────────
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.background,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: _isRecording ? Colors.red.shade300 : AppColors.border,
+                width: 1.2,
+              ),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                // Camera / Attachment button
+                IconButton(
+                  icon: Icon(
+                    hasAttachment
+                        ? Icons.check_circle_rounded
+                        : Icons.camera_alt_outlined,
+                    color: hasAttachment
+                        ? AppColors.primary
+                        : AppColors.textSecondary,
+                    size: 22,
+                  ),
+                  tooltip: l10n?.aiAttachImage ?? 'Đính kèm ảnh',
+                  onPressed: _showImageSourceSheet,
+                  padding: const EdgeInsets.all(12),
+                  constraints: const BoxConstraints(
+                    minWidth: 44,
+                    minHeight: 44,
+                  ),
+                ),
+
+                // Text field
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: TextField(
+                      controller: _textController,
+                      minLines: 1,
+                      maxLines: 5,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (val) => _sendMessage(val),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AppColors.textPrimary,
+                        height: 1.4,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: _isRecording
+                            ? (l10n?.aiVoiceRecognizing ??
+                                  'Đang nhận dạng giọng nói...')
+                            : (l10n?.aiInputHint ??
+                                  'Hỏi trợ lý AI sức khỏe...'),
+                        hintStyle: TextStyle(
+                          color: _isRecording
+                              ? Colors.red.shade300
+                              : AppColors.textSecondary.withAlpha(160),
+                          fontSize: 14,
+                        ),
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 10,
+                        ),
+                        border: InputBorder.none,
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Mic / Voice button
+                IconButton(
+                  icon: Icon(
+                    _isRecording ? Icons.mic_rounded : Icons.mic_none_rounded,
                     color: _isRecording
-                        ? Colors.red.shade300
-                        : AppColors.textSecondary.withAlpha(150),
-                    fontSize: 14,
+                        ? Colors.red.shade500
+                        : AppColors.textSecondary,
+                    size: 22,
                   ),
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: AppColors.textPrimary,
+                  tooltip: _isRecording
+                      ? (l10n?.cancel ?? 'Dừng ghi âm')
+                      : (l10n?.aiVoiceRecognizing ?? 'Ghi âm giọng nói'),
+                  onPressed: _toggleVoiceRecording,
+                  padding: const EdgeInsets.all(12),
+                  constraints: const BoxConstraints(
+                    minWidth: 44,
+                    minHeight: 44,
                   ),
-                  suffixIcons: [
-                    // Camera icon
-                    GestureDetector(
-                      onTap: _showImageSourceSheet,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 4,
-                        ),
-                        child: Icon(
-                          Icons.camera_alt_rounded,
-                          size: 20,
-                          color: _attachedImageLabel != null
-                              ? AppColors.primary
-                              : AppColors.textSecondary,
-                        ),
+                ),
+
+                // Send button
+                Padding(
+                  padding: const EdgeInsets.only(right: 6, bottom: 6),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    decoration: BoxDecoration(
+                      color: _canSend
+                          ? AppColors.primary
+                          : AppColors.border.withAlpha(120),
+                      shape: BoxShape.circle,
+                      boxShadow: _canSend
+                          ? [
+                              BoxShadow(
+                                color: AppColors.primary.withAlpha(70),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: IconButton(
+                      icon: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 180),
+                        child: _isRecording
+                            ? const Icon(
+                                Icons.check_rounded,
+                                key: ValueKey('check'),
+                                size: 18,
+                              )
+                            : const Icon(
+                                Icons.arrow_upward_rounded,
+                                key: ValueKey('send'),
+                                size: 18,
+                              ),
+                      ),
+                      onPressed: _canSend
+                          ? () {
+                              if (_isRecording) {
+                                _toggleVoiceRecording();
+                              } else {
+                                _sendMessage(_textController.text);
+                              }
+                            }
+                          : null,
+                      color: _canSend
+                          ? AppColors.onPrimary
+                          : AppColors.textSecondary.withAlpha(140),
+                      padding: const EdgeInsets.all(8),
+                      constraints: const BoxConstraints(
+                        minWidth: 36,
+                        minHeight: 36,
                       ),
                     ),
-
-                    // Mic icon
-                    GestureDetector(
-                      onTap: _toggleVoiceRecording,
-                      child: Padding(
-                        padding: const EdgeInsets.only(
-                          left: 2,
-                          right: 8,
-                          top: 4,
-                          bottom: 4,
-                        ),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: _isRecording
-                                ? Colors.red.withAlpha(20)
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Icon(
-                            _isRecording
-                                ? Icons.mic_rounded
-                                : Icons.mic_none_rounded,
-                            size: 20,
-                            color: _isRecording
-                                ? Colors.red.shade500
-                                : AppColors.textSecondary,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(width: 8),
-
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeInOut,
-                decoration: BoxDecoration(
-                  color: _canSend ? AppColors.primary : AppColors.border,
-                  shape: BoxShape.circle,
-                  boxShadow: _canSend
-                      ? [
-                          BoxShadow(
-                            color: AppColors.primary.withAlpha(80),
-                            blurRadius: 10,
-                            offset: const Offset(0, 3),
-                          ),
-                        ]
-                      : [],
-                ),
-                child: IconButton(
-                  icon: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 180),
-                    child: _isRecording
-                        ? const Icon(
-                            Icons.check_rounded,
-                            key: ValueKey('check'),
-                            size: 20,
-                          )
-                        : const Icon(
-                            Icons.send_rounded,
-                            key: ValueKey('send'),
-                            size: 20,
-                          ),
                   ),
-                  onPressed: _canSend
-                      ? () {
-                          if (_isRecording) {
-                            _toggleVoiceRecording();
-                          } else {
-                            _sendMessage(_textController.text);
-                          }
-                        }
-                      : null,
-                  color: _canSend
-                      ? AppColors.onPrimary
-                      : AppColors.textSecondary,
-                  padding: const EdgeInsets.all(10),
-                  constraints: const BoxConstraints(),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

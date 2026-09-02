@@ -1259,7 +1259,7 @@ abstract class AppLocalizations {
   /// No description provided for @confirmDisconnectTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Ngắt kết nối với Bác sĩ?'**
+  /// **'Ngắt kết nối?'**
   String get confirmDisconnectTitle;
 
   /// No description provided for @confirmDisconnectDesc.
@@ -1403,7 +1403,7 @@ abstract class AppLocalizations {
   /// No description provided for @vitalsTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Chỉ số sinh tồn'**
+  /// **'Chỉ số sức khỏe'**
   String get vitalsTitle;
 
   /// No description provided for @bloodPressure.
@@ -2515,6 +2515,858 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Giá trị phải lớn hơn 0.'**
   String get valPositiveNumberZero;
+
+  /// No description provided for @aiGreeting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chào {name}'**
+  String aiGreeting(String name);
+
+  /// No description provided for @aiGreetingSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tôi có thể giúp gì cho sức khỏe của bạn hôm nay?'**
+  String get aiGreetingSubtitle;
+
+  /// No description provided for @aiCapabilities.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khả năng của AI'**
+  String get aiCapabilities;
+
+  /// No description provided for @aiCapDrugConsult.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tư vấn\nthuốc'**
+  String get aiCapDrugConsult;
+
+  /// No description provided for @aiCapLabAnalysis.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phân tích\nxét nghiệm'**
+  String get aiCapLabAnalysis;
+
+  /// No description provided for @aiCapHealthReminder.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc nhở\nsức khỏe'**
+  String get aiCapHealthReminder;
+
+  /// No description provided for @aiSuggestedQuestions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gợi ý câu hỏi'**
+  String get aiSuggestedQuestions;
+
+  /// No description provided for @aiPromptBloodTest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phân tích xét nghiệm máu gần nhất của tôi'**
+  String get aiPromptBloodTest;
+
+  /// No description provided for @aiPromptFluMeds.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tôi có thể uống thuốc cúm chung với thuốc huyết áp không?'**
+  String get aiPromptFluMeds;
+
+  /// No description provided for @aiPromptDiabetesDiet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thực đơn ăn kiêng cho người tiểu đường'**
+  String get aiPromptDiabetesDiet;
+
+  /// No description provided for @aiPromptHeadache.
+  ///
+  /// In vi, this message translates to:
+  /// **'Làm sao để giảm đau đầu hiệu quả?'**
+  String get aiPromptHeadache;
+
+  /// No description provided for @aiDataSharing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia sẻ dữ liệu y tế'**
+  String get aiDataSharing;
+
+  /// No description provided for @aiDataSharingSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn dữ liệu bạn muốn AI sử dụng để cung cấp câu trả lời cá nhân hóa chính xác hơn.'**
+  String get aiDataSharingSubtitle;
+
+  /// No description provided for @aiShareMeds.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thuốc đang dùng'**
+  String get aiShareMeds;
+
+  /// No description provided for @aiShareMedsSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giúp AI kiểm tra tương tác thuốc'**
+  String get aiShareMedsSubtitle;
+
+  /// No description provided for @aiShareLabs.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết quả xét nghiệm'**
+  String get aiShareLabs;
+
+  /// No description provided for @aiShareLabsSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giúp AI tư vấn dựa trên chỉ số sức khỏe'**
+  String get aiShareLabsSubtitle;
+
+  /// No description provided for @aiSavePreferences.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu tùy chọn'**
+  String get aiSavePreferences;
+
+  /// No description provided for @aiCopied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sao chép vào bộ nhớ tạm!'**
+  String get aiCopied;
+
+  /// No description provided for @aiAttachImage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đính kèm ảnh'**
+  String get aiAttachImage;
+
+  /// No description provided for @aiTakePhoto.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp ảnh mới'**
+  String get aiTakePhoto;
+
+  /// No description provided for @aiPhotoLibrary.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thư viện ảnh'**
+  String get aiPhotoLibrary;
+
+  /// No description provided for @aiImageSupportHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỗ trợ: đơn thuốc, kết quả xét nghiệm, hình ảnh triệu chứng'**
+  String get aiImageSupportHint;
+
+  /// No description provided for @aiCapturedPhoto.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh vừa chụp'**
+  String get aiCapturedPhoto;
+
+  /// No description provided for @aiLabPhoto.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh xét nghiệm.jpg'**
+  String get aiLabPhoto;
+
+  /// No description provided for @aiImageAttachedHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh đính kèm · Nhấn X để xóa'**
+  String get aiImageAttachedHint;
+
+  /// No description provided for @aiRecordingWithSec.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang ghi âm... {seconds}s'**
+  String aiRecordingWithSec(int seconds);
+
+  /// No description provided for @aiVoiceRecognizing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang nhận dạng giọng nói...'**
+  String get aiVoiceRecognizing;
+
+  /// No description provided for @aiInputHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi trợ lý AI sức khỏe...'**
+  String get aiInputHint;
+
+  /// No description provided for @aiChipAnalyze.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phân tích kết quả'**
+  String get aiChipAnalyze;
+
+  /// No description provided for @aiChipFlu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tra cứu thuốc cúm'**
+  String get aiChipFlu;
+
+  /// No description provided for @aiChipDiabetes.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thực đơn tiểu đường'**
+  String get aiChipDiabetes;
+
+  /// No description provided for @communityMessagesTab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tin nhắn'**
+  String get communityMessagesTab;
+
+  /// No description provided for @communityPostsTab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài viết'**
+  String get communityPostsTab;
+
+  /// No description provided for @communitySearchPlaceholder.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm bác sĩ, tin nhắn...'**
+  String get communitySearchPlaceholder;
+
+  /// No description provided for @communityFilterAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả'**
+  String get communityFilterAll;
+
+  /// No description provided for @communityFilterUnread.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đọc'**
+  String get communityFilterUnread;
+
+  /// No description provided for @communityFilterDoctors.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bác sĩ'**
+  String get communityFilterDoctors;
+
+  /// No description provided for @communityFilterGroups.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhóm'**
+  String get communityFilterGroups;
+
+  /// No description provided for @communityNoConversations.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có cuộc trò chuyện nào'**
+  String get communityNoConversations;
+
+  /// No description provided for @communityNoConversationsDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu kết nối với bác sĩ hoặc tạo nhóm trò chuyện'**
+  String get communityNoConversationsDesc;
+
+  /// No description provided for @communityExploreDoctors.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm kiếm bác sĩ'**
+  String get communityExploreDoctors;
+
+  /// No description provided for @communitySpecialistDoctors.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bác sĩ chuyên khoa'**
+  String get communitySpecialistDoctors;
+
+  /// No description provided for @communityCreateGroup.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo nhóm mới'**
+  String get communityCreateGroup;
+
+  /// No description provided for @communityCreateGroupTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo nhóm trò chuyện'**
+  String get communityCreateGroupTitle;
+
+  /// No description provided for @communityGroupName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên nhóm'**
+  String get communityGroupName;
+
+  /// No description provided for @communitySelectMembers.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn thành viên'**
+  String get communitySelectMembers;
+
+  /// No description provided for @communityDiscussionTab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thảo luận'**
+  String get communityDiscussionTab;
+
+  /// No description provided for @communityAskDoctorTab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi bác sĩ'**
+  String get communityAskDoctorTab;
+
+  /// No description provided for @communityExperienceTab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kinh nghiệm'**
+  String get communityExperienceTab;
+
+  /// No description provided for @communitySearchPosts.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm kiếm bài viết, triệu chứng...'**
+  String get communitySearchPosts;
+
+  /// No description provided for @communityAskPrompt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn có thắc mắc gì về sức khỏe hôm nay?'**
+  String get communityAskPrompt;
+
+  /// No description provided for @communityCreatePost.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng bài'**
+  String get communityCreatePost;
+
+  /// No description provided for @communityCreatePostTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo bài viết mới'**
+  String get communityCreatePostTitle;
+
+  /// No description provided for @communityPostTitleLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiêu đề bài viết'**
+  String get communityPostTitleLabel;
+
+  /// No description provided for @communityPostContentLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung chi tiết'**
+  String get communityPostContentLabel;
+
+  /// No description provided for @communitySelectCategory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn chuyên mục'**
+  String get communitySelectCategory;
+
+  /// No description provided for @communityCategoryHealth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sức khỏe chung'**
+  String get communityCategoryHealth;
+
+  /// No description provided for @communityCategoryNutrition.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dinh dưỡng'**
+  String get communityCategoryNutrition;
+
+  /// No description provided for @communityCategoryMeds.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sử dụng thuốc'**
+  String get communityCategoryMeds;
+
+  /// No description provided for @communityCategoryFitness.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vận động & Thể thao'**
+  String get communityCategoryFitness;
+
+  /// No description provided for @communityNoPosts.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có bài viết nào trong mục này'**
+  String get communityNoPosts;
+
+  /// No description provided for @communityBeFirstPost.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy là người đầu tiên chia sẻ câu hỏi hoặc kinh nghiệm!'**
+  String get communityBeFirstPost;
+
+  /// No description provided for @communityPostDetail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiết bài viết'**
+  String get communityPostDetail;
+
+  /// No description provided for @communityComments.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bình luận'**
+  String get communityComments;
+
+  /// No description provided for @communityWriteComment.
+  ///
+  /// In vi, this message translates to:
+  /// **'Viết bình luận...'**
+  String get communityWriteComment;
+
+  /// No description provided for @communityCopyPostLink.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép liên kết bài viết'**
+  String get communityCopyPostLink;
+
+  /// No description provided for @communityPostLinkCopied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sao chép liên kết vào bộ nhớ tạm'**
+  String get communityPostLinkCopied;
+
+  /// No description provided for @communityReportPost.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cáo vi phạm'**
+  String get communityReportPost;
+
+  /// No description provided for @communityReportThanks.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cảm ơn bạn đã báo cáo. Chúng tôi sẽ xem xét bài viết này.'**
+  String get communityReportThanks;
+
+  /// No description provided for @communityShareRecord.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia sẻ hồ sơ y tế'**
+  String get communityShareRecord;
+
+  /// No description provided for @communityShareRecordDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn hồ sơ y tế bạn muốn gửi vào cuộc trò chuyện này.'**
+  String get communityShareRecordDesc;
+
+  /// No description provided for @communityCurrentCabinet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tủ thuốc hiện tại'**
+  String get communityCurrentCabinet;
+
+  /// No description provided for @communityBloodTestRecord.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết quả Xét nghiệm máu (10/07/2026)'**
+  String get communityBloodTestRecord;
+
+  /// No description provided for @communityUltrasoundRecord.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết quả Siêu âm ổ bụng (15/06/2026)'**
+  String get communityUltrasoundRecord;
+
+  /// No description provided for @communitySendRecord.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi hồ sơ'**
+  String get communitySendRecord;
+
+  /// No description provided for @doctorProfileTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hồ sơ Bác sĩ'**
+  String get doctorProfileTitle;
+
+  /// No description provided for @doctorVerified.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bác sĩ đã xác minh'**
+  String get doctorVerified;
+
+  /// No description provided for @doctorSpecialtyLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyên khoa'**
+  String get doctorSpecialtyLabel;
+
+  /// No description provided for @doctorWorkplaceLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nơi công tác'**
+  String get doctorWorkplaceLabel;
+
+  /// No description provided for @doctorExperienceYears.
+  ///
+  /// In vi, this message translates to:
+  /// **'{years} năm kinh nghiệm'**
+  String doctorExperienceYears(int years);
+
+  /// No description provided for @doctorBioTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giới thiệu & Chuyên môn'**
+  String get doctorBioTitle;
+
+  /// No description provided for @doctorScheduleTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch làm việc & Địa điểm'**
+  String get doctorScheduleTitle;
+
+  /// No description provided for @doctorEducationTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quá trình đào tạo & Công tác'**
+  String get doctorEducationTitle;
+
+  /// No description provided for @doctorVerificationTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác minh & Bảo mật'**
+  String get doctorVerificationTitle;
+
+  /// No description provided for @doctorConnectBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết nối tư vấn'**
+  String get doctorConnectBtn;
+
+  /// No description provided for @doctorChatBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắn tin tư vấn'**
+  String get doctorChatBtn;
+
+  /// No description provided for @doctorPendingConnection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chờ xác nhận kết nối'**
+  String get doctorPendingConnection;
+
+  /// No description provided for @doctorConnectionActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết nối đang hoạt động'**
+  String get doctorConnectionActive;
+
+  /// No description provided for @doctorDisconnect.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngắt kết nối'**
+  String get doctorDisconnect;
+
+  /// No description provided for @doctorDisconnectConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn có chắc muốn ngắt kết nối với bác sĩ này?'**
+  String get doctorDisconnectConfirm;
+
+  /// No description provided for @chatInputPlaceholder.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập câu hỏi hoặc mô tả triệu chứng…'**
+  String get chatInputPlaceholder;
+
+  /// No description provided for @chatConnectionEnded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết nối với bác sĩ đã kết thúc. Bạn không thể gửi tin nhắn mới.'**
+  String get chatConnectionEnded;
+
+  /// No description provided for @chatSharedRecord.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chia sẻ hồ sơ'**
+  String get chatSharedRecord;
+
+  /// No description provided for @chatDoctorGrantedAccess.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bác sĩ đã được cấp quyền truy cập'**
+  String get chatDoctorGrantedAccess;
+
+  /// No description provided for @chatManagePermissions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quản lý quyền chia sẻ'**
+  String get chatManagePermissions;
+
+  /// No description provided for @chatNoDataShared.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không chia sẻ dữ liệu'**
+  String get chatNoDataShared;
+
+  /// No description provided for @chatSharingLabels.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chia sẻ: {labels}'**
+  String chatSharingLabels(String labels);
+
+  /// No description provided for @shareBasicHealthProfile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hồ sơ sức khỏe cơ bản'**
+  String get shareBasicHealthProfile;
+
+  /// No description provided for @shareBasicHealthProfileSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Họ tên, tuổi, số điện thoại, email.'**
+  String get shareBasicHealthProfileSubtitle;
+
+  /// No description provided for @shareMedicationList.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thuốc đang sử dụng'**
+  String get shareMedicationList;
+
+  /// No description provided for @shareMedicationListSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách thuốc trong tủ thuốc.'**
+  String get shareMedicationListSubtitle;
+
+  /// No description provided for @shareAdherenceHistory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch sử uống thuốc'**
+  String get shareAdherenceHistory;
+
+  /// No description provided for @shareAdherenceHistorySubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch báo và tỷ lệ tuân thủ thực tế.'**
+  String get shareAdherenceHistorySubtitle;
+
+  /// No description provided for @shareHealthMetrics.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ số sức khỏe'**
+  String get shareHealthMetrics;
+
+  /// No description provided for @shareHealthMetricsSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chiều cao, cân nặng, chỉ số BMI.'**
+  String get shareHealthMetricsSubtitle;
+
+  /// No description provided for @requestConnectionTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Yêu cầu kết nối & Quyền truy cập'**
+  String get requestConnectionTitle;
+
+  /// No description provided for @requestConnectionSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn kiểm soát hoàn toàn những thông tin bác sĩ có thể xem. Bác sĩ không mặc định có quyền truy cập dữ liệu của bạn.'**
+  String get requestConnectionSubtitle;
+
+  /// No description provided for @connectionPending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Yêu cầu kết nối đang chờ xác nhận'**
+  String get connectionPending;
+
+  /// No description provided for @connectionRejected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Yêu cầu kết nối đã bị từ chối'**
+  String get connectionRejected;
+
+  /// No description provided for @connectionDisconnected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết nối đã bị ngắt'**
+  String get connectionDisconnected;
+
+  /// No description provided for @reconnectCTA.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết nối lại'**
+  String get reconnectCTA;
+
+  /// No description provided for @viewChatHistoryCTA.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem lịch sử nhắn tin'**
+  String get viewChatHistoryCTA;
+
+  /// No description provided for @cancelRequestCTA.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hủy yêu cầu'**
+  String get cancelRequestCTA;
+
+  /// No description provided for @connectionCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hủy yêu cầu kết nối'**
+  String get connectionCancelled;
+
+  /// No description provided for @connectionRequestSent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi yêu cầu kết nối tới bác sĩ'**
+  String get connectionRequestSent;
+
+  /// No description provided for @sendConnectionRequest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi yêu cầu kết nối'**
+  String get sendConnectionRequest;
+
+  /// No description provided for @permissionsUpdated.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã cập nhật quyền chia sẻ'**
+  String get permissionsUpdated;
+
+  /// No description provided for @confirmDisconnectContent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hành động này sẽ hủy liên kết hoàn toàn với {doctorName}. Bác sĩ sẽ không thể xem dữ liệu và kênh chat sẽ đóng.'**
+  String confirmDisconnectContent(String doctorName);
+
+  /// No description provided for @disconnectedWithDoctor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ngắt kết nối với {doctorName}'**
+  String disconnectedWithDoctor(String doctorName);
+
+  /// No description provided for @disconnectAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngắt kết nối'**
+  String get disconnectAction;
+
+  /// No description provided for @chatConsultationCTA.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắn tin tư vấn'**
+  String get chatConsultationCTA;
+
+  /// No description provided for @waitingDoctorConfirmation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chờ bác sĩ xác nhận…'**
+  String get waitingDoctorConfirmation;
+
+  /// No description provided for @connectWithDoctorCTA.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết nối với bác sĩ'**
+  String get connectWithDoctorCTA;
+
+  /// No description provided for @aboutAndSpecialty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giới thiệu & Chuyên khoa'**
+  String get aboutAndSpecialty;
+
+  /// No description provided for @keyStrengths.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thế mạnh chuyên sâu'**
+  String get keyStrengths;
+
+  /// No description provided for @scheduleAndLocation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch làm việc & Nơi công tác'**
+  String get scheduleAndLocation;
+
+  /// No description provided for @consultationHours.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ làm việc'**
+  String get consultationHours;
+
+  /// No description provided for @educationAndExperience.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đào tạo & Kinh nghiệm'**
+  String get educationAndExperience;
+
+  /// No description provided for @educationAndDegrees.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học vấn & Bằng cấp'**
+  String get educationAndDegrees;
+
+  /// No description provided for @workHistory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch sử công tác'**
+  String get workHistory;
+
+  /// No description provided for @notableAchievements.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thành tựu nổi bật'**
+  String get notableAchievements;
+
+  /// No description provided for @verificationAndPrivacy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác thực & Bảo mật'**
+  String get verificationAndPrivacy;
+
+  /// No description provided for @licenseInfo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin Giấy phép hành nghề'**
+  String get licenseInfo;
+
+  /// No description provided for @securityPolicyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quy tắc bảo mật MediTwin'**
+  String get securityPolicyTitle;
+
+  /// No description provided for @securityPolicyText.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu y khoa của bạn là quyền sở hữu cá nhân tuyệt đối. Bác sĩ chỉ có quyền truy cập xem các đơn thuốc, chỉ số sức khỏe hoặc tệp tin y tế cụ thể mà bạn đồng ý chia sẻ qua phòng chat 1-1.'**
+  String get securityPolicyText;
+
+  /// No description provided for @verifiedBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xác minh'**
+  String get verifiedBadge;
+
+  /// No description provided for @aiRetry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử lại'**
+  String get aiRetry;
+
+  /// No description provided for @chatInputHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập câu hỏi hoặc mô tả triệu chứng…'**
+  String get chatInputHint;
+
+  /// No description provided for @managePermissionsSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bác sĩ chỉ xem được các danh mục bạn bật.'**
+  String get managePermissionsSubtitle;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xảy ra lỗi. Vui lòng thử lại.'**
+  String get errorGeneric;
+
+  /// No description provided for @unavailable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không khả dụng'**
+  String get unavailable;
 }
 
 class _AppLocalizationsDelegate
