@@ -34,15 +34,21 @@ class HealthDropdownMenu extends StatelessWidget {
             children: [
               Icon(
                 Icons.medication_rounded,
-                color: currentView == HealthViewType.medicine ? AppColors.primary : theme.colorScheme.onSurface,
+                color: currentView == HealthViewType.medicine
+                    ? AppColors.primary
+                    : theme.colorScheme.onSurface,
                 size: 20,
               ),
               const SizedBox(width: 12),
               Text(
                 l10n?.cabinetTitle ?? 'Tủ thuốc & Đơn thuốc',
                 style: TextStyle(
-                  color: currentView == HealthViewType.medicine ? AppColors.primary : theme.colorScheme.onSurface,
-                  fontWeight: currentView == HealthViewType.medicine ? FontWeight.bold : FontWeight.normal,
+                  color: currentView == HealthViewType.medicine
+                      ? AppColors.primary
+                      : theme.colorScheme.onSurface,
+                  fontWeight: currentView == HealthViewType.medicine
+                      ? FontWeight.bold
+                      : FontWeight.normal,
                 ),
               ),
             ],
@@ -54,15 +60,21 @@ class HealthDropdownMenu extends StatelessWidget {
             children: [
               Icon(
                 Icons.science_rounded,
-                color: currentView == HealthViewType.lab ? AppColors.primary : theme.colorScheme.onSurface,
+                color: currentView == HealthViewType.lab
+                    ? AppColors.primary
+                    : theme.colorScheme.onSurface,
                 size: 20,
               ),
               const SizedBox(width: 12),
               Text(
                 l10n?.labResultsTitle ?? 'Kết quả xét nghiệm',
                 style: TextStyle(
-                  color: currentView == HealthViewType.lab ? AppColors.primary : theme.colorScheme.onSurface,
-                  fontWeight: currentView == HealthViewType.lab ? FontWeight.bold : FontWeight.normal,
+                  color: currentView == HealthViewType.lab
+                      ? AppColors.primary
+                      : theme.colorScheme.onSurface,
+                  fontWeight: currentView == HealthViewType.lab
+                      ? FontWeight.bold
+                      : FontWeight.normal,
                 ),
               ),
             ],
@@ -74,15 +86,21 @@ class HealthDropdownMenu extends StatelessWidget {
             children: [
               Icon(
                 Icons.vaccines_rounded,
-                color: currentView == HealthViewType.vaccine ? AppColors.primary : theme.colorScheme.onSurface,
+                color: currentView == HealthViewType.vaccine
+                    ? AppColors.primary
+                    : theme.colorScheme.onSurface,
                 size: 20,
               ),
               const SizedBox(width: 12),
               Text(
                 l10n?.vaccinesTitle ?? 'Tiêm chủng',
                 style: TextStyle(
-                  color: currentView == HealthViewType.vaccine ? AppColors.primary : theme.colorScheme.onSurface,
-                  fontWeight: currentView == HealthViewType.vaccine ? FontWeight.bold : FontWeight.normal,
+                  color: currentView == HealthViewType.vaccine
+                      ? AppColors.primary
+                      : theme.colorScheme.onSurface,
+                  fontWeight: currentView == HealthViewType.vaccine
+                      ? FontWeight.bold
+                      : FontWeight.normal,
                 ),
               ),
             ],

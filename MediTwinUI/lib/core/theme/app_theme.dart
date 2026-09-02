@@ -40,7 +40,9 @@ class AppTheme {
         elevation: 0, // Rely on custom BoxShadows
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppConstants.radiusCard),
-          side: const BorderSide(color: Colors.transparent), // Remove default border
+          side: const BorderSide(
+            color: Colors.transparent,
+          ), // Remove default border
         ),
         margin: EdgeInsets.zero,
       ),

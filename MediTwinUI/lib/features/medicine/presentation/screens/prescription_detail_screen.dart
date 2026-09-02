@@ -19,7 +19,10 @@ class PrescriptionDetailScreen extends ConsumerWidget {
   });
 
   void _confirmDeletePrescription(
-      BuildContext context, WidgetRef ref, PrescriptionModel prescription) {
+    BuildContext context,
+    WidgetRef ref,
+    PrescriptionModel prescription,
+  ) {
     final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
@@ -27,7 +30,9 @@ class PrescriptionDetailScreen extends ConsumerWidget {
         final theme = Theme.of(context);
         return AlertDialog(
           backgroundColor: theme.colorScheme.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
           titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
           contentPadding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
           actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -39,7 +44,11 @@ class PrescriptionDetailScreen extends ConsumerWidget {
                   color: AppColors.error.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 24),
+                child: const Icon(
+                  Icons.delete_outline_rounded,
+                  color: AppColors.error,
+                  size: 24,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -65,13 +74,18 @@ class PrescriptionDetailScreen extends ConsumerWidget {
               onPressed: () => Navigator.pop(context),
               child: Text(
                 l10n?.cancel ?? 'Hủy',
-                style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
             ElevatedButton(
               onPressed: () {
                 Navigator.pop(context); // Close dialog
-                ref.read(prescriptionListProvider.notifier).deletePrescription(prescription.id);
+                ref
+                    .read(prescriptionListProvider.notifier)
+                    .deletePrescription(prescription.id);
                 context.pop(); // Close detail screen
               },
               style: ElevatedButton.styleFrom(
@@ -81,9 +95,15 @@ class PrescriptionDetailScreen extends ConsumerWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(100),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
               ),
-              child: Text(l10n?.delete ?? 'Xóa', style: const TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(
+                l10n?.delete ?? 'Xóa',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         );
@@ -119,11 +139,19 @@ class PrescriptionDetailScreen extends ConsumerWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.receipt_long_outlined, size: 64, color: theme.colorScheme.error),
+              Icon(
+                Icons.receipt_long_outlined,
+                size: 64,
+                color: theme.colorScheme.error,
+              ),
               const SizedBox(height: 16),
               Text(
-                l10n?.emptyPrescriptions ?? 'Không tìm thấy thông tin đơn thuốc',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                l10n?.emptyPrescriptions ??
+                    'Không tìm thấy thông tin đơn thuốc',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
               ),
               const SizedBox(height: 8),
               TextButton(
@@ -146,13 +174,19 @@ class PrescriptionDetailScreen extends ConsumerWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        actions: isReadOnly ? null : [
-          IconButton(
-            icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error),
-            onPressed: () => _confirmDeletePrescription(context, ref, prescription),
-          ),
-          const SizedBox(width: 8),
-        ],
+        actions: isReadOnly
+            ? null
+            : [
+                IconButton(
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    color: AppColors.error,
+                  ),
+                  onPressed: () =>
+                      _confirmDeletePrescription(context, ref, prescription),
+                ),
+                const SizedBox(width: 8),
+              ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -162,7 +196,10 @@ class PrescriptionDetailScreen extends ConsumerWidget {
             if (isReadOnly) ...[
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 10,
+                  horizontal: 16,
+                ),
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
                   color: AppColors.primary.withAlpha(20),
@@ -171,10 +208,15 @@ class PrescriptionDetailScreen extends ConsumerWidget {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.info_outline_rounded, color: AppColors.primary, size: 18),
+                    const Icon(
+                      Icons.info_outline_rounded,
+                      color: AppColors.primary,
+                      size: 18,
+                    ),
                     const SizedBox(width: 8),
                     Text(
-                      l10n?.sharedCabinetTitle ?? 'Tủ thuốc chia sẻ - Chế độ Chỉ xem',
+                      l10n?.sharedCabinetTitle ??
+                          'Tủ thuốc chia sẻ - Chế độ Chỉ xem',
                       style: const TextStyle(
                         color: AppColors.primary,
                         fontWeight: FontWeight.bold,
@@ -192,7 +234,9 @@ class PrescriptionDetailScreen extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: AppColors.border.withValues(alpha: 0.8)),
+                border: Border.all(
+                  color: AppColors.border.withValues(alpha: 0.8),
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.02),
@@ -228,7 +272,11 @@ class PrescriptionDetailScreen extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.calendar_today_outlined, size: 14, color: AppColors.textSecondary),
+                      const Icon(
+                        Icons.calendar_today_outlined,
+                        size: 14,
+                        color: AppColors.textSecondary,
+                      ),
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
@@ -259,7 +307,9 @@ class PrescriptionDetailScreen extends ConsumerWidget {
                     context,
                     Icons.person_outline_rounded,
                     l10n?.doctor ?? 'Bác sĩ kê đơn',
-                    prescription.doctorName.isEmpty ? (l10n?.guest ?? 'Chưa rõ') : prescription.doctorName,
+                    prescription.doctorName.isEmpty
+                        ? (l10n?.guest ?? 'Chưa rõ')
+                        : prescription.doctorName,
                   ),
                   if (prescription.diagnosis.isNotEmpty) ...[
                     const Padding(
@@ -281,13 +331,15 @@ class PrescriptionDetailScreen extends ConsumerWidget {
             // Card 2: List of Medicines in Prescription
             _buildSectionCard(
               context,
-              title: '${l10n?.cabinetTitle ?? "Danh sách thuốc"} (${prescription.medicines.length})',
+              title:
+                  '${l10n?.cabinetTitle ?? "Danh sách thuốc"} (${prescription.medicines.length})',
               icon: Icons.medication_outlined,
               child: ListView.separated(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: prescription.medicines.length,
-                separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.border),
+                separatorBuilder: (_, __) =>
+                    const Divider(height: 1, color: AppColors.border),
                 itemBuilder: (context, index) {
                   final medicine = prescription.medicines[index];
                   return ListTile(
@@ -298,16 +350,25 @@ class PrescriptionDetailScreen extends ConsumerWidget {
                         color: AppColors.primary.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.medication_rounded, color: AppColors.primary, size: 20),
+                      child: const Icon(
+                        Icons.medication_rounded,
+                        color: AppColors.primary,
+                        size: 20,
+                      ),
                     ),
                     title: Text(
                       medicine.name,
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
-                    subtitle: Text('${medicine.dosage ?? ""} · ${medicine.frequency ?? ""}'),
+                    subtitle: Text(
+                      '${medicine.dosage ?? ""} · ${medicine.frequency ?? ""}',
+                    ),
                     trailing: Text(
                       '${medicine.quantity ?? 0} ${medicine.unit ?? ""}',
-                      style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                     onTap: () {
                       context.push('/medicine-detail/${medicine.id}');

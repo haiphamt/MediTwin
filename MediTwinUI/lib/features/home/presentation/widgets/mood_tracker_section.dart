@@ -44,7 +44,9 @@ class _MoodTrackerSectionState extends State<MoodTrackerSection> {
         children: [
           Text(
             l10n?.moodTitle ?? 'Hôm nay bạn thế nào?',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppColors.textPrimary),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(color: AppColors.textPrimary),
           ),
           const SizedBox(height: 16),
           Row(
@@ -64,10 +66,15 @@ class _MoodTrackerSectionState extends State<MoodTrackerSection> {
                       AspectRatio(
                         aspectRatio: 1.0,
                         child: Container(
-                          constraints: const BoxConstraints(maxWidth: 54, maxHeight: 54),
+                          constraints: const BoxConstraints(
+                            maxWidth: 54,
+                            maxHeight: 54,
+                          ),
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: isSelected ? AppColors.secondary : AppColors.background,
+                            color: isSelected
+                                ? AppColors.secondary
+                                : AppColors.background,
                             shape: BoxShape.circle,
                           ),
                           child: LayoutBuilder(
@@ -75,7 +82,9 @@ class _MoodTrackerSectionState extends State<MoodTrackerSection> {
                               final size = constraints.maxWidth;
                               return Text(
                                 moods[index]['icon'] as String,
-                                style: TextStyle(fontSize: size * 0.5 > 28 ? 28 : size * 0.5),
+                                style: TextStyle(
+                                  fontSize: size * 0.5 > 28 ? 28 : size * 0.5,
+                                ),
                               );
                             },
                           ),
@@ -88,8 +97,12 @@ class _MoodTrackerSectionState extends State<MoodTrackerSection> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: isSelected ? AppColors.textPrimary : AppColors.textSecondary,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          color: isSelected
+                              ? AppColors.textPrimary
+                              : AppColors.textSecondary,
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
                         ),
                       ),
                     ],

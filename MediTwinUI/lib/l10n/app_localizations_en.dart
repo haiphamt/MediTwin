@@ -613,7 +613,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get disconnect => 'Disconnect';
 
   @override
-  String get confirmDisconnectTitle => 'Disconnect from Doctor?';
+  String get confirmDisconnectTitle => 'Disconnect?';
 
   @override
   String get confirmDisconnectDesc =>
@@ -686,7 +686,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthProfileTitle => 'Health Profile';
 
   @override
-  String get vitalsTitle => 'Vital Signs';
+  String get vitalsTitle => 'Health Metrics';
 
   @override
   String get bloodPressure => 'Blood Pressure';
@@ -1265,4 +1265,458 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get valPositiveNumberZero => 'Value must be greater than 0.';
+
+  @override
+  String aiGreeting(String name) {
+    return 'Hello $name';
+  }
+
+  @override
+  String get aiGreetingSubtitle => 'How can I help with your health today?';
+
+  @override
+  String get aiCapabilities => 'AI Capabilities';
+
+  @override
+  String get aiCapDrugConsult => 'Medication\nConsultation';
+
+  @override
+  String get aiCapLabAnalysis => 'Lab Result\nAnalysis';
+
+  @override
+  String get aiCapHealthReminder => 'Health\nReminders';
+
+  @override
+  String get aiSuggestedQuestions => 'Suggested Questions';
+
+  @override
+  String get aiPromptBloodTest => 'Analyze my latest blood test results';
+
+  @override
+  String get aiPromptFluMeds =>
+      'Can I take flu medicine with blood pressure medicine?';
+
+  @override
+  String get aiPromptDiabetesDiet => 'Dietary plan for diabetes';
+
+  @override
+  String get aiPromptHeadache => 'How to relieve headaches effectively?';
+
+  @override
+  String get aiDataSharing => 'Medical Data Sharing';
+
+  @override
+  String get aiDataSharingSubtitle =>
+      'Select data you want AI to use for more personalized and accurate responses.';
+
+  @override
+  String get aiShareMeds => 'Current Medications';
+
+  @override
+  String get aiShareMedsSubtitle => 'Helps AI check for drug interactions';
+
+  @override
+  String get aiShareLabs => 'Lab Test Results';
+
+  @override
+  String get aiShareLabsSubtitle => 'Helps AI advise based on health metrics';
+
+  @override
+  String get aiSavePreferences => 'Save Preferences';
+
+  @override
+  String get aiCopied => 'Copied to clipboard!';
+
+  @override
+  String get aiAttachImage => 'Attach Image';
+
+  @override
+  String get aiTakePhoto => 'Take New Photo';
+
+  @override
+  String get aiPhotoLibrary => 'Photo Library';
+
+  @override
+  String get aiImageSupportHint =>
+      'Supported: prescriptions, lab results, symptom photos';
+
+  @override
+  String get aiCapturedPhoto => 'Captured photo';
+
+  @override
+  String get aiLabPhoto => 'Lab result.jpg';
+
+  @override
+  String get aiImageAttachedHint => 'Attached image · Tap X to remove';
+
+  @override
+  String aiRecordingWithSec(int seconds) {
+    return 'Recording... ${seconds}s';
+  }
+
+  @override
+  String get aiVoiceRecognizing => 'Recognizing voice...';
+
+  @override
+  String get aiInputHint => 'Ask AI Health Assistant...';
+
+  @override
+  String get aiChipAnalyze => 'Analyze Results';
+
+  @override
+  String get aiChipFlu => 'Check Flu Meds';
+
+  @override
+  String get aiChipDiabetes => 'Diabetes Diet';
+
+  @override
+  String get communityMessagesTab => 'Messages';
+
+  @override
+  String get communityPostsTab => 'Posts';
+
+  @override
+  String get communitySearchPlaceholder => 'Search doctors, messages...';
+
+  @override
+  String get communityFilterAll => 'All';
+
+  @override
+  String get communityFilterUnread => 'Unread';
+
+  @override
+  String get communityFilterDoctors => 'Doctors';
+
+  @override
+  String get communityFilterGroups => 'Groups';
+
+  @override
+  String get communityNoConversations => 'No conversations yet';
+
+  @override
+  String get communityNoConversationsDesc =>
+      'Start connecting with doctors or create a chat group';
+
+  @override
+  String get communityExploreDoctors => 'Explore Doctors';
+
+  @override
+  String get communitySpecialistDoctors => 'Specialist Doctors';
+
+  @override
+  String get communityCreateGroup => 'Create New Group';
+
+  @override
+  String get communityCreateGroupTitle => 'Create Chat Group';
+
+  @override
+  String get communityGroupName => 'Group Name';
+
+  @override
+  String get communitySelectMembers => 'Select Members';
+
+  @override
+  String get communityDiscussionTab => 'Discussions';
+
+  @override
+  String get communityAskDoctorTab => 'Ask Doctor';
+
+  @override
+  String get communityExperienceTab => 'Experience';
+
+  @override
+  String get communitySearchPosts => 'Search posts, symptoms...';
+
+  @override
+  String get communityAskPrompt => 'Any health questions today?';
+
+  @override
+  String get communityCreatePost => 'Post';
+
+  @override
+  String get communityCreatePostTitle => 'Create New Post';
+
+  @override
+  String get communityPostTitleLabel => 'Post Title';
+
+  @override
+  String get communityPostContentLabel => 'Detailed Content';
+
+  @override
+  String get communitySelectCategory => 'Select Category';
+
+  @override
+  String get communityCategoryHealth => 'General Health';
+
+  @override
+  String get communityCategoryNutrition => 'Nutrition';
+
+  @override
+  String get communityCategoryMeds => 'Medication';
+
+  @override
+  String get communityCategoryFitness => 'Fitness & Exercise';
+
+  @override
+  String get communityNoPosts => 'No posts in this category yet';
+
+  @override
+  String get communityBeFirstPost =>
+      'Be the first to share a question or experience!';
+
+  @override
+  String get communityPostDetail => 'Post Details';
+
+  @override
+  String get communityComments => 'Comments';
+
+  @override
+  String get communityWriteComment => 'Write a comment...';
+
+  @override
+  String get communityCopyPostLink => 'Copy post link';
+
+  @override
+  String get communityPostLinkCopied => 'Post link copied to clipboard';
+
+  @override
+  String get communityReportPost => 'Report violation';
+
+  @override
+  String get communityReportThanks =>
+      'Thank you for reporting. We will review this post.';
+
+  @override
+  String get communityShareRecord => 'Share Medical Record';
+
+  @override
+  String get communityShareRecordDesc =>
+      'Select medical record to share in this chat.';
+
+  @override
+  String get communityCurrentCabinet => 'Current Medicine Cabinet';
+
+  @override
+  String get communityBloodTestRecord => 'Blood Test Result (10/07/2026)';
+
+  @override
+  String get communityUltrasoundRecord =>
+      'Abdominal Ultrasound Result (15/06/2026)';
+
+  @override
+  String get communitySendRecord => 'Send Record';
+
+  @override
+  String get doctorProfileTitle => 'Doctor Profile';
+
+  @override
+  String get doctorVerified => 'Verified Doctor';
+
+  @override
+  String get doctorSpecialtyLabel => 'Specialty';
+
+  @override
+  String get doctorWorkplaceLabel => 'Workplace';
+
+  @override
+  String doctorExperienceYears(int years) {
+    return '$years years experience';
+  }
+
+  @override
+  String get doctorBioTitle => 'About & Expertise';
+
+  @override
+  String get doctorScheduleTitle => 'Working Hours & Location';
+
+  @override
+  String get doctorEducationTitle => 'Education & Experience Timeline';
+
+  @override
+  String get doctorVerificationTitle => 'Verification & Privacy';
+
+  @override
+  String get doctorConnectBtn => 'Connect for Consultation';
+
+  @override
+  String get doctorChatBtn => 'Message Doctor';
+
+  @override
+  String get doctorPendingConnection => 'Connection Pending Confirmation';
+
+  @override
+  String get doctorConnectionActive => 'Active Connection';
+
+  @override
+  String get doctorDisconnect => 'Disconnect';
+
+  @override
+  String get doctorDisconnectConfirm =>
+      'Are you sure you want to disconnect from this doctor?';
+
+  @override
+  String get chatInputPlaceholder => 'Enter question or describe symptoms…';
+
+  @override
+  String get chatConnectionEnded =>
+      'Connection with doctor has ended. You cannot send new messages.';
+
+  @override
+  String get chatSharedRecord => 'Shared medical record';
+
+  @override
+  String get chatDoctorGrantedAccess => 'Doctor granted access';
+
+  @override
+  String get chatManagePermissions => 'Manage Sharing Permissions';
+
+  @override
+  String get chatNoDataShared => 'No data shared';
+
+  @override
+  String chatSharingLabels(String labels) {
+    return 'Sharing: $labels';
+  }
+
+  @override
+  String get shareBasicHealthProfile => 'Basic Health Profile';
+
+  @override
+  String get shareBasicHealthProfileSubtitle =>
+      'Name, age, phone number, and email.';
+
+  @override
+  String get shareMedicationList => 'Active Medications';
+
+  @override
+  String get shareMedicationListSubtitle => 'List of medications in cabinet.';
+
+  @override
+  String get shareAdherenceHistory => 'Adherence History';
+
+  @override
+  String get shareAdherenceHistorySubtitle =>
+      'Reminder history and actual adherence rate.';
+
+  @override
+  String get shareHealthMetrics => 'Health Metrics';
+
+  @override
+  String get shareHealthMetricsSubtitle => 'Height, weight, and BMI index.';
+
+  @override
+  String get requestConnectionTitle =>
+      'Connection Request & Access Permissions';
+
+  @override
+  String get requestConnectionSubtitle =>
+      'You have full control over what the doctor can view. Doctors do not have default access to your data.';
+
+  @override
+  String get connectionPending => 'Connection request pending confirmation';
+
+  @override
+  String get connectionRejected => 'Connection request was rejected';
+
+  @override
+  String get connectionDisconnected => 'Connection disconnected';
+
+  @override
+  String get reconnectCTA => 'Reconnect';
+
+  @override
+  String get viewChatHistoryCTA => 'View Message History';
+
+  @override
+  String get cancelRequestCTA => 'Cancel Request';
+
+  @override
+  String get connectionCancelled => 'Connection request cancelled';
+
+  @override
+  String get connectionRequestSent => 'Connection request sent to doctor';
+
+  @override
+  String get sendConnectionRequest => 'Send Connection Request';
+
+  @override
+  String get permissionsUpdated => 'Sharing permissions updated';
+
+  @override
+  String confirmDisconnectContent(String doctorName) {
+    return 'This will completely disconnect from $doctorName. The doctor will not be able to view data and the chat will close.';
+  }
+
+  @override
+  String disconnectedWithDoctor(String doctorName) {
+    return 'Disconnected with $doctorName';
+  }
+
+  @override
+  String get disconnectAction => 'Disconnect';
+
+  @override
+  String get chatConsultationCTA => 'Consultation Chat';
+
+  @override
+  String get waitingDoctorConfirmation => 'Waiting for doctor confirmation…';
+
+  @override
+  String get connectWithDoctorCTA => 'Connect with Doctor';
+
+  @override
+  String get aboutAndSpecialty => 'About & Specialty';
+
+  @override
+  String get keyStrengths => 'Key Strengths';
+
+  @override
+  String get scheduleAndLocation => 'Working Hours & Location';
+
+  @override
+  String get consultationHours => 'Working Hours';
+
+  @override
+  String get educationAndExperience => 'Education & Experience';
+
+  @override
+  String get educationAndDegrees => 'Education & Degrees';
+
+  @override
+  String get workHistory => 'Work History';
+
+  @override
+  String get notableAchievements => 'Notable Achievements';
+
+  @override
+  String get verificationAndPrivacy => 'Verification & Privacy';
+
+  @override
+  String get licenseInfo => 'Practicing License Information';
+
+  @override
+  String get securityPolicyTitle => 'MediTwin Security Policy';
+
+  @override
+  String get securityPolicyText =>
+      'Your medical data is your absolute personal property. Doctors can only view medications, health metrics, or specific records you explicitly agree to share.';
+
+  @override
+  String get verifiedBadge => 'Verified';
+
+  @override
+  String get aiRetry => 'Retry';
+
+  @override
+  String get chatInputHint => 'Enter question or describe symptoms…';
+
+  @override
+  String get managePermissionsSubtitle =>
+      'The doctor can only view categories you enable.';
+
+  @override
+  String get errorGeneric => 'An error occurred. Please try again.';
+
+  @override
+  String get unavailable => 'Unavailable';
 }

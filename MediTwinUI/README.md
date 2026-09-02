@@ -48,7 +48,7 @@ Tài liệu này đặc tả và hướng dẫn phát triển phần **Giao di�
 * **Nguyên tắc phê duyệt:** Dữ liệu sau khi chạy OCR bắt buộc phải qua bước người dùng kiểm tra, chỉnh sửa thủ công và bấm "Lưu" để lưu trữ chính thức. Không tự động lưu kết quả OCR thô.
 
 ### ❤️ 4. Hồ sơ sức khỏe & Kết quả xét nghiệm (Health Profile & Lab Results)
-* **Chỉ số sinh tồn:** Theo dõi chiều cao, cân nặng, nhóm máu, tiền sử bệnh nền, danh sách chất dị ứng và chống chỉ định.
+* **Chỉ số sức khỏe:** Theo dõi chiều cao, cân nặng, nhóm máu, tiền sử bệnh nền, danh sách chất dị ứng và chống chỉ định.
 * **Lịch sử tiêm chủng:** Quản lý lịch sử tiêm vaccine (loại vaccine, ngày tiêm, số mũi) kèm theo thông báo nhắc lịch tiêm mũi tiếp theo.
 * **Số hóa phiếu xét nghiệm:** Lưu trữ và sắp xếp các phiếu kết quả xét nghiệm, hỗ trợ công nghệ quét AI OCR để phân tích các chỉ số xét nghiệm và cảnh báo chỉ số bất thường.
 
@@ -146,7 +146,7 @@ Mỗi feature độc lập chứa 3 tầng Clean Architecture:
 * Lớp Bottom Sheet: `...BottomSheet` trong tệp `..._bottom_sheet.dart`.
 
 ### 🛡️ 3. Tự động kiểm tra các ràng buộc phát triển
-Dự án đã tích hợp kịch bản kiểm tra tự động các ràng buộc thiết kế, cấu trúc đặt tên, các thư viện bị cấm (như neumorphic hay glassmorphism), kiểm tra các chuỗi UI cứng không được quốc tế hóa, đồng thời bắt buộc tự động kiểm tra việc dọn dẹp tệp tạm (`.tmp`, `.temp`, `.log`, `.bak` và các tệp báo cáo nháp) và duy trì trạng thái Git Worktree sạch sẽ (không có các tệp chưa cam kết hoặc tệp untracked).
+Dự án đã tích hợp kịch bản kiểm tra tự động các ràng buộc thiết kế (gradient trên Button/Card), cấu trúc đặt tên (`snake_case` và hậu tố Clean Architecture), đồng thời bắt buộc tự động kiểm tra việc dọn dẹp tệp tạm (`.tmp`, `.temp`, `.log`, `.bak` và các tệp báo cáo nháp) và duy trì trạng thái Git Worktree sạch sẽ (không có các tệp chưa cam kết hoặc tệp untracked).
 
 Trước khi thực hiện commit mã nguồn, bạn hãy chạy lệnh sau:
 ```bash

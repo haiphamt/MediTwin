@@ -12,17 +12,19 @@ void main() {
     await initializeDateFormatting('vi_VN', null);
   });
 
-  testWidgets('App loads and shows Bottom Navigation', (WidgetTester tester) async {
+  testWidgets('App loads and shows Bottom Navigation', (
+    WidgetTester tester,
+  ) async {
     // Build our app and trigger a frame.
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
-    
+
     // Let the splash screen timer run and navigate to onboarding to clear it
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
-    
+
     // Navigate directly to home
     AppRouter.router.go('/home');
-    
+
     // Wait for GoRouter to settle and mock repository futures to complete
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 5));

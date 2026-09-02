@@ -121,17 +121,24 @@ class MockFamilyRepositoryImpl implements FamilyRepository {
       _membersMap[familyId] = [];
     }
     _membersMap[familyId]!.add(member);
-    
+
     final idx = _families.indexWhere((f) => f.id == familyId);
     if (idx != -1) {
-      _families[idx] = _families[idx].copyWith(memberCount: _membersMap[familyId]!.length);
+      _families[idx] = _families[idx].copyWith(
+        memberCount: _membersMap[familyId]!.length,
+      );
     }
   }
 
   @override
-  Future<void> updateMember(String familyId, int index, FamilyMemberModel member) async {
+  Future<void> updateMember(
+    String familyId,
+    int index,
+    FamilyMemberModel member,
+  ) async {
     await Future.delayed(const Duration(milliseconds: 100));
-    if (_membersMap.containsKey(familyId) && index < _membersMap[familyId]!.length) {
+    if (_membersMap.containsKey(familyId) &&
+        index < _membersMap[familyId]!.length) {
       _membersMap[familyId]![index] = member;
     }
   }
@@ -139,12 +146,15 @@ class MockFamilyRepositoryImpl implements FamilyRepository {
   @override
   Future<void> removeMember(String familyId, int index) async {
     await Future.delayed(const Duration(milliseconds: 100));
-    if (_membersMap.containsKey(familyId) && index < _membersMap[familyId]!.length) {
+    if (_membersMap.containsKey(familyId) &&
+        index < _membersMap[familyId]!.length) {
       _membersMap[familyId]!.removeAt(index);
-      
+
       final idx = _families.indexWhere((f) => f.id == familyId);
       if (idx != -1) {
-        _families[idx] = _families[idx].copyWith(memberCount: _membersMap[familyId]!.length);
+        _families[idx] = _families[idx].copyWith(
+          memberCount: _membersMap[familyId]!.length,
+        );
       }
     }
   }

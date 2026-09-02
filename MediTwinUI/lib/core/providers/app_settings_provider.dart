@@ -24,9 +24,11 @@ class TextScaleNotifier extends Notifier<TextScaleOption> {
   }
 }
 
-final textScaleProvider = NotifierProvider<TextScaleNotifier, TextScaleOption>(() {
-  return TextScaleNotifier();
-});
+final textScaleProvider = NotifierProvider<TextScaleNotifier, TextScaleOption>(
+  () {
+    return TextScaleNotifier();
+  },
+);
 
 class AppLocaleNotifier extends Notifier<Locale> {
   @override

@@ -6,12 +6,15 @@ import '../../domain/models/lab_result_model.dart';
 import '../../domain/repositories/health_records_repository.dart';
 import '../../data/repositories/mock_health_records_repository.dart';
 
-final healthRecordsRepositoryProvider = Provider<HealthRecordsRepository>((ref) {
+final healthRecordsRepositoryProvider = Provider<HealthRecordsRepository>((
+  ref,
+) {
   return MockHealthRecordsRepositoryImpl();
 });
 
 class VaccinesNotifier extends AsyncNotifier<List<VaccineModel>> {
-  HealthRecordsRepository get _repository => ref.read(healthRecordsRepositoryProvider);
+  HealthRecordsRepository get _repository =>
+      ref.read(healthRecordsRepositoryProvider);
 
   @override
   FutureOr<List<VaccineModel>> build() async {
@@ -48,12 +51,14 @@ class VaccinesNotifier extends AsyncNotifier<List<VaccineModel>> {
   }
 }
 
-final vaccinesProvider = AsyncNotifierProvider<VaccinesNotifier, List<VaccineModel>>(() {
-  return VaccinesNotifier();
-});
+final vaccinesProvider =
+    AsyncNotifierProvider<VaccinesNotifier, List<VaccineModel>>(() {
+      return VaccinesNotifier();
+    });
 
 class LabResultsNotifier extends AsyncNotifier<List<LabResultModel>> {
-  HealthRecordsRepository get _repository => ref.read(healthRecordsRepositoryProvider);
+  HealthRecordsRepository get _repository =>
+      ref.read(healthRecordsRepositoryProvider);
 
   @override
   FutureOr<List<LabResultModel>> build() async {
@@ -90,6 +95,7 @@ class LabResultsNotifier extends AsyncNotifier<List<LabResultModel>> {
   }
 }
 
-final labResultsProvider = AsyncNotifierProvider<LabResultsNotifier, List<LabResultModel>>(() {
-  return LabResultsNotifier();
-});
+final labResultsProvider =
+    AsyncNotifierProvider<LabResultsNotifier, List<LabResultModel>>(() {
+      return LabResultsNotifier();
+    });

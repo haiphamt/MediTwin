@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:meditwin/core/shared_widgets/primary_button.dart';
 import 'package:meditwin/core/shared_widgets/app_text_field.dart';
-import 'package:meditwin/core/shared_widgets/app_picker_field.dart';
 import 'package:meditwin/core/theme/app_colors.dart';
 import 'package:meditwin/core/constants/app_constants.dart';
 import 'package:meditwin/core/utils/app_validators.dart';
@@ -18,12 +17,14 @@ class AddPrescriptionScreen extends ConsumerStatefulWidget {
   const AddPrescriptionScreen({super.key, this.familyId});
 
   @override
-  ConsumerState<AddPrescriptionScreen> createState() => _AddPrescriptionScreenState();
+  ConsumerState<AddPrescriptionScreen> createState() =>
+      _AddPrescriptionScreenState();
 }
 
 class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
   final _formKey = GlobalKey<FormState>();
-  final TextEditingController _prescriptionNameController = TextEditingController();
+  final TextEditingController _prescriptionNameController =
+      TextEditingController();
   final TextEditingController _doctorNameController = TextEditingController();
   final TextEditingController _diagnosisController = TextEditingController();
   DateTime _date = DateTime.now();
@@ -56,10 +57,7 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
   Future<void> _addMedicine() async {
     final result = await context.push<MedicineModel>(
       '/add-medicine',
-      extra: {
-        'isForPrescription': true,
-        'familyId': widget.familyId,
-      },
+      extra: {'isForPrescription': true, 'familyId': widget.familyId},
     );
     if (result != null) {
       setState(() {
@@ -100,7 +98,9 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
         barrierDismissible: false,
         builder: (context) {
           return AlertDialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppConstants.radiusCard)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppConstants.radiusCard),
+            ),
             title: Text(l10n?.ocrReviewTitle ?? 'Xác nhận kết quả OCR'),
             content: SingleChildScrollView(
               child: Column(
@@ -108,36 +108,61 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    l10n?.ocrExtractedDesc ?? 'AI đã trích xuất các thông tin dưới đây từ đơn thuốc. Vui lòng kiểm tra kỹ trước khi điền.',
-                    style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                    l10n?.ocrExtractedDesc ??
+                        'AI đã trích xuất các thông tin dưới đây từ đơn thuốc. Vui lòng kiểm tra kỹ trước khi điền.',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                   const SizedBox(height: 16),
-                  Text('${l10n?.prescriptionName ?? "Tên đơn thuốc"}:', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text(
+                    '${l10n?.prescriptionName ?? "Tên đơn thuốc"}:',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   const Text('Khám cảm cúm mùa'),
                   const SizedBox(height: 8),
-                  Text('${l10n?.doctor ?? "Bác sĩ"}:', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text(
+                    '${l10n?.doctor ?? "Bác sĩ"}:',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   const Text('Bác sĩ Nguyễn Văn A'),
                   const SizedBox(height: 8),
-                  Text('${l10n?.diagnosis ?? "Chẩn đoán"}:', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text(
+                    '${l10n?.diagnosis ?? "Chẩn đoán"}:',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   const Text('Cảm cúm & Viêm họng cấp'),
                   const SizedBox(height: 16),
-                  Text('${l10n?.cabinetTitle ?? "Danh sách thuốc phát hiện"}:', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text(
+                    '${l10n?.cabinetTitle ?? "Danh sách thuốc phát hiện"}:',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   const Divider(color: AppColors.border),
-                  const Text('1. Paracetamol 500mg\n   Liều dùng: 2 lần/ngày • SL: 10'),
+                  const Text(
+                    '1. Paracetamol 500mg\n   Liều dùng: 2 lần/ngày • SL: 10',
+                  ),
                   const SizedBox(height: 8),
-                  const Text('2. Vitamin C 500mg\n   Liều dùng: 1 lần/ngày • SL: 5'),
+                  const Text(
+                    '2. Vitamin C 500mg\n   Liều dùng: 1 lần/ngày • SL: 5',
+                  ),
                 ],
               ),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: Text(l10n?.cancel ?? 'Hủy bỏ', style: const TextStyle(color: AppColors.textSecondary)),
+                child: Text(
+                  l10n?.cancel ?? 'Hủy bỏ',
+                  style: const TextStyle(color: AppColors.textSecondary),
+                ),
               ),
               FilledButton(
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.primary,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(100),
+                  ),
                 ),
                 onPressed: () {
                   Navigator.pop(context);
@@ -173,7 +198,10 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
                   });
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(l10n?.success ?? 'Đã tự động điền dữ liệu trích xuất OCR!'),
+                      content: Text(
+                        l10n?.success ??
+                            'Đã tự động điền dữ liệu trích xuất OCR!',
+                      ),
                       backgroundColor: AppColors.success,
                     ),
                   );
@@ -210,7 +238,11 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
                   color: AppColors.primary.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.document_scanner_rounded, color: AppColors.primary, size: 28),
+                child: const Icon(
+                  Icons.document_scanner_rounded,
+                  color: AppColors.primary,
+                  size: 28,
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -219,17 +251,28 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
                   children: [
                     Text(
                       l10n?.scanOCR ?? 'Quét đơn thuốc bằng OCR',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      l10n?.ocrScanningSubtitle ?? 'AI tự động quét và điền thông tin',
-                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                      l10n?.ocrScanningSubtitle ??
+                          'AI tự động quét và điền thông tin',
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 13,
+                      ),
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.arrow_forward_ios_rounded, size: 16, color: AppColors.textSecondary),
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 16,
+                color: AppColors.textSecondary,
+              ),
             ],
           ),
         ),
@@ -242,7 +285,11 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
     if (!_formKey.currentState!.validate()) return;
     if (_medicines.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n?.valRequired ?? 'Vui lòng thêm ít nhất một loại thuốc vào đơn')),
+        SnackBar(
+          content: Text(
+            l10n?.valRequired ?? 'Vui lòng thêm ít nhất một loại thuốc vào đơn',
+          ),
+        ),
       );
       return;
     }
@@ -254,10 +301,9 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
       doctorName: _doctorNameController.text.trim(),
       date: _date,
       diagnosis: _diagnosisController.text.trim(),
-      medicines: _medicines.map((m) => m.copyWith(
-        prescriptionId: id,
-        familyId: widget.familyId,
-      )).toList(),
+      medicines: _medicines
+          .map((m) => m.copyWith(prescriptionId: id, familyId: widget.familyId))
+          .toList(),
     );
 
     ref.read(prescriptionListProvider.notifier).addPrescription(prescription);
@@ -280,7 +326,10 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(l10n?.addPrescriptionTitle ?? 'Thêm đơn thuốc', style: const TextStyle(fontWeight: FontWeight.w600)),
+        title: Text(
+          l10n?.addPrescriptionTitle ?? 'Thêm đơn thuốc',
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
         centerTitle: true,
         scrolledUnderElevation: 0,
         elevation: 0,
@@ -294,7 +343,10 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20.0,
+                  vertical: 16.0,
+                ),
                 child: Form(
                   key: _formKey,
                   child: Column(
@@ -315,7 +367,8 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
                         isRequired: true,
                         hintText: 'VD: Khám tổng quát, Đơn ngoại trú...',
                         autovalidateMode: AutovalidateMode.onUserInteraction,
-                        validator: (val) => AppValidators.required(val, context: context),
+                        validator: (val) =>
+                            AppValidators.required(val, context: context),
                       ),
                       const SizedBox(height: 16),
                       AppTextField(
@@ -324,7 +377,8 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
                         isRequired: true,
                         hintText: 'VD: BS. Nguyễn Văn A',
                         autovalidateMode: AutovalidateMode.onUserInteraction,
-                        validator: (val) => AppValidators.required(val, context: context),
+                        validator: (val) =>
+                            AppValidators.required(val, context: context),
                       ),
                       const SizedBox(height: 16),
                       AppTextField(
@@ -333,15 +387,24 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
                         isRequired: true,
                         hintText: 'VD: Viêm họng cấp, Viêm phế quản...',
                         autovalidateMode: AutovalidateMode.onUserInteraction,
-                        validator: (val) => AppValidators.required(val, context: context),
+                        validator: (val) =>
+                            AppValidators.required(val, context: context),
                       ),
                       const SizedBox(height: 16),
                       AppTextField(
-                        controller: TextEditingController(text: _dateFormat.format(_date)),
+                        controller: TextEditingController(
+                          text: _dateFormat.format(_date),
+                        ),
                         label: l10n?.prescriptionDate ?? "Ngày khám",
                         isRequired: true,
                         hintText: 'DD/MM/YYYY',
-                        suffixIcons: const [Icon(Icons.calendar_today_rounded, color: AppColors.textSecondary, size: 20)],
+                        suffixIcons: const [
+                          Icon(
+                            Icons.calendar_today_rounded,
+                            color: AppColors.textSecondary,
+                            size: 20,
+                          ),
+                        ],
                         readOnly: true,
                         onTap: _selectDate,
                       ),
@@ -374,16 +437,25 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
                           padding: const EdgeInsets.all(32),
                           decoration: BoxDecoration(
                             color: AppColors.background,
-                            borderRadius: BorderRadius.circular(AppConstants.radiusCard),
+                            borderRadius: BorderRadius.circular(
+                              AppConstants.radiusCard,
+                            ),
                             border: Border.all(color: AppColors.border),
                           ),
                           child: Column(
                             children: [
-                              const Icon(Icons.medication_rounded, size: 48, color: AppColors.textSecondary),
+                              const Icon(
+                                Icons.medication_rounded,
+                                size: 48,
+                                color: AppColors.textSecondary,
+                              ),
                               const SizedBox(height: 16),
                               Text(
-                                l10n?.emptyPrescriptions ?? 'Chưa có thuốc nào trong đơn',
-                                style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+                                l10n?.emptyPrescriptions ??
+                                    'Chưa có thuốc nào trong đơn',
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: AppColors.textSecondary,
+                                ),
                               ),
                             ],
                           ),
@@ -393,14 +465,17 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: _medicines.length,
-                          separatorBuilder: (context, index) => const SizedBox(height: 12),
+                          separatorBuilder: (context, index) =>
+                              const SizedBox(height: 12),
                           itemBuilder: (context, index) {
                             final med = _medicines[index];
                             return Container(
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
                                 color: AppColors.surface,
-                                borderRadius: BorderRadius.circular(AppConstants.radiusCard),
+                                borderRadius: BorderRadius.circular(
+                                  AppConstants.radiusCard,
+                                ),
                                 border: Border.all(color: AppColors.border),
                               ),
                               child: Row(
@@ -409,27 +484,42 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
                                     width: 48,
                                     height: 48,
                                     decoration: BoxDecoration(
-                                      color: AppColors.primary.withValues(alpha: 0.1),
+                                      color: AppColors.primary.withValues(
+                                        alpha: 0.1,
+                                      ),
                                       borderRadius: BorderRadius.circular(12),
                                     ),
-                                    child: const Icon(Icons.medication, color: AppColors.primary),
+                                    child: const Icon(
+                                      Icons.medication,
+                                      color: AppColors.primary,
+                                    ),
                                   ),
                                   const SizedBox(width: 16),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        Text(med.name, style: theme.textTheme.titleLarge),
+                                        Text(
+                                          med.name,
+                                          style: theme.textTheme.titleLarge,
+                                        ),
                                         const SizedBox(height: 4),
                                         Text(
                                           '${med.dosage} ${med.unit ?? ""} • ${med.frequency} ${l10n?.timesPerDay ?? "lần/ngày"}',
-                                          style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+                                          style: theme.textTheme.bodyMedium
+                                              ?.copyWith(
+                                                color: AppColors.textSecondary,
+                                              ),
                                         ),
                                       ],
                                     ),
                                   ),
                                   IconButton(
-                                    icon: const Icon(Icons.remove_circle_outline, color: AppColors.error),
+                                    icon: const Icon(
+                                      Icons.remove_circle_outline,
+                                      color: AppColors.error,
+                                    ),
                                     onPressed: () => _removeMedicine(index),
                                   ),
                                 ],
@@ -446,7 +536,9 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
               padding: const EdgeInsets.all(16),
               decoration: const BoxDecoration(
                 color: AppColors.surface,
-                border: Border(top: BorderSide(color: AppColors.border, width: 1)),
+                border: Border(
+                  top: BorderSide(color: AppColors.border, width: 1),
+                ),
               ),
               child: SizedBox(
                 height: 52,

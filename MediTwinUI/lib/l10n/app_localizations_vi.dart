@@ -617,7 +617,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get disconnect => 'Ngắt kết nối';
 
   @override
-  String get confirmDisconnectTitle => 'Ngắt kết nối với Bác sĩ?';
+  String get confirmDisconnectTitle => 'Ngắt kết nối?';
 
   @override
   String get confirmDisconnectDesc =>
@@ -690,7 +690,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get healthProfileTitle => 'Sức khỏe';
 
   @override
-  String get vitalsTitle => 'Chỉ số sinh tồn';
+  String get vitalsTitle => 'Chỉ số sức khỏe';
 
   @override
   String get bloodPressure => 'Huyết áp';
@@ -1265,4 +1265,457 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get valPositiveNumberZero => 'Giá trị phải lớn hơn 0.';
+
+  @override
+  String aiGreeting(String name) {
+    return 'Chào $name';
+  }
+
+  @override
+  String get aiGreetingSubtitle =>
+      'Tôi có thể giúp gì cho sức khỏe của bạn hôm nay?';
+
+  @override
+  String get aiCapabilities => 'Khả năng của AI';
+
+  @override
+  String get aiCapDrugConsult => 'Tư vấn\nthuốc';
+
+  @override
+  String get aiCapLabAnalysis => 'Phân tích\nxét nghiệm';
+
+  @override
+  String get aiCapHealthReminder => 'Nhắc nhở\nsức khỏe';
+
+  @override
+  String get aiSuggestedQuestions => 'Gợi ý câu hỏi';
+
+  @override
+  String get aiPromptBloodTest => 'Phân tích xét nghiệm máu gần nhất của tôi';
+
+  @override
+  String get aiPromptFluMeds =>
+      'Tôi có thể uống thuốc cúm chung với thuốc huyết áp không?';
+
+  @override
+  String get aiPromptDiabetesDiet => 'Thực đơn ăn kiêng cho người tiểu đường';
+
+  @override
+  String get aiPromptHeadache => 'Làm sao để giảm đau đầu hiệu quả?';
+
+  @override
+  String get aiDataSharing => 'Chia sẻ dữ liệu y tế';
+
+  @override
+  String get aiDataSharingSubtitle =>
+      'Chọn dữ liệu bạn muốn AI sử dụng để cung cấp câu trả lời cá nhân hóa chính xác hơn.';
+
+  @override
+  String get aiShareMeds => 'Thuốc đang dùng';
+
+  @override
+  String get aiShareMedsSubtitle => 'Giúp AI kiểm tra tương tác thuốc';
+
+  @override
+  String get aiShareLabs => 'Kết quả xét nghiệm';
+
+  @override
+  String get aiShareLabsSubtitle => 'Giúp AI tư vấn dựa trên chỉ số sức khỏe';
+
+  @override
+  String get aiSavePreferences => 'Lưu tùy chọn';
+
+  @override
+  String get aiCopied => 'Đã sao chép vào bộ nhớ tạm!';
+
+  @override
+  String get aiAttachImage => 'Đính kèm ảnh';
+
+  @override
+  String get aiTakePhoto => 'Chụp ảnh mới';
+
+  @override
+  String get aiPhotoLibrary => 'Thư viện ảnh';
+
+  @override
+  String get aiImageSupportHint =>
+      'Hỗ trợ: đơn thuốc, kết quả xét nghiệm, hình ảnh triệu chứng';
+
+  @override
+  String get aiCapturedPhoto => 'Ảnh vừa chụp';
+
+  @override
+  String get aiLabPhoto => 'Ảnh xét nghiệm.jpg';
+
+  @override
+  String get aiImageAttachedHint => 'Ảnh đính kèm · Nhấn X để xóa';
+
+  @override
+  String aiRecordingWithSec(int seconds) {
+    return 'Đang ghi âm... ${seconds}s';
+  }
+
+  @override
+  String get aiVoiceRecognizing => 'Đang nhận dạng giọng nói...';
+
+  @override
+  String get aiInputHint => 'Hỏi trợ lý AI sức khỏe...';
+
+  @override
+  String get aiChipAnalyze => 'Phân tích kết quả';
+
+  @override
+  String get aiChipFlu => 'Tra cứu thuốc cúm';
+
+  @override
+  String get aiChipDiabetes => 'Thực đơn tiểu đường';
+
+  @override
+  String get communityMessagesTab => 'Tin nhắn';
+
+  @override
+  String get communityPostsTab => 'Bài viết';
+
+  @override
+  String get communitySearchPlaceholder => 'Tìm bác sĩ, tin nhắn...';
+
+  @override
+  String get communityFilterAll => 'Tất cả';
+
+  @override
+  String get communityFilterUnread => 'Chưa đọc';
+
+  @override
+  String get communityFilterDoctors => 'Bác sĩ';
+
+  @override
+  String get communityFilterGroups => 'Nhóm';
+
+  @override
+  String get communityNoConversations => 'Chưa có cuộc trò chuyện nào';
+
+  @override
+  String get communityNoConversationsDesc =>
+      'Bắt đầu kết nối với bác sĩ hoặc tạo nhóm trò chuyện';
+
+  @override
+  String get communityExploreDoctors => 'Tìm kiếm bác sĩ';
+
+  @override
+  String get communitySpecialistDoctors => 'Bác sĩ chuyên khoa';
+
+  @override
+  String get communityCreateGroup => 'Tạo nhóm mới';
+
+  @override
+  String get communityCreateGroupTitle => 'Tạo nhóm trò chuyện';
+
+  @override
+  String get communityGroupName => 'Tên nhóm';
+
+  @override
+  String get communitySelectMembers => 'Chọn thành viên';
+
+  @override
+  String get communityDiscussionTab => 'Thảo luận';
+
+  @override
+  String get communityAskDoctorTab => 'Hỏi bác sĩ';
+
+  @override
+  String get communityExperienceTab => 'Kinh nghiệm';
+
+  @override
+  String get communitySearchPosts => 'Tìm kiếm bài viết, triệu chứng...';
+
+  @override
+  String get communityAskPrompt => 'Bạn có thắc mắc gì về sức khỏe hôm nay?';
+
+  @override
+  String get communityCreatePost => 'Đăng bài';
+
+  @override
+  String get communityCreatePostTitle => 'Tạo bài viết mới';
+
+  @override
+  String get communityPostTitleLabel => 'Tiêu đề bài viết';
+
+  @override
+  String get communityPostContentLabel => 'Nội dung chi tiết';
+
+  @override
+  String get communitySelectCategory => 'Chọn chuyên mục';
+
+  @override
+  String get communityCategoryHealth => 'Sức khỏe chung';
+
+  @override
+  String get communityCategoryNutrition => 'Dinh dưỡng';
+
+  @override
+  String get communityCategoryMeds => 'Sử dụng thuốc';
+
+  @override
+  String get communityCategoryFitness => 'Vận động & Thể thao';
+
+  @override
+  String get communityNoPosts => 'Chưa có bài viết nào trong mục này';
+
+  @override
+  String get communityBeFirstPost =>
+      'Hãy là người đầu tiên chia sẻ câu hỏi hoặc kinh nghiệm!';
+
+  @override
+  String get communityPostDetail => 'Chi tiết bài viết';
+
+  @override
+  String get communityComments => 'Bình luận';
+
+  @override
+  String get communityWriteComment => 'Viết bình luận...';
+
+  @override
+  String get communityCopyPostLink => 'Sao chép liên kết bài viết';
+
+  @override
+  String get communityPostLinkCopied => 'Đã sao chép liên kết vào bộ nhớ tạm';
+
+  @override
+  String get communityReportPost => 'Báo cáo vi phạm';
+
+  @override
+  String get communityReportThanks =>
+      'Cảm ơn bạn đã báo cáo. Chúng tôi sẽ xem xét bài viết này.';
+
+  @override
+  String get communityShareRecord => 'Chia sẻ hồ sơ y tế';
+
+  @override
+  String get communityShareRecordDesc =>
+      'Chọn hồ sơ y tế bạn muốn gửi vào cuộc trò chuyện này.';
+
+  @override
+  String get communityCurrentCabinet => 'Tủ thuốc hiện tại';
+
+  @override
+  String get communityBloodTestRecord => 'Kết quả Xét nghiệm máu (10/07/2026)';
+
+  @override
+  String get communityUltrasoundRecord => 'Kết quả Siêu âm ổ bụng (15/06/2026)';
+
+  @override
+  String get communitySendRecord => 'Gửi hồ sơ';
+
+  @override
+  String get doctorProfileTitle => 'Hồ sơ Bác sĩ';
+
+  @override
+  String get doctorVerified => 'Bác sĩ đã xác minh';
+
+  @override
+  String get doctorSpecialtyLabel => 'Chuyên khoa';
+
+  @override
+  String get doctorWorkplaceLabel => 'Nơi công tác';
+
+  @override
+  String doctorExperienceYears(int years) {
+    return '$years năm kinh nghiệm';
+  }
+
+  @override
+  String get doctorBioTitle => 'Giới thiệu & Chuyên môn';
+
+  @override
+  String get doctorScheduleTitle => 'Lịch làm việc & Địa điểm';
+
+  @override
+  String get doctorEducationTitle => 'Quá trình đào tạo & Công tác';
+
+  @override
+  String get doctorVerificationTitle => 'Xác minh & Bảo mật';
+
+  @override
+  String get doctorConnectBtn => 'Kết nối tư vấn';
+
+  @override
+  String get doctorChatBtn => 'Nhắn tin tư vấn';
+
+  @override
+  String get doctorPendingConnection => 'Đang chờ xác nhận kết nối';
+
+  @override
+  String get doctorConnectionActive => 'Kết nối đang hoạt động';
+
+  @override
+  String get doctorDisconnect => 'Ngắt kết nối';
+
+  @override
+  String get doctorDisconnectConfirm =>
+      'Bạn có chắc muốn ngắt kết nối với bác sĩ này?';
+
+  @override
+  String get chatInputPlaceholder => 'Nhập câu hỏi hoặc mô tả triệu chứng…';
+
+  @override
+  String get chatConnectionEnded =>
+      'Kết nối với bác sĩ đã kết thúc. Bạn không thể gửi tin nhắn mới.';
+
+  @override
+  String get chatSharedRecord => 'Đã chia sẻ hồ sơ';
+
+  @override
+  String get chatDoctorGrantedAccess => 'Bác sĩ đã được cấp quyền truy cập';
+
+  @override
+  String get chatManagePermissions => 'Quản lý quyền chia sẻ';
+
+  @override
+  String get chatNoDataShared => 'Không chia sẻ dữ liệu';
+
+  @override
+  String chatSharingLabels(String labels) {
+    return 'Đang chia sẻ: $labels';
+  }
+
+  @override
+  String get shareBasicHealthProfile => 'Hồ sơ sức khỏe cơ bản';
+
+  @override
+  String get shareBasicHealthProfileSubtitle =>
+      'Họ tên, tuổi, số điện thoại, email.';
+
+  @override
+  String get shareMedicationList => 'Thuốc đang sử dụng';
+
+  @override
+  String get shareMedicationListSubtitle => 'Danh sách thuốc trong tủ thuốc.';
+
+  @override
+  String get shareAdherenceHistory => 'Lịch sử uống thuốc';
+
+  @override
+  String get shareAdherenceHistorySubtitle =>
+      'Lịch báo và tỷ lệ tuân thủ thực tế.';
+
+  @override
+  String get shareHealthMetrics => 'Chỉ số sức khỏe';
+
+  @override
+  String get shareHealthMetricsSubtitle => 'Chiều cao, cân nặng, chỉ số BMI.';
+
+  @override
+  String get requestConnectionTitle => 'Yêu cầu kết nối & Quyền truy cập';
+
+  @override
+  String get requestConnectionSubtitle =>
+      'Bạn kiểm soát hoàn toàn những thông tin bác sĩ có thể xem. Bác sĩ không mặc định có quyền truy cập dữ liệu của bạn.';
+
+  @override
+  String get connectionPending => 'Yêu cầu kết nối đang chờ xác nhận';
+
+  @override
+  String get connectionRejected => 'Yêu cầu kết nối đã bị từ chối';
+
+  @override
+  String get connectionDisconnected => 'Kết nối đã bị ngắt';
+
+  @override
+  String get reconnectCTA => 'Kết nối lại';
+
+  @override
+  String get viewChatHistoryCTA => 'Xem lịch sử nhắn tin';
+
+  @override
+  String get cancelRequestCTA => 'Hủy yêu cầu';
+
+  @override
+  String get connectionCancelled => 'Đã hủy yêu cầu kết nối';
+
+  @override
+  String get connectionRequestSent => 'Đã gửi yêu cầu kết nối tới bác sĩ';
+
+  @override
+  String get sendConnectionRequest => 'Gửi yêu cầu kết nối';
+
+  @override
+  String get permissionsUpdated => 'Đã cập nhật quyền chia sẻ';
+
+  @override
+  String confirmDisconnectContent(String doctorName) {
+    return 'Hành động này sẽ hủy liên kết hoàn toàn với $doctorName. Bác sĩ sẽ không thể xem dữ liệu và kênh chat sẽ đóng.';
+  }
+
+  @override
+  String disconnectedWithDoctor(String doctorName) {
+    return 'Đã ngắt kết nối với $doctorName';
+  }
+
+  @override
+  String get disconnectAction => 'Ngắt kết nối';
+
+  @override
+  String get chatConsultationCTA => 'Nhắn tin tư vấn';
+
+  @override
+  String get waitingDoctorConfirmation => 'Đang chờ bác sĩ xác nhận…';
+
+  @override
+  String get connectWithDoctorCTA => 'Kết nối với bác sĩ';
+
+  @override
+  String get aboutAndSpecialty => 'Giới thiệu & Chuyên khoa';
+
+  @override
+  String get keyStrengths => 'Thế mạnh chuyên sâu';
+
+  @override
+  String get scheduleAndLocation => 'Lịch làm việc & Nơi công tác';
+
+  @override
+  String get consultationHours => 'Giờ làm việc';
+
+  @override
+  String get educationAndExperience => 'Đào tạo & Kinh nghiệm';
+
+  @override
+  String get educationAndDegrees => 'Học vấn & Bằng cấp';
+
+  @override
+  String get workHistory => 'Lịch sử công tác';
+
+  @override
+  String get notableAchievements => 'Thành tựu nổi bật';
+
+  @override
+  String get verificationAndPrivacy => 'Xác thực & Bảo mật';
+
+  @override
+  String get licenseInfo => 'Thông tin Giấy phép hành nghề';
+
+  @override
+  String get securityPolicyTitle => 'Quy tắc bảo mật MediTwin';
+
+  @override
+  String get securityPolicyText =>
+      'Dữ liệu y khoa của bạn là quyền sở hữu cá nhân tuyệt đối. Bác sĩ chỉ có quyền truy cập xem các đơn thuốc, chỉ số sức khỏe hoặc tệp tin y tế cụ thể mà bạn đồng ý chia sẻ qua phòng chat 1-1.';
+
+  @override
+  String get verifiedBadge => 'Đã xác minh';
+
+  @override
+  String get aiRetry => 'Thử lại';
+
+  @override
+  String get chatInputHint => 'Nhập câu hỏi hoặc mô tả triệu chứng…';
+
+  @override
+  String get managePermissionsSubtitle =>
+      'Bác sĩ chỉ xem được các danh mục bạn bật.';
+
+  @override
+  String get errorGeneric => 'Đã xảy ra lỗi. Vui lòng thử lại.';
+
+  @override
+  String get unavailable => 'Không khả dụng';
 }

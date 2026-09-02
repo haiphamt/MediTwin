@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/shared_widgets/offline_banner_wrapper.dart';
 import '../providers/doctor_connection_provider.dart' as doc_conn;
+import '../../../../l10n/app_localizations.dart';
 
 // ============================================================
 // DoctorProfileScreen
@@ -29,6 +30,7 @@ class DoctorProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     // Watch connection provider for reactivity
     ref.watch(doc_conn.doctorConnectionProvider);
     final connNotifier = ref.read(doc_conn.doctorConnectionProvider.notifier);
@@ -39,11 +41,14 @@ class DoctorProfileScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Hồ sơ Bác sĩ'),
+        title: Text(l10n?.doctorProfileTitle ?? 'Hồ sơ Bác sĩ'),
         backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
+          icon: const Icon(
+            Icons.arrow_back_rounded,
+            color: AppColors.textPrimary,
+          ),
           onPressed: () => context.pop(),
         ),
         titleTextStyle: theme.textTheme.titleMedium?.copyWith(
@@ -63,7 +68,9 @@ class DoctorProfileScreen extends ConsumerWidget {
 
                 // ── Main Content Container ───────────────
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppConstants.padding),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppConstants.padding,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -72,17 +79,17 @@ class DoctorProfileScreen extends ConsumerWidget {
                       const SizedBox(height: 24),
 
                       // Section 1: Introduction & Specialty
-                      _buildBioAndExpertiseSection(doc),
+                      _buildBioAndExpertiseSection(context, doc),
 
                       // Section 2: Working Hours & Location
-                      _buildScheduleAndLocationSection(doc),
+                      _buildScheduleAndLocationSection(context, doc),
 
                       // Section 3: Education & Career Timeline
-                      _buildEducationAndCareerSection(doc),
+                      _buildEducationAndCareerSection(context, doc),
 
                       // Section 4: Verification & Security Policy
-                      _buildVerificationAndPrivacySection(doc),
-                      
+                      _buildVerificationAndPrivacySection(context, doc),
+
                       const SizedBox(height: 32),
                     ],
                   ),
@@ -99,16 +106,15 @@ class DoctorProfileScreen extends ConsumerWidget {
   // Hero Header Widget
   // ─────────────────────────────────────────────
   Widget _buildHeroHeader(BuildContext context, doc_conn.DoctorModel doc) {
+    final l10n = AppLocalizations.of(context);
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            AppColors.accent.withOpacity(0.6),
-            AppColors.background,
-          ],
+          colors: [AppColors.accent.withAlpha(150), AppColors.background],
         ),
       ),
       padding: const EdgeInsets.only(top: 24, bottom: 20),
@@ -122,10 +128,10 @@ class DoctorProfileScreen extends ConsumerWidget {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primary.withOpacity(0.15),
+                  color: AppColors.primary.withAlpha(40),
                   blurRadius: 16,
                   offset: const Offset(0, 8),
-                )
+                ),
               ],
               border: Border.all(color: Colors.white, width: 3),
             ),
@@ -180,7 +186,7 @@ class DoctorProfileScreen extends ConsumerWidget {
             decoration: BoxDecoration(
               color: AppColors.accent,
               borderRadius: BorderRadius.circular(AppConstants.radiusChip),
-              border: Border.all(color: AppColors.primary.withOpacity(0.15)),
+              border: Border.all(color: AppColors.primary.withAlpha(40)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -224,12 +230,20 @@ class DoctorProfileScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _buildBadge(Icons.history_rounded, '${doc.yearsOfExperience} năm exp'),
+              _buildBadge(
+                Icons.history_rounded,
+                isEn
+                    ? '${doc.yearsOfExperience} yrs exp'
+                    : '${doc.yearsOfExperience} năm exp',
+              ),
               const SizedBox(width: 8),
               _buildBadge(Icons.language_rounded, doc.languages.first),
               if (doc.isVerified) ...[
                 const SizedBox(width: 8),
-                _buildBadge(Icons.shield_outlined, 'Đã xác minh'),
+                _buildBadge(
+                  Icons.shield_outlined,
+                  l10n?.verifiedBadge ?? 'Đã xác minh',
+                ),
               ],
             ],
           ),
@@ -291,9 +305,13 @@ class DoctorProfileScreen extends ConsumerWidget {
   // ─────────────────────────────────────────────
 
   // Section 1: Giới thiệu & Lĩnh vực Chuyên môn
-  Widget _buildBioAndExpertiseSection(doc_conn.DoctorModel doc) {
+  Widget _buildBioAndExpertiseSection(
+    BuildContext context,
+    doc_conn.DoctorModel doc,
+  ) {
+    final l10n = AppLocalizations.of(context);
     return _buildSectionCard(
-      title: 'Giới thiệu & Chuyên khoa',
+      title: l10n?.aboutAndSpecialty ?? 'Giới thiệu & Chuyên khoa',
       icon: Icons.info_outline_rounded,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -312,9 +330,9 @@ class DoctorProfileScreen extends ConsumerWidget {
           const SizedBox(height: 16),
 
           // Expertise Title
-          const Text(
-            'Thế mạnh chuyên sâu',
-            style: TextStyle(
+          Text(
+            l10n?.keyStrengths ?? 'Thế mạnh chuyên sâu',
+            style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
               color: AppColors.textPrimary,
@@ -330,7 +348,10 @@ class DoctorProfileScreen extends ConsumerWidget {
               final trimmed = item.trim();
               if (trimmed.isEmpty) return const SizedBox.shrink();
               return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.background,
                   borderRadius: BorderRadius.circular(AppConstants.radiusChip),
@@ -341,7 +362,7 @@ class DoctorProfileScreen extends ConsumerWidget {
                   children: [
                     const Icon(
                       Icons.check_circle_outline_rounded,
-                      size: 14,
+                      size: 13,
                       color: AppColors.primary,
                     ),
                     const SizedBox(width: 6),
@@ -349,8 +370,8 @@ class DoctorProfileScreen extends ConsumerWidget {
                       trimmed,
                       style: const TextStyle(
                         fontSize: 12.5,
-                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w500,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ],
@@ -364,9 +385,14 @@ class DoctorProfileScreen extends ConsumerWidget {
   }
 
   // Section 2: Lịch hoạt động & Địa điểm phòng khám
-  Widget _buildScheduleAndLocationSection(doc_conn.DoctorModel doc) {
+  Widget _buildScheduleAndLocationSection(
+    BuildContext context,
+    doc_conn.DoctorModel doc,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
     return _buildSectionCard(
-      title: 'Lịch khám & Địa điểm',
+      title: l10n?.scheduleAndLocation ?? 'Lịch làm việc & Nơi công tác',
       icon: Icons.calendar_today_outlined,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -395,24 +421,24 @@ class DoctorProfileScreen extends ConsumerWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
-                            'Giờ làm việc',
-                            style: TextStyle(
+                          Text(
+                            l10n?.consultationHours ?? 'Giờ làm việc',
+                            style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
                               color: AppColors.textPrimary,
                             ),
                           ),
                           Row(
-                            children: const [
-                              CircleAvatar(
+                            children: [
+                              const CircleAvatar(
                                 radius: 4,
                                 backgroundColor: AppColors.success,
                               ),
-                              SizedBox(width: 6),
+                              const SizedBox(width: 6),
                               Text(
-                                'Khả dụng',
-                                style: TextStyle(
+                                isEn ? 'Available' : 'Khả dụng',
+                                style: const TextStyle(
                                   fontSize: 11,
                                   color: AppColors.success,
                                   fontWeight: FontWeight.w600,
@@ -453,9 +479,9 @@ class DoctorProfileScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Địa chỉ công tác',
-                      style: TextStyle(
+                    Text(
+                      isEn ? 'Workplace Address' : 'Địa chỉ công tác',
+                      style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
@@ -482,11 +508,15 @@ class DoctorProfileScreen extends ConsumerWidget {
           // Languages Spoken Row
           Row(
             children: [
-              const Icon(Icons.translate_rounded, size: 18, color: AppColors.textSecondary),
+              const Icon(
+                Icons.translate_rounded,
+                size: 18,
+                color: AppColors.textSecondary,
+              ),
               const SizedBox(width: 8),
-              const Text(
-                'Ngôn ngữ tư vấn: ',
-                style: TextStyle(
+              Text(
+                isEn ? 'Consultation languages: ' : 'Ngôn ngữ tư vấn: ',
+                style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
@@ -495,23 +525,30 @@ class DoctorProfileScreen extends ConsumerWidget {
               const SizedBox(width: 4),
               Expanded(
                 child: Wrap(
-                spacing: 6,
-                children: doc.languages.map((lang) => Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: AppColors.accent,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    lang,
-                    style: const TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                )).toList(),
-              ),
+                  spacing: 6,
+                  children: doc.languages
+                      .map(
+                        (lang) => Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.accent,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            lang,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                      )
+                      .toList(),
+                ),
               ),
             ],
           ),
@@ -521,9 +558,13 @@ class DoctorProfileScreen extends ConsumerWidget {
   }
 
   // Section 3: Học vấn & Kinh nghiệm Timeline
-  Widget _buildEducationAndCareerSection(doc_conn.DoctorModel doc) {
+  Widget _buildEducationAndCareerSection(
+    BuildContext context,
+    doc_conn.DoctorModel doc,
+  ) {
+    final l10n = AppLocalizations.of(context);
     return _buildSectionCard(
-      title: 'Đào tạo & Kinh nghiệm',
+      title: l10n?.educationAndExperience ?? 'Đào tạo & Kinh nghiệm',
       icon: Icons.assignment_ind_outlined,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -531,7 +572,7 @@ class DoctorProfileScreen extends ConsumerWidget {
           // Education Timeline
           _buildTimelineBlock(
             icon: Icons.school_outlined,
-            title: 'Học vấn & Bằng cấp',
+            title: l10n?.educationAndDegrees ?? 'Học vấn & Bằng cấp',
             items: doc.education,
           ),
           const SizedBox(height: 16),
@@ -539,7 +580,7 @@ class DoctorProfileScreen extends ConsumerWidget {
           // Experience Timeline
           _buildTimelineBlock(
             icon: Icons.work_outline_rounded,
-            title: 'Lịch sử công tác',
+            title: l10n?.workHistory ?? 'Lịch sử công tác',
             items: doc.experienceTimeline,
           ),
 
@@ -556,12 +597,16 @@ class DoctorProfileScreen extends ConsumerWidget {
                     color: AppColors.accent,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.emoji_events_outlined, size: 14, color: AppColors.primary),
+                  child: const Icon(
+                    Icons.emoji_events_outlined,
+                    size: 14,
+                    color: AppColors.primary,
+                  ),
                 ),
                 const SizedBox(width: 8),
-                const Text(
-                  'Thành tựu nổi bật',
-                  style: TextStyle(
+                Text(
+                  l10n?.notableAchievements ?? 'Thành tựu nổi bật',
+                  style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
@@ -573,25 +618,35 @@ class DoctorProfileScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(left: 10.0),
               child: Column(
-                children: doc.achievements.map((ach) => Padding(
-                  padding: const EdgeInsets.only(bottom: 6.0),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('• ', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
-                      Expanded(
-                        child: Text(
-                          ach,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textSecondary,
-                            height: 1.4,
-                          ),
+                children: doc.achievements
+                    .map(
+                      (ach) => Padding(
+                        padding: const EdgeInsets.only(bottom: 6.0),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              '• ',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                            Expanded(
+                              child: Text(
+                                ach,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: AppColors.textSecondary,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                )).toList(),
+                    )
+                    .toList(),
               ),
             ),
           ],
@@ -641,17 +696,21 @@ class DoctorProfileScreen extends ConsumerWidget {
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: items.map((item) => Padding(
-                padding: const EdgeInsets.only(bottom: 8.0),
-                child: Text(
-                  item,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
-                    height: 1.4,
-                  ),
-                ),
-              )).toList(),
+              children: items
+                  .map(
+                    (item) => Padding(
+                      padding: const EdgeInsets.only(bottom: 8.0),
+                      child: Text(
+                        item,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  )
+                  .toList(),
             ),
           ),
         ),
@@ -660,9 +719,13 @@ class DoctorProfileScreen extends ConsumerWidget {
   }
 
   // Section 4: Xác minh pháp lý & Bảo mật
-  Widget _buildVerificationAndPrivacySection(doc_conn.DoctorModel doc) {
+  Widget _buildVerificationAndPrivacySection(
+    BuildContext context,
+    doc_conn.DoctorModel doc,
+  ) {
+    final l10n = AppLocalizations.of(context);
     return _buildSectionCard(
-      title: 'Xác thực & Bảo mật',
+      title: l10n?.verificationAndPrivacy ?? 'Xác thực & Bảo mật',
       icon: Icons.verified_user_outlined,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -681,9 +744,9 @@ class DoctorProfileScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Thông tin Giấy phép hành nghề',
-                      style: TextStyle(
+                    Text(
+                      l10n?.licenseInfo ?? 'Thông tin Giấy phép hành nghề',
+                      style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
@@ -709,35 +772,36 @@ class DoctorProfileScreen extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: AppColors.accent.withOpacity(0.4),
+              color: AppColors.accent.withAlpha(100),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.primary.withOpacity(0.15)),
+              border: Border.all(color: AppColors.primary.withAlpha(40)),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                Icon(
+              children: [
+                const Icon(
                   Icons.security_rounded,
                   color: AppColors.primary,
                   size: 20,
                 ),
-                SizedBox(width: 12),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Quy tắc bảo mật MediTwin',
-                        style: TextStyle(
+                        l10n?.securityPolicyTitle ?? 'Quy tắc bảo mật MediTwin',
+                        style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
                           color: AppColors.textPrimary,
                         ),
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Text(
-                        'Dữ liệu y khoa của bạn là quyền sở hữu cá nhân tuyệt đối. Bác sĩ chỉ có quyền truy cập xem các đơn thuốc, chỉ số sức khỏe hoặc tệp tin y tế cụ thể mà bạn đồng ý chia sẻ qua phòng chat 1-1.',
-                        style: TextStyle(
+                        l10n?.securityPolicyText ??
+                            'Dữ liệu y khoa của bạn là quyền sở hữu cá nhân tuyệt đối. Bác sĩ chỉ có quyền truy cập xem các đơn thuốc, chỉ số sức khỏe hoặc tệp tin y tế cụ thể mà bạn đồng ý chia sẻ qua phòng chat 1-1.',
+                        style: const TextStyle(
                           fontSize: 12,
                           color: AppColors.textSecondary,
                           height: 1.45,
@@ -802,6 +866,7 @@ class DoctorProfileScreen extends ConsumerWidget {
     doc_conn.DoctorConnection conn,
     doc_conn.DoctorConnectionNotifier connNotifier,
   ) {
+    final l10n = AppLocalizations.of(context);
     switch (conn.state) {
       // ─ ACTIVE: Chat + Manage Permissions ────────
       case doc_conn.DoctorConnectionStatus.active:
@@ -812,20 +877,25 @@ class DoctorProfileScreen extends ConsumerWidget {
               height: 48,
               child: ElevatedButton.icon(
                 onPressed: () {
-                  context.push('/chat', extra: {
-                    'doctorId': doctorId,
-                    'title': doctorName,
-                    'isGroup': false,
-                  });
+                  context.push(
+                    '/chat',
+                    extra: {
+                      'doctorId': doctorId,
+                      'title': doctorName,
+                      'isGroup': false,
+                    },
+                  );
                 },
                 icon: const Icon(Icons.chat_outlined, size: 18),
-                label: const Text('Nhắn tin tư vấn'),
+                label: Text(l10n?.chatConsultationCTA ?? 'Nhắn tin tư vấn'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: AppColors.onPrimary,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppConstants.radiusButton),
+                    borderRadius: BorderRadius.circular(
+                      AppConstants.radiusButton,
+                    ),
                   ),
                 ),
               ),
@@ -838,12 +908,16 @@ class DoctorProfileScreen extends ConsumerWidget {
                 onPressed: () =>
                     _showConsentSheet(context, ref, connNotifier, isEdit: true),
                 icon: const Icon(Icons.tune_rounded, size: 18),
-                label: const Text('Quản lý quyền chia sẻ'),
+                label: Text(
+                  l10n?.managePermissionsTitle ?? 'Quản lý quyền chia sẻ',
+                ),
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: AppColors.primary),
                   foregroundColor: AppColors.primary,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppConstants.radiusButton),
+                    borderRadius: BorderRadius.circular(
+                      AppConstants.radiusButton,
+                    ),
                   ),
                 ),
               ),
@@ -859,9 +933,9 @@ class DoctorProfileScreen extends ConsumerWidget {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
               decoration: BoxDecoration(
-                color: AppColors.warning.withOpacity(0.1),
+                color: AppColors.warning.withAlpha(25),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.warning.withOpacity(0.3)),
+                border: Border.all(color: AppColors.warning.withAlpha(75)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -871,14 +945,15 @@ class DoctorProfileScreen extends ConsumerWidget {
                     height: 14,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: AppColors.warning.withOpacity(0.8),
+                      color: AppColors.warning.withAlpha(200),
                     ),
                   ),
                   const SizedBox(width: 10),
-                  const Flexible(
+                  Flexible(
                     child: Text(
-                      'Đang chờ bác sĩ xác nhận…',
-                      style: TextStyle(
+                      l10n?.waitingDoctorConfirmation ??
+                          'Đang chờ bác sĩ xác nhận…',
+                      style: const TextStyle(
                         color: AppColors.warning,
                         fontWeight: FontWeight.w600,
                         fontSize: 14,
@@ -897,17 +972,23 @@ class DoctorProfileScreen extends ConsumerWidget {
                 onPressed: () {
                   connNotifier.cancelRequest(doctorId);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Đã hủy yêu cầu kết nối')),
+                    SnackBar(
+                      content: Text(
+                        l10n?.connectionCancelled ?? 'Đã hủy yêu cầu kết nối',
+                      ),
+                    ),
                   );
                 },
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: AppColors.error),
                   foregroundColor: AppColors.error,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppConstants.radiusButton),
+                    borderRadius: BorderRadius.circular(
+                      AppConstants.radiusButton,
+                    ),
                   ),
                 ),
-                child: const Text('Hủy yêu cầu'),
+                child: Text(l10n?.cancelRequestCTA ?? 'Hủy yêu cầu'),
               ),
             ),
           ],
@@ -919,18 +1000,22 @@ class DoctorProfileScreen extends ConsumerWidget {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
           decoration: BoxDecoration(
-            color: AppColors.border.withOpacity(0.3),
+            color: AppColors.border.withAlpha(75),
             borderRadius: BorderRadius.circular(16),
           ),
-          child: const Row(
+          child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.block_rounded, color: AppColors.textSecondary, size: 16),
-              SizedBox(width: 8),
+              const Icon(
+                Icons.block_rounded,
+                color: AppColors.textSecondary,
+                size: 16,
+              ),
+              const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  'Không khả dụng',
-                  style: TextStyle(
+                  l10n?.unavailable ?? 'Không khả dụng',
+                  style: const TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 13.5,
                     fontWeight: FontWeight.bold,
@@ -958,7 +1043,7 @@ class DoctorProfileScreen extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(AppConstants.radiusButton),
               ),
             ),
-            child: const Text('Kết nối với bác sĩ'),
+            child: Text(l10n?.connectWithDoctorCTA ?? 'Kết nối với bác sĩ'),
           ),
         );
 
@@ -970,19 +1055,24 @@ class DoctorProfileScreen extends ConsumerWidget {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
               decoration: BoxDecoration(
-                color: AppColors.error.withOpacity(0.08),
+                color: AppColors.error.withAlpha(20),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.error.withOpacity(0.3)),
+                border: Border.all(color: AppColors.error.withAlpha(75)),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.error_outline_rounded, color: AppColors.error, size: 16),
-                  SizedBox(width: 8),
+                  const Icon(
+                    Icons.error_outline_rounded,
+                    color: AppColors.error,
+                    size: 16,
+                  ),
+                  const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      'Yêu cầu kết nối đã bị từ chối',
-                      style: TextStyle(
+                      l10n?.connectionRejected ??
+                          'Yêu cầu kết nối đã bị từ chối',
+                      style: const TextStyle(
                         color: AppColors.error,
                         fontWeight: FontWeight.w600,
                         fontSize: 13.5,
@@ -998,17 +1088,23 @@ class DoctorProfileScreen extends ConsumerWidget {
               width: double.infinity,
               height: 48,
               child: ElevatedButton(
-                onPressed: () =>
-                    _showConsentSheet(context, ref, connNotifier, isEdit: false),
+                onPressed: () => _showConsentSheet(
+                  context,
+                  ref,
+                  connNotifier,
+                  isEdit: false,
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: AppColors.onPrimary,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppConstants.radiusButton),
+                    borderRadius: BorderRadius.circular(
+                      AppConstants.radiusButton,
+                    ),
                   ),
                 ),
-                child: const Text('Kết nối lại'),
+                child: Text(l10n?.reconnectCTA ?? 'Kết nối lại'),
               ),
             ),
           ],
@@ -1022,18 +1118,22 @@ class DoctorProfileScreen extends ConsumerWidget {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
               decoration: BoxDecoration(
-                color: AppColors.border.withOpacity(0.3),
+                color: AppColors.border.withAlpha(75),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.info_outline_rounded, color: AppColors.textSecondary, size: 16),
-                  SizedBox(width: 8),
+                  const Icon(
+                    Icons.info_outline_rounded,
+                    color: AppColors.textSecondary,
+                    size: 16,
+                  ),
+                  const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      'Đã kết thúc kết nối',
-                      style: TextStyle(
+                      l10n?.connectionDisconnected ?? 'Đã kết thúc kết nối',
+                      style: const TextStyle(
                         color: AppColors.textSecondary,
                         fontWeight: FontWeight.w600,
                         fontSize: 13.5,
@@ -1050,19 +1150,24 @@ class DoctorProfileScreen extends ConsumerWidget {
               height: 48,
               child: OutlinedButton.icon(
                 onPressed: () {
-                  context.push('/chat', extra: {
-                    'doctorId': doctorId,
-                    'title': doctorName,
-                    'isGroup': false,
-                  });
+                  context.push(
+                    '/chat',
+                    extra: {
+                      'doctorId': doctorId,
+                      'title': doctorName,
+                      'isGroup': false,
+                    },
+                  );
                 },
                 icon: const Icon(Icons.history_rounded, size: 18),
-                label: const Text('Xem lịch sử nhắn tin'),
+                label: Text(l10n?.viewChatHistoryCTA ?? 'Xem lịch sử nhắn tin'),
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: AppColors.primary),
                   foregroundColor: AppColors.primary,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppConstants.radiusButton),
+                    borderRadius: BorderRadius.circular(
+                      AppConstants.radiusButton,
+                    ),
                   ),
                 ),
               ),
@@ -1084,6 +1189,7 @@ class DoctorProfileScreen extends ConsumerWidget {
     required bool isEdit,
   }) {
     final conn = connNotifier.getConnection(doctorId);
+    final l10n = AppLocalizations.of(context);
 
     bool shareProfile = isEdit ? conn.permissions.shareProfile : false;
     bool shareMedications = isEdit ? conn.permissions.shareMedications : false;
@@ -1095,7 +1201,9 @@ class DoctorProfileScreen extends ConsumerWidget {
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppConstants.radiusBottomSheet)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppConstants.radiusBottomSheet),
+        ),
       ),
       builder: (ctx) {
         return StatefulBuilder(
@@ -1126,7 +1234,11 @@ class DoctorProfileScreen extends ConsumerWidget {
                     const SizedBox(height: 20),
 
                     Text(
-                      isEdit ? 'Quản lý quyền chia sẻ' : 'Yêu cầu kết nối & Quyền truy cập',
+                      isEdit
+                          ? (l10n?.managePermissionsTitle ??
+                                'Quản lý quyền chia sẻ')
+                          : (l10n?.requestConnectionTitle ??
+                                'Yêu cầu kết nối & Quyền truy cập'),
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 18,
@@ -1134,9 +1246,10 @@ class DoctorProfileScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
-                      'Bạn kiểm soát hoàn toàn những thông tin bác sĩ có thể xem. Bác sĩ không mặc định có quyền truy cập dữ liệu của bạn.',
-                      style: TextStyle(
+                    Text(
+                      l10n?.requestConnectionSubtitle ??
+                          'Bạn kiểm soát hoàn toàn những thông tin bác sĩ có thể xem. Bác sĩ không mặc định có quyền truy cập dữ liệu của bạn.',
+                      style: const TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 13,
                         height: 1.5,
@@ -1145,29 +1258,40 @@ class DoctorProfileScreen extends ConsumerWidget {
                     const SizedBox(height: 20),
 
                     _consentTile(
-                      title: 'Hồ sơ sức khỏe cơ bản',
-                      subtitle: 'Họ tên, tuổi, số điện thoại và email.',
+                      title:
+                          l10n?.shareBasicHealthProfile ??
+                          'Hồ sơ sức khỏe cơ bản',
+                      subtitle:
+                          l10n?.shareBasicHealthProfileSubtitle ??
+                          'Họ tên, tuổi, số điện thoại và email.',
                       value: shareProfile,
                       onChanged: (v) => setSheet(() => shareProfile = v),
                     ),
                     const Divider(height: 1, color: AppColors.border),
                     _consentTile(
-                      title: 'Thuốc đang sử dụng',
-                      subtitle: 'Danh sách thuốc và liều lượng trong tủ thuốc.',
+                      title: l10n?.shareMedicationList ?? 'Thuốc đang sử dụng',
+                      subtitle:
+                          l10n?.shareMedicationListSubtitle ??
+                          'Danh sách thuốc và liều lượng trong tủ thuốc.',
                       value: shareMedications,
                       onChanged: (v) => setSheet(() => shareMedications = v),
                     ),
                     const Divider(height: 1, color: AppColors.border),
                     _consentTile(
-                      title: 'Lịch sử uống thuốc',
-                      subtitle: 'Lịch báo uống và tỷ lệ tuân thủ thực tế.',
+                      title:
+                          l10n?.shareAdherenceHistory ?? 'Lịch sử uống thuốc',
+                      subtitle:
+                          l10n?.shareAdherenceHistorySubtitle ??
+                          'Lịch báo uống và tỷ lệ tuân thủ thực tế.',
                       value: shareAdherence,
                       onChanged: (v) => setSheet(() => shareAdherence = v),
                     ),
                     const Divider(height: 1, color: AppColors.border),
                     _consentTile(
-                      title: 'Chỉ số sức khỏe',
-                      subtitle: 'Chiều cao, cân nặng và chỉ số khối cơ thể (BMI).',
+                      title: l10n?.shareHealthMetrics ?? 'Chỉ số sức khỏe',
+                      subtitle:
+                          l10n?.shareHealthMetricsSubtitle ??
+                          'Chiều cao, cân nặng và chỉ số khối cơ thể (BMI).',
                       value: shareMetrics,
                       onChanged: (v) => setSheet(() => shareMetrics = v),
                     ),
@@ -1186,12 +1310,18 @@ class DoctorProfileScreen extends ConsumerWidget {
                               style: OutlinedButton.styleFrom(
                                 side: const BorderSide(color: AppColors.error),
                                 foregroundColor: AppColors.error,
-                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(AppConstants.radiusButton),
+                                  borderRadius: BorderRadius.circular(
+                                    AppConstants.radiusButton,
+                                  ),
                                 ),
                               ),
-                              child: const Text('Ngắt kết nối'),
+                              child: Text(
+                                l10n?.disconnectAction ?? 'Ngắt kết nối',
+                              ),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -1209,19 +1339,28 @@ class DoctorProfileScreen extends ConsumerWidget {
                                 );
                                 Navigator.pop(ctx);
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('Đã cập nhật quyền chia sẻ')),
+                                  SnackBar(
+                                    content: Text(
+                                      l10n?.permissionsUpdated ??
+                                          'Đã cập nhật quyền chia sẻ',
+                                    ),
+                                  ),
                                 );
                               },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.primary,
                                 foregroundColor: AppColors.onPrimary,
                                 elevation: 0,
-                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(AppConstants.radiusButton),
+                                  borderRadius: BorderRadius.circular(
+                                    AppConstants.radiusButton,
+                                  ),
                                 ),
                               ),
-                              child: const Text('Lưu'),
+                              child: Text(l10n?.save ?? 'Lưu'),
                             ),
                           ),
                         ],
@@ -1243,7 +1382,12 @@ class DoctorProfileScreen extends ConsumerWidget {
                             );
                             Navigator.pop(ctx);
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Đã gửi yêu cầu kết nối tới bác sĩ')),
+                              SnackBar(
+                                content: Text(
+                                  l10n?.connectionRequestSent ??
+                                      'Đã gửi yêu cầu kết nối tới bác sĩ',
+                                ),
+                              ),
                             );
                           },
                           style: ElevatedButton.styleFrom(
@@ -1251,10 +1395,15 @@ class DoctorProfileScreen extends ConsumerWidget {
                             foregroundColor: AppColors.onPrimary,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(AppConstants.radiusButton),
+                              borderRadius: BorderRadius.circular(
+                                AppConstants.radiusButton,
+                              ),
                             ),
                           ),
-                          child: const Text('Gửi yêu cầu kết nối'),
+                          child: Text(
+                            l10n?.sendConnectionRequest ??
+                                'Gửi yêu cầu kết nối',
+                          ),
                         ),
                       ),
                     ],
@@ -1317,23 +1466,25 @@ class DoctorProfileScreen extends ConsumerWidget {
     BuildContext context,
     doc_conn.DoctorConnectionNotifier connNotifier,
   ) {
+    final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24.0), // beautiful dialog rounded corners
+          borderRadius: BorderRadius.circular(24.0),
         ),
-        title: const Text('Ngắt kết nối với bác sĩ?'),
+        title: Text(l10n?.confirmDisconnectTitle ?? 'Ngắt kết nối với bác sĩ?'),
         content: Text(
-          'Hành động này sẽ hủy liên kết hoàn toàn với bác sĩ $doctorName. Bác sĩ sẽ không thể xem dữ liệu và kênh chat sẽ đóng.',
+          l10n?.confirmDisconnectContent(doctorName) ??
+              'Hành động này sẽ hủy liên kết hoàn toàn với bác sĩ $doctorName. Bác sĩ sẽ không thể xem dữ liệu và kênh chat sẽ đóng.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text(
-              'Hủy',
-              style: TextStyle(color: AppColors.textSecondary),
+            child: Text(
+              l10n?.cancel ?? 'Hủy',
+              style: const TextStyle(color: AppColors.textSecondary),
             ),
           ),
           TextButton(
@@ -1341,12 +1492,20 @@ class DoctorProfileScreen extends ConsumerWidget {
               connNotifier.revokeConnection(doctorId);
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Đã ngắt kết nối với bác sĩ $doctorName')),
+                SnackBar(
+                  content: Text(
+                    l10n?.disconnectedWithDoctor(doctorName) ??
+                        'Đã ngắt kết nối với bác sĩ $doctorName',
+                  ),
+                ),
               );
             },
-            child: const Text(
-              'Ngắt kết nối',
-              style: TextStyle(color: AppColors.error, fontWeight: FontWeight.bold),
+            child: Text(
+              l10n?.disconnectAction ?? 'Ngắt kết nối',
+              style: const TextStyle(
+                color: AppColors.error,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],

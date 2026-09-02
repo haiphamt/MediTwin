@@ -15,7 +15,11 @@ class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   Widget _buildInfoRow(
-      BuildContext context, IconData icon, String title, String value) {
+    BuildContext context,
+    IconData icon,
+    String title,
+    String value,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(
@@ -26,9 +30,9 @@ class ProfileScreen extends ConsumerWidget {
             width: 110, // Fixed width to prevent wrapping and shifting
             child: Text(
               title,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -39,9 +43,9 @@ class ProfileScreen extends ConsumerWidget {
               value,
               textAlign: TextAlign.end,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -86,18 +90,27 @@ class ProfileScreen extends ConsumerWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                            color: AppColors.primary.withAlpha(50), width: 6),
+                          color: AppColors.primary.withAlpha(50),
+                          width: 6,
+                        ),
                       ),
                       child: CircleAvatar(
                         radius: 48,
                         backgroundColor: AppColors.primary,
                         backgroundImage: (user?.avatarUrl.isNotEmpty ?? false)
-                            ? (user!.avatarUrl.startsWith('http') || user.avatarUrl.startsWith('blob:') || kIsWeb)
-                                ? NetworkImage(user.avatarUrl)
-                                : FileImage(File(user.avatarUrl)) as ImageProvider
+                            ? (user!.avatarUrl.startsWith('http') ||
+                                      user.avatarUrl.startsWith('blob:') ||
+                                      kIsWeb)
+                                  ? NetworkImage(user.avatarUrl)
+                                  : FileImage(File(user.avatarUrl))
+                                        as ImageProvider
                             : null,
                         child: (user?.avatarUrl.isEmpty ?? true)
-                            ? const Icon(Icons.person, color: AppColors.onPrimary, size: 56)
+                            ? const Icon(
+                                Icons.person,
+                                color: AppColors.onPrimary,
+                                size: 56,
+                              )
                             : null,
                       ),
                     ),
@@ -112,11 +125,16 @@ class ProfileScreen extends ConsumerWidget {
                         decoration: BoxDecoration(
                           color: AppColors.textPrimary,
                           shape: BoxShape.circle,
-                          border:
-                              Border.all(color: AppColors.surface, width: 2),
+                          border: Border.all(
+                            color: AppColors.surface,
+                            width: 2,
+                          ),
                         ),
-                        child: const Icon(Icons.edit_rounded,
-                            size: 16, color: AppColors.surface),
+                        child: const Icon(
+                          Icons.edit_rounded,
+                          size: 16,
+                          color: AppColors.surface,
+                        ),
                       ),
                     ),
                   ),
@@ -126,9 +144,9 @@ class ProfileScreen extends ConsumerWidget {
             const SizedBox(height: 16),
             Text(
               user?.fullName ?? (l10n?.guest ?? 'Người dùng'),
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 24),
 
@@ -145,23 +163,36 @@ class ProfileScreen extends ConsumerWidget {
                 children: [
                   Text(
                     l10n?.basicInfo ?? 'Thông tin cơ bản',
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.bold,
-                        ),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 16),
-                  _buildInfoRow(context, Icons.cake_outlined, l10n?.ageLabel ?? 'Tuổi',
-                      '${user?.age ?? 28}'),
-                  _buildInfoRow(context, Icons.person_outline_rounded, l10n?.genderLabel ?? 'Giới tính',
-                      user?.gender ?? (l10n?.genderMale ?? 'Nam')),
-                  _buildInfoRow(context, Icons.phone_outlined, l10n?.phoneNumber ?? 'Số điện thoại',
-                      user?.phone ?? '0987 654 321'),
-                  _buildInfoRow(context, Icons.email_outlined, 'Email',
-                      user?.email ?? 'user@gmail.com'),
+                  _buildInfoRow(
+                    context,
+                    Icons.cake_outlined,
+                    l10n?.ageLabel ?? 'Tuổi',
+                    '${user?.age ?? 28}',
+                  ),
+                  _buildInfoRow(
+                    context,
+                    Icons.person_outline_rounded,
+                    l10n?.genderLabel ?? 'Giới tính',
+                    user?.gender ?? (l10n?.genderMale ?? 'Nam'),
+                  ),
+                  _buildInfoRow(
+                    context,
+                    Icons.phone_outlined,
+                    l10n?.phoneNumber ?? 'Số điện thoại',
+                    user?.phone ?? '0987 654 321',
+                  ),
+                  _buildInfoRow(
+                    context,
+                    Icons.email_outlined,
+                    'Email',
+                    user?.email ?? 'user@gmail.com',
+                  ),
                 ],
               ),
             ),
@@ -171,8 +202,9 @@ class ProfileScreen extends ConsumerWidget {
             profileAsync.when(
               data: (profile) => VitalsSummaryCard(profile: profile),
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, stack) =>
-                  Center(child: Text(l10n?.errorLoadingData ?? 'Lỗi tải dữ liệu')),
+              error: (err, stack) => Center(
+                child: Text(l10n?.errorLoadingData ?? 'Lỗi tải dữ liệu'),
+              ),
             ),
             const SizedBox(height: 24),
 
@@ -214,8 +246,9 @@ class ProfileScreen extends ConsumerWidget {
       if (picked != null) {
         final current = ref.read(userProvider);
         if (current != null) {
-          ref.read(userProvider.notifier).state =
-              current.copyWith(avatarUrl: picked.path);
+          ref.read(userProvider.notifier).state = current.copyWith(
+            avatarUrl: picked.path,
+          );
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -253,7 +286,10 @@ class ProfileScreen extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ListTile(
-                  leading: const Icon(Icons.photo_camera_outlined, color: AppColors.primary),
+                  leading: const Icon(
+                    Icons.photo_camera_outlined,
+                    color: AppColors.primary,
+                  ),
                   title: Text(l10n?.changeAvatar ?? 'Thay đổi ảnh đại diện'),
                   onTap: () {
                     Navigator.pop(context);
@@ -261,8 +297,13 @@ class ProfileScreen extends ConsumerWidget {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.person_outline_rounded, color: AppColors.primary),
-                  title: Text(l10n?.editProfile ?? 'Chỉnh sửa thông tin cơ bản'),
+                  leading: const Icon(
+                    Icons.person_outline_rounded,
+                    color: AppColors.primary,
+                  ),
+                  title: Text(
+                    l10n?.editProfile ?? 'Chỉnh sửa thông tin cơ bản',
+                  ),
                   onTap: () {
                     Navigator.pop(context);
                     _showEditProfileDialog(context, ref, user);
@@ -276,7 +317,11 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  void _showEditProfileDialog(BuildContext context, WidgetRef ref, dynamic user) {
+  void _showEditProfileDialog(
+    BuildContext context,
+    WidgetRef ref,
+    dynamic user,
+  ) {
     final l10n = AppLocalizations.of(context);
     final nameController = TextEditingController(text: user?.fullName ?? '');
     final ageController = TextEditingController(text: '${user?.age ?? ''}');
@@ -291,10 +336,15 @@ class ProfileScreen extends ConsumerWidget {
           builder: (context, setState) {
             return AlertDialog(
               backgroundColor: Theme.of(context).colorScheme.surface,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+              ),
               title: Text(
                 l10n?.editProfile ?? 'Chỉnh sửa thông tin',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                ),
               ),
               content: SingleChildScrollView(
                 child: Column(
@@ -303,10 +353,17 @@ class ProfileScreen extends ConsumerWidget {
                   children: [
                     Center(
                       child: TextButton.icon(
-                        icon: const Icon(Icons.photo_camera_outlined, color: AppColors.primary, size: 18),
+                        icon: const Icon(
+                          Icons.photo_camera_outlined,
+                          color: AppColors.primary,
+                          size: 18,
+                        ),
                         label: Text(
                           l10n?.changeAvatar ?? 'Đổi ảnh đại diện',
-                          style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         onPressed: () {
                           Navigator.pop(context);
@@ -328,42 +385,53 @@ class ProfileScreen extends ConsumerWidget {
                     const SizedBox(height: 16),
                     Text(
                       l10n?.genderLabel ?? 'Giới tính',
-                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppColors.textSecondary),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Row(
-                      children: [
-                        l10n?.genderMale ?? 'Nam',
-                        l10n?.genderFemale ?? 'Nữ',
-                        l10n?.genderOther ?? 'Khác'
-                      ].map((gender) {
-                        final isSelected = selectedGender == gender;
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 8.0),
-                          child: ChoiceChip(
-                            label: Text(gender),
-                            selected: isSelected,
-                            onSelected: (selected) {
-                              if (selected) {
-                                setState(() {
-                                  selectedGender = gender;
-                                });
-                              }
-                            },
-                            selectedColor: AppColors.primary.withAlpha(40),
-                            labelStyle: TextStyle(
-                              color: isSelected ? AppColors.primary : AppColors.textSecondary,
-                              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              side: BorderSide(
-                                color: isSelected ? AppColors.primary : AppColors.border,
+                      children:
+                          [
+                            l10n?.genderMale ?? 'Nam',
+                            l10n?.genderFemale ?? 'Nữ',
+                            l10n?.genderOther ?? 'Khác',
+                          ].map((gender) {
+                            final isSelected = selectedGender == gender;
+                            return Padding(
+                              padding: const EdgeInsets.only(right: 8.0),
+                              child: ChoiceChip(
+                                label: Text(gender),
+                                selected: isSelected,
+                                onSelected: (selected) {
+                                  if (selected) {
+                                    setState(() {
+                                      selectedGender = gender;
+                                    });
+                                  }
+                                },
+                                selectedColor: AppColors.primary.withAlpha(40),
+                                labelStyle: TextStyle(
+                                  color: isSelected
+                                      ? AppColors.primary
+                                      : AppColors.textSecondary,
+                                  fontWeight: isSelected
+                                      ? FontWeight.bold
+                                      : FontWeight.normal,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  side: BorderSide(
+                                    color: isSelected
+                                        ? AppColors.primary
+                                        : AppColors.border,
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                        );
-                      }).toList(),
+                            );
+                          }).toList(),
                     ),
                     const SizedBox(height: 16),
                     _buildDialogTextField(
@@ -380,7 +448,11 @@ class ProfileScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              actionsPadding: const EdgeInsets.only(left: 20, right: 20, bottom: 20),
+              actionsPadding: const EdgeInsets.only(
+                left: 20,
+                right: 20,
+                bottom: 20,
+              ),
               actions: [
                 Row(
                   children: [
@@ -393,7 +465,10 @@ class ProfileScreen extends ConsumerWidget {
                         ),
                         child: Text(
                           l10n?.cancel ?? 'Hủy',
-                          style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
@@ -409,7 +484,10 @@ class ProfileScreen extends ConsumerWidget {
                           if (name.isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text(l10n?.valRequired ?? 'Họ và tên không được để trống'),
+                                content: Text(
+                                  l10n?.valRequired ??
+                                      'Họ và tên không được để trống',
+                                ),
                                 backgroundColor: AppColors.error,
                               ),
                             );
@@ -420,18 +498,27 @@ class ProfileScreen extends ConsumerWidget {
                           if (age == null || age <= 0 || age > 120) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text(l10n?.valPositiveNumberNotNum ?? 'Tuổi phải là số nguyên từ 1 đến 120'),
+                                content: Text(
+                                  l10n?.valPositiveNumberNotNum ??
+                                      'Tuổi phải là số nguyên từ 1 đến 120',
+                                ),
                                 backgroundColor: AppColors.error,
                               ),
                             );
                             return;
                           }
 
-                          final cleanPhone = phone.replaceAll(RegExp(r'\s+'), '');
+                          final cleanPhone = phone.replaceAll(
+                            RegExp(r'\s+'),
+                            '',
+                          );
                           if (cleanPhone.length != 10) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text(l10n?.valPhoneLength ?? 'Số điện thoại không hợp lệ'),
+                                content: Text(
+                                  l10n?.valPhoneLength ??
+                                      'Số điện thoại không hợp lệ',
+                                ),
                                 backgroundColor: AppColors.error,
                               ),
                             );
@@ -449,7 +536,10 @@ class ProfileScreen extends ConsumerWidget {
                           Navigator.pop(context);
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text(l10n?.success ?? 'Đã cập nhật thông tin cá nhân!'),
+                              content: Text(
+                                l10n?.success ??
+                                    'Đã cập nhật thông tin cá nhân!',
+                              ),
                               backgroundColor: AppColors.success,
                             ),
                           );
@@ -461,7 +551,10 @@ class ProfileScreen extends ConsumerWidget {
                         ),
                         child: Text(
                           l10n?.save ?? 'Lưu',
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
@@ -501,8 +594,14 @@ class ProfileScreen extends ConsumerWidget {
           borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: AppColors.primary, width: 2),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
+        labelStyle: const TextStyle(
+          color: AppColors.textSecondary,
+          fontSize: 14,
+        ),
       ),
     );
   }
@@ -518,7 +617,9 @@ class ProfileScreen extends ConsumerWidget {
       builder: (context) {
         return AlertDialog(
           backgroundColor: Theme.of(context).colorScheme.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
           title: Text(
             l10n?.changePassword ?? 'Đổi mật khẩu',
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
@@ -547,7 +648,11 @@ class ProfileScreen extends ConsumerWidget {
               ],
             ),
           ),
-          actionsPadding: const EdgeInsets.only(left: 20, right: 20, bottom: 20),
+          actionsPadding: const EdgeInsets.only(
+            left: 20,
+            right: 20,
+            bottom: 20,
+          ),
           actions: [
             Row(
               children: [
@@ -560,7 +665,10 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                     child: Text(
                       l10n?.cancel ?? 'Hủy',
-                      style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
@@ -574,7 +682,10 @@ class ProfileScreen extends ConsumerWidget {
                       if (old.isEmpty || newP.isEmpty || confirm.isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(l10n?.valRequired ?? 'Vui lòng điền đầy đủ các trường'),
+                            content: Text(
+                              l10n?.valRequired ??
+                                  'Vui lòng điền đầy đủ các trường',
+                            ),
                             backgroundColor: AppColors.error,
                           ),
                         );
@@ -583,7 +694,10 @@ class ProfileScreen extends ConsumerWidget {
                       if (newP != confirm) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(l10n?.valConfirmPasswordMismatch ?? 'Mật khẩu mới xác nhận không khớp'),
+                            content: Text(
+                              l10n?.valConfirmPasswordMismatch ??
+                                  'Mật khẩu mới xác nhận không khớp',
+                            ),
                             backgroundColor: AppColors.error,
                           ),
                         );
@@ -592,7 +706,9 @@ class ProfileScreen extends ConsumerWidget {
                       Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text(l10n?.success ?? 'Đổi mật khẩu thành công!'),
+                          content: Text(
+                            l10n?.success ?? 'Đổi mật khẩu thành công!',
+                          ),
                           backgroundColor: AppColors.success,
                         ),
                       );
@@ -604,7 +720,10 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                     child: Text(
                       l10n?.save ?? 'Đổi mật khẩu',
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
@@ -635,11 +754,16 @@ class ProfileScreen extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.settings_outlined, color: AppColors.primary, size: 22),
+              const Icon(
+                Icons.settings_outlined,
+                color: AppColors.primary,
+                size: 22,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  l10n?.appSettings ?? (isVi ? 'Cài đặt ứng dụng' : 'App Settings'),
+                  l10n?.appSettings ??
+                      (isVi ? 'Cài đặt ứng dụng' : 'App Settings'),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
@@ -679,14 +803,22 @@ class ProfileScreen extends ConsumerWidget {
                     selectedColor: AppColors.primary.withAlpha(40),
                     labelStyle: TextStyle(
                       fontFamily: 'Manrope',
-                      color: isSelected ? AppColors.primary : AppColors.textSecondary,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                      fontSize: option == TextScaleOption.small ? 12 : (option == TextScaleOption.large ? 15 : 13),
+                      color: isSelected
+                          ? AppColors.primary
+                          : AppColors.textSecondary,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
+                      fontSize: option == TextScaleOption.small
+                          ? 12
+                          : (option == TextScaleOption.large ? 15 : 13),
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                       side: BorderSide(
-                        color: isSelected ? AppColors.primary : AppColors.border,
+                        color: isSelected
+                            ? AppColors.primary
+                            : AppColors.border,
                       ),
                     ),
                   ),
@@ -713,7 +845,9 @@ class ProfileScreen extends ConsumerWidget {
                   selected: isVi,
                   onSelected: (selected) {
                     if (selected) {
-                      ref.read(appLocaleProvider.notifier).setLocale(const Locale('vi'));
+                      ref
+                          .read(appLocaleProvider.notifier)
+                          .setLocale(const Locale('vi'));
                     }
                   },
                   selectedColor: AppColors.primary.withAlpha(40),
@@ -724,7 +858,9 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(color: isVi ? AppColors.primary : AppColors.border),
+                    side: BorderSide(
+                      color: isVi ? AppColors.primary : AppColors.border,
+                    ),
                   ),
                 ),
               ),
@@ -735,7 +871,9 @@ class ProfileScreen extends ConsumerWidget {
                   selected: !isVi,
                   onSelected: (selected) {
                     if (selected) {
-                      ref.read(appLocaleProvider.notifier).setLocale(const Locale('en'));
+                      ref
+                          .read(appLocaleProvider.notifier)
+                          .setLocale(const Locale('en'));
                     }
                   },
                   selectedColor: AppColors.primary.withAlpha(40),
@@ -746,7 +884,9 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(color: !isVi ? AppColors.primary : AppColors.border),
+                    side: BorderSide(
+                      color: !isVi ? AppColors.primary : AppColors.border,
+                    ),
                   ),
                 ),
               ),

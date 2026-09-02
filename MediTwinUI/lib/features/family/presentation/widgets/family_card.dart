@@ -19,7 +19,8 @@ class FamilyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isOwner = role.toLowerCase() == 'owner' || role.toLowerCase() == 'quản lý';
+    final isOwner =
+        role.toLowerCase() == 'owner' || role.toLowerCase() == 'quản lý';
 
     return Card(
       elevation: 0,
@@ -91,18 +92,21 @@ class FamilyCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 12),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
-                            color: isOwner 
-                                ? theme.colorScheme.primaryContainer 
+                            color: isOwner
+                                ? theme.colorScheme.primaryContainer
                                 : theme.colorScheme.surfaceContainerHighest,
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
                             role,
                             style: theme.textTheme.labelSmall?.copyWith(
-                              color: isOwner 
-                                  ? theme.colorScheme.onPrimaryContainer 
+                              color: isOwner
+                                  ? theme.colorScheme.onPrimaryContainer
                                   : theme.colorScheme.onSurfaceVariant,
                               fontWeight: FontWeight.bold,
                             ),

@@ -11,7 +11,9 @@ class NetworkNotifier extends Notifier<NetworkStatus> {
   }
 
   void _init() {
-    Connectivity().onConnectivityChanged.listen((List<ConnectivityResult> results) {
+    Connectivity().onConnectivityChanged.listen((
+      List<ConnectivityResult> results,
+    ) {
       if (results.contains(ConnectivityResult.none)) {
         state = NetworkStatus.offline;
       } else {

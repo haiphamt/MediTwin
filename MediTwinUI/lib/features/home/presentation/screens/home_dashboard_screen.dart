@@ -26,7 +26,7 @@ class HomeDashboardScreen extends ConsumerWidget {
     final locale = ref.watch(appLocaleProvider);
     final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
-    
+
     final dateString = locale.languageCode == 'vi'
         ? 'Hôm nay, ${now.day} tháng ${now.month}, ${now.year}'
         : DateFormat('EEEE, MMM d, yyyy').format(now);
@@ -74,19 +74,28 @@ class HomeDashboardScreen extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  l10n?.welcomeBack(user?.fullName ?? (l10n.guest)) ?? 'Chào buổi sáng, ${user?.fullName ?? "Khách"}',
-                                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                    color: AppColors.onPrimary,
-                                    height: 1.2,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                  l10n?.welcomeBack(
+                                        user?.fullName ?? (l10n.guest),
+                                      ) ??
+                                      'Chào buổi sáng, ${user?.fullName ?? "Khách"}',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineSmall
+                                      ?.copyWith(
+                                        color: AppColors.onPrimary,
+                                        height: 1.2,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
                                   dateString,
-                                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                    color: AppColors.onPrimary.withAlpha(200),
-                                  ),
+                                  style: Theme.of(context).textTheme.bodyLarge
+                                      ?.copyWith(
+                                        color: AppColors.onPrimary.withAlpha(
+                                          200,
+                                        ),
+                                      ),
                                 ),
                               ],
                             ),
@@ -104,7 +113,10 @@ class HomeDashboardScreen extends ConsumerWidget {
                                       shape: BoxShape.circle,
                                       color: AppColors.onPrimary.withAlpha(50),
                                     ),
-                                    child: const Icon(Icons.notifications_outlined, color: AppColors.onPrimary),
+                                    child: const Icon(
+                                      Icons.notifications_outlined,
+                                      color: AppColors.onPrimary,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -125,13 +137,27 @@ class HomeDashboardScreen extends ConsumerWidget {
                                     child: CircleAvatar(
                                       radius: 24,
                                       backgroundColor: AppColors.onPrimary,
-                                      backgroundImage: (user?.avatarUrl.isNotEmpty ?? false)
-                                          ? (user!.avatarUrl.startsWith('http') || user.avatarUrl.startsWith('blob:') || kIsWeb)
-                                              ? NetworkImage(user.avatarUrl)
-                                              : FileImage(File(user.avatarUrl)) as ImageProvider
+                                      backgroundImage:
+                                          (user?.avatarUrl.isNotEmpty ?? false)
+                                          ? (user!.avatarUrl.startsWith(
+                                                      'http',
+                                                    ) ||
+                                                    user.avatarUrl.startsWith(
+                                                      'blob:',
+                                                    ) ||
+                                                    kIsWeb)
+                                                ? NetworkImage(user.avatarUrl)
+                                                : FileImage(
+                                                        File(user.avatarUrl),
+                                                      )
+                                                      as ImageProvider
                                           : null,
                                       child: (user?.avatarUrl.isEmpty ?? true)
-                                          ? const Icon(Icons.person, color: AppColors.primary, size: 28)
+                                          ? const Icon(
+                                              Icons.person,
+                                              color: AppColors.primary,
+                                              size: 28,
+                                            )
                                           : null,
                                     ),
                                   ),
@@ -145,7 +171,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              
+
               // Dashboard Stats - Overlapping the Header safely
               Transform.translate(
                 offset: const Offset(0, -32),
@@ -164,9 +190,8 @@ class HomeDashboardScreen extends ConsumerWidget {
                     Flexible(
                       child: Text(
                         l10n?.todayReminders ?? 'Lịch uống thuốc',
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(fontWeight: FontWeight.bold),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -193,7 +218,10 @@ class HomeDashboardScreen extends ConsumerWidget {
                     return Center(
                       child: Padding(
                         padding: const EdgeInsets.all(24.0),
-                        child: Text(l10n?.emptyReminders ?? 'Không có lịch uống thuốc nào hôm nay.'),
+                        child: Text(
+                          l10n?.emptyReminders ??
+                              'Không có lịch uống thuốc nào hôm nay.',
+                        ),
                       ),
                     );
                   }
@@ -206,7 +234,9 @@ class HomeDashboardScreen extends ConsumerWidget {
                 error: (error, stack) => Center(
                   child: Text(
                     l10n?.errorLoadingData ?? 'Lỗi tải dữ liệu',
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ),
               ),
@@ -256,7 +286,9 @@ class HomeDashboardScreen extends ConsumerWidget {
                         Flexible(
                           child: Text(
                             l10n?.notifications ?? 'Thông báo',
-                            style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -265,7 +297,10 @@ class HomeDashboardScreen extends ConsumerWidget {
                             if (notifications.any((n) => !n.isRead))
                               TextButton(
                                 onPressed: () => notifier.markAllAsRead(),
-                                child: Text(l10n?.readAll ?? 'Đọc hết', style: const TextStyle(fontSize: 13)),
+                                child: Text(
+                                  l10n?.readAll ?? 'Đọc hết',
+                                  style: const TextStyle(fontSize: 13),
+                                ),
                               ),
                             IconButton(
                               icon: const Icon(Icons.close),
@@ -284,19 +319,32 @@ class HomeDashboardScreen extends ConsumerWidget {
                           children: [
                             if (notifications.isEmpty)
                               Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 32.0),
-                                child: Center(child: Text(l10n?.noNotifications ?? 'Không có thông báo nào')),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 32.0,
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    l10n?.noNotifications ??
+                                        'Không có thông báo nào',
+                                  ),
+                                ),
                               )
                             else
                               ...notifications.map((notif) {
-                                final timeStr = '${notif.time.hour.toString().padLeft(2, '0')}:${notif.time.minute.toString().padLeft(2, '0')}';
+                                final timeStr =
+                                    '${notif.time.hour.toString().padLeft(2, '0')}:${notif.time.minute.toString().padLeft(2, '0')}';
                                 return ListTile(
-                                  contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    vertical: 4,
+                                  ),
                                   onTap: () {
                                     notifier.markAsRead(notif.id);
                                     Navigator.pop(context);
                                     if (notif.routeExtra != null) {
-                                      context.push(notif.routePath, extra: notif.routeExtra);
+                                      context.push(
+                                        notif.routePath,
+                                        extra: notif.routeExtra,
+                                      );
                                     } else {
                                       context.push(notif.routePath);
                                     }
@@ -309,31 +357,47 @@ class HomeDashboardScreen extends ConsumerWidget {
                                         color: notif.color.withAlpha(25),
                                         shape: BoxShape.circle,
                                       ),
-                                      child: Icon(notif.icon, color: notif.color),
+                                      child: Icon(
+                                        notif.icon,
+                                        color: notif.color,
+                                      ),
                                     ),
                                   ),
                                   title: Text(
                                     notif.title,
                                     style: TextStyle(
-                                      fontWeight: notif.isRead ? FontWeight.normal : FontWeight.bold,
-                                      color: notif.isRead ? AppColors.textSecondary : AppColors.textPrimary,
+                                      fontWeight: notif.isRead
+                                          ? FontWeight.normal
+                                          : FontWeight.bold,
+                                      color: notif.isRead
+                                          ? AppColors.textSecondary
+                                          : AppColors.textPrimary,
                                     ),
                                   ),
                                   subtitle: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       const SizedBox(height: 4),
                                       Text(notif.body),
                                       const SizedBox(height: 4),
                                       Text(
                                         timeStr,
-                                        style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                              color: AppColors.textSecondary,
+                                            ),
                                       ),
                                     ],
                                   ),
                                   trailing: IconButton(
-                                    icon: const Icon(Icons.delete_outline_rounded, size: 20, color: AppColors.textSecondary),
-                                    onPressed: () => notifier.deleteNotification(notif.id),
+                                    icon: const Icon(
+                                      Icons.delete_outline_rounded,
+                                      size: 20,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                    onPressed: () =>
+                                        notifier.deleteNotification(notif.id),
                                   ),
                                 );
                               }),

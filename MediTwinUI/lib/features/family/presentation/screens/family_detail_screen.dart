@@ -16,10 +16,7 @@ import '../providers/family_provider.dart';
 class FamilyDetailScreen extends ConsumerStatefulWidget {
   final String familyId;
 
-  const FamilyDetailScreen({
-    super.key, 
-    required this.familyId,
-  });
+  const FamilyDetailScreen({super.key, required this.familyId});
 
   @override
   ConsumerState<FamilyDetailScreen> createState() => _FamilyDetailScreenState();
@@ -39,18 +36,29 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
     final membersAsync = ref.watch(familyMembersProvider(widget.familyId));
 
     return familyListAsync.when(
-      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (err, stack) => const Scaffold(body: Center(child: Text('Lỗi tải dữ liệu gia đình'))),
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error: (err, stack) =>
+          const Scaffold(body: Center(child: Text('Lỗi tải dữ liệu gia đình'))),
       data: (families) {
         final family = families.firstWhere(
           (f) => f.id == widget.familyId,
-          orElse: () => FamilyModel(id: widget.familyId, name: 'Gia đình', memberCount: 0, role: 'Member'),
+          orElse: () => FamilyModel(
+            id: widget.familyId,
+            name: 'Gia đình',
+            memberCount: 0,
+            role: 'Member',
+          ),
         );
-        final isOwner = family.role.toLowerCase() == 'owner' || family.role.toLowerCase() == 'quản lý';
+        final isOwner =
+            family.role.toLowerCase() == 'owner' ||
+            family.role.toLowerCase() == 'quản lý';
 
         return membersAsync.when(
-          loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
-          error: (err, stack) => const Scaffold(body: Center(child: Text('Lỗi tải thành viên'))),
+          loading: () =>
+              const Scaffold(body: Center(child: CircularProgressIndicator())),
+          error: (err, stack) =>
+              const Scaffold(body: Center(child: Text('Lỗi tải thành viên'))),
           data: (members) {
             final memberCount = members.length;
 
@@ -63,17 +71,25 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                 actions: [
                   IconButton(
                     icon: Icon(
-                      isOwner ? Icons.delete_outline_rounded : Icons.logout_rounded,
+                      isOwner
+                          ? Icons.delete_outline_rounded
+                          : Icons.logout_rounded,
                       color: Colors.red,
                     ),
                     tooltip: isOwner ? 'Giải tán gia đình' : 'Rời gia đình',
-                    onPressed: () => _showDeleteConfirmDialog(family.name, isOwner),
+                    onPressed: () =>
+                        _showDeleteConfirmDialog(family.name, isOwner),
                   ),
                   const SizedBox(width: 8),
                 ],
               ),
               body: SingleChildScrollView(
-                padding: const EdgeInsets.only(left: 20, right: 20, bottom: 40, top: 8),
+                padding: const EdgeInsets.only(
+                  left: 20,
+                  right: 20,
+                  bottom: 40,
+                  top: 8,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -131,7 +147,7 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
             ],
           ),
           content: Text(
-            isOwner 
+            isOwner
                 ? 'Bạn có chắc chắn muốn giải tán "$familyName"? Hành động này không thể hoàn tác và toàn bộ dữ liệu chia sẻ sẽ bị xóa.'
                 : 'Bạn có chắc chắn muốn rời khỏi "$familyName"? Bạn sẽ không thể xem tủ thuốc hay dữ liệu chia sẻ nữa.',
             style: const TextStyle(
@@ -140,7 +156,11 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
               height: 1.4,
             ),
           ),
-          actionsPadding: const EdgeInsets.only(left: 20, right: 20, bottom: 20),
+          actionsPadding: const EdgeInsets.only(
+            left: 20,
+            right: 20,
+            bottom: 20,
+          ),
           actions: [
             Row(
               children: [
@@ -166,18 +186,22 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                   child: ElevatedButton(
                     onPressed: () async {
                       Navigator.pop(context); // Close dialog
-                      
+
                       if (isOwner) {
-                        await ref.read(familyRepositoryProvider).deleteFamily(widget.familyId);
+                        await ref
+                            .read(familyRepositoryProvider)
+                            .deleteFamily(widget.familyId);
                         ref.invalidate(familyListProvider);
                       }
-                      
+
                       if (mounted) {
                         context.pop(); // Go back from detail screen
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              isOwner ? 'Đã giải tán nhóm thành công' : 'Đã rời khỏi nhóm thành công',
+                              isOwner
+                                  ? 'Đã giải tán nhóm thành công'
+                                  : 'Đã rời khỏi nhóm thành công',
                             ),
                             backgroundColor: AppColors.success,
                           ),
@@ -218,8 +242,13 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
           builder: (context, setDialogState) {
             return AlertDialog(
               backgroundColor: AppColors.surface,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppConstants.radiusCard)),
-              title: const Text('Thêm thành viên', style: TextStyle(fontWeight: FontWeight.bold)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppConstants.radiusCard),
+              ),
+              title: const Text(
+                'Thêm thành viên',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -248,7 +277,11 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                             label: 'Thành viên',
                             isSelected: selectedRole == 'Thành viên',
                             onSelected: (selected) {
-                              if (selected) setDialogState(() => selectedRole = 'Thành viên');
+                              if (selected) {
+                                setDialogState(
+                                  () => selectedRole = 'Thành viên',
+                                );
+                              }
                             },
                           ),
                         ),
@@ -259,7 +292,9 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                             label: 'Quản lý',
                             isSelected: selectedRole == 'Quản lý',
                             onSelected: (selected) {
-                              if (selected) setDialogState(() => selectedRole = 'Quản lý');
+                              if (selected) {
+                                setDialogState(() => selectedRole = 'Quản lý');
+                              }
                             },
                           ),
                         ),
@@ -271,28 +306,39 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Hủy', style: TextStyle(color: AppColors.textSecondary)),
+                  child: const Text(
+                    'Hủy',
+                    style: TextStyle(color: AppColors.textSecondary),
+                  ),
                 ),
                 TextButton(
                   onPressed: () async {
                     final name = nameController.text.trim();
                     if (name.isNotEmpty) {
                       final randomColors = [
-                        '#2196F3', '#E91E63', '#4CAF50', '#FF9800', '#9C27B0', '#00BCD4'
+                        '#2196F3',
+                        '#E91E63',
+                        '#4CAF50',
+                        '#FF9800',
+                        '#9C27B0',
+                        '#00BCD4',
                       ];
-                      final colorHex = randomColors[name.length % randomColors.length];
+                      final colorHex =
+                          randomColors[name.length % randomColors.length];
 
                       Navigator.pop(context); // Close dialog
 
-                      await ref.read(familyRepositoryProvider).addMember(
-                        widget.familyId,
-                        FamilyMemberModel(
-                          name: name,
-                          role: selectedRole,
-                          avatarColorHex: colorHex,
-                          isMe: false,
-                        ),
-                      );
+                      await ref
+                          .read(familyRepositoryProvider)
+                          .addMember(
+                            widget.familyId,
+                            FamilyMemberModel(
+                              name: name,
+                              role: selectedRole,
+                              avatarColorHex: colorHex,
+                              isMe: false,
+                            ),
+                          );
                       ref.invalidate(familyMembersProvider(widget.familyId));
                       ref.invalidate(familyListProvider);
 
@@ -303,7 +349,13 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                       }
                     }
                   },
-                  child: const Text('Thêm', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
+                  child: const Text(
+                    'Thêm',
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ],
             );
@@ -324,8 +376,13 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
           builder: (context, setDialogState) {
             return AlertDialog(
               backgroundColor: AppColors.surface,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppConstants.radiusCard)),
-              title: const Text('Sửa thành viên', style: TextStyle(fontWeight: FontWeight.bold)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppConstants.radiusCard),
+              ),
+              title: const Text(
+                'Sửa thành viên',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -354,7 +411,11 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                             label: 'Thành viên',
                             isSelected: selectedRole == 'Thành viên',
                             onSelected: (selected) {
-                              if (selected) setDialogState(() => selectedRole = 'Thành viên');
+                              if (selected) {
+                                setDialogState(
+                                  () => selectedRole = 'Thành viên',
+                                );
+                              }
                             },
                           ),
                         ),
@@ -365,7 +426,9 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                             label: 'Quản lý',
                             isSelected: selectedRole == 'Quản lý',
                             onSelected: (selected) {
-                              if (selected) setDialogState(() => selectedRole = 'Quản lý');
+                              if (selected) {
+                                setDialogState(() => selectedRole = 'Quản lý');
+                              }
                             },
                           ),
                         ),
@@ -377,7 +440,10 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Hủy', style: TextStyle(color: AppColors.textSecondary)),
+                  child: const Text(
+                    'Hủy',
+                    style: TextStyle(color: AppColors.textSecondary),
+                  ),
                 ),
                 TextButton(
                   onPressed: () async {
@@ -385,21 +451,31 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                     if (name.isNotEmpty) {
                       Navigator.pop(context); // Close dialog
 
-                      await ref.read(familyRepositoryProvider).updateMember(
-                        widget.familyId,
-                        index,
-                        member.copyWith(name: name, role: selectedRole),
-                      );
+                      await ref
+                          .read(familyRepositoryProvider)
+                          .updateMember(
+                            widget.familyId,
+                            index,
+                            member.copyWith(name: name, role: selectedRole),
+                          );
                       ref.invalidate(familyMembersProvider(widget.familyId));
 
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Đã cập nhật thông tin thành viên')),
+                          const SnackBar(
+                            content: Text('Đã cập nhật thông tin thành viên'),
+                          ),
                         );
                       }
                     }
                   },
-                  child: const Text('Lưu', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
+                  child: const Text(
+                    'Lưu',
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ],
             );
@@ -454,7 +530,9 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                             radius: 22,
                             backgroundColor: avatarColor,
                             child: Text(
-                              member.name.isNotEmpty ? member.name[0].toUpperCase() : 'M',
+                              member.name.isNotEmpty
+                                  ? member.name[0].toUpperCase()
+                                  : 'M',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
@@ -487,7 +565,11 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                             ),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.edit_outlined, color: AppColors.primary, size: 22),
+                            icon: const Icon(
+                              Icons.edit_outlined,
+                              color: AppColors.primary,
+                              size: 22,
+                            ),
                             tooltip: 'Chỉnh sửa',
                             onPressed: () {
                               Navigator.pop(context);
@@ -495,7 +577,11 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                             },
                           ),
                           IconButton(
-                            icon: const Icon(Icons.delete_outline_rounded, color: Colors.red, size: 22),
+                            icon: const Icon(
+                              Icons.delete_outline_rounded,
+                              color: Colors.red,
+                              size: 22,
+                            ),
                             tooltip: 'Xóa thành viên',
                             onPressed: () {
                               Navigator.pop(context);
@@ -504,7 +590,11 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                           ),
                         ],
                       ),
-                      const Divider(height: 24, thickness: 1, color: AppColors.border),
+                      const Divider(
+                        height: 24,
+                        thickness: 1,
+                        color: AppColors.border,
+                      ),
                       const Text(
                         'Phân quyền truy cập',
                         style: TextStyle(
@@ -516,8 +606,21 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                       const SizedBox(height: 8),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Xem Tủ thuốc & Đơn thuốc', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppColors.textPrimary)),
-                        subtitle: const Text('Cho phép thành viên này xem các loại thuốc bạn đang dùng', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        title: const Text(
+                          'Xem Tủ thuốc & Đơn thuốc',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        subtitle: const Text(
+                          'Cho phép thành viên này xem các loại thuốc bạn đang dùng',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
                         value: canViewMedicine,
                         onChanged: (val) {
                           setSheetState(() => canViewMedicine = val);
@@ -527,8 +630,21 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                       ),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Xem Kết quả xét nghiệm', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppColors.textPrimary)),
-                        subtitle: const Text('Cho phép thành viên này xem hồ sơ xét nghiệm của bạn', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        title: const Text(
+                          'Xem Kết quả xét nghiệm',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        subtitle: const Text(
+                          'Cho phép thành viên này xem hồ sơ xét nghiệm của bạn',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
                         value: canViewLabs,
                         onChanged: (val) {
                           setSheetState(() => canViewLabs = val);
@@ -544,19 +660,27 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                           onPressed: () async {
                             Navigator.pop(context); // Close bottom sheet
 
-                            await ref.read(familyRepositoryProvider).updateMember(
-                              widget.familyId,
-                              index,
-                              member.copyWith(
-                                canViewMedicine: canViewMedicine,
-                                canViewLabs: canViewLabs,
-                              ),
+                            await ref
+                                .read(familyRepositoryProvider)
+                                .updateMember(
+                                  widget.familyId,
+                                  index,
+                                  member.copyWith(
+                                    canViewMedicine: canViewMedicine,
+                                    canViewLabs: canViewLabs,
+                                  ),
+                                );
+                            ref.invalidate(
+                              familyMembersProvider(widget.familyId),
                             );
-                            ref.invalidate(familyMembersProvider(widget.familyId));
 
                             if (mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Đã cập nhật quyền truy cập thành viên')),
+                                const SnackBar(
+                                  content: Text(
+                                    'Đã cập nhật quyền truy cập thành viên',
+                                  ),
+                                ),
                               );
                             }
                           },
@@ -591,32 +715,49 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
       builder: (context) {
         return AlertDialog(
           backgroundColor: AppColors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: const Text('Xóa thành viên', style: TextStyle(fontWeight: FontWeight.bold)),
-          content: Text('Bạn có chắc chắn muốn xóa ${member.name} khỏi gia đình này không?'),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: const Text(
+            'Xóa thành viên',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          content: Text(
+            'Bạn có chắc chắn muốn xóa ${member.name} khỏi gia đình này không?',
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Hủy', style: TextStyle(color: AppColors.textSecondary)),
+              child: const Text(
+                'Hủy',
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
             ),
             TextButton(
               onPressed: () async {
                 Navigator.pop(context); // Close dialog
 
-                await ref.read(familyRepositoryProvider).removeMember(
-                  widget.familyId,
-                  index,
-                );
+                await ref
+                    .read(familyRepositoryProvider)
+                    .removeMember(widget.familyId, index);
                 ref.invalidate(familyMembersProvider(widget.familyId));
                 ref.invalidate(familyListProvider);
 
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Đã xóa ${member.name} khỏi gia đình')),
+                    SnackBar(
+                      content: Text('Đã xóa ${member.name} khỏi gia đình'),
+                    ),
                   );
                 }
               },
-              child: const Text('Xóa', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+              child: const Text(
+                'Xóa',
+                style: TextStyle(
+                  color: Colors.red,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ],
         );
@@ -625,7 +766,8 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
   }
 
   Widget _buildOverviewCard(String familyName, String role, int memberCount) {
-    final isOwner = role.toLowerCase() == 'owner' || role.toLowerCase() == 'quản lý';
+    final isOwner =
+        role.toLowerCase() == 'owner' || role.toLowerCase() == 'quản lý';
 
     return Container(
       width: double.infinity,
@@ -649,10 +791,7 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
             height: 48,
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [
-                  AppColors.primary,
-                  AppColors.primary.withAlpha(180),
-                ],
+                colors: [AppColors.primary, AppColors.primary.withAlpha(180)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -698,7 +837,9 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: isOwner ? AppColors.primary.withAlpha(20) : AppColors.border.withAlpha(150),
+              color: isOwner
+                  ? AppColors.primary.withAlpha(20)
+                  : AppColors.border.withAlpha(150),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
@@ -719,9 +860,9 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
     return Text(
       title,
       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.bold,
-          ),
+        color: AppColors.textPrimary,
+        fontWeight: FontWeight.bold,
+      ),
     );
   }
 
@@ -732,7 +873,11 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
         _buildSectionHeader('Thành viên'),
         if (isOwner)
           IconButton(
-            icon: const Icon(Icons.person_add_alt_1_outlined, color: AppColors.primary, size: 20),
+            icon: const Icon(
+              Icons.person_add_alt_1_outlined,
+              color: AppColors.primary,
+              size: 20,
+            ),
             onPressed: _showAddMemberDialog,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
@@ -758,15 +903,22 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                   isScrollControlled: true,
                   backgroundColor: AppColors.surface,
                   shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(20),
+                    ),
                   ),
                   builder: (context) => PermissionBottomSheet(member: member),
                 );
               }
             },
-            onViewCabinetTap: member.hasSharedMedicine ? () {
-              context.push('/shared-cabinet?familyId=${widget.familyId}', extra: member);
-            } : null,
+            onViewCabinetTap: member.hasSharedMedicine
+                ? () {
+                    context.push(
+                      '/shared-cabinet?familyId=${widget.familyId}',
+                      extra: member,
+                    );
+                  }
+                : null,
           ),
         );
       }),
@@ -788,39 +940,74 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
       child: Column(
         children: [
           SwitchListTile(
-            title: const Text('Tủ thuốc & Đơn thuốc', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppColors.textPrimary)),
-            subtitle: const Text('Cho phép xem thuốc bạn đang dùng', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            title: const Text(
+              'Tủ thuốc & Đơn thuốc',
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            subtitle: const Text(
+              'Cho phép xem thuốc bạn đang dùng',
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            ),
             value: me.canViewMedicine,
             onChanged: (val) async {
-              await ref.read(familyRepositoryProvider).updateMember(
-                widget.familyId,
-                meIndex,
-                me.copyWith(canViewMedicine: val),
-              );
+              await ref
+                  .read(familyRepositoryProvider)
+                  .updateMember(
+                    widget.familyId,
+                    meIndex,
+                    me.copyWith(canViewMedicine: val),
+                  );
               ref.invalidate(familyMembersProvider(widget.familyId));
             },
             activeThumbColor: AppColors.primary,
             activeTrackColor: AppColors.primary.withAlpha(40),
             inactiveThumbColor: AppColors.textSecondary.withAlpha(150),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 4,
+            ),
           ),
-          Divider(height: 1, color: AppColors.border.withAlpha(100), indent: 16, endIndent: 16),
+          Divider(
+            height: 1,
+            color: AppColors.border.withAlpha(100),
+            indent: 16,
+            endIndent: 16,
+          ),
           SwitchListTile(
-            title: const Text('Kết quả xét nghiệm', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppColors.textPrimary)),
-            subtitle: const Text('Cho phép xem hồ sơ xét nghiệm', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            title: const Text(
+              'Kết quả xét nghiệm',
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            subtitle: const Text(
+              'Cho phép xem hồ sơ xét nghiệm',
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            ),
             value: me.canViewLabs,
             onChanged: (val) async {
-              await ref.read(familyRepositoryProvider).updateMember(
-                widget.familyId,
-                meIndex,
-                me.copyWith(canViewLabs: val),
-              );
+              await ref
+                  .read(familyRepositoryProvider)
+                  .updateMember(
+                    widget.familyId,
+                    meIndex,
+                    me.copyWith(canViewLabs: val),
+                  );
               ref.invalidate(familyMembersProvider(widget.familyId));
             },
             activeThumbColor: AppColors.primary,
             activeTrackColor: AppColors.primary.withAlpha(40),
             inactiveThumbColor: AppColors.textSecondary.withAlpha(150),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 4,
+            ),
           ),
         ],
       ),

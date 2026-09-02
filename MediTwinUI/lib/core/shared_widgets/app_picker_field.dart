@@ -63,7 +63,13 @@ class AppPickerField extends StatelessWidget {
                 ),
               ),
               if (isRequired)
-                const Text(' *', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.bold)),
+                const Text(
+                  ' *',
+                  style: TextStyle(
+                    color: AppColors.error,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 8),
@@ -73,21 +79,33 @@ class AppPickerField extends StatelessWidget {
           borderRadius: BorderRadius.circular(computedBorderRadius),
           child: InputDecorator(
             decoration: InputDecoration(
-              labelText: (label.isNotEmpty && floatingLabel) ? displayLabel : null,
+              labelText: (label.isNotEmpty && floatingLabel)
+                  ? displayLabel
+                  : null,
               hintText: hintText,
               hintStyle: AppTypography.textTheme.bodyMedium?.copyWith(
                 color: AppColors.textSecondary.withValues(alpha: 0.6),
               ),
               prefixIcon: prefixIcon != null
                   ? IconTheme(
-                      data: const IconThemeData(color: AppColors.textSecondary, size: 20),
+                      data: const IconThemeData(
+                        color: AppColors.textSecondary,
+                        size: 20,
+                      ),
                       child: prefixIcon!,
                     )
                   : null,
-              suffixIcon: suffixIcon ??
-                  const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textSecondary, size: 20),
+              suffixIcon:
+                  suffixIcon ??
+                  const Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    color: AppColors.textSecondary,
+                    size: 20,
+                  ),
               filled: true,
-              fillColor: fillColor ?? (enabled ? AppColors.surface : AppColors.background),
+              fillColor:
+                  fillColor ??
+                  (enabled ? AppColors.surface : AppColors.background),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(computedBorderRadius),
                 borderSide: computedBorderSide,
@@ -109,7 +127,9 @@ class AppPickerField extends StatelessWidget {
               hasValue ? value : (hintText ?? ''),
               style: hasValue
                   ? (AppTypography.textTheme.bodyLarge?.copyWith(
-                      color: enabled ? AppColors.textPrimary : AppColors.textSecondary,
+                      color: enabled
+                          ? AppColors.textPrimary
+                          : AppColors.textSecondary,
                     ))
                   : (AppTypography.textTheme.bodyMedium?.copyWith(
                       color: AppColors.textSecondary.withValues(alpha: 0.6),

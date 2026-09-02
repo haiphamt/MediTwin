@@ -50,7 +50,7 @@ class MedicineTimeline extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     // Group and sort
     final Map<TimeOfDaySession, List<ReminderModel>> grouped = {
-      for (var session in TimeOfDaySession.values) session: []
+      for (var session in TimeOfDaySession.values) session: [],
     };
 
     for (var reminder in reminders) {
@@ -61,13 +61,17 @@ class MedicineTimeline extends ConsumerWidget {
       list.sort((a, b) => a.time.compareTo(b.time));
     }
 
-    final activeSessions = TimeOfDaySession.values.where((s) => grouped[s]!.isNotEmpty).toList();
+    final activeSessions = TimeOfDaySession.values
+        .where((s) => grouped[s]!.isNotEmpty)
+        .toList();
 
     if (activeSessions.isEmpty) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24.0),
-          child: Text(l10n?.emptyReminders ?? 'Không có lịch uống thuốc nào hôm nay.'),
+          child: Text(
+            l10n?.emptyReminders ?? 'Không có lịch uống thuốc nào hôm nay.',
+          ),
         ),
       );
     }
@@ -81,7 +85,12 @@ class MedicineTimeline extends ConsumerWidget {
     );
   }
 
-  Widget _buildSessionSection(BuildContext context, WidgetRef ref, TimeOfDaySession session, List<ReminderModel> sessionReminders) {
+  Widget _buildSessionSection(
+    BuildContext context,
+    WidgetRef ref,
+    TimeOfDaySession session,
+    List<ReminderModel> sessionReminders,
+  ) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 20.0),
       child: Column(
@@ -92,10 +101,7 @@ class MedicineTimeline extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 20.0),
             child: Row(
               children: [
-                Text(
-                  session.icon,
-                  style: const TextStyle(fontSize: 20),
-                ),
+                Text(session.icon, style: const TextStyle(fontSize: 20)),
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
@@ -109,12 +115,7 @@ class MedicineTimeline extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: 10),
-                Expanded(
-                  child: Container(
-                    height: 1,
-                    color: AppColors.border,
-                  ),
-                ),
+                Expanded(child: Container(height: 1, color: AppColors.border)),
               ],
             ),
           ),
@@ -122,7 +123,10 @@ class MedicineTimeline extends ConsumerWidget {
           // Medicine Cards
           ...sessionReminders.map((reminder) {
             return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 20.0,
+                vertical: 5.0,
+              ),
               child: _TimelineItemCard(reminder: reminder),
             );
           }),
@@ -156,7 +160,8 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
     final reminder = widget.reminder;
     final isTaken = reminder.isTaken;
     final l10n = AppLocalizations.of(context);
-    final timeStr = '${reminder.time.hour.toString().padLeft(2, '0')}:${reminder.time.minute.toString().padLeft(2, '0')}';
+    final timeStr =
+        '${reminder.time.hour.toString().padLeft(2, '0')}:${reminder.time.minute.toString().padLeft(2, '0')}';
 
     return GestureDetector(
       onTap: _toggleExpand,
@@ -165,7 +170,10 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.border.withValues(alpha: 0.8), width: 1),
+          border: Border.all(
+            color: AppColors.border.withValues(alpha: 0.8),
+            width: 1,
+          ),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.03),
@@ -186,13 +194,15 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: isTaken 
+                        color: isTaken
                             ? AppColors.success.withValues(alpha: 0.12)
                             : AppColors.primary.withValues(alpha: 0.15),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
-                        reminder.isPrescription ? Icons.receipt_long_rounded : Icons.medication_rounded,
+                        reminder.isPrescription
+                            ? Icons.receipt_long_rounded
+                            : Icons.medication_rounded,
                         color: isTaken ? AppColors.success : AppColors.primary,
                         size: 22,
                       ),
@@ -200,7 +210,10 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                     if (reminder.isPrescription) ...[
                       const SizedBox(height: 4),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: isTaken
                               ? AppColors.success.withValues(alpha: 0.12)
@@ -216,7 +229,9 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                               style: TextStyle(
                                 fontSize: 9,
                                 fontWeight: FontWeight.bold,
-                                color: isTaken ? const Color(0xFF059669) : AppColors.primary,
+                                color: isTaken
+                                    ? const Color(0xFF059669)
+                                    : AppColors.primary,
                                 letterSpacing: 0.1,
                               ),
                             ),
@@ -240,11 +255,12 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                           Expanded(
                             child: Text(
                               reminder.displayMedicineName,
-                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                color: AppColors.textPrimary,
-                                fontWeight: FontWeight.bold,
-                                height: 1.3,
-                              ),
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(
+                                    color: AppColors.textPrimary,
+                                    fontWeight: FontWeight.bold,
+                                    height: 1.3,
+                                  ),
                               // Prescription names must show in full — allow wrap
                               maxLines: reminder.isPrescription ? 2 : 1,
                               overflow: TextOverflow.ellipsis,
@@ -263,7 +279,6 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-
                     ],
                   ),
                 ),
@@ -282,10 +297,11 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                           fit: BoxFit.scaleDown,
                           child: Text(
                             timeStr,
-                            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              color: AppColors.textPrimary,
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: Theme.of(context).textTheme.titleSmall
+                                ?.copyWith(
+                                  color: AppColors.textPrimary,
+                                  fontWeight: FontWeight.bold,
+                                ),
                           ),
                         ),
                       ),
@@ -304,8 +320,11 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                               mainAxisSize: MainAxisSize.min,
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(Icons.check_rounded,
-                                    size: 14, color: Color(0xFF059669)),
+                                const Icon(
+                                  Icons.check_rounded,
+                                  size: 14,
+                                  color: Color(0xFF059669),
+                                ),
                                 const SizedBox(width: 4),
                                 Text(
                                   l10n?.taken ?? 'Đã uống',
@@ -333,7 +352,8 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                               foregroundColor: AppColors.onPrimary,
                               elevation: 0,
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 14),
+                                horizontal: 14,
+                              ),
                               minimumSize: const Size(90, 32),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(20),
@@ -344,7 +364,9 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                               child: Text(
                                 l10n?.takeNow ?? 'Uống ngay',
                                 style: const TextStyle(
-                                    fontWeight: FontWeight.bold, fontSize: 13),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                ),
                               ),
                             ),
                           ),
@@ -352,8 +374,8 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                     ],
                   ),
                 ),
-            ],
-          ),
+              ],
+            ),
 
             if (reminder.isPrescription && reminder.subMedicines != null)
               AnimatedSize(
@@ -378,7 +400,9 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                                     width: 6,
                                     height: 6,
                                     decoration: BoxDecoration(
-                                      color: reminder.isTaken ? AppColors.success : AppColors.primary,
+                                      color: reminder.isTaken
+                                          ? AppColors.success
+                                          : AppColors.primary,
                                       shape: BoxShape.circle,
                                     ),
                                   ),
@@ -386,17 +410,23 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                                   Expanded(
                                     child: Text(
                                       sub['name'] ?? '',
-                                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                        color: AppColors.textPrimary,
-                                        fontWeight: FontWeight.w500,
-                                      ),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(
+                                            color: AppColors.textPrimary,
+                                            fontWeight: FontWeight.w500,
+                                          ),
                                     ),
                                   ),
                                   Text(
                                     sub['dosage'] ?? '',
-                                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                      color: AppColors.textSecondary,
-                                    ),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(
+                                          color: AppColors.textSecondary,
+                                        ),
                                   ),
                                 ],
                               ),

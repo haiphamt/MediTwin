@@ -3,13 +3,16 @@ import '../../domain/models/health_profile_model.dart';
 import '../../domain/repositories/health_profile_repository.dart';
 import '../../data/repositories/mock_health_profile_repository.dart';
 
-final healthProfileRepositoryProvider = Provider<HealthProfileRepository>((ref) {
+final healthProfileRepositoryProvider = Provider<HealthProfileRepository>((
+  ref,
+) {
   return MockHealthProfileRepositoryImpl();
 });
 
-final healthProfileProvider = AsyncNotifierProvider<HealthProfileNotifier, HealthProfileModel>(
-  () => HealthProfileNotifier(),
-);
+final healthProfileProvider =
+    AsyncNotifierProvider<HealthProfileNotifier, HealthProfileModel>(
+      () => HealthProfileNotifier(),
+    );
 
 class HealthProfileNotifier extends AsyncNotifier<HealthProfileModel> {
   @override

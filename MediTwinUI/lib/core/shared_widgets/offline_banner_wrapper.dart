@@ -29,16 +29,28 @@ class OfflineBannerWrapper extends ConsumerWidget {
               child: Material(
                 color: AppColors.error,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 8,
+                    horizontal: 16,
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.wifi_off_rounded, color: Colors.white, size: 16),
+                      const Icon(
+                        Icons.wifi_off_rounded,
+                        color: Colors.white,
+                        size: 16,
+                      ),
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
-                          l10n?.errorLoadingData ?? 'Không có kết nối mạng. Đang dùng dữ liệu ngoại tuyến.',
-                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                          l10n?.errorLoadingData ??
+                              'Không có kết nối mạng. Đang dùng dữ liệu ngoại tuyến.',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),

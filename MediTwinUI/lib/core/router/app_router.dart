@@ -20,7 +20,6 @@ import '../../features/medicine/presentation/screens/add_prescription_screen.dar
 import '../../features/medicine/presentation/screens/medicine_detail_screen.dart';
 import '../../features/medicine/presentation/screens/prescription_detail_screen.dart';
 
-
 import '../../features/community/presentation/screens/doctor_profile_screen.dart';
 import '../../features/community/presentation/screens/chat_screen.dart';
 import '../../features/health_profile/presentation/screens/specialty_doctors_screen.dart';
@@ -33,21 +32,27 @@ import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
-final GlobalKey<NavigatorState> _homeNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'home');
-final GlobalKey<NavigatorState> _healthNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'health');
-final GlobalKey<NavigatorState> _familyNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'family');
-final GlobalKey<NavigatorState> _communityNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'community');
-final GlobalKey<NavigatorState> _aiNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'ai');
+final GlobalKey<NavigatorState> _homeNavigatorKey = GlobalKey<NavigatorState>(
+  debugLabel: 'home',
+);
+final GlobalKey<NavigatorState> _healthNavigatorKey = GlobalKey<NavigatorState>(
+  debugLabel: 'health',
+);
+final GlobalKey<NavigatorState> _familyNavigatorKey = GlobalKey<NavigatorState>(
+  debugLabel: 'family',
+);
+final GlobalKey<NavigatorState> _communityNavigatorKey =
+    GlobalKey<NavigatorState>(debugLabel: 'community');
+final GlobalKey<NavigatorState> _aiNavigatorKey = GlobalKey<NavigatorState>(
+  debugLabel: 'ai',
+);
 
 class AppRouter {
   static final GoRouter router = GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: '/splash',
     routes: [
-      GoRoute(
-        path: '/',
-        redirect: (context, state) => '/splash',
-      ),
+      GoRoute(path: '/', redirect: (context, state) => '/splash'),
       GoRoute(
         path: '/splash',
         parentNavigatorKey: _rootNavigatorKey,
@@ -138,7 +143,8 @@ class AppRouter {
       GoRoute(
         path: '/family-detail/:id',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => FamilyDetailScreen(familyId: state.pathParameters['id']!),
+        builder: (context, state) =>
+            FamilyDetailScreen(familyId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/shared-cabinet',
@@ -146,7 +152,10 @@ class AppRouter {
         builder: (context, state) {
           final member = state.extra as FamilyMemberModel;
           final familyId = state.uri.queryParameters['familyId'] ?? '';
-          return SharedMedicineCabinetScreen(member: member, familyId: familyId);
+          return SharedMedicineCabinetScreen(
+            member: member,
+            familyId: familyId,
+          );
         },
       ),
       GoRoute(
@@ -257,7 +266,8 @@ class AppRouter {
       GoRoute(
         path: '/post-detail/:id',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => PostDetailScreen(postId: state.pathParameters['id']!),
+        builder: (context, state) =>
+            PostDetailScreen(postId: state.pathParameters['id']!),
       ),
     ],
   );

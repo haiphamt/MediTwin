@@ -63,8 +63,13 @@ class _PermissionBottomSheetState extends State<PermissionBottomSheet> {
                 CircleAvatar(
                   backgroundColor: avatarColor,
                   child: Text(
-                    widget.member.name.isNotEmpty ? widget.member.name.substring(0, 1) : '',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                    widget.member.name.isNotEmpty
+                        ? widget.member.name.substring(0, 1)
+                        : '',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -84,16 +89,26 @@ class _PermissionBottomSheetState extends State<PermissionBottomSheet> {
             const SizedBox(height: 24),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Xem Tủ thuốc & Đơn thuốc', style: TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: const Text('Cho phép thành viên này xem các loại thuốc bạn đang dùng'),
+              title: const Text(
+                'Xem Tủ thuốc & Đơn thuốc',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              subtitle: const Text(
+                'Cho phép thành viên này xem các loại thuốc bạn đang dùng',
+              ),
               value: _canViewMedicine,
               onChanged: (val) => setState(() => _canViewMedicine = val),
               activeThumbColor: theme.colorScheme.primary,
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Xem Kết quả xét nghiệm', style: TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: const Text('Cho phép thành viên này xem hồ sơ xét nghiệm của bạn'),
+              title: const Text(
+                'Xem Kết quả xét nghiệm',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              subtitle: const Text(
+                'Cho phép thành viên này xem hồ sơ xét nghiệm của bạn',
+              ),
               value: _canViewLabs,
               onChanged: (val) => setState(() => _canViewLabs = val),
               activeThumbColor: theme.colorScheme.primary,

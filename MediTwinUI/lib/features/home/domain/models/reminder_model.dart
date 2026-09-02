@@ -32,7 +32,6 @@ class ReminderModel {
   }
 
   ReminderModel copyWith({
-
     String? id,
     String? medicineName,
     String? dosage,

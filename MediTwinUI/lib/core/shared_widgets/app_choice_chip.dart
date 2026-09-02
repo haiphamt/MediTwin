@@ -23,17 +23,25 @@ class AppChoiceChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
-    final selectedBackgroundColor = chipStyle == AppChoiceChipStyle.solid 
-        ? theme.colorScheme.primary 
+
+    final selectedBackgroundColor = chipStyle == AppChoiceChipStyle.solid
+        ? theme.colorScheme.primary
         : theme.colorScheme.primaryContainer;
-        
-    final selectedTextColor = chipStyle == AppChoiceChipStyle.solid 
-        ? theme.colorScheme.onPrimary 
+
+    final selectedTextColor = chipStyle == AppChoiceChipStyle.solid
+        ? theme.colorScheme.onPrimary
         : theme.colorScheme.onPrimaryContainer;
 
     return ChoiceChip(
-      avatar: avatarIcon != null ? Icon(avatarIcon, size: 18, color: isSelected ? selectedTextColor : theme.colorScheme.onSurface) : null,
+      avatar: avatarIcon != null
+          ? Icon(
+              avatarIcon,
+              size: 18,
+              color: isSelected
+                  ? selectedTextColor
+                  : theme.colorScheme.onSurface,
+            )
+          : null,
       label: Text(label),
       selected: isSelected,
       onSelected: onSelected,

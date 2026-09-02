@@ -44,7 +44,9 @@ class PrescriptionCard extends StatelessWidget {
         final theme = Theme.of(context);
         return AlertDialog(
           backgroundColor: theme.colorScheme.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
           titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
           contentPadding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
           actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -56,7 +58,11 @@ class PrescriptionCard extends StatelessWidget {
                   color: AppColors.primary.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.edit_rounded, color: AppColors.primary, size: 24),
+                child: const Icon(
+                  Icons.edit_rounded,
+                  color: AppColors.primary,
+                  size: 24,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -102,7 +108,10 @@ class PrescriptionCard extends StatelessWidget {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.primary, width: 2),
+                      borderSide: const BorderSide(
+                        color: AppColors.primary,
+                        width: 2,
+                      ),
                     ),
                     filled: true,
                     fillColor: Colors.grey[50],
@@ -113,7 +122,8 @@ class PrescriptionCard extends StatelessWidget {
                     }
                     final n = int.tryParse(val);
                     if (n == null || n < 1) {
-                      return l10n?.valPositiveNumberNotNum ?? 'Số lượng không hợp lệ';
+                      return l10n?.valPositiveNumberNotNum ??
+                          'Số lượng không hợp lệ';
                     }
                     return null;
                   },
@@ -126,7 +136,10 @@ class PrescriptionCard extends StatelessWidget {
               onPressed: () => Navigator.pop(context),
               child: Text(
                 l10n?.cancel ?? 'Hủy',
-                style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
             ElevatedButton(
@@ -136,7 +149,8 @@ class PrescriptionCard extends StatelessWidget {
                   final delta = newQty - prescription.quantity;
                   Navigator.pop(context);
                   if (delta != 0) {
-                    ref.read(prescriptionListProvider.notifier)
+                    ref
+                        .read(prescriptionListProvider.notifier)
                         .updatePrescriptionQuantity(prescription.id, delta);
                   }
                 }
@@ -148,9 +162,15 @@ class PrescriptionCard extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(100),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
               ),
-              child: Text(l10n?.confirm ?? 'Xác nhận', style: const TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(
+                l10n?.confirm ?? 'Xác nhận',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         );
@@ -211,8 +231,11 @@ class PrescriptionCard extends StatelessWidget {
                       ),
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: const Icon(Icons.receipt_long_rounded,
-                        color: AppColors.primary, size: 22),
+                    child: const Icon(
+                      Icons.receipt_long_rounded,
+                      color: AppColors.primary,
+                      size: 22,
+                    ),
                   ),
                   const SizedBox(width: 14),
                   // Info
@@ -232,8 +255,11 @@ class PrescriptionCard extends StatelessWidget {
                         const SizedBox(height: 6),
                         Row(
                           children: [
-                            const Icon(Icons.calendar_today_outlined,
-                                size: 12, color: AppColors.textSecondary),
+                            const Icon(
+                              Icons.calendar_today_outlined,
+                              size: 12,
+                              color: AppColors.textSecondary,
+                            ),
                             const SizedBox(width: 4),
                             Flexible(
                               child: Text(
@@ -251,8 +277,11 @@ class PrescriptionCard extends StatelessWidget {
                         Wrap(
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            const Icon(Icons.medication_outlined,
-                                size: 12, color: AppColors.textSecondary),
+                            const Icon(
+                              Icons.medication_outlined,
+                              size: 12,
+                              color: AppColors.textSecondary,
+                            ),
                             const SizedBox(width: 4),
                             Text(
                               '${prescription.medicines.length} ${l10n?.unit ?? "loại"}',
@@ -268,7 +297,10 @@ class PrescriptionCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   if (isReadOnly)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
@@ -290,22 +322,32 @@ class PrescriptionCard extends StatelessWidget {
                           value: prescription.quantity,
                           min: 1,
                           max: 9999,
-                          onTapValue: () => _showQuickEditQuantityDialog(context, ref),
+                          onTapValue: () =>
+                              _showQuickEditQuantityDialog(context, ref),
                           onChanged: (newVal) {
                             final delta = newVal - prescription.quantity;
                             if (delta == 0) return;
-                            ref.read(prescriptionListProvider.notifier)
-                                .updatePrescriptionQuantity(prescription.id, delta);
+                            ref
+                                .read(prescriptionListProvider.notifier)
+                                .updatePrescriptionQuantity(
+                                  prescription.id,
+                                  delta,
+                                );
                             ScaffoldMessenger.of(context).clearSnackBars();
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
-                                  l10n?.success ?? 'Cập nhật số lượng thành công',
-                                  style: const TextStyle(fontWeight: FontWeight.w600),
+                                  l10n?.success ??
+                                      'Cập nhật số lượng thành công',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                                 behavior: SnackBarBehavior.floating,
                                 backgroundColor: AppColors.primary,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
                                 duration: const Duration(milliseconds: 1500),
                               ),
                             );
@@ -349,8 +391,7 @@ class PrescriptionCard extends StatelessWidget {
                   for (int i = 0; i < prescription.medicines.length; i++) ...[
                     _MedicineRow(
                       medicine: prescription.medicines[i],
-                      onTap: () =>
-                          onMedicineTap(prescription.medicines[i].id),
+                      onTap: () => onMedicineTap(prescription.medicines[i].id),
                     ),
                     if (i < prescription.medicines.length - 1)
                       Divider(
@@ -399,11 +440,16 @@ class _MedicineRow extends StatelessWidget {
   String _formatMealTiming(BuildContext context, MealTiming? timing) {
     final l10n = AppLocalizations.of(context);
     switch (timing) {
-      case MealTiming.before: return l10n?.mealTimingBefore ?? 'Trước ăn';
-      case MealTiming.after: return l10n?.mealTimingAfter ?? 'Sau ăn';
-      case MealTiming.withMeal: return l10n?.mealTimingWithMeal ?? 'Trong bữa ăn';
-      case MealTiming.none: return l10n?.mealTimingNone ?? 'Không quan trọng';
-      default: return '';
+      case MealTiming.before:
+        return l10n?.mealTimingBefore ?? 'Trước ăn';
+      case MealTiming.after:
+        return l10n?.mealTimingAfter ?? 'Sau ăn';
+      case MealTiming.withMeal:
+        return l10n?.mealTimingWithMeal ?? 'Trong bữa ăn';
+      case MealTiming.none:
+        return l10n?.mealTimingNone ?? 'Không quan trọng';
+      default:
+        return '';
     }
   }
 
@@ -424,7 +470,8 @@ class _MedicineRow extends StatelessWidget {
 
     if (medicine.frequency != null && medicine.frequency!.trim().isNotEmpty) {
       subtitleParts.add(_formatFrequency(context, medicine.frequency));
-    } else if (medicine.mealTiming != null && medicine.mealTiming != MealTiming.none) {
+    } else if (medicine.mealTiming != null &&
+        medicine.mealTiming != MealTiming.none) {
       subtitleParts.add(_formatMealTiming(context, medicine.mealTiming));
     }
     final subtitleText = subtitleParts.join(' · ');
@@ -444,8 +491,11 @@ class _MedicineRow extends StatelessWidget {
                 color: AppColors.primary.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(_iconForShape(medicine.shape),
-                  color: AppColors.primary, size: 18),
+              child: Icon(
+                _iconForShape(medicine.shape),
+                color: AppColors.primary,
+                size: 18,
+              ),
             ),
             const SizedBox(width: 12),
             // Name + clean inline details
@@ -485,8 +535,11 @@ class _MedicineRow extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.inventory_2_outlined,
-                        size: 11, color: AppColors.textSecondary),
+                    const Icon(
+                      Icons.inventory_2_outlined,
+                      size: 11,
+                      color: AppColors.textSecondary,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       '${medicine.quantity ?? 0} ${medicine.unit ?? ""}',

@@ -42,19 +42,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       {
         'icon': Icons.medication_rounded,
         'title': l10n?.cabinetTitle ?? 'Quản lý thuốc dễ dàng',
-        'description': l10n?.emptyCabinetDesc ?? 'Theo dõi và nhận nhắc nhở uống thuốc đúng giờ mỗi ngày.',
+        'description':
+            l10n?.emptyCabinetDesc ??
+            'Theo dõi và nhận nhắc nhở uống thuốc đúng giờ mỗi ngày.',
         'color': AppColors.primary,
       },
       {
         'icon': Icons.family_restroom_rounded,
         'title': l10n?.familyTitle ?? 'Chăm sóc gia đình',
-        'description': l10n?.sharedCabinetTitle ?? 'Chia sẻ hồ sơ y tế và quản lý tủ thuốc chung của cả nhà.',
+        'description':
+            l10n?.sharedCabinetTitle ??
+            'Chia sẻ hồ sơ y tế và quản lý tủ thuốc chung của cả nhà.',
         'color': AppColors.success,
       },
       {
         'icon': Icons.smart_toy_rounded,
         'title': l10n?.aiTitle ?? 'Trợ lý AI y tế',
-        'description': l10n?.aiSubtitle ?? 'Hỏi đáp các vấn đề sức khỏe nhanh chóng với trợ lý thông minh.',
+        'description':
+            l10n?.aiSubtitle ??
+            'Hỏi đáp các vấn đề sức khỏe nhanh chóng với trợ lý thông minh.',
         'color': AppColors.warning,
       },
     ];
@@ -83,7 +89,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           Container(
                             padding: const EdgeInsets.all(40),
                             decoration: BoxDecoration(
-                              color: (page['color'] as Color).withValues(alpha: 0.1),
+                              color: (page['color'] as Color).withValues(
+                                alpha: 0.1,
+                              ),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
@@ -116,7 +124,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 },
               ),
             ),
-            
+
             Padding(
               padding: const EdgeInsets.all(24.0),
               child: Column(
@@ -131,7 +139,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         height: 8,
                         width: _currentPage == index ? 24 : 8,
                         decoration: BoxDecoration(
-                          color: _currentPage == index ? theme.colorScheme.primary : theme.colorScheme.primary.withValues(alpha: 0.2),
+                          color: _currentPage == index
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.primary.withValues(
+                                  alpha: 0.2,
+                                ),
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
@@ -142,7 +154,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     width: double.infinity,
                     height: 56,
                     child: PrimaryButton(
-                      text: _currentPage == pages.length - 1 ? (l10n?.finish ?? 'Bắt đầu ngay') : (l10n?.next ?? 'Tiếp tục'),
+                      text: _currentPage == pages.length - 1
+                          ? (l10n?.finish ?? 'Bắt đầu ngay')
+                          : (l10n?.next ?? 'Tiếp tục'),
                       onPressed: _nextPage,
                     ),
                   ),

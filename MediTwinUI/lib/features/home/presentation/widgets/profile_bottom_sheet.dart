@@ -35,15 +35,17 @@ class ProfileBottomSheet extends ConsumerWidget {
               borderRadius: BorderRadius.circular(2),
             ),
           ),
-          
+
           // Basic Info
           CircleAvatar(
             radius: 40,
             backgroundColor: AppColors.primary,
             backgroundImage: (user?.avatarUrl.isNotEmpty ?? false)
-                ? (user!.avatarUrl.startsWith('http') || user.avatarUrl.startsWith('blob:') || kIsWeb)
-                    ? NetworkImage(user.avatarUrl)
-                    : FileImage(File(user.avatarUrl)) as ImageProvider
+                ? (user!.avatarUrl.startsWith('http') ||
+                          user.avatarUrl.startsWith('blob:') ||
+                          kIsWeb)
+                      ? NetworkImage(user.avatarUrl)
+                      : FileImage(File(user.avatarUrl)) as ImageProvider
                 : null,
             child: (user?.avatarUrl.isEmpty ?? true)
                 ? const Icon(Icons.person, color: AppColors.onPrimary, size: 48)
@@ -52,9 +54,9 @@ class ProfileBottomSheet extends ConsumerWidget {
           const SizedBox(height: 16),
           Text(
             user?.name ?? 'Người dùng',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           Text(
@@ -64,9 +66,9 @@ class ProfileBottomSheet extends ConsumerWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
-          
+
           const SizedBox(height: 32),
-          
+
           // Vitals (Chỉ số cơ thể)
           profileAsync.when(
             data: (profile) => VitalsSummaryCard(profile: profile),

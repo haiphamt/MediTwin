@@ -93,7 +93,8 @@ class AddMedicineFormNotifier extends Notifier<AddMedicineFormState> {
   }
 
   void notifyListeners() {
-    state = state.copyWith(); // Trigger rebuild for text field changes if needed
+    state = state
+        .copyWith(); // Trigger rebuild for text field changes if needed
   }
 
   void setType(MedicineType type) {
@@ -145,7 +146,9 @@ class AddMedicineFormNotifier extends Notifier<AddMedicineFormState> {
   void updateReminderTime(int index, TimeOfDay time) {
     final times = List<TimeOfDay>.from(state.reminderTimes);
     times[index] = time;
-    times.sort((a, b) => (a.hour * 60 + a.minute).compareTo(b.hour * 60 + b.minute));
+    times.sort(
+      (a, b) => (a.hour * 60 + a.minute).compareTo(b.hour * 60 + b.minute),
+    );
     state = state.copyWith(reminderTimes: times);
   }
 
@@ -156,7 +159,7 @@ class AddMedicineFormNotifier extends Notifier<AddMedicineFormState> {
   List<TimeOfDay> _generateReminderTimes(int count) {
     if (count <= 0) return [];
     final times = <TimeOfDay>[];
-    final List<int> defaultHours = [8, 13, 19, 22, 10, 16]; 
+    final List<int> defaultHours = [8, 13, 19, 22, 10, 16];
     for (int i = 0; i < count; i++) {
       if (i < defaultHours.length) {
         times.add(TimeOfDay(hour: defaultHours[i], minute: 0));
@@ -164,25 +167,48 @@ class AddMedicineFormNotifier extends Notifier<AddMedicineFormState> {
         times.add(const TimeOfDay(hour: 8, minute: 0));
       }
     }
-    times.sort((a, b) => (a.hour * 60 + a.minute).compareTo(b.hour * 60 + b.minute));
+    times.sort(
+      (a, b) => (a.hour * 60 + a.minute).compareTo(b.hour * 60 + b.minute),
+    );
     return times;
   }
 
   bool validate(bool isAddingToPrescription) {
-    if (!isAddingToPrescription && state.selectedType == MedicineType.prescription) {
-      if (AppValidators.required(prescriptionNameController.text) != null) return false;
+    if (!isAddingToPrescription &&
+        state.selectedType == MedicineType.prescription) {
+      if (AppValidators.required(prescriptionNameController.text) != null) {
+        return false;
+      }
     }
-    if (!state.isUnknownName && AppValidators.required(nameController.text) != null) return false;
-    if (AppValidators.positiveNumber(quantityController.text) != null) return false;
+    if (!state.isUnknownName &&
+        AppValidators.required(nameController.text) != null) {
+      return false;
+    }
+    if (AppValidators.positiveNumber(quantityController.text) != null) {
+      return false;
+    }
     if (AppValidators.required(unitController.text) != null) return false;
-    if (AppValidators.positiveNumber(dosageController.text) != null) return false;
-    if (AppValidators.positiveNumber(frequencyController.text) != null) return false;
-    if (!state.useDateRange && AppValidators.positiveNumber(durationController.text) != null) return false;
-    if (state.useDateRange && (state.startDate == null || state.endDate == null)) return false;
+    if (AppValidators.positiveNumber(dosageController.text) != null) {
+      return false;
+    }
+    if (AppValidators.positiveNumber(frequencyController.text) != null) {
+      return false;
+    }
+    if (!state.useDateRange &&
+        AppValidators.positiveNumber(durationController.text) != null) {
+      return false;
+    }
+    if (state.useDateRange &&
+        (state.startDate == null || state.endDate == null)) {
+      return false;
+    }
     return true;
   }
 }
 
-final addMedicineFormProvider = NotifierProvider.autoDispose<AddMedicineFormNotifier, AddMedicineFormState>(() {
-  return AddMedicineFormNotifier();
-});
+final addMedicineFormProvider =
+    NotifierProvider.autoDispose<AddMedicineFormNotifier, AddMedicineFormState>(
+      () {
+        return AddMedicineFormNotifier();
+      },
+    );

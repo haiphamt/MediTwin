@@ -24,7 +24,9 @@ class AppChoiceChip extends StatelessWidget {
       chipAvatar = Icon(
         icon,
         size: 16,
-        color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
+        color: isSelected
+            ? theme.colorScheme.onPrimary
+            : theme.colorScheme.onSurface,
       );
     }
 
@@ -37,7 +39,9 @@ class AppChoiceChip extends StatelessWidget {
       backgroundColor: theme.colorScheme.onSurface.withValues(alpha: 0.04),
       selectedColor: theme.colorScheme.primary,
       labelStyle: TextStyle(
-        color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
+        color: isSelected
+            ? theme.colorScheme.onPrimary
+            : theme.colorScheme.onSurface,
         fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
       ),
       showCheckmark: false,
@@ -71,7 +75,9 @@ class AppFilterChip extends StatelessWidget {
       selectedColor: theme.colorScheme.primaryContainer,
       checkmarkColor: theme.colorScheme.onPrimaryContainer,
       labelStyle: TextStyle(
-        color: isSelected ? theme.colorScheme.onPrimaryContainer : theme.colorScheme.onSurface,
+        color: isSelected
+            ? theme.colorScheme.onPrimaryContainer
+            : theme.colorScheme.onSurface,
       ),
       side: BorderSide.none,
     );
@@ -97,11 +103,15 @@ class AppActionChip extends StatelessWidget {
       avatar: Icon(avatarIcon, size: 18),
       label: Text(label),
       onPressed: onPressed,
-      backgroundColor: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
-      labelStyle: TextStyle(color: theme.colorScheme.onPrimaryContainer, fontWeight: FontWeight.bold),
+      backgroundColor: theme.colorScheme.primaryContainer.withValues(
+        alpha: 0.5,
+      ),
+      labelStyle: TextStyle(
+        color: theme.colorScheme.onPrimaryContainer,
+        fontWeight: FontWeight.bold,
+      ),
       side: BorderSide.none,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     );
   }
 }
-

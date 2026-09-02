@@ -2,9 +2,13 @@ name: Flutter CI/CD Pipeline
 
 on:
   push:
-    branches: [ main, master, dev, develop ]
+    branches: [ main, master, dev, develop, user-ui, admin-doctor-ui ]
   pull_request:
     branches: [ main, master, dev, develop ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check_encoding:
@@ -31,35 +35,44 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'zulu'
-          java-version: '17'
+      - name: Check if MediTwinUI exists
+        id: check_dir
+        run: |
+          if [ -f "MediTwinUI/pubspec.yaml" ]; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+            echo "MediTwinUI pubspec.yaml not found. Skipping MediTwinUI checks for this branch."
+          fi
 
       - name: Setup Flutter
+        if: steps.check_dir.outputs.exists == 'true'
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
           cache: true
 
       - name: MediTwinUI - Install Dependencies & Generate Localization
+        if: steps.check_dir.outputs.exists == 'true'
         run: |
           cd MediTwinUI
           flutter pub get
           flutter gen-l10n
 
       - name: MediTwinUI - Check Code Formatting
+        if: steps.check_dir.outputs.exists == 'true'
         run: |
           cd MediTwinUI
           dart format --output=none --set-exit-if-changed lib test
 
       - name: MediTwinUI - Static Code Analysis
+        if: steps.check_dir.outputs.exists == 'true'
         run: |
           cd MediTwinUI
           flutter analyze
 
       - name: MediTwinUI - Run Unit & Widget Tests
+        if: steps.check_dir.outputs.exists == 'true'
         run: |
           cd MediTwinUI
           flutter test
@@ -72,49 +85,67 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'zulu'
-          java-version: '17'
+      - name: Check if AdminDoctorUI exists
+        id: check_dir
+        run: |
+          if [ -f "AdminDoctorUI/pubspec.yaml" ]; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+            echo "AdminDoctorUI pubspec.yaml not found. Skipping AdminDoctorUI checks for this branch."
+          fi
 
       - name: Setup Flutter
+        if: steps.check_dir.outputs.exists == 'true'
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
           cache: true
 
       - name: AdminDoctorUI - Install Dependencies
+        if: steps.check_dir.outputs.exists == 'true'
         run: |
           cd AdminDoctorUI
           flutter pub get
 
       - name: AdminDoctorUI - Check Code Formatting
+        if: steps.check_dir.outputs.exists == 'true'
         run: |
           cd AdminDoctorUI
           dart format --output=none --set-exit-if-changed lib test
 
       - name: AdminDoctorUI - Static Code Analysis
+        if: steps.check_dir.outputs.exists == 'true'
         run: |
           cd AdminDoctorUI
           flutter analyze
 
       - name: AdminDoctorUI - Run Tests
+        if: steps.check_dir.outputs.exists == 'true'
         run: |
           cd AdminDoctorUI
           flutter test
 
       - name: AdminDoctorUI/admin_web - Install Dependencies
+        if: steps.check_dir.outputs.exists == 'true'
         run: |
-          cd AdminDoctorUI/admin_web
-          flutter pub get
+          if [ -f "AdminDoctorUI/admin_web/pubspec.yaml" ]; then
+            cd AdminDoctorUI/admin_web
+            flutter pub get
+          fi
 
       - name: AdminDoctorUI/admin_web - Check Code Formatting
+        if: steps.check_dir.outputs.exists == 'true'
         run: |
-          cd AdminDoctorUI/admin_web
-          dart format --output=none --set-exit-if-changed lib
+          if [ -f "AdminDoctorUI/admin_web/pubspec.yaml" ]; then
+            cd AdminDoctorUI/admin_web
+            dart format --output=none --set-exit-if-changed lib
+          fi
 
       - name: AdminDoctorUI/admin_web - Static Code Analysis
+        if: steps.check_dir.outputs.exists == 'true'
         run: |
-          cd AdminDoctorUI/admin_web
-          flutter analyze
+          if [ -f "AdminDoctorUI/admin_web/pubspec.yaml" ]; then
+            cd AdminDoctorUI/admin_web
+            flutter analyze
+          fi

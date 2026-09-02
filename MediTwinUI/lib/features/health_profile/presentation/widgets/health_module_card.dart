@@ -66,7 +66,11 @@ class HealthModuleCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.border, size: 32),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.border,
+                size: 32,
+              ),
             ],
           ),
         ),

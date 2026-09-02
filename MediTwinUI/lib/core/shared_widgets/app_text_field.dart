@@ -30,6 +30,7 @@ class AppTextField extends StatelessWidget {
   final double? minHeight;
   final double? maxHeight;
   final bool isExpandable;
+  final int? minLines;
   final TextInputAction? textInputAction;
   final void Function(String)? onSubmitted;
   final int? hintMaxLines;
@@ -48,6 +49,7 @@ class AppTextField extends StatelessWidget {
     this.validator,
     this.keyboardType,
     this.maxLines = 1,
+    this.minLines,
     this.onChanged,
     this.initialValue,
     this.textAlign = TextAlign.start,
@@ -89,18 +91,19 @@ class AppTextField extends StatelessWidget {
       borderRadius: BorderRadius.circular(computedBorderRadius),
       borderSide: computedBorderSide,
     );
-    
+
     final OutlineInputBorder focusedBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(computedBorderRadius),
       borderSide: BorderSide(color: borderColor ?? AppColors.primary, width: 2),
     );
-    
+
     final OutlineInputBorder errorBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(computedBorderRadius),
       borderSide: const BorderSide(color: AppColors.error, width: 1),
     );
 
-    final bool isMultiline = isExpandable || (maxLines != null && maxLines! > 1);
+    final bool isMultiline =
+        isExpandable || (maxLines != null && maxLines! > 1);
     final String displayLabel = '$label${isRequired ? ' *' : ''}';
 
     Widget inputField = TextFormField(
@@ -115,45 +118,73 @@ class AppTextField extends StatelessWidget {
       focusNode: focusNode,
       onEditingComplete: onEditingComplete,
       style: style ?? AppTypography.textTheme.bodyLarge,
-      textAlignVertical: isMultiline ? TextAlignVertical.top : TextAlignVertical.center,
+      textAlignVertical: isMultiline
+          ? TextAlignVertical.top
+          : TextAlignVertical.center,
       decoration: InputDecoration(
         labelText: (label.isNotEmpty && floatingLabel) ? displayLabel : null,
         hintText: hintText,
         hintMaxLines: hintMaxLines ?? (isMultiline ? 3 : 1),
-        hintStyle: hintStyle ?? AppTypography.textTheme.bodyMedium?.copyWith(
-          color: AppColors.textSecondary.withValues(alpha: 0.6),
-        ),
-        prefixIcon: prefixIcon != null ? IconTheme(
-          data: const IconThemeData(color: AppColors.textSecondary, size: 20),
-          child: prefixIcon!,
-        ) : null,
-        suffixIcon: (suffixIcon != null && (suffixIcons == null || suffixIcons!.isEmpty)) ? IconTheme(
-          data: const IconThemeData(color: AppColors.textSecondary, size: 20),
-          child: suffixIcon!,
-        ) : null,
+        hintStyle:
+            hintStyle ??
+            AppTypography.textTheme.bodyMedium?.copyWith(
+              color: AppColors.textSecondary.withValues(alpha: 0.6),
+            ),
+        prefixIcon: prefixIcon != null
+            ? IconTheme(
+                data: const IconThemeData(
+                  color: AppColors.textSecondary,
+                  size: 20,
+                ),
+                child: prefixIcon!,
+              )
+            : null,
+        suffixIcon:
+            (suffixIcon != null &&
+                (suffixIcons == null || suffixIcons!.isEmpty))
+            ? IconTheme(
+                data: const IconThemeData(
+                  color: AppColors.textSecondary,
+                  size: 20,
+                ),
+                child: suffixIcon!,
+              )
+            : null,
         filled: true,
-        fillColor: fillColor ?? (enabled ? AppColors.surface : AppColors.background),
+        fillColor:
+            fillColor ?? (enabled ? AppColors.surface : AppColors.background),
         border: defaultBorder,
         enabledBorder: defaultBorder,
         focusedBorder: focusedBorder,
         errorBorder: errorBorder,
-        focusedErrorBorder: errorBorder.copyWith(borderSide: const BorderSide(color: AppColors.error, width: 2)),
-        disabledBorder: defaultBorder.copyWith(borderSide: BorderSide(color: AppColors.border.withValues(alpha: 0.5))),
-        contentPadding: contentPadding ?? (isMultiline
-            ? const EdgeInsets.fromLTRB(12, 10, 12, 10)
-            : EdgeInsets.only(
-                left: prefixIcon != null ? 10 : 12,
-                right: (suffixIcons != null && suffixIcons!.isNotEmpty) ? 60 : 12,
-                top: 10,
-                bottom: 10,
-              )),
+        focusedErrorBorder: errorBorder.copyWith(
+          borderSide: const BorderSide(color: AppColors.error, width: 2),
+        ),
+        disabledBorder: defaultBorder.copyWith(
+          borderSide: BorderSide(
+            color: AppColors.border.withValues(alpha: 0.5),
+          ),
+        ),
+        contentPadding:
+            contentPadding ??
+            (isMultiline
+                ? const EdgeInsets.fromLTRB(12, 10, 12, 10)
+                : EdgeInsets.only(
+                    left: prefixIcon != null ? 10 : 12,
+                    right: (suffixIcons != null && suffixIcons!.isNotEmpty)
+                        ? 60
+                        : 12,
+                    top: 10,
+                    bottom: 10,
+                  )),
         isDense: true,
         alignLabelWithHint: isMultiline,
       ),
       keyboardType: isMultiline ? TextInputType.multiline : keyboardType,
       validator: validator,
       maxLines: isExpandable ? null : maxLines,
-      minLines: isExpandable ? 3 : (isMultiline ? (maxLines ?? 3) : 1),
+      minLines:
+          minLines ?? (isExpandable ? 3 : (isMultiline ? (maxLines ?? 3) : 1)),
       onChanged: onChanged,
       onFieldSubmitted: onSubmitted,
       textInputAction: textInputAction,
@@ -177,10 +208,7 @@ class AppTextField extends StatelessWidget {
           Positioned(
             right: 8,
             bottom: 8,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: suffixIcons!,
-            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: suffixIcons!),
           ),
         ],
       );
@@ -203,7 +231,13 @@ class AppTextField extends StatelessWidget {
                 ),
               ),
               if (isRequired)
-                const Text(' *', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.bold)),
+                const Text(
+                  ' *',
+                  style: TextStyle(
+                    color: AppColors.error,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 8),

@@ -86,9 +86,10 @@ class MedicineListNotifier extends AsyncNotifier<List<MedicineModel>> {
   }
 }
 
-final medicineListProvider = AsyncNotifierProvider<MedicineListNotifier, List<MedicineModel>>(() {
-  return MedicineListNotifier();
-});
+final medicineListProvider =
+    AsyncNotifierProvider<MedicineListNotifier, List<MedicineModel>>(() {
+      return MedicineListNotifier();
+    });
 
 class PrescriptionListNotifier extends AsyncNotifier<List<PrescriptionModel>> {
   MedicineRepository get _repository => ref.read(medicineRepositoryProvider);
@@ -139,7 +140,9 @@ class PrescriptionListNotifier extends AsyncNotifier<List<PrescriptionModel>> {
         if (index != -1) {
           final current = currentList[index];
           currentList[index] = current.copyWith(
-            quantity: (current.quantity + delta) < 1 ? 1 : (current.quantity + delta),
+            quantity: (current.quantity + delta) < 1
+                ? 1
+                : (current.quantity + delta),
           );
           state = AsyncData(currentList);
         }
@@ -152,10 +155,17 @@ class PrescriptionListNotifier extends AsyncNotifier<List<PrescriptionModel>> {
   }
 }
 
-final prescriptionListProvider = AsyncNotifierProvider<PrescriptionListNotifier, List<PrescriptionModel>>(() {
-  return PrescriptionListNotifier();
-});
+final prescriptionListProvider =
+    AsyncNotifierProvider<PrescriptionListNotifier, List<PrescriptionModel>>(
+      () {
+        return PrescriptionListNotifier();
+      },
+    );
 
-final medicineTransactionsProvider = FutureProvider.family<List<CabinetItemTransaction>, String>((ref, id) async {
-  return ref.watch(medicineRepositoryProvider).getTransactions(id);
-});
+final medicineTransactionsProvider =
+    FutureProvider.family<List<CabinetItemTransaction>, String>((
+      ref,
+      id,
+    ) async {
+      return ref.watch(medicineRepositoryProvider).getTransactions(id);
+    });

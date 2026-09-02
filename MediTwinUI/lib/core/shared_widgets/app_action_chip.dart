@@ -15,13 +15,18 @@ class AppActionChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return ActionChip(
       avatar: avatarIcon != null ? Icon(avatarIcon, size: 18) : null,
       label: Text(label),
       onPressed: onPressed,
-      backgroundColor: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
-      labelStyle: TextStyle(color: theme.colorScheme.onPrimaryContainer, fontWeight: FontWeight.bold),
+      backgroundColor: theme.colorScheme.primaryContainer.withValues(
+        alpha: 0.5,
+      ),
+      labelStyle: TextStyle(
+        color: theme.colorScheme.onPrimaryContainer,
+        fontWeight: FontWeight.bold,
+      ),
       side: BorderSide.none,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     );
