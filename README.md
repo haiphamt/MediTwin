@@ -95,3 +95,17 @@ docker exec meditwin-pg psql -U postgres -c "CREATE DATABASE meditwin_drug;"
 psql -h localhost -U postgres -d meditwin_system -f docs/system-db.sql
 psql -h localhost -U postgres -d meditwin_drug   -f docs/drug-db.sql
 ```
+
+---
+
+## 🌿 QUY TRÌNH PHÁT TRIỂN & GIT FLOW
+
+Dự án áp dụng mô hình **Monorepo** với 4 nhánh chính và cơ chế **Path Filtering CI/CD**:
+
+* [`main`](https://github.com/haiphamt/MediTwin/tree/main): Nhánh tổng hợp, Single Source of Truth (SSOT).
+* [`user-ui`](https://github.com/haiphamt/MediTwin/tree/user-ui): Nhánh phát triển phân hệ Bệnh nhân (`MediTwinUI/**`).
+* [`admin-doctor-ui`](https://github.com/haiphamt/MediTwin/tree/admin-doctor-ui): Nhánh phát triển Bác sĩ & Admin (`AdminDoctorUI/**`).
+* [`backend`](https://github.com/haiphamt/MediTwin/tree/backend): Nhánh phát triển Backend API (`backend/**`).
+
+> Chi tiết quy trình phân quyền, bộ lệnh kiểm tra và hướng dẫn tạo Pull Request: xem tại [**`docs/06-phat-trien/git_workflow.md`**](docs/06-phat-trien/git_workflow.md).
+
