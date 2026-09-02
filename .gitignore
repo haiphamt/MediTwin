@@ -6,6 +6,12 @@
 .DS_Store
 Thumbs.db
 
+# Python caches
+**/__pycache__/
+**/.pytest_cache/
+*.py[cod]
+*$py.class
+
 # Secrets & Environment files
 .env
 .env.*

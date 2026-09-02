@@ -60,4 +60,4 @@ jobs:
       - name: Run Pytest Suite
         run: |
           cd backend
-          pytest tests/ -v
+          python -m pytest tests/ -v
