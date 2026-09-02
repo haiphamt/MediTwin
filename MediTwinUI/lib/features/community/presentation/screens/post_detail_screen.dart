@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/shared_widgets/app_text_field.dart';
 import '../providers/community_provider.dart';
 import '../../domain/models/community_post_model.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class PostDetailScreen extends ConsumerStatefulWidget {
   final String postId;
@@ -34,6 +35,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
   }
 
   void _showPostOptions(CommunityPost post) {
+    final l10n = AppLocalizations.of(context);
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -46,12 +48,17 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
             children: [
               ListTile(
                 leading: const Icon(Icons.copy_rounded),
-                title: const Text('Sao chép liên kết bài viết'),
+                title: Text(
+                  l10n?.communityCopyPostLink ?? 'Sao chép liên kết bài viết',
+                ),
                 onTap: () {
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Đã sao chép liên kết vào bộ nhớ tạm'),
+                    SnackBar(
+                      content: Text(
+                        l10n?.communityPostLinkCopied ??
+                            'Đã sao chép liên kết vào bộ nhớ tạm',
+                      ),
                     ),
                   );
                 },
@@ -61,16 +68,17 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                   Icons.report_gmailerrorred_rounded,
                   color: Colors.red,
                 ),
-                title: const Text(
-                  'Báo cáo vi phạm',
-                  style: TextStyle(color: Colors.red),
+                title: Text(
+                  l10n?.communityReportPost ?? 'Báo cáo vi phạm',
+                  style: const TextStyle(color: Colors.red),
                 ),
                 onTap: () {
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
+                    SnackBar(
                       content: Text(
-                        'Cảm ơn bạn đã báo cáo. Chúng tôi sẽ xem xét bài viết này.',
+                        l10n?.communityReportThanks ??
+                            'Cảm ơn bạn đã báo cáo. Chúng tôi sẽ xem xét bài viết này.',
                       ),
                     ),
                   );
@@ -86,12 +94,14 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final postsAsync = ref.watch(communityPostsProvider);
+    final l10n = AppLocalizations.of(context);
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Bài viết',
-          style: TextStyle(fontWeight: FontWeight.w600),
+        title: Text(
+          l10n?.communityPostsTab ?? (isEn ? 'Posts' : 'Bài viết'),
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         centerTitle: true,
         elevation: 0,
@@ -103,26 +113,34 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
       ),
       body: postsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => const Center(child: Text('Lỗi tải bài viết')),
+        error: (error, stack) => Center(
+          child: Text(isEn ? 'Error loading post' : 'Lỗi tải bài viết'),
+        ),
         data: (posts) {
           final post = posts.firstWhere(
             (p) => p.id == widget.postId,
             orElse: () => CommunityPost(
               id: '',
-              authorName: 'Không xác định',
+              authorName: isEn ? 'Unknown' : 'Không xác định',
               authorRole: '',
               time: '',
               tag: '',
-              title: 'Bài viết không tìm thấy',
-              content: 'Nội dung bài viết đã bị xóa hoặc không khả dụng.',
+              title: isEn ? 'Post not found' : 'Bài viết không tìm thấy',
+              content: isEn
+                  ? 'The content of this post was deleted or is unavailable.'
+                  : 'Nội dung bài viết đã bị xóa hoặc không khả dụng.',
               likes: 0,
               comments: [],
             ),
           );
 
           if (post.id.isEmpty) {
-            return const Center(
-              child: Text('Bài viết không tồn tại hoặc đã bị xóa.'),
+            return Center(
+              child: Text(
+                isEn
+                    ? 'Post does not exist or has been deleted.'
+                    : 'Bài viết không tồn tại hoặc đã bị xóa.',
+              ),
             );
           }
 
@@ -156,7 +174,11 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
 
   Widget _buildPostContent(BuildContext context, CommunityPost post) {
     final theme = Theme.of(context);
-    final isDoctor = post.authorRole.contains('Bác sĩ');
+    final l10n = AppLocalizations.of(context);
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+    final isDoctor =
+        post.authorRole.contains('Bác sĩ') ||
+        post.authorRole.toLowerCase().contains('doctor');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -232,7 +254,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
               child: _buildInteractionButton(
                 context,
                 post.isLiked ? Icons.thumb_up_rounded : Icons.thumb_up_outlined,
-                '${post.likes} Thích',
+                isEn ? '${post.likes} Like' : '${post.likes} Thích',
                 isActive: post.isLiked,
                 onTap: () {
                   ref.read(communityPostsProvider.notifier).toggleLike(post.id);
@@ -243,7 +265,9 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
               child: _buildInteractionButton(
                 context,
                 Icons.chat_bubble_outline_rounded,
-                '${post.comments.length} Bình luận',
+                isEn
+                    ? '${post.comments.length} Comments'
+                    : '${post.comments.length} Bình luận',
                 onTap: () {},
               ),
             ),
@@ -251,11 +275,16 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
               child: _buildInteractionButton(
                 context,
                 Icons.share_rounded,
-                'Chia sẻ',
+                isEn ? 'Share' : 'Chia sẻ',
                 onTap: () {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Liên kết bài viết đã được sao chép!'),
+                    SnackBar(
+                      content: Text(
+                        l10n?.communityPostLinkCopied ??
+                            (isEn
+                                ? 'Post link copied to clipboard!'
+                                : 'Liên kết bài viết đã được sao chép!'),
+                      ),
                     ),
                   );
                 },
@@ -269,11 +298,14 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
 
   Widget _buildCommentsSection(BuildContext context, CommunityPost post) {
     final theme = Theme.of(context);
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Bình luận (${post.comments.length})',
+          isEn
+              ? 'Comments (${post.comments.length})'
+              : 'Bình luận (${post.comments.length})',
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -285,8 +317,8 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
   }
 
   Widget _buildCommentItem(BuildContext context, String commentContent) {
-    // Simple parsing for comment structure if it is mocked
-    String name = 'Thành viên';
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+    String name = isEn ? 'Member' : 'Thành viên';
     String text = commentContent;
 
     return Padding(
@@ -329,30 +361,30 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8.0),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
                   child: Row(
                     children: [
                       Text(
-                        'Vừa xong',
-                        style: TextStyle(
+                        isEn ? 'Just now' : 'Vừa xong',
+                        style: const TextStyle(
                           fontSize: 12,
                           color: AppColors.textSecondary,
                         ),
                       ),
-                      SizedBox(width: 16),
+                      const SizedBox(width: 16),
                       Text(
-                        'Thích',
-                        style: TextStyle(
+                        isEn ? 'Like' : 'Thích',
+                        style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                           color: AppColors.textSecondary,
                         ),
                       ),
-                      SizedBox(width: 16),
+                      const SizedBox(width: 16),
                       Text(
-                        'Phản hồi',
-                        style: TextStyle(
+                        isEn ? 'Reply' : 'Phản hồi',
+                        style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                           color: AppColors.textSecondary,
@@ -370,6 +402,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
   }
 
   Widget _buildCommentInput(BuildContext context) {
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12)
           .copyWith(
@@ -399,7 +432,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                 borderRadius: 24,
                 fillColor: AppColors.surface,
                 borderColor: AppColors.border,
-                hintText: 'Viết bình luận...',
+                hintText: isEn ? 'Write a comment...' : 'Viết bình luận...',
                 hintStyle: const TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 14,
@@ -422,6 +455,13 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
   }
 
   Widget _buildTag(BuildContext context, String text) {
+    final l10n = AppLocalizations.of(context);
+    String display = text;
+    if (text == 'Thảo luận' || text == 'Discussion') {
+      display = l10n?.communityDiscussionTab ?? text;
+    } else if (text == 'Chia sẻ kinh nghiệm' || text == 'Experience') {
+      display = l10n?.communityExperienceTab ?? text;
+    }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
@@ -429,7 +469,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        text,
+        display,
         style: const TextStyle(
           fontSize: 12,
           color: AppColors.primary,

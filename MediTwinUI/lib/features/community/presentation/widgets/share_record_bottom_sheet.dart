@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/shared_widgets/primary_button.dart';
 import 'dart:math' as math;
+import '../../../../l10n/app_localizations.dart';
 
 class ShareRecordBottomSheet extends StatefulWidget {
   final Function(String) onShare;
@@ -14,15 +15,25 @@ class ShareRecordBottomSheet extends StatefulWidget {
 
 class _ShareRecordBottomSheetState extends State<ShareRecordBottomSheet> {
   int _selectedIndex = -1;
-  final List<String> _records = [
-    'Tủ thuốc hiện tại',
-    'Kết quả Xét nghiệm máu (10/07/2026)',
-    'Kết quả Siêu âm ổ bụng (15/06/2026)',
-  ];
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+
+    final records = [
+      l10n?.communityCurrentCabinet ??
+          (isEn ? 'Current Medicine Cabinet' : 'Tủ thuốc hiện tại'),
+      l10n?.communityBloodTestRecord ??
+          (isEn
+              ? 'Blood Test Results (10/07/2026)'
+              : 'Kết quả Xét nghiệm máu (10/07/2026)'),
+      l10n?.communityUltrasoundRecord ??
+          (isEn
+              ? 'Abdominal Ultrasound Results (15/06/2026)'
+              : 'Kết quả Siêu âm ổ bụng (15/06/2026)'),
+    ];
 
     return Padding(
       padding: EdgeInsets.only(
@@ -47,10 +58,17 @@ class _ShareRecordBottomSheetState extends State<ShareRecordBottomSheet> {
               ),
             ),
             const SizedBox(height: 24),
-            Text('Chia sẻ hồ sơ y tế', style: theme.textTheme.titleLarge),
+            Text(
+              l10n?.communityShareRecord ??
+                  (isEn ? 'Share Medical Record' : 'Chia sẻ hồ sơ y tế'),
+              style: theme.textTheme.titleLarge,
+            ),
             const SizedBox(height: 8),
             Text(
-              'Chọn hồ sơ y tế bạn muốn gửi vào cuộc trò chuyện này.',
+              l10n?.communityShareRecordDesc ??
+                  (isEn
+                      ? 'Select the medical record you want to send in this conversation.'
+                      : 'Chọn hồ sơ y tế bạn muốn gửi vào cuộc trò chuyện này.'),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -59,7 +77,7 @@ class _ShareRecordBottomSheetState extends State<ShareRecordBottomSheet> {
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              itemCount: _records.length,
+              itemCount: records.length,
               separatorBuilder: (context, index) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 final isSelected = _selectedIndex == index;
@@ -90,7 +108,7 @@ class _ShareRecordBottomSheetState extends State<ShareRecordBottomSheet> {
                         const SizedBox(width: 16),
                         Expanded(
                           child: Text(
-                            _records[index],
+                            records[index],
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontWeight: isSelected
                                   ? FontWeight.bold
@@ -117,11 +135,11 @@ class _ShareRecordBottomSheetState extends State<ShareRecordBottomSheet> {
               width: double.infinity,
               height: 56,
               child: PrimaryButton(
-                text: 'Chia sẻ ngay',
+                text: isEn ? 'Share Now' : 'Chia sẻ ngay',
                 onPressed: () {
                   if (_selectedIndex >= 0) {
                     Navigator.pop(context);
-                    widget.onShare(_records[_selectedIndex]);
+                    widget.onShare(records[_selectedIndex]);
                   }
                 },
               ),

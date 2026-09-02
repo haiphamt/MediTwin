@@ -85,7 +85,7 @@ class VitalsSummaryCard extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  l10n?.vitalsTitle ?? 'Chỉ số cơ thể',
+                  l10n?.vitalsTitle ?? 'Chỉ số sức khỏe',
                   style: Theme.of(
                     context,
                   ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),

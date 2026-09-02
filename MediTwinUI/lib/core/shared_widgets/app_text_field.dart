@@ -30,6 +30,7 @@ class AppTextField extends StatelessWidget {
   final double? minHeight;
   final double? maxHeight;
   final bool isExpandable;
+  final int? minLines;
   final TextInputAction? textInputAction;
   final void Function(String)? onSubmitted;
   final int? hintMaxLines;
@@ -48,6 +49,7 @@ class AppTextField extends StatelessWidget {
     this.validator,
     this.keyboardType,
     this.maxLines = 1,
+    this.minLines,
     this.onChanged,
     this.initialValue,
     this.textAlign = TextAlign.start,
@@ -181,7 +183,8 @@ class AppTextField extends StatelessWidget {
       keyboardType: isMultiline ? TextInputType.multiline : keyboardType,
       validator: validator,
       maxLines: isExpandable ? null : maxLines,
-      minLines: isExpandable ? 3 : (isMultiline ? (maxLines ?? 3) : 1),
+      minLines:
+          minLines ?? (isExpandable ? 3 : (isMultiline ? (maxLines ?? 3) : 1)),
       onChanged: onChanged,
       onFieldSubmitted: onSubmitted,
       textInputAction: textInputAction,

@@ -48,7 +48,7 @@ Tài liệu này đặc tả và hướng dẫn phát triển phần **Giao di�
 * **Nguyên tắc phê duyệt:** Dữ liệu sau khi chạy OCR bắt buộc phải qua bước người dùng kiểm tra, chỉnh sửa thủ công và bấm "Lưu" để lưu trữ chính thức. Không tự động lưu kết quả OCR thô.
 
 ### ❤️ 4. Hồ sơ sức khỏe & Kết quả xét nghiệm (Health Profile & Lab Results)
-* **Chỉ số sinh tồn:** Theo dõi chiều cao, cân nặng, nhóm máu, tiền sử bệnh nền, danh sách chất dị ứng và chống chỉ định.
+* **Chỉ số sức khỏe:** Theo dõi chiều cao, cân nặng, nhóm máu, tiền sử bệnh nền, danh sách chất dị ứng và chống chỉ định.
 * **Lịch sử tiêm chủng:** Quản lý lịch sử tiêm vaccine (loại vaccine, ngày tiêm, số mũi) kèm theo thông báo nhắc lịch tiêm mũi tiếp theo.
 * **Số hóa phiếu xét nghiệm:** Lưu trữ và sắp xếp các phiếu kết quả xét nghiệm, hỗ trợ công nghệ quét AI OCR để phân tích các chỉ số xét nghiệm và cảnh báo chỉ số bất thường.
 
