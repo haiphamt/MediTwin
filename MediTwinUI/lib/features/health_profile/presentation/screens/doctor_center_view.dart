@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/shared_widgets/offline_banner_wrapper.dart';
+import '../../../../core/shared_widgets/app_text_field.dart';
 import '../../../community/presentation/providers/doctor_connection_provider.dart'
     as doc_conn;
 import '../widgets/health_dropdown_menu.dart';
@@ -146,32 +147,32 @@ class _DoctorCenterViewState extends ConsumerState<DoctorCenterView> {
                   horizontal: 16.0,
                   vertical: 12.0,
                 ),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.border),
+                child: AppTextField(
+                  controller: _searchController,
+                  onChanged: (val) {
+                    setState(() {
+                      _searchQuery = val.trim();
+                    });
+                  },
+                  hintText: 'Tìm theo tên, chuyên khoa hoặc bệnh viện...',
+                  prefixIcon: const Icon(
+                    Icons.search_rounded,
+                    color: AppColors.textSecondary,
                   ),
-                  child: TextField(
-                    controller: _searchController,
-                    onChanged: (val) {
-                      setState(() {
-                        _searchQuery = val.trim();
-                      });
-                    },
-                    decoration: const InputDecoration(
-                      hintText: 'Tìm theo tên, chuyên khoa hoặc bệnh viện...',
-                      prefixIcon: Icon(
-                        Icons.search_rounded,
-                        color: AppColors.textSecondary,
-                      ),
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                    ),
-                  ),
+                  suffixIcon: _searchQuery.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.close_rounded, size: 18),
+                          onPressed: () {
+                            setState(() {
+                              _searchQuery = '';
+                              _searchController.clear();
+                            });
+                          },
+                        )
+                      : null,
+                  borderRadius: 14,
+                  fillColor: AppColors.surface,
+                  borderColor: AppColors.border,
                 ),
               ),
 

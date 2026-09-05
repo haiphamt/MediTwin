@@ -9,6 +9,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../auth/presentation/providers/user_provider.dart';
 import '../providers/ai_chat_provider.dart';
 import '../../../../core/shared_widgets/primary_button.dart';
+import '../../../../core/shared_widgets/app_text_field.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class AiAssistantScreen extends ConsumerStatefulWidget {
@@ -1303,154 +1304,121 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
               ),
             ),
 
-          // ── Main unified input container ──────────────────────────────────
-          Container(
-            decoration: BoxDecoration(
-              color: AppColors.background,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: _isRecording ? Colors.red.shade300 : AppColors.border,
-                width: 1.2,
-              ),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                // Camera / Attachment button
-                IconButton(
-                  icon: Icon(
-                    hasAttachment
-                        ? Icons.check_circle_rounded
-                        : Icons.camera_alt_outlined,
-                    color: hasAttachment
-                        ? AppColors.primary
-                        : AppColors.textSecondary,
-                    size: 22,
+          // ── Horizontal input row (AppTextField + Independent Send Button) ──
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              // Left: AppTextField with Camera & Mic inside
+              Expanded(
+                child: AppTextField(
+                  controller: _textController,
+                  hintText: _isRecording
+                      ? (l10n?.aiVoiceRecognizing ??
+                            'Đang nhận dạng giọng nói...')
+                      : (l10n?.aiInputHint ?? 'Hỏi trợ lý AI sức khỏe...'),
+                  minLines: 1,
+                  maxLines: 5,
+                  textInputAction: TextInputAction.send,
+                  onSubmitted: (val) => _sendMessage(val),
+                  borderRadius: 24,
+                  fillColor: AppColors.background,
+                  borderColor: _isRecording
+                      ? Colors.red.shade300
+                      : AppColors.border,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 10,
                   ),
-                  tooltip: l10n?.aiAttachImage ?? 'Đính kèm ảnh',
-                  onPressed: _showImageSourceSheet,
-                  padding: const EdgeInsets.all(12),
-                  constraints: const BoxConstraints(
-                    minWidth: 44,
-                    minHeight: 44,
-                  ),
-                ),
-
-                // Text field
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: TextField(
-                      controller: _textController,
-                      minLines: 1,
-                      maxLines: 5,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (val) => _sendMessage(val),
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: AppColors.textPrimary,
-                        height: 1.4,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: _isRecording
-                            ? (l10n?.aiVoiceRecognizing ??
-                                  'Đang nhận dạng giọng nói...')
-                            : (l10n?.aiInputHint ??
-                                  'Hỏi trợ lý AI sức khỏe...'),
-                        hintStyle: TextStyle(
-                          color: _isRecording
-                              ? Colors.red.shade300
-                              : AppColors.textSecondary.withAlpha(160),
-                          fontSize: 14,
-                        ),
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 4,
-                          vertical: 10,
-                        ),
-                        border: InputBorder.none,
-                      ),
-                    ),
-                  ),
-                ),
-
-                // Mic / Voice button
-                IconButton(
-                  icon: Icon(
-                    _isRecording ? Icons.mic_rounded : Icons.mic_none_rounded,
-                    color: _isRecording
-                        ? Colors.red.shade500
-                        : AppColors.textSecondary,
-                    size: 22,
-                  ),
-                  tooltip: _isRecording
-                      ? (l10n?.cancel ?? 'Dừng ghi âm')
-                      : (l10n?.aiVoiceRecognizing ?? 'Ghi âm giọng nói'),
-                  onPressed: _toggleVoiceRecording,
-                  padding: const EdgeInsets.all(12),
-                  constraints: const BoxConstraints(
-                    minWidth: 44,
-                    minHeight: 44,
-                  ),
-                ),
-
-                // Send button
-                Padding(
-                  padding: const EdgeInsets.only(right: 6, bottom: 6),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    decoration: BoxDecoration(
-                      color: _canSend
+                  prefixIcon: IconButton(
+                    icon: Icon(
+                      hasAttachment
+                          ? Icons.check_circle_rounded
+                          : Icons.camera_alt_outlined,
+                      color: hasAttachment
                           ? AppColors.primary
-                          : AppColors.border.withAlpha(120),
-                      shape: BoxShape.circle,
-                      boxShadow: _canSend
-                          ? [
-                              BoxShadow(
-                                color: AppColors.primary.withAlpha(70),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ]
-                          : null,
+                          : AppColors.textSecondary,
+                      size: 22,
                     ),
-                    child: IconButton(
-                      icon: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 180),
-                        child: _isRecording
-                            ? const Icon(
-                                Icons.check_rounded,
-                                key: ValueKey('check'),
-                                size: 18,
-                              )
-                            : const Icon(
-                                Icons.arrow_upward_rounded,
-                                key: ValueKey('send'),
-                                size: 18,
-                              ),
-                      ),
-                      onPressed: _canSend
-                          ? () {
-                              if (_isRecording) {
-                                _toggleVoiceRecording();
-                              } else {
-                                _sendMessage(_textController.text);
-                              }
-                            }
-                          : null,
-                      color: _canSend
-                          ? AppColors.onPrimary
-                          : AppColors.textSecondary.withAlpha(140),
-                      padding: const EdgeInsets.all(8),
-                      constraints: const BoxConstraints(
-                        minWidth: 36,
-                        minHeight: 36,
-                      ),
+                    tooltip: l10n?.aiAttachImage ?? 'Đính kèm ảnh',
+                    onPressed: _showImageSourceSheet,
+                    constraints: const BoxConstraints(
+                      minWidth: 40,
+                      minHeight: 40,
+                    ),
+                  ),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _isRecording ? Icons.mic_rounded : Icons.mic_none_rounded,
+                      color: _isRecording
+                          ? Colors.red.shade500
+                          : AppColors.textSecondary,
+                      size: 22,
+                    ),
+                    tooltip: _isRecording
+                        ? (l10n?.cancel ?? 'Dừng ghi âm')
+                        : (l10n?.aiVoiceRecognizing ?? 'Ghi âm giọng nói'),
+                    onPressed: _toggleVoiceRecording,
+                    constraints: const BoxConstraints(
+                      minWidth: 40,
+                      minHeight: 40,
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+
+              const SizedBox(width: 8),
+
+              // Right: Independent circular Send button
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: _canSend
+                      ? AppColors.primary
+                      : AppColors.border.withAlpha(120),
+                  shape: BoxShape.circle,
+                  boxShadow: _canSend
+                      ? [
+                          BoxShadow(
+                            color: AppColors.primary.withAlpha(70),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ]
+                      : null,
+                ),
+                child: IconButton(
+                  icon: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 180),
+                    child: _isRecording
+                        ? const Icon(
+                            Icons.check_rounded,
+                            key: ValueKey('check'),
+                            size: 20,
+                          )
+                        : const Icon(
+                            Icons.arrow_upward_rounded,
+                            key: ValueKey('send'),
+                            size: 20,
+                          ),
+                  ),
+                  onPressed: _canSend
+                      ? () {
+                          if (_isRecording) {
+                            _toggleVoiceRecording();
+                          } else {
+                            _sendMessage(_textController.text);
+                          }
+                        }
+                      : null,
+                  color: _canSend
+                      ? AppColors.onPrimary
+                      : AppColors.textSecondary.withAlpha(140),
+                  padding: EdgeInsets.zero,
+                ),
+              ),
+            ],
           ),
         ],
       ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/shared_widgets/app_text_field.dart';
 import '../../../health_profile/presentation/screens/doctor_center_view.dart';
 import '../providers/community_provider.dart';
 import '../../domain/models/community_post_model.dart';
@@ -156,65 +157,42 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen>
         // ── Inline search bar (Zalo-style) ──
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
-          child: Container(
-            height: 44,
-            decoration: BoxDecoration(
-              color: theme.colorScheme.onSurface.withAlpha(10),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: AppColors.border.withAlpha(80)),
+          child: AppTextField(
+            controller: _searchController,
+            onChanged: (val) {
+              setState(() {
+                _searchQuery = val.trim().toLowerCase();
+              });
+            },
+            hintText:
+                l10n?.communitySearchPlaceholder ??
+                'Tìm bác sĩ hoặc tin nhắn...',
+            prefixIcon: const Icon(
+              Icons.search_rounded,
+              size: 20,
+              color: AppColors.textSecondary,
             ),
-            child: Row(
-              children: [
-                const SizedBox(width: 12),
-                const Icon(
-                  Icons.search_rounded,
-                  size: 20,
-                  color: AppColors.textSecondary,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: TextField(
-                    controller: _searchController,
-                    onChanged: (val) {
-                      setState(() {
-                        _searchQuery = val.trim().toLowerCase();
-                      });
-                    },
-                    style: theme.textTheme.bodyMedium,
-                    decoration: InputDecoration(
-                      hintText:
-                          l10n?.communitySearchPlaceholder ??
-                          'Tìm bác sĩ hoặc tin nhắn...',
-                      hintStyle: TextStyle(
-                        color: AppColors.textSecondary.withAlpha(160),
-                        fontSize: 14,
-                      ),
-                      border: InputBorder.none,
-                      isDense: true,
-                      contentPadding: EdgeInsets.zero,
+            suffixIcon: _searchQuery.isNotEmpty
+                ? IconButton(
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      size: 18,
+                      color: AppColors.textSecondary,
                     ),
-                  ),
-                ),
-                if (_searchQuery.isNotEmpty)
-                  GestureDetector(
-                    onTap: () {
+                    onPressed: () {
                       setState(() {
                         _searchQuery = '';
                         _searchController.clear();
                       });
                     },
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 10),
-                      child: Icon(
-                        Icons.close_rounded,
-                        size: 18,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
                   )
-                else
-                  const SizedBox(width: 12),
-              ],
+                : null,
+            borderRadius: 22,
+            fillColor: theme.colorScheme.onSurface.withAlpha(10),
+            borderColor: AppColors.border.withAlpha(80),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 10,
             ),
           ),
         ),
