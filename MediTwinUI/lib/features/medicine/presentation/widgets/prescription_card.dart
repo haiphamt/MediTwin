@@ -284,7 +284,7 @@ class PrescriptionCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              '${prescription.medicines.length} ${l10n?.unit ?? "loại"}',
+                              '${prescription.medicines.length} loại thuốc',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: AppColors.textSecondary,
                               ),
@@ -430,11 +430,10 @@ class _MedicineRow extends StatelessWidget {
   String _formatFrequency(BuildContext context, String? freq) {
     if (freq == null || freq.trim().isEmpty) return '';
     final isNumeric = double.tryParse(freq.trim()) != null;
-    final l10n = AppLocalizations.of(context);
     if (isNumeric) {
-      return '$freq ${l10n?.timesPerDay ?? "lần/ngày"}';
+      return '$freq lần/ngày';
     }
-    return freq;
+    return freq.trim();
   }
 
   String _formatMealTiming(BuildContext context, MealTiming? timing) {
@@ -456,22 +455,29 @@ class _MedicineRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
 
-    // Subtitle composition: e.g. "1 viên · Sau ăn · 2 lần/ngày"
+    // Subtitle composition: e.g. "1 viên/lần · 2 lần/ngày · Sau ăn"
     final subtitleParts = <String>[];
     final String dose = medicine.dosage ?? '1';
-    final String u = medicine.unit?.toLowerCase() ?? (l10n?.unit ?? 'viên');
-    String dosageText = '$dose $u';
-    if (dose.toLowerCase().contains(u.toLowerCase())) {
+    final String u = (medicine.unit?.trim().isNotEmpty == true)
+        ? medicine.unit!.trim().toLowerCase()
+        : 'viên';
+    String dosageText;
+    if (double.tryParse(dose) != null) {
+      dosageText = '$dose $u/lần';
+    } else if (dose.toLowerCase().endsWith('viên') ||
+        dose.toLowerCase().endsWith('gói') ||
+        dose.toLowerCase().endsWith('ml')) {
+      dosageText = '$dose/lần';
+    } else {
       dosageText = dose;
     }
     subtitleParts.add(dosageText);
 
     if (medicine.frequency != null && medicine.frequency!.trim().isNotEmpty) {
       subtitleParts.add(_formatFrequency(context, medicine.frequency));
-    } else if (medicine.mealTiming != null &&
-        medicine.mealTiming != MealTiming.none) {
+    }
+    if (medicine.mealTiming != null && medicine.mealTiming != MealTiming.none) {
       subtitleParts.add(_formatMealTiming(context, medicine.mealTiming));
     }
     final subtitleText = subtitleParts.join(' · ');

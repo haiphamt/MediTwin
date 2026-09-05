@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_validators.dart';
@@ -32,6 +33,59 @@ class MedicineDetailScreen extends ConsumerWidget {
     }
   }
 
+  String _formatMealTiming(MealTiming? timing, AppLocalizations? l10n) {
+    switch (timing) {
+      case MealTiming.before:
+        return l10n?.mealTimingBefore ?? 'Trước khi ăn';
+      case MealTiming.after:
+        return l10n?.mealTimingAfter ?? 'Sau khi ăn';
+      case MealTiming.withMeal:
+        return l10n?.mealTimingWithMeal ?? 'Trong bữa ăn';
+      case MealTiming.none:
+        return 'Không yêu cầu';
+      default:
+        return 'Sau khi ăn';
+    }
+  }
+
+  String _formatDosage({
+    required String? dosage,
+    required String? unit,
+    required String? frequency,
+    AppLocalizations? l10n,
+  }) {
+    final dose = dosage?.trim() ?? '1';
+    final u = (unit?.trim().isNotEmpty == true) ? unit!.trim() : 'viên';
+
+    String doseFormatted;
+    final isDoseNumeric = double.tryParse(dose) != null;
+    if (isDoseNumeric) {
+      doseFormatted = '$dose ${u.toLowerCase()}/lần';
+    } else if (dose.toLowerCase().endsWith('viên') ||
+        dose.toLowerCase().endsWith('gói') ||
+        dose.toLowerCase().endsWith('ml')) {
+      doseFormatted = '$dose/lần';
+    } else {
+      doseFormatted = dose;
+    }
+
+    String freqFormatted = '';
+    if (frequency != null && frequency.trim().isNotEmpty) {
+      final freq = frequency.trim();
+      final isFreqNumeric = double.tryParse(freq) != null;
+      if (isFreqNumeric) {
+        freqFormatted = '$freq lần/ngày';
+      } else {
+        freqFormatted = freq;
+      }
+    }
+
+    if (freqFormatted.isNotEmpty) {
+      return '$doseFormatted ($freqFormatted)';
+    }
+    return doseFormatted;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
@@ -54,6 +108,35 @@ class MedicineDetailScreen extends ConsumerWidget {
     }
 
     final isLowStock = (medicine.quantity ?? 0) < 3;
+
+    // 1. Liều dùng (Dosage & Frequency) -> ví dụ: 1 viên/lần (2 lần/ngày)
+    final dosageValue = _formatDosage(
+      dosage: medicine.dosage,
+      unit: medicine.unit,
+      frequency: medicine.frequency,
+      l10n: l10n,
+    );
+
+    // 2. Lịch uống (Reminder Times)
+    final reminderValue =
+        (medicine.reminderTimes != null && medicine.reminderTimes!.isNotEmpty)
+        ? medicine.reminderTimes!.join(', ')
+        : 'Chưa đặt lịch';
+
+    // 3. Thời điểm (Meal Timing)
+    final mealTimingValue = _formatMealTiming(medicine.mealTiming, l10n);
+
+    // 4. Thời gian (Duration)
+    String durationValue;
+    if (medicine.duration != null && medicine.duration! > 0) {
+      durationValue = 'Uống trong ${medicine.duration} ngày';
+    } else if (medicine.startDate != null && medicine.endDate != null) {
+      final start = DateFormat('dd/MM/yyyy').format(medicine.startDate!);
+      final end = DateFormat('dd/MM/yyyy').format(medicine.endDate!);
+      durationValue = '$start - $end';
+    } else {
+      durationValue = 'Theo nhu cầu điều trị';
+    }
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -115,10 +198,11 @@ class MedicineDetailScreen extends ConsumerWidget {
               ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // ── Read-only banner ──
             if (isReadOnly) ...[
               Container(
                 width: double.infinity,
@@ -140,167 +224,206 @@ class MedicineDetailScreen extends ConsumerWidget {
                       size: 18,
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      l10n?.sharedCabinetTitle ??
-                          'Tủ thuốc chia sẻ - Chế độ Chỉ xem',
-                      style: const TextStyle(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
+                    Expanded(
+                      child: Text(
+                        l10n?.sharedCabinetTitle ??
+                            'Tủ thuốc chia sẻ - Chế độ Chỉ xem',
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
             ],
-            // Medicine Header Card
+
+            // ── Main Medicine Card (Phẳng, không lồng thẻ con) ──
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: AppColors.surface,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: isLowStock
-                      ? Colors.red.withValues(alpha: 0.5)
-                      : AppColors.border.withValues(alpha: 0.8),
-                  width: isLowStock ? 1.5 : 1.0,
-                ),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: const Color(0xFFE8EEF5), width: 1.2),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.02),
+                    color: const Color(0x081E3A5F),
                     blurRadius: 16,
-                    offset: const Offset(0, 8),
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: isLowStock
-                          ? Colors.red.withValues(alpha: 0.1)
-                          : const Color(0xFF0EA5E9).withValues(alpha: 0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      _getIconForShape(medicine.shape),
-                      size: 64,
-                      color: isLowStock ? Colors.red : const Color(0xFF0EA5E9),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    medicine.name,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '${l10n?.unit ?? "Đơn vị tính"}: ${medicine.unit ?? (l10n?.unit ?? "Viên")}',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: AppColors.textSecondary,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  if (isLowStock) ...[
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.red.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: Colors.red.withValues(alpha: 0.2),
+                  // ── Header: Icon thuốc (trái) & Tên thuốc + Badge Số lượng bên dưới (phải) ──
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      // Icon thuốc bên trái
+                      Container(
+                        width: 52,
+                        height: 52,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE3F3FC),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Icon(
+                          _getIconForShape(medicine.shape),
+                          size: 26,
+                          color: const Color(0xFF0288D1),
                         ),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.warning_amber_rounded,
-                            size: 16,
-                            color: Colors.red,
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              '${l10n?.lowStockWarning ?? "Sắp hết!"} ${medicine.quantity ?? 0} ${medicine.unit ?? ""}',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: Colors.red,
+                      const SizedBox(width: 14),
+                      // Cột bên phải: Tên thuốc + Badge số lượng bên dưới
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              medicine.name,
+                              style: const TextStyle(
                                 fontWeight: FontWeight.bold,
+                                color: AppColors.textPrimary,
+                                fontSize: 18,
+                                height: 1.25,
                               ),
-                              maxLines: 1,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ] else ...[
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.success.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        '${l10n?.quantity ?? "Số lượng trong tủ"}: ${medicine.quantity ?? 0} ${medicine.unit ?? ""}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppColors.success.withValues(alpha: 0.8),
-                          fontWeight: FontWeight.bold,
+                            const SizedBox(height: 6),
+                            // Badge số lượng đặt dưới tiêu đề tên thuốc
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isLowStock
+                                    ? AppColors.error.withValues(alpha: 0.1)
+                                    : AppColors.primary.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: isLowStock
+                                      ? AppColors.error.withValues(alpha: 0.25)
+                                      : AppColors.primary.withValues(
+                                          alpha: 0.2,
+                                        ),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (isLowStock) ...[
+                                    const Icon(
+                                      Icons.warning_amber_rounded,
+                                      size: 13,
+                                      color: AppColors.error,
+                                    ),
+                                    const SizedBox(width: 4),
+                                  ],
+                                  Text(
+                                    '${medicine.quantity ?? 0} ${medicine.unit ?? (l10n?.unit ?? "Viên")}',
+                                    style: TextStyle(
+                                      color: isLowStock
+                                          ? AppColors.error
+                                          : AppColors.primary,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // Card 1: Hướng dẫn sử dụng & Liều dùng (Usage & Dosage)
-            _buildSectionCard(
-              context,
-              title: l10n?.dosage ?? 'Liều dùng & Cách dùng',
-              icon: Icons.auto_stories_rounded,
-              child: Column(
-                children: [
-                  _buildDetailRow(
-                    context,
-                    Icons.medication_outlined,
-                    l10n?.dosage ?? 'Liều dùng',
-                    '${medicine.dosage ?? ""} (${medicine.frequency ?? "1"} ${l10n?.timesPerDay ?? "lần/ngày"})',
+                    ],
                   ),
-                  if (medicine.reminderTimes != null &&
-                      medicine.reminderTimes!.isNotEmpty) ...[
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 12),
-                      child: Divider(height: 1, color: AppColors.border),
+
+                  const SizedBox(height: 16),
+                  const Divider(
+                    height: 1,
+                    thickness: 0.8,
+                    color: Color(0xFFEDF2F7),
+                  ),
+                  const SizedBox(height: 14),
+
+                  // ── Section Title: Thông tin sử dụng ──
+                  const Text(
+                    'Thông tin sử dụng',
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
                     ),
-                    _buildDetailRow(
-                      context,
-                      Icons.access_time_rounded,
-                      l10n?.reminders ?? 'Nhắc nhở uống',
-                      medicine.reminderTimes!.join(', '),
+                  ),
+
+                  const SizedBox(height: 14),
+
+                  // ── 4 hàng thông tin trình bày trực tiếp trên card ──
+                  // 1. Liều dùng
+                  _MedicineDetailRow(
+                    icon: Icons.local_pharmacy_outlined,
+                    label: 'Liều dùng',
+                    value: dosageValue,
+                  ),
+                  const SizedBox(height: 14),
+
+                  // 2. Lịch uống
+                  _MedicineDetailRow(
+                    icon: Icons.access_time_rounded,
+                    label: 'Lịch uống',
+                    value: reminderValue,
+                  ),
+                  const SizedBox(height: 14),
+
+                  // 3. Thời điểm
+                  _MedicineDetailRow(
+                    icon: Icons.restaurant_outlined,
+                    label: 'Thời điểm',
+                    value: mealTimingValue,
+                  ),
+                  const SizedBox(height: 14),
+
+                  // 4. Thời gian
+                  _MedicineDetailRow(
+                    icon: Icons.calendar_today_outlined,
+                    label: 'Thời gian',
+                    value: durationValue,
+                  ),
+
+                  // 5. Chỉ định / Công dụng (nếu có)
+                  if (medicine.indication != null &&
+                      medicine.indication!.trim().isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    _MedicineDetailRow(
+                      icon: Icons.healing_outlined,
+                      label: 'Công dụng / Chỉ định',
+                      value: medicine.indication!.trim(),
+                    ),
+                  ],
+
+                  // 6. Lưu ý (nếu có)
+                  if (medicine.note != null &&
+                      medicine.note!.trim().isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    _MedicineDetailRow(
+                      icon: Icons.info_outline_rounded,
+                      label: 'Lưu ý',
+                      value: medicine.note!.trim(),
                     ),
                   ],
                 ],
               ),
             ),
-            const SizedBox(height: 24),
 
-            // Card 2: Lịch sử giao dịch (Transactions)
+            const SizedBox(height: 20),
+
+            // ── Section Card: Lịch sử dùng thuốc (Transactions) ──
             _buildSectionCard(
               context,
               title: l10n?.historyTitle ?? 'Lịch sử dùng thuốc',
@@ -413,11 +536,11 @@ class MedicineDetailScreen extends ConsumerWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border.withValues(alpha: 0.8)),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE8EEF5), width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
+            color: const Color(0x081E3A5F),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -447,42 +570,6 @@ class MedicineDetailScreen extends ConsumerWidget {
           child,
         ],
       ),
-    );
-  }
-
-  Widget _buildDetailRow(
-    BuildContext context,
-    IconData icon,
-    String label,
-    String value,
-  ) {
-    final theme = Theme.of(context);
-    return Row(
-      children: [
-        Icon(icon, size: 20, color: AppColors.textSecondary),
-        const SizedBox(width: 12),
-        Flexible(
-          child: Text(
-            label,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: AppColors.textSecondary,
-            ),
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            value,
-            textAlign: TextAlign.right,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ],
     );
   }
 
@@ -563,6 +650,68 @@ class MedicineDetailScreen extends ConsumerWidget {
   }
 
   MedicineModel _emptyMedicine() {
-    return MedicineModel(id: '', name: '', type: MedicineType.otc);
+    return const MedicineModel(id: '', name: '', type: MedicineType.otc);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Medicine Detail Row — 1 dòng thông tin với icon vuông bo góc
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _MedicineDetailRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+
+  const _MedicineDetailRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: const Color(0xFFEFF4FE),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, size: 18, color: AppColors.primary),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                value,
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }

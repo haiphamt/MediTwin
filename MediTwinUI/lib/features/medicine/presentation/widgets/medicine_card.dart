@@ -23,11 +23,10 @@ class MedicineCard extends ConsumerWidget {
   String _formatFrequency(BuildContext context, String? freq) {
     if (freq == null || freq.trim().isEmpty) return '';
     final isNumeric = double.tryParse(freq.trim()) != null;
-    final l10n = AppLocalizations.of(context);
     if (isNumeric) {
-      return '$freq ${l10n?.timesPerDay ?? "lần/ngày"}';
+      return '$freq lần/ngày';
     }
-    return freq;
+    return freq.trim();
   }
 
   String _formatMealTiming(BuildContext context, MealTiming? timing) {
@@ -57,99 +56,6 @@ class MedicineCard extends ConsumerWidget {
       default:
         return Icons.medication_rounded;
     }
-  }
-
-  void _confirmUpdateQuantity(BuildContext context, WidgetRef ref, int change) {
-    final l10n = AppLocalizations.of(context);
-    final title = change > 0
-        ? (l10n?.add ?? 'Tăng số lượng')
-        : (l10n?.quantity ?? 'Giảm số lượng');
-    final content = '${l10n?.confirm ?? "Xác nhận"} "${medicine.name}"?';
-
-    showDialog(
-      context: context,
-      builder: (context) {
-        final theme = Theme.of(context);
-        return AlertDialog(
-          backgroundColor: theme.colorScheme.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
-          titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-          contentPadding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-          actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          title: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.help_outline_rounded,
-                  color: AppColors.primary,
-                  size: 24,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  title,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          content: Text(
-            content,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: AppColors.textSecondary,
-              height: 1.4,
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(
-                l10n?.cancel ?? 'Hủy',
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(context);
-                ref
-                    .read(medicineListProvider.notifier)
-                    .updateQuantity(medicine.id, change);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(100),
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-              ),
-              child: Text(
-                l10n?.confirm ?? 'Xác nhận',
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ),
-          ],
-        );
-      },
-    );
   }
 
   void _showQuickEditQuantityDialog(BuildContext context, WidgetRef ref) {
@@ -305,20 +211,28 @@ class MedicineCard extends ConsumerWidget {
     final bool isLowStock = (medicine.quantity ?? 0) < 3;
     final iconColor = AppColors.primary;
 
-    // Subtitle composition: e.g. "1 gói · Khi cần"
+    // Subtitle composition: e.g. "1 gói/lần · Khi cần"
     final subtitleParts = <String>[];
     final String dose = medicine.dosage ?? '1';
-    final String u = medicine.unit?.toLowerCase() ?? (l10n?.unit ?? 'viên');
-    String dosageText = '$dose $u';
-    if (dose.toLowerCase().contains(u.toLowerCase())) {
+    final String u = (medicine.unit?.trim().isNotEmpty == true)
+        ? medicine.unit!.trim().toLowerCase()
+        : 'viên';
+    String dosageText;
+    if (double.tryParse(dose) != null) {
+      dosageText = '$dose $u/lần';
+    } else if (dose.toLowerCase().endsWith('viên') ||
+        dose.toLowerCase().endsWith('gói') ||
+        dose.toLowerCase().endsWith('ml')) {
+      dosageText = '$dose/lần';
+    } else {
       dosageText = dose;
     }
     subtitleParts.add(dosageText);
 
     if (medicine.frequency != null && medicine.frequency!.trim().isNotEmpty) {
       subtitleParts.add(_formatFrequency(context, medicine.frequency));
-    } else if (medicine.mealTiming != null &&
-        medicine.mealTiming != MealTiming.none) {
+    }
+    if (medicine.mealTiming != null && medicine.mealTiming != MealTiming.none) {
       subtitleParts.add(_formatMealTiming(context, medicine.mealTiming));
     }
     final subtitleText = subtitleParts.join(' · ');
@@ -444,31 +358,26 @@ class MedicineCard extends ConsumerWidget {
                         onChanged: (newVal) {
                           final delta = newVal - (medicine.quantity ?? 0);
                           if (delta == 0) return;
-                          if (medicine.familyId == null) {
-                            ref
-                                .read(medicineListProvider.notifier)
-                                .updateQuantity(medicine.id, delta);
-                            ScaffoldMessenger.of(context).clearSnackBars();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  l10n?.success ??
-                                      'Cập nhật số lượng thành công',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                          ref
+                              .read(medicineListProvider.notifier)
+                              .updateQuantity(medicine.id, delta);
+                          ScaffoldMessenger.of(context).clearSnackBars();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                l10n?.success ?? 'Cập nhật số lượng thành công',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
                                 ),
-                                behavior: SnackBarBehavior.floating,
-                                backgroundColor: AppColors.primary,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                duration: const Duration(milliseconds: 1500),
                               ),
-                            );
-                          } else {
-                            _confirmUpdateQuantity(context, ref, delta);
-                          }
+                              behavior: SnackBarBehavior.floating,
+                              backgroundColor: AppColors.primary,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              duration: const Duration(milliseconds: 1500),
+                            ),
+                          );
                         },
                       ),
                     ],

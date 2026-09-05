@@ -506,7 +506,7 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
-                                          '${med.dosage} ${med.unit ?? ""} • ${med.frequency} ${l10n?.timesPerDay ?? "lần/ngày"}',
+                                          '${med.dosage} ${med.unit ?? "viên"}/lần • ${med.frequency} lần/ngày',
                                           style: theme.textTheme.bodyMedium
                                               ?.copyWith(
                                                 color: AppColors.textSecondary,
