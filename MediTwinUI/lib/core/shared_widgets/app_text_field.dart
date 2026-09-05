@@ -81,12 +81,12 @@ class AppTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double computedBorderRadius = borderRadius ?? 10;
+    final double computedBorderRadius = borderRadius ?? 12; // Softer default
     final BorderSide computedBorderSide = borderColor != null
         ? BorderSide(color: borderColor!, width: 1.5)
-        : const BorderSide(color: AppColors.border, width: 1);
+        : const BorderSide(color: AppColors.border, width: 1.0);
 
-    // Customizing the border for Premium Look & 100% design consistency
+    // Refined borders: featherlight default, clear focus ring
     final OutlineInputBorder defaultBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(computedBorderRadius),
       borderSide: computedBorderSide,
@@ -94,12 +94,15 @@ class AppTextField extends StatelessWidget {
 
     final OutlineInputBorder focusedBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(computedBorderRadius),
-      borderSide: BorderSide(color: borderColor ?? AppColors.primary, width: 2),
+      borderSide: BorderSide(
+        color: borderColor ?? AppColors.borderFocus,
+        width: 1.8,
+      ),
     );
 
     final OutlineInputBorder errorBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(computedBorderRadius),
-      borderSide: const BorderSide(color: AppColors.error, width: 1),
+      borderSide: const BorderSide(color: AppColors.error, width: 1.0),
     );
 
     final bool isMultiline =

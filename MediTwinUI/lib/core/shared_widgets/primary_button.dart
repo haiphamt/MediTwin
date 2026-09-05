@@ -28,10 +28,12 @@ class PrimaryButton extends StatelessWidget {
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.onPrimary,
           disabledBackgroundColor: AppColors.border,
-          disabledForegroundColor: AppColors.textSecondary,
-          elevation: 0, // Flat design for M3, relies on color
+          disabledForegroundColor: AppColors.textDisabled,
+          // Subtle primary-hued glow — lifts button off canvas
+          shadowColor: AppColors.primary.withValues(alpha: 0.28),
+          elevation: 2,
           shape: const StadiumBorder(),
-          textStyle: AppTypography.textTheme.labelLarge,
+          textStyle: AppTypography.button,
         ),
         child: isLoading
             ? const SizedBox(
