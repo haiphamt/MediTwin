@@ -144,6 +144,7 @@ flutter run -d chrome
 | **Bác sĩ chờ duyệt** | `bs.hoangnam@meditwin.vn` | `Pending` | Chặn truy cập tab chính, hiển thị trạng thái chờ xét duyệt chứng chỉ |
 | **Quản trị viên** | `admin@meditwin.vn` | `Admin` | Đăng nhập Admin Web duyệt chứng chỉ, khóa/mở khóa tài khoản |
 
+PASSWORD: 12345
 ---
 
 ## 🛠️ Quy Tắc Đóng Góp & Commit (Branch Rules)
