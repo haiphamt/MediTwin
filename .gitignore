@@ -9,6 +9,7 @@ Thumbs.db
 # Python caches
 **/__pycache__/
 **/.pytest_cache/
+**/.venv/
 *.py[cod]
 *$py.class
 

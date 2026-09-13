@@ -21,9 +21,11 @@ Tài liệu này dùng để theo dõi tình trạng phát triển của dự á
 
 ---
 
-## 🟢 GIAI ĐOẠN 1: TÀI LIỆU SSOT & THIẾT KẾ HẠ TẦNG (Hoàn thành 100%)
+## 🟡 GIAI ĐOẠN 1: TÀI LIỆU & THIẾT KẾ HẠ TẦNG
 - [x] Hoàn thiện tài liệu nghiệp vụ, đặc tả 11 phân hệ và quy tắc vận hành hệ thống.
-- [x] Thiết kế và chuẩn hóa 3 tệp cơ sở dữ liệu: CSDL trung tâm PostgreSQL (`system-db.sql`), Danh mục thuốc chuẩn (`drug-db.sql`), CSDL cục bộ SQLite (`local-sqlite.sql`).
+- [x] Hoàn thành các bản nháp lịch sử `docs/system-db.sql`, `docs/drug-db.sql`, `docs/local-sqlite.sql`.
+- [x] Tạo nguồn CSDL thực thi v0.1 tại `database/`: hai migration Alembic PostgreSQL, migration SQLite, RLS, audit/change-feed, SCD2, provenance và kiểm thử tích hợp.
+- [ ] Kết nối models/repositories FastAPI và Drift với schema v0.1; các file SQL trong `docs/` không còn là nguồn migration chính thức.
 - [x] Thiết lập bộ quy chuẩn giao diện co giãn Responsive đa thiết bị (tối thiểu 320dp đến máy tính bảng).
 - [x] Thiết lập hệ thống kiểm tra tự động mã hóa UTF-8 sạch (`scripts/check_encoding.dart`).
 - [x] Cấu hình pipeline CI/CD GitHub Actions kiểm tra định dạng `dart format`, phân tích tĩnh `flutter analyze` và chạy unit/widget test tự động.
@@ -69,7 +71,7 @@ Tài liệu này dùng để theo dõi tình trạng phát triển của dự á
 ## ⚪ GIAI ĐOẠN 4: TỦ THUỐC, TRA CỨU & ĐƠN THUỐC (Chưa thực hiện)
 
 ### Phía Backend
-- [ ] Import dữ liệu danh mục thuốc mẫu vào PostgreSQL (`drug-db.sql`).
+- [x] Có seed thuốc demo và adapter `meditwin-v01` đã kiểm thử idempotency để nhập dữ liệu có provenance vào Drug PostgreSQL; dữ liệu thật vẫn chờ duyệt nguồn/license/evidence trước khi publish.
 - [ ] Xây dựng API tra cứu thuốc thông minh (tìm kiếm mờ Fuzzy Trigram).
 - [ ] Xây dựng API CRUD Tủ thuốc cá nhân và gia đình hoàn chỉnh (hỗ trợ thuốc chuẩn và thuốc tự nhập `IsCustomDrug`).
 - [ ] Xây dựng API Quản lý Đơn thuốc và lưu danh mục thuốc kèm theo đơn.
@@ -121,7 +123,7 @@ Tài liệu này dùng để theo dõi tình trạng phát triển của dự á
 
 ### Phía Backend
 - [ ] Xây dựng API nhận gói đồng bộ đẩy lên (`POST /sync/push`) xử lý hợp nhất dữ liệu và giải quyết xung đột theo mốc thời gian.
-- [ ] Xây dựng API kéo dữ liệu cập nhật (`GET /sync/pull?since={timestamp}`).
+- [ ] Xây dựng API kéo dữ liệu cập nhật bằng cursor đơn điệu (`GET /sync/pull?after_server_seq={cursor}`), không dùng timestamp làm cursor.
 
 ---
 

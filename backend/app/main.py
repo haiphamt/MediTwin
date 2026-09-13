@@ -5,8 +5,10 @@ from app.core.config import settings
 from app.core.database import Base, engine
 from app.modules.cabinet.router import router as cabinet_router
 
-# Auto create DB tables if not existing
-Base.metadata.create_all(bind=engine)
+# Keep the legacy SQLite prototype convenient, but never let SQLAlchemy silently
+# create a second schema in PostgreSQL. PostgreSQL is managed by database/Alembic.
+if settings.AUTO_CREATE_LEGACY_SCHEMA:
+    Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title=settings.PROJECT_NAME,

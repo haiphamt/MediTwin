@@ -1,0 +1,37 @@
+services:
+  system-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: meditwin_system
+      POSTGRES_USER: ${POSTGRES_USER:-meditwin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-meditwin_dev}
+    ports:
+      - "55432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - system-db-data:/var/lib/postgresql/data
+
+  drug-db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: meditwin_drug
+      POSTGRES_USER: ${POSTGRES_USER:-meditwin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-meditwin_dev}
+    ports:
+      - "55433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - drug-db-data:/var/lib/postgresql/data
+
+volumes:
+  system-db-data:
+  drug-db-data:
+
