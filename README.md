@@ -79,21 +79,23 @@ Các chức năng chính:
 
 Hệ thống dùng **3 tầng dữ liệu**: 2 database PostgreSQL phía server và SQLite trên thiết bị.
 
-| Tài liệu | Nội dung |
+| Nguồn | Nội dung |
 |---|---|
-| [`docs/database-design.md`](docs/database-design.md) | Tài liệu thiết kế: ánh xạ module → bảng, luồng đồng bộ offline, ghi chú triển khai FastAPI |
-| [`docs/system-db.sql`](docs/system-db.sql) | **System DB** (PostgreSQL 1 - CSDL động, 35 bảng): user, hồ sơ sức khỏe, khám bệnh, đơn thuốc, lịch uống/tiêm, xét nghiệm, gia đình, forum/chat, đồng bộ |
-| [`docs/drug-db.sql`](docs/drug-db.sql) | **Drug DB** (PostgreSQL 2 - CSDL cứng, 7 bảng): từ điển thuốc quốc gia, hỗ trợ fuzzy match cho OCR (pg_trgm + unaccent) |
-| [`docs/local-sqlite.sql`](docs/local-sqlite.sql) | **Local DB** (SQLite trên Flutter, 21 bảng): bản sao offline, hàng đợi đồng bộ, cache từ điển thuốc |
+| [`database/`](database/) | **Nguồn thực thi chính thức**: Alembic cho System/Drug PostgreSQL, migration SQLite, Docker Compose và database tests |
+| [`database/ARCHITECTURE.md`](database/ARCHITECTURE.md) | Quyền sở hữu dữ liệu, invariant, trigger, RLS và hợp đồng đồng bộ |
+| [`docs/system-db.sql`](docs/system-db.sql) | Bản thiết kế lịch sử, chỉ dùng để tham khảo; không chạy trực tiếp |
+| [`docs/drug-db.sql`](docs/drug-db.sql) | Bản thiết kế lịch sử, chỉ dùng để tham khảo; không chạy trực tiếp |
+| [`docs/local-sqlite.sql`](docs/local-sqlite.sql) | Bản thiết kế lịch sử, chỉ dùng để tham khảo; không chạy trực tiếp |
 
 Khởi tạo database môi trường dev:
 
-```bash
-docker run -d --name meditwin-pg -e POSTGRES_PASSWORD=dev -p 5432:5432 postgres:16
-docker exec meditwin-pg psql -U postgres -c "CREATE DATABASE meditwin_system;"
-docker exec meditwin-pg psql -U postgres -c "CREATE DATABASE meditwin_drug;"
-psql -h localhost -U postgres -d meditwin_system -f docs/system-db.sql
-psql -h localhost -U postgres -d meditwin_drug   -f docs/drug-db.sql
+```powershell
+cd database
+docker compose up -d system-db drug-db
+python -m venv .venv
+.\.venv\Scripts\pip install -r requirements.txt
+.\.venv\Scripts\python manage.py upgrade all
+.\.venv\Scripts\python -m unittest discover -s tests -v
 ```
 
 ---

@@ -1,0 +1,56 @@
+name: Database contract
+
+on:
+  pull_request:
+    paths:
+      - "database/**"
+      - ".github/workflows/database.yml"
+  push:
+    branches: [main]
+    paths:
+      - "database/**"
+      - ".github/workflows/database.yml"
+
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    services:
+      system-db:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: meditwin_system
+          POSTGRES_USER: meditwin
+          POSTGRES_PASSWORD: meditwin_dev
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U meditwin -d meditwin_system"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+      drug-db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: meditwin_drug
+          POSTGRES_USER: meditwin
+          POSTGRES_PASSWORD: meditwin_dev
+        ports:
+          - 55433:5432
+        options: >-
+          --health-cmd "pg_isready -U meditwin -d meditwin_drug"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: database/requirements.txt
+      - run: pip install -r database/requirements.txt
+      - run: python database/manage.py upgrade all
+      - run: python -m unittest discover -s database/tests -v
+        env:
+          RUN_POSTGRES_TESTS: "1"
