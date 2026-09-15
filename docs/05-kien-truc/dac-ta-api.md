@@ -1,98 +1,561 @@
 # ĐẶC TẢ GIAO DIỆN LẬP TRÌNH ỨNG DỤNG (API SPECIFICATION - MEDITWIN)
 
-Tài liệu này đặc tả danh mục các Endpoint API RESTful của máy chủ **FastAPI Backend**, phương thức truyền nhận dữ liệu và mã trạng thái phản hồi.
+> [!IMPORTANT]
+> Tài liệu này là Hợp đồng Kỹ thuật API (API Technical Contract) chuẩn xác và đầy đủ nhất giữa các ứng dụng Client (`MediTwinUI`, `AdminDoctorUI`, `admin_web`) và Backend Gateway (FastAPI).
+> Mọi Endpoint đều tuân thủ RESTful conventions, trả về mã trạng thái HTTP chuẩn và cấu trúc JSON đồng nhất.
 
 ---
 
-## 1. Quy Chuẩn Chung của API
+## 1. Chuẩn mực Chung (General API Standards)
 
-* **Địa chỉ gốc (Base URL)**: `https://api.meditwin.vn/api/v1` (Môi trường phát triển: `http://localhost:8000/api/v1`).
-* **Định dạng dữ liệu**: `application/json` (Encoding: UTF-8).
-* **Xác thực phiên (Authentication)**: Gửi qua tiêu đề HTTP Header `Authorization: Bearer <access_token>`.
-* **Cấu trúc phản hồi chuẩn (Standard JSON Envelope)**:
+* **Base URL**: `https://api.meditwin.vn/api/v1` (Staging/Production) hoặc `http://10.0.2.2:8000/api/v1` (Android Emulator Local).
+* **Authentication**: Chuẩn `Authorization: Bearer <JWT_ACCESS_TOKEN>` trên Header mọi request (ngoại trừ Auth public).
+* **Định dạng Dữ liệu**: `Content-Type: application/json; charset=utf-8`.
+* **Cấu trúc Phản hồi Chuẩn (Standard Response Envelope)**:
   ```json
   {
     "success": true,
-    "data": {},
-    "message": "Thao tác thành công",
-    "error_code": null
+    "data": { ... },
+    "meta": { "timestamp": "2026-09-02T08:30:00Z" }
+  }
+  ```
+* **Cấu trúc Báo lỗi Chuẩn (Standard Error Envelope)**:
+  ```json
+  {
+    "success": false,
+    "error": {
+      "code": "INVALID_INPUT_DATA",
+      "message": "Số lượng tồn kho không thể là số âm.",
+      "details": []
+    }
   }
   ```
 
 ---
 
-## 2. Danh Mục Endpoint Chi Tiết Theo Phân Hệ
+## 2. Authentication & Profile Endpoints
 
-### 2.1. Phân hệ Xác thực & Tài khoản (`/auth`)
-* `POST /auth/register`: Đăng ký tài khoản mới (nhận số điện thoại/email, mật khẩu, họ tên, vai trò).
-* `POST /auth/login`: Đăng nhập hệ thống, cấp phát JWT Access Token (15 phút) và Refresh Token (30 ngày).
-* `POST /auth/refresh`: Cấp mới Access Token từ Refresh Token hợp lệ.
-* `POST /auth/logout`: Thu hồi token hiện tại.
-* `GET /auth/me`: Lấy thông tin tài khoản đang đăng nhập.
+### 2.1. Đăng ký Tài khoản (Register)
+* **Method**: `POST` | **Path**: `/auth/register`
+* **Request**:
+  ```json
+  {
+    "phone": "0908123456",
+    "email": "patient@meditwin.vn",
+    "password": "SecurePassword123!",
+    "fullName": "Nguyễn Văn A",
+    "role": "patient" // "patient" hoặc "doctor"
+  }
+  ```
+* **Response (201 Created)**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "userID": "usr_90210",
+      "fullName": "Nguyễn Văn A",
+      "role": "patient",
+      "token": "eyJhbGciOiJIUzI1Ni...",
+      "refreshToken": "ref_88192..."
+    }
+  }
+  ```
 
----
-
-### 2.2. Phân hệ Tủ thuốc & Danh mục (`/cabinet` & `/drugs`)
-* `GET /drugs/search?q={query}`: Tra cứu tìm kiếm mờ tên thuốc từ Cơ sở dữ liệu Dược tham chiếu.
-* `GET /cabinet/items`: Lấy toàn bộ danh sách thuốc trong tủ cá nhân hoặc tủ gia đình.
-* `POST /cabinet/items`: Thêm thuốc mới vào tủ (thuốc danh mục chuẩn hoặc thuốc tự nhập).
-* `PUT /cabinet/items/{item_id}`: Cập nhật thông tin thuốc, số lượng tồn kho hoặc hạn sử dụng.
-* `DELETE /cabinet/items/{item_id}`: Xóa một bản ghi thuốc ra khỏi tủ.
-
----
-
-### 2.3. Phân hệ Đơn thuốc & Số hóa OCR (`/prescriptions` & `/ocr`)
-* `GET /prescriptions`: Lấy danh sách các đơn thuốc đã lưu của người dùng.
-* `POST /ocr/scan`: Tải ảnh chụp đơn thuốc lên, kích hoạt dịch vụ bóc tách OCR và trả về JSON cấu trúc điền sẵn form.
-* `POST /prescriptions`: Lưu đơn thuốc chính thức sau khi người dùng đã xác minh và chỉnh sửa.
-* `PUT /prescriptions/{rx_id}`: Chỉnh sửa thông tin đơn thuốc hoặc cập nhật trạng thái (`active`, `completed`, `archived`).
-* `DELETE /prescriptions/{rx_id}`: Xóa hoặc lưu trữ đơn thuốc.
-
----
-
-### 2.4. Phân hệ Lịch trình & Nhật ký Uống thuốc (`/schedules` & `/intakes`)
-* `GET /schedules`: Lấy danh sách các phác đồ và lịch uống thuốc đang kích hoạt.
-* `POST /schedules`: Tạo mới một lịch uống thuốc (kèm tần suất, các khung giờ cữ, ghi chú bữa ăn).
-* `PUT /schedules/{schedule_id}`: Sửa lịch hoặc tạm ngưng (`status = 'paused'`).
-* `GET /intakes/today`: Lấy danh sách các cữ thuốc cần uống trong ngày (Today Schedule View).
-* `POST /intakes/confirm`: Xác nhận đã uống thuốc (`Taken` / `Taken Late`), tự động kích hoạt trừ tồn kho trong tủ.
-* `POST /intakes/compensate`: Xác nhận uống bù cữ thuốc bị bỏ lỡ trong vòng 48 giờ.
-* `POST /intakes/skip`: Đánh dấu bỏ qua cữ thuốc kèm lý do bắt buộc.
-* `GET /analytics/adherence`: Lấy báo cáo tỷ lệ tuân thủ (%) và chuỗi ngày Streak theo tuần/tháng.
-
----
-
-### 2.5. Phân hệ Nhóm Gia đình (`/families`)
-* `POST /families`: Khởi tạo một nhóm gia đình mới.
-* `GET /families/{family_id}`: Xem thông tin nhóm, danh sách thành viên và tủ thuốc dùng chung.
-* `POST /families/{family_id}/invitations`: Sinh mã mời 6 ký tự hoặc gửi email mời thành viên (hiệu lực 7 ngày).
-* `POST /families/invitations/accept`: Nhập mã để chấp nhận tham gia nhóm gia đình.
-* `POST /families/{family_id}/dependents`: Tạo hồ sơ Người phụ thuộc và chỉ định Người chăm sóc (`Caregiver`).
-* `PUT /families/{family_id}/sharing`: Bật/tắt chế độ chia sẻ lịch uống thuốc cá nhân cho các thành viên trong nhóm.
-
----
-
-### 2.6. Phân hệ Đồng bộ Ngoại tuyến (`/sync`)
-* `POST /sync/push`: Nhận gói Batch nhật ký thay đổi từ SQLite thiết bị, xử lý ghi vào PostgreSQL và phản hồi kết quả đối soát.
-* `GET /sync/pull?since={timestamp}`: Kéo toàn bộ các thay đổi mới phát sinh từ máy chủ về máy kể từ mốc thời gian chỉ định.
+### 2.2. Đăng nhập (Login)
+* **Method**: `POST` | **Path**: `/auth/login`
+* **Request**:
+  ```json
+  {
+    "email": "patient@meditwin.vn",
+    "password": "SecurePassword123!"
+  }
+  ```
+* **Response (200 OK)**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "userID": "usr_90210",
+      "fullName": "Nguyễn Văn A",
+      "role": "patient",
+      "status": "active",
+      "token": "eyJhbGciOiJIUzI1Ni...",
+      "refreshToken": "ref_88192..."
+    }
+  }
+  ```
 
 ---
 
-### 2.7. Phân hệ Trợ lý AI & Diễn đàn (`/ai` & `/forum`)
-* `POST /ai/consent`: Lưu phiên cấp quyền truy cập dữ liệu tạm thời cho Trợ lý AI (có thời hạn cố định 24 giờ).
-* `POST /ai/chat`: Gửi câu hỏi kèm ngữ cảnh được phép tới Gemini Gateway, nhận câu trả lời dạng stream thời gian thực kèm tuyên bố miễn trừ y tế.
-* `GET /forum/topics`: Lấy danh sách các chủ đề y tế.
-* `GET /forum/posts`: Lấy bảng tin bài viết hỏi đáp cộng đồng.
-* `POST /forum/posts`: Đăng bài hỏi đáp mới.
-* `POST /forum/posts/{post_id}/comments`: Đăng câu trả lời tư vấn (tự động gắn Huy hiệu Bác sĩ nếu tài khoản đã xác thực).
+## 3. Xác minh Bác sĩ Chuyên môn (Doctor Verification)
+
+### 3.1. Gửi Hồ sơ Xác thực (Doctor Submit Credentials)
+* **Method**: `POST` | **Path**: `/verification/submit`
+* **Headers**: `Authorization: Bearer <token>`
+* **Request**:
+  ```json
+  {
+    "licenseNumber": "12345/BYT-CCHN",
+    "specialty": "Nội tổng quát",
+    "workplace": "Bệnh viện Chợ Rẫy",
+    "evidenceFileID": "file_uuid_771"
+  }
+  ```
+* **Response (201 Created)**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "verificationID": "ver_331",
+      "status": "pending",
+      "submittedAt": "2026-09-02T08:00:00Z"
+    }
+  }
+  ```
+
+### 3.2. Kiểm tra Trạng thái Xác thực (Check Verification Status)
+* **Method**: `GET` | **Path**: `/verification/status`
+* **Response (200 OK)**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "status": "pending", // "pending", "approved", "rejected"
+      "rejectReason": null,
+      "reviewedAt": null
+    }
+  }
+  ```
 
 ---
 
-### 2.8. Phân hệ Quản trị Hệ thống (`/admin`)
-* `GET /admin/doctors/pending`: Lấy danh sách hồ sơ chứng chỉ hành nghề bác sĩ đang chờ duyệt.
-* `POST /admin/doctors/{doctor_id}/verify`: Phê duyệt bác sĩ (cấp tích xanh).
-* `POST /admin/doctors/{doctor_id}/reject`: Từ chối hồ sơ bác sĩ (bắt buộc truyền trường `reject_reason`).
-* `GET /admin/users`: Lấy danh sách tài khoản người dùng kèm bộ lọc trạng thái và vai trò.
-* `POST /admin/users/{user_id}/lock`: Khóa tài khoản vi phạm và lập tức thu hồi token phiên đăng nhập.
-* `POST /admin/users/{user_id}/unlock`: Mở khóa lại tài khoản sau khi xử lý khiếu nại.
-* `GET /admin/dashboard/stats`: Lấy số liệu thống kê KPI tổng quan toàn hệ thống.
+## 4. Danh mục Dược & Số hóa Đơn thuốc (Drug Catalog & OCR)
+
+### 4.1. Tìm kiếm Thuốc mờ (Fuzzy Drug Search Trigram)
+* **Method**: `GET` | **Path**: `/drugs/search?query=paracetamol&limit=10`
+* **Response (200 OK)**:
+  ```json
+  {
+    "success": true,
+    "data": [
+      {
+        "drugID": "drug_101",
+        "brandName": "Panadol Extra",
+        "activeIngredients": "Paracetamol 500mg, Caffeine 65mg",
+        "dosageForm": "Viên nén bao phim",
+        "manufacturer": "GSK",
+        "registrationNumber": "VN-12345-20"
+      }
+    ]
+  }
+  ```
+
+### 4.2. Tải ảnh & Bóc tách Đơn thuốc (OCR Upload & Parse)
+* **Method**: `POST` | **Path**: `/ocr/upload`
+* **Content-Type**: `multipart/form-data` (Payload: `file`, `documentType: "prescription"`)
+* **Response (200 OK)**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "jobID": "ocr_job_882",
+      "doctorName": "BS. Lê Minh Trí",
+      "facility": "Bệnh viện Đại học Y Dược",
+      "diagnosis": "Viêm họng cấp",
+      "extractedDrugs": [
+        {
+          "rawName": "Augmentin 1g",
+          "matchedDrugID": "drug_202",
+          "matchedBrandName": "Augmentin",
+          "quantity": 14,
+          "unit": "viên",
+          "dosageGuide": "Uống 1 viên x 2 lần/ngày sau ăn",
+          "confidence": 0.95
+        }
+      ]
+    }
+  }
+  ```
+
+---
+
+## 5. Quản lý Tủ thuốc & Tồn kho (Cabinets & Inventory)
+
+### 5.1. Lấy Danh sách Thuốc trong Tủ (Get Cabinet Items)
+* **Method**: `GET` | **Path**: `/cabinets/{cabinetID}/items`
+* **Response (200 OK)**:
+  ```json
+  {
+    "success": true,
+    "data": [
+      {
+        "itemID": "item_01",
+        "cabinetID": "cab_personal_90210",
+        "drugID": "drug_101",
+        "customDrugName": null,
+        "isCustomDrug": false,
+        "brandName": "Panadol Extra",
+        "quantity": 16,
+        "unit": "viên",
+        "lowStockThreshold": 5,
+        "expiryDate": "2027-12-31",
+        "storageLocation": "Ngăn kéo bàn làm việc",
+        "isLowStock": false,
+        "isExpired": false
+      }
+    ]
+  }
+  ```
+
+### 5.2. Thêm Thuốc mới vào Tủ (Add Cabinet Item)
+* **Method**: `POST` | **Path**: `/cabinets/{cabinetID}/items`
+* **Request**:
+  ```json
+  {
+    "drugID": "drug_101",
+    "customDrugName": null,
+    "isCustomDrug": false,
+    "quantity": 20,
+    "unit": "viên",
+    "lowStockThreshold": 5,
+    "expiryDate": "2027-12-31",
+    "storageLocation": "Tủ thuốc phòng khách"
+  }
+  ```
+* **Response (201 Created)**: Returns created `itemID`.
+
+### 5.3. Cập nhật Tồn kho nhanh (Stock Stepper Mutation)
+* **Method**: `PATCH` | **Path**: `/cabinets/{cabinetID}/items/{itemID}/stock`
+* **Request**:
+  ```json
+  {
+    "quantity": 18,
+    "reason": "manual_adjustment" // hoặc "dose_intake"
+  }
+  ```
+* **Response (200 OK)**: Returns updated quantity.
+
+---
+
+## 6. Lịch trình Uống thuốc & Báo thức (Medication Schedules)
+
+### 6.1. Tạo Lịch trình Uống thuốc (Create Schedule)
+* **Method**: `POST` | **Path**: `/schedules`
+* **Request**:
+  ```json
+  {
+    "profileID": "prof_90210",
+    "cabinetItemID": "item_01",
+    "dosageAmount": 1.0,
+    "dosageUnit": "viên",
+    "frequencyType": "daily", // "daily", "interval", "weekdays"
+    "intervalDays": 1,
+    "mealRelation": "after_meal", // "before_meal", "after_meal", "during_meal", "none"
+    "startDate": "2026-09-02",
+    "endDate": "2026-09-09",
+    "timeSlots": [
+      { "time": "08:00", "label": "Sáng" },
+      { "time": "20:00", "label": "Tối" }
+    ]
+  }
+  ```
+* **Response (201 Created)**: Returns schedule ID and created `SCHEDULE_TIME` IDs.
+
+### 6.2. Lấy Danh sách Lịch thuốc Hôm nay (Get Today View)
+* **Method**: `GET` | **Path**: `/schedules/today?profileID=prof_90210&date=2026-09-02`
+* **Response (200 OK)**:
+  ```json
+  {
+    "success": true,
+    "data": [
+      {
+        "scheduleTimeID": "st_501",
+        "drugName": "Panadol Extra",
+        "dosage": "1 viên",
+        "scheduledTime": "08:00",
+        "mealRelation": "after_meal",
+        "status": "taken", // "scheduled", "taken", "missed"
+        "intakeTime": "2026-09-02T08:15:00Z"
+      }
+    ]
+  }
+  ```
+
+---
+
+## 7. Nhật ký Uống thuốc & Đo lường Tuân thủ (Intake & Adherence)
+
+### 7.1. Xác nhận Cữ thuốc (Confirm Intake)
+* **Method**: `POST` | **Path**: `/intakes/confirm`
+* **Request**:
+  ```json
+  {
+    "scheduleTimeID": "st_501",
+    "actualIntakeTime": "2026-09-02T08:15:00Z",
+    "status": "taken" // "taken"
+  }
+  ```
+* **Response (200 OK)**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "logID": "log_991",
+      "status": "taken",
+      "cabinetStockDeducted": 1,
+      "remainingStock": 15,
+      "currentStreak": 7
+    }
+  }
+  ```
+
+### 7.2. Báo cáo Thống kê Tuân thủ (Adherence Analytics)
+* **Method**: `GET` | **Path**: `/analytics/adherence?profileID=prof_90210&days=30`
+* **Response (200 OK)**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "adherenceRate": 91.7,
+      "currentStreak": 7,
+      "longestStreak": 14,
+      "totalScheduled": 60,
+      "totalTaken": 55,
+      "totalMissed": 5
+    }
+  }
+  ```
+
+---
+
+## 8. Quản lý Gia đình & Người phụ thuộc (Family & Caregiver)
+
+### 8.1. Khởi tạo Nhóm Gia đình (Create Family)
+* **Method**: `POST` | **Path**: `/family`
+* **Request**: `{ "familyName": "Gia đình Bác Hùng" }`
+* **Response (201 Created)**: Returns `familyID`, `sharedCabinetID`.
+
+### 8.2. Mời Thành viên (Invite Member)
+* **Method**: `POST` | **Path**: `/family/{familyID}/invitations`
+* **Request**: `{ "inviteeEmail": "son@meditwin.vn" }`
+* **Response (201 Created)**: Returns `invitationCode` (hết hạn sau 7 ngày).
+
+### 8.3. Yêu cầu Kết nối Chăm sóc (Caregiver Connection Request)
+* **Method**: `POST` | **Path**: `/caregivers/requests`
+* **Request**:
+  ```json
+  {
+    "targetUserID": "usr_77123",
+    "relationship": "parent"
+  }
+  ```
+* **Response (201 Created)**: Returns `requestID`, `status: "pending"`. Khi Người dùng/Người đại diện chấp nhận (`PATCH /caregivers/requests/{requestID}/accept`), quyền chăm sóc (`can_manage = true`) mới được kích hoạt.
+
+### 8.4. Cấu hình Nhận Thông báo Nhắc cữ Người phụ thuộc (Update Dependent Notification Settings)
+* **Method**: `PATCH` | **Path**: `/caregivers/links/{linkID}/notification-settings`
+* **Request**:
+  ```json
+  {
+    "notifyScheduleReminders": true // Bật hoặc tắt riêng cho Người phụ thuộc này
+  }
+  ```
+* **Response (200 OK)**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "linkID": "cg_link_01",
+      "targetUserID": "usr_77123",
+      "notifyScheduleReminders": true
+    }
+  }
+  ```
+
+---
+
+## 9. Đồng bộ Dữ liệu Ngoại tuyến (Offline-First Sync Engine)
+
+### 9.1. Đẩy Bản ghi Thay đổi Cục bộ (Batch Push Sync)
+* **Method**: `POST` | **Path**: `/sync/push`
+* **Request**:
+  ```json
+  {
+    "deviceID": "dev_pixel7_uuid",
+    "changes": [
+      {
+        "changeID": "chg_01",
+        "tableName": "intake_logs",
+        "recordID": "log_local_01",
+        "fieldName": "status",
+        "oldValue": "scheduled",
+        "newValue": "taken",
+        "changedAt": "2026-09-02T08:15:00Z"
+      }
+    ]
+  }
+  ```
+* **Response (200 OK)**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "appliedChangeIDs": ["chg_01"],
+      "conflicts": [
+        {
+          "changeID": "chg_02",
+          "tableName": "cabinet_items",
+          "recordID": "item_01",
+          "preferredResolution": "newer_timestamp",
+          "clientData": { "quantity": 12, "updatedAt": "2026-09-02T08:14:00Z" },
+          "serverData": { "quantity": 10, "updatedAt": "2026-09-02T08:15:30Z" },
+          "requiresConfirmation": true
+        }
+      ],
+      "serverTimestamp": "2026-09-02T08:16:00Z"
+    }
+  }
+  ```
+
+### 9.2. Kéo Dữ liệu Mới nhất (Delta Pull Sync)
+* **Method**: `GET` | **Path**: `/sync/pull?since=2026-09-02T00:00:00Z`
+* **Response (200 OK)**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "serverTimestamp": "2026-09-02T08:16:00Z",
+      "deltas": {
+        "cabinet_items": [],
+        "medication_schedules": [],
+        "intake_logs": []
+      }
+    }
+  }
+  ```
+
+### 9.3. Gửi Quyết định Phân giải Xung đột (Resolve Conflict Decision)
+* **Method**: `POST` | **Path**: `/sync/conflicts/resolve`
+* **Request**:
+  ```json
+  {
+    "recordID": "item_01",
+    "tableName": "cabinet_items",
+    "chosenSource": "client", // "client" hoặc "server"
+    "resolvedPayload": { "quantity": 12 }
+  }
+  ```
+* **Response (200 OK)**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "recordID": "item_01",
+      "status": "resolved"
+    }
+  }
+  ```
+
+---
+
+## 10. Trợ lý AI có Kiểm soát Quyền riêng tư (AI Assistant & Consent)
+
+### 10.1. Cấp quyền Phiên làm việc 24 Giờ (Submit AI Consent)
+* **Method**: `POST` | **Path**: `/ai/consent`
+* **Request**:
+  ```json
+  {
+    "sessionID": "sess_ai_8892",
+    "scopeMedicines": true,
+    "scopePrescriptions": true,
+    "scopeLabResults": false,
+    "scopeConditions": true,
+    "scopeAllergies": true
+  }
+  ```
+* **Response (200 OK)**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "consentID": "cns_01",
+      "expiresAt": "2026-09-03T08:00:00Z", // Đúng 24 giờ sau khi tạo
+      "status": "active"
+    }
+  }
+  ```
+
+### 10.2. Gửi Câu hỏi tới Trợ lý AI (Query AI Assistant)
+* **Method**: `POST` | **Path**: `/ai/query`
+* **Request**:
+  ```json
+  {
+    "sessionID": "sess_ai_8892",
+    "prompt": "Thuốc Amlodipin trong tủ thuốc của tôi nên uống vào lúc nào?"
+  }
+  ```
+* **Response (200 OK)**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "messageID": "msg_ai_991",
+      "replyText": "Theo đơn thuốc và hướng dẫn Dược chính thống, Amlodipin thường được chỉ định uống 1 lần/ngày vào buổi sáng...",
+      "disclaimer": "Thông tin chỉ mang tính chất tham khảo, không thay thế chỉ định của Bác sĩ.",
+      "sources": ["Dược thư Quốc gia Việt Nam", "Toa thuốc Bệnh viện ĐHYD"]
+    }
+  }
+  ```
+
+---
+
+## 11. Diễn đàn & Tư vấn Bác sĩ (Forum & Consultation)
+
+### 11.1. Danh sách Chủ đề Diễn đàn (Get Forum Topics)
+* **Method**: `GET` | **Path**: `/forum/topics`
+* **Response (200 OK)**: Returns list of topics (Huyết áp, Tim mạch, Đái tháo đường).
+
+### 11.2. Tạo Bài viết Hỏi đáp (Create Post)
+* **Method**: `POST` | **Path**: `/forum/posts`
+* **Request**: `{ "topicID": "top_01", "title": "Cách uống thuốc tránh kích ứng dạ dày", "content": "..." }`
+* **Response (201 Created)**: Returns post ID.
+
+### 11.3. Trả lời Bài viết kèm Badge Bác sĩ (Create Comment)
+* **Method**: `POST` | **Path**: `/forum/posts/{postID}/comments`
+* **Request**: `{ "content": "Bạn nên uống thuốc sau bữa ăn no 30 phút..." }`
+* **Response (201 Created)**: Trả về bình luận có gắn cờ `isVerifiedDoctor: true` nếu tác giả có chứng chỉ hợp lệ.
+
+### 11.4. Real-time Chat Gateway (WebSocket)
+* **Protocol**: `WSS` | **Path**: `/chat/ws?token=<jwt>`
+* **Frame Trao đổi**:
+  ```json
+  {
+    "conversationID": "conv_771",
+    "messageText": "Gửi Bác sĩ đơn thuốc của tôi",
+    "attachmentType": "prescription_card",
+    "attachmentID": "rx_881"
+  }
+  ```
+
+---
+
+## 12. Quản trị Hệ thống (Admin Web Endpoints)
+
+### 12.1. Danh sách Bác sĩ Chờ Duyệt (Admin Get Pending Doctors)
+* **Method**: `GET` | **Path**: `/admin/verifications?status=pending`
+* **Response (200 OK)**: List of pending verifications with evidence file URLs.
+
+### 12.2. Phê duyệt / Từ chối Bác sĩ (Admin Review Doctor)
+* **Method**: `POST` | **Path**: `/admin/verifications/{verificationID}/review`
+* **Request**:
+  ```json
+  {
+    "action": "reject", // "approve" hoặc "reject"
+    "rejectReason": "Ảnh chụp chứng chỉ hành nghề bị mờ, không đọc được số quyết định."
+  }
+  ```
+* **Response (200 OK)**: Returns updated status.
+
+### 12.3. Khóa / Mở khóa Tài khoản Người dùng (Admin User Lock/Unlock)
+* **Method**: `PATCH` | **Path**: `/admin/users/{userID}/status`
+* **Request**: `{ "status": "disabled", "reason": "Spam nội dung quảng cáo" }`
+* **Response (200 OK)**: Returns updated user status.
