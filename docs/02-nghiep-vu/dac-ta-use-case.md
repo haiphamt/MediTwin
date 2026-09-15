@@ -23,11 +23,11 @@ Tài liệu này đặc tả chi tiết toàn bộ các trường hợp sử d�
   - `UC12`: Tiếp nhận Thông báo nhắc nhở uống thuốc
 * **Phân hệ 4: Nhật ký Xác nhận Uống thuốc và Tuân thủ Điều trị**
   - `UC13`: Xác nhận Uống thuốc
-  - `UC14`: Xác nhận Uống bù cữ thuốc bị bỏ lỡ
+  - `UC14`: Điều chỉnh tồn kho thủ công khi quên bấm xác nhận cữ
   - `UC15`: Xem Thống kê Tuân thủ điều trị và Chuỗi ngày Adherence Streak
 * **Phân hệ 5: Quản lý Gia đình và Chăm sóc Người phụ thuộc**
   - `UC16`: Khởi tạo Nhóm Gia đình và Mời thành viên
-  - `UC17`: Quản lý Hồ sơ và Lịch thuốc Người phụ thuộc
+  - `UC17`: Kết nối Chăm sóc và Quản lý Lịch thuốc Người phụ thuộc
   - `UC18`: Tiếp nhận Cảnh báo khẩn cấp khi người thân quên thuốc
 * **Phân hệ 6: Trợ lý Sức khỏe AI và Tư vấn Bác sĩ**
   - `UC19`: Tra cứu Hướng dẫn sử dụng thuốc với Trợ lý AI
@@ -243,8 +243,8 @@ Tài liệu này đặc tả chi tiết toàn bộ các trường hợp sử d�
 | **Mô tả** | Hệ thống tự động phát chuông và hiển thị thông báo nhắc nhở đúng giờ trên màn hình điện thoại ngay cả khi thiết bị đang ngoại tuyến (không có mạng). |
 | **Tiền điều kiện** | - Đã có lịch trình uống thuốc được kích hoạt trên thiết bị. |
 | **Hậu điều kiện** | - Phản hồi của người dùng được ghi nhận vào nhật ký uống thuốc. |
-| **Luồng sự kiện chính** | 1. Đến đúng thời gian cữ thuốc đã định, thiết bị phát chuông báo và hiển thị thông báo toàn màn hình kèm tên thuốc, hình ảnh, liều lượng và ghi chú trước/sau ăn.<br>2. Người dùng chọn một trong các hành động tương tác:<br>- Bấm "Đã uống": Hệ thống thực hiện UC13 (Xác nhận uống thuốc), ghi nhận trạng thái và trừ tồn kho trong tủ.<br>- Bấm "Nhắc lại sau 10 phút" (Snooze): Hệ thống tạm ẩn thông báo và phát chuông báo lại sau 10 phút (cho phép tối đa 3 lần).<br>- Bấm "Bỏ qua": Hệ thống yêu cầu chọn lý do (ví dụ: tác dụng phụ, quên mang thuốc) và ghi nhận trạng thái bỏ qua.<br>3. Kết thúc Use Case. |
-| **Luồng sự kiện phụ** | 2a. Nếu quá 120 phút kể từ giờ hẹn mà người dùng không có bất kỳ tương tác nào, hệ thống tự động đánh dấu cữ thuốc là "Bỏ lỡ" (Missed).<br>2b. Nếu người bệnh bỏ lỡ 2 cữ liên tiếp, hệ thống kích hoạt kiểm tra điều kiện phát cảnh báo khẩn cấp đến người thân (UC18). |
+| **Luồng sự kiện chính** | 1. Đến đúng thời gian cữ thuốc đã định, thiết bị phát chuông báo và hiển thị thông báo toàn màn hình kèm tên thuốc, hình ảnh (nếu có), liều lượng và ghi chú trước/sau ăn.<br>2. Người dùng nhấn nút "Đã uống": Hệ thống thực hiện UC13 (Xác nhận uống thuốc), ghi nhận trạng thái `Taken` và tự động trừ tồn kho trong tủ.<br>3. Kết thúc Use Case. |
+| **Luồng sự kiện phụ** | 2a. Nếu người dùng chưa bấm xác nhận trong vòng 20 phút kể từ giờ hẹn, hệ thống tự động phát lại chuông/thông báo nhắc nhở (tối đa không quá 3 lần).<br>2b. Sau 23:59 cùng ngày mà cữ thuốc vẫn chưa được bấm uống, hệ thống tự động chuyển trạng thái cữ sang "Bỏ lỡ" (Missed).<br>2c. Nếu người bệnh bỏ lỡ 2 cữ liên tiếp, hệ thống kích hoạt kiểm tra điều kiện phát cảnh báo khẩn cấp đến Người chăm sóc (UC18). |
 | **Luồng sự kiện lỗi hoặc ngoại lệ** | - Thiết bị tắt nguồn hoặc hết pin, thông báo sẽ hiển thị ngay khi thiết bị khởi động lại. |
 
 ---
@@ -262,26 +262,26 @@ Tài liệu này đặc tả chi tiết toàn bộ các trường hợp sử d�
 | **Mô tả** | Cho phép người dùng bấm xác nhận đã uống cữ thuốc trực tiếp trên màn hình Trang chủ Today View hoặc từ thông báo nhắc nhở. |
 | **Tiền điều kiện** | - Người dùng đang ở màn hình Trang chủ hoặc đang mở thông báo cữ thuốc. |
 | **Hậu điều kiện** | - Nhật ký uống thuốc được ghi nhận, số lượng thuốc trong tủ được trừ tự động và chuỗi tuân thủ (Streak) được cập nhật. |
-| **Luồng sự kiện chính** | 1. Người dùng nhấn nút "Đã uống" trên thẻ cữ thuốc tương ứng.<br>2. Hệ thống đối chiếu thời điểm bấm với giờ hẹn cữ thuốc:<br>- Trong khoảng [-30 phút, +30 phút]: Đánh dấu "Uống đúng giờ" (Taken).<br>- Trong khoảng (+30 phút, +120 phút]: Đánh dấu "Uống trễ" (Taken Late).<br>3. Hệ thống tự động trừ số lượng thuốc tương ứng trong tủ thuốc.<br>4. Hệ thống lưu bản ghi nhật ký uống thuốc vào cơ sở dữ liệu cục bộ và đẩy vào hàng đợi đồng bộ.<br>5. Hệ thống tính toán và cập nhật Chuỗi ngày tuân thủ (Streak) của người dùng.<br>6. Thẻ cữ thuốc chuyển sang trạng thái đã hoàn thành (màu xanh lá).<br>7. Kết thúc Use Case. |
+| **Luồng sự kiện chính** | 1. Người dùng nhấn nút "Đã uống" trên thẻ cữ thuốc tương ứng.<br>2. Hệ thống ghi nhận trạng thái cữ thuốc là "Đã uống" (`Taken`).<br>3. Hệ thống tự động trừ số lượng thuốc tương ứng trong tủ thuốc.<br>4. Hệ thống lưu bản ghi nhật ký uống thuốc vào cơ sở dữ liệu cục bộ và đẩy vào hàng đợi đồng bộ.<br>5. Hệ thống tính toán và cập nhật Chuỗi ngày tuân thủ (Streak) của người dùng.<br>6. Thẻ cữ thuốc chuyển sang trạng thái đã hoàn thành (màu xanh lá).<br>7. Kết thúc Use Case. |
 | **Luồng sự kiện phụ** | Không có. |
 | **Luồng sự kiện lỗi hoặc ngoại lệ** | 3a. Nếu số lượng thuốc trong tủ còn 0, hệ thống vẫn ghi nhận cữ uống thành công và hiển thị cảnh báo hết thuốc để nhắc người dùng mua bổ sung. |
 
 ---
 
-### 3.4.2. Xác nhận Uống bù cữ thuốc bị bỏ lỡ
-**Bảng 3.14: Đặc tả Use - case Xác nhận Uống bù cữ thuốc bị bỏ lỡ**
+### 3.4.2. Điều chỉnh tồn kho thủ công khi quên bấm xác nhận cữ
+**Bảng 3.14: Đặc tả Use - case Điều chỉnh tồn kho thủ công khi quên bấm xác nhận cữ**
 
 | Mục | Nội dung |
 | :--- | :--- |
 | **Mã Use - case** | UC14 |
-| **Tên Use - case** | Xác nhận Uống bù cữ thuốc bị bỏ lỡ |
+| **Tên Use - case** | Điều chỉnh tồn kho thủ công khi quên bấm xác nhận cữ |
 | **Tác nhân** | Bệnh nhân, Người chăm sóc |
-| **Mô tả** | Cho phép người dùng bấm xác nhận bù cho một cữ thuốc đã bị đánh dấu Bỏ lỡ (Missed) trong khoảng thời gian cho phép tối đa 48 giờ. |
-| **Tiền điều kiện** | - Có cữ thuốc đang ở trạng thái Bỏ lỡ (Missed) trong vòng 48 giờ gần nhất. |
-| **Hậu điều kiện** | - Trạng thái cữ thuốc chuyển từ Missed sang Taken Late và tồn kho được trừ bổ sung. |
-| **Luồng sự kiện chính** | 1. Người dùng xem lịch sử uống thuốc và chọn cữ thuốc bị bỏ lỡ (màu đỏ).<br>2. Người dùng nhấn nút "Xác nhận uống bù".<br>3. Hệ thống hiển thị hộp thoại xác nhận thời gian uống thực tế.<br>4. Người dùng nhập giờ uống thực tế và bấm "Xác nhận".<br>5. Hệ thống chuyển trạng thái cữ thuốc sang "Uống trễ" (Taken Late).<br>6. Hệ thống thực hiện trừ số lượng tồn kho tương ứng trong tủ thuốc.<br>7. Hệ thống cập nhật lại tỷ lệ tuân thủ điều trị.<br>8. Kết thúc Use Case. |
+| **Mô tả** | Cho phép người dùng chủ động điều chỉnh giảm số lượng thuốc trong tủ bằng bộ đếm tồn kho nhanh trên thẻ thuốc khi đã uống thuốc thực tế nhưng quên bấm xác nhận trên ứng dụng trước khi cữ thuốc bị chuyển sang Bỏ lỡ (Missed). Hệ thống không hỗ trợ tính năng uống bù để đảm bảo tính khách quan của dữ liệu tuân thủ. |
+| **Tiền điều kiện** | - Có cữ thuốc đã bị đánh dấu Bỏ lỡ (Missed) do quá thời hạn xác nhận 120 phút. |
+| **Hậu điều kiện** | - Số lượng tồn kho thuốc trong tủ được trừ giảm khớp với số liều thực tế đã uống mà không làm sai lệch trạng thái lịch sử cữ Missed. |
+| **Luồng sự kiện chính** | 1. Người dùng mở danh mục Tủ thuốc.<br>2. Người dùng tìm đến thẻ thuốc tương ứng với cữ thuốc đã uống trong thực tế.<br>3. Người dùng nhấn nút giảm `[-]` trên bộ đếm nhanh (Stock Stepper) trực tiếp trên thẻ thuốc tương ứng với số lượng liều đã uống.<br>4. Hệ thống cập nhật giảm số lượng tồn kho tức thì trong SQLite cục bộ.<br>5. Thẻ thuốc cập nhật số lượng mới ngay lập tức.<br>6. Kết thúc Use Case. |
 | **Luồng sự kiện phụ** | Không có. |
-| **Luồng sự kiện lỗi hoặc ngoại lệ** | 2a. Nếu cữ thuốc đã quá thời hạn 48 giờ, hệ thống khóa nút uống bù và hiển thị thông báo đã hết hạn cho phép bù cữ. |
+| **Luồng sự kiện lỗi hoặc ngoại lệ** | 3a. Nếu số lượng tồn kho giảm xuống dưới ngưỡng cảnh báo (dưới 2 ngày uống hoặc dưới 3 đơn vị liều), hệ thống hiển thị biểu tượng cảnh báo tồn kho thấp. |
 
 ---
 
@@ -296,7 +296,7 @@ Tài liệu này đặc tả chi tiết toàn bộ các trường hợp sử d�
 | **Mô tả** | Cho phép người dùng xem báo cáo tỷ lệ tuân thủ điều trị theo tuần, tháng và theo dõi chuỗi ngày liên tục uống thuốc đúng giờ. |
 | **Tiền điều kiện** | - Người dùng đã đăng nhập vào hệ thống. |
 | **Hậu điều kiện** | - Hiển thị báo cáo biểu đồ trực quan về tỷ lệ tuân thủ và phân bổ trạng thái các cữ thuốc. |
-| **Luồng sự kiện chính** | 1. Người dùng chọn mục "Báo cáo" hoặc xem thẻ tóm tắt trên Trang chủ.<br>2. Hệ thống tổng hợp dữ liệu nhật ký uống thuốc trong kỳ và tính toán:<br>- Tỷ lệ tuân thủ điều trị (% Adherence Rate).<br>- Chuỗi ngày uống đúng giờ hiện tại (Current Streak) và Kỷ lục chuỗi dài nhất (Longest Streak).<br>- Biểu đồ phân bổ tỷ lệ: Đúng giờ, Uống trễ, Bỏ qua, Bỏ lỡ.<br>3. Hệ thống hiển thị biểu đồ và các chỉ số thống kê trực quan cho người dùng.<br>4. Kết thúc Use Case. |
+| **Luồng sự kiện chính** | 1. Người dùng chọn mục "Báo cáo" hoặc xem thẻ tóm tắt trên Trang chủ.<br>2. Hệ thống tổng hợp dữ liệu nhật ký uống thuốc trong kỳ và tính toán:<br>- Tỷ lệ tuân thủ điều trị: `Số cữ Đã uống / Tổng số cữ lên lịch * 100%`.<br>- Chuỗi ngày uống đúng giờ hiện tại (Current Streak) và Kỷ lục chuỗi dài nhất (Longest Streak).<br>- Biểu đồ phân bổ tỷ lệ: Đã uống (Taken) và Bỏ lỡ (Missed).<br>3. Hệ thống hiển thị biểu đồ và các chỉ số thống kê trực quan cho người dùng.<br>4. Kết thúc Use Case. |
 | **Luồng sự kiện phụ** | 2a. Người dùng có thể chuyển đổi mốc thời gian xem báo cáo: 7 ngày qua, 30 ngày qua hoặc theo từng tháng. |
 | **Luồng sự kiện lỗi hoặc ngoại lệ** | - Người dùng thoát khỏi màn hình báo cáo, Use Case dừng lại. |
 
@@ -321,36 +321,36 @@ Tài liệu này đặc tả chi tiết toàn bộ các trường hợp sử d�
 
 ---
 
-### 3.5.2. Quản lý Hồ sơ và Lịch thuốc Người phụ thuộc
-**Bảng 3.17: Đặc tả Use - case Quản lý Hồ sơ và Lịch thuốc Người phụ thuộc**
+### 3.5.2. Kết nối Chăm sóc và Quản lý Lịch thuốc Người phụ thuộc
+**Bảng 3.17: Đặc tả Use - case Kết nối Chăm sóc và Quản lý Lịch thuốc Người phụ thuộc**
 
 | Mục | Nội dung |
 | :--- | :--- |
 | **Mã Use - case** | UC17 |
-| **Tên Use - case** | Quản lý Hồ sơ và Lịch thuốc Người phụ thuộc |
-| **Tác nhân** | Quản lý gia đình, Người chăm sóc |
-| **Mô tả** | Cho phép tạo hồ sơ sức khỏe cho trẻ nhỏ, người cao tuổi không sử dụng điện thoại thông minh và phân quyền quản lý cho Người chăm sóc (Caregiver). |
-| **Tiền điều kiện** | - Đã có nhóm gia đình được khởi tạo trong hệ thống. |
-| **Hậu điều kiện** | - Hồ sơ người phụ thuộc được tạo và liên kết với tài khoản người chăm sóc. |
-| **Luồng sự kiện chính** | 1. Quản lý gia đình nhấn nút "+ Thêm người phụ thuộc".<br>2. Hệ thống hiển thị biểu mẫu nhập thông tin người phụ thuộc.<br>3. Người dùng nhập: Họ tên, Ngày sinh, Giới tính, Mối quan hệ và chọn thành viên phụ trách làm "Người chăm sóc" (Caregiver).<br>4. Người dùng nhấn nút "Lưu hồ sơ".<br>5. Hệ thống lưu bản ghi người phụ thuộc và cấp quyền quản lý toàn diện cho Caregiver được chỉ định.<br>6. Caregiver có thể chuyển đổi ngữ cảnh tài khoản sang người phụ thuộc để: tạo lịch uống thuốc, quét đơn thuốc và xác nhận uống thuốc thay cho người phụ thuộc.<br>7. Kết thúc Use Case. |
-| **Luồng sự kiện phụ** | Không có. |
-| **Luồng sự kiện lỗi hoặc ngoại lệ** | 4a. Nếu thiếu thông tin bắt buộc, hệ thống yêu cầu hoàn thiện biểu mẫu trước khi lưu. |
+| **Tên Use - case** | Kết nối Chăm sóc và Quản lý Lịch thuốc Người phụ thuộc |
+| **Tác nhân** | Người chăm sóc, Bệnh nhân / Người dùng (hoặc Người đại diện) |
+| **Mô tả** | Cho phép người dùng gửi yêu cầu kết nối chăm sóc tới một cá nhân hoặc người phụ thuộc. Khi được người nhận (hoặc người đại diện) chấp thuận, Người chăm sóc được cấp các quyền tương ứng để theo dõi lịch uống thuốc, cấu hình bật/tắt nhận thông báo lịch nhắc riêng cho từng người phụ thuộc, nhận cảnh báo và xác nhận uống thuốc thay. Quản lý gia đình không có quyền tự ý chỉ định liên kết này. |
+| **Tiền điều kiện** | - Người chăm sóc và người cần chăm sóc đều có tài khoản hoặc hồ sơ liên kết trong hệ sinh thái. |
+| **Hậu điều kiện** | - Mối quan hệ chăm sóc được kích hoạt hợp lệ (`can_manage = true`) sau khi có sự đồng thuận từ phía người nhận. |
+| **Luồng sự kiện chính** | 1. Người chăm sóc mở chức năng "Kết nối Chăm sóc" và gửi lời mời/yêu cầu đến tài khoản người dùng hoặc người phụ thuộc cần chăm sóc.<br>2. Hệ thống tạo bản ghi yêu cầu ở trạng thái `pending` và gửi thông báo yêu cầu đến tài khoản người nhận.<br>3. Người dùng (hoặc người đại diện người phụ thuộc) mở thông báo và nhấn "Chấp nhận" (Accept).<br>4. Hệ thống kích hoạt trạng thái liên kết chăm sóc thành công.<br>5. Người chăm sóc có thể chuyển đổi ngữ cảnh tài khoản sang người được chăm sóc để: theo dõi phác đồ điều trị, quét đơn thuốc, tạo lịch nhắc, cấu hình bật/tắt nhận thông báo lịch nhắc cữ thuốc của riêng người phụ thuộc này và bấm xác nhận uống thuốc thay.<br>6. Kết thúc Use Case. |
+| **Luồng sự kiện phụ** | 3a. Nếu người nhận nhấn "Từ chối" (Decline), yêu cầu bị hủy bỏ và Người chăm sóc không có quyền truy cập dữ liệu hay thao tác thay. |
+| **Luồng sự kiện lỗi hoặc ngoại lệ** | 1a. Nếu nhập sai thông tin người nhận hoặc đã có yêu cầu đang chờ duyệt, hệ thống thông báo trạng thái tương ứng. |
 
 ---
 
-### 3.5.3. Tiếp nhận Cảnh báo khẩn cấp khi người thân quên thuốc
-**Bảng 3.18: Đặc tả Use - case Tiếp nhận Cảnh báo khẩn cấp khi người thân quên thuốc**
+### 3.5.3. Tiếp nhận Cảnh báo khẩn cấp & Nhắc lịch người phụ thuộc
+**Bảng 3.18: Đặc tả Use - case Tiếp nhận Cảnh báo khẩn cấp & Nhắc lịch người phụ thuộc**
 
 | Mục | Nội dung |
 | :--- | :--- |
 | **Mã Use - case** | UC18 |
-| **Tên Use - case** | Tiếp nhận Cảnh báo khẩn cấp khi người thân quên thuốc |
-| **Tác nhân** | Dịch vụ Cảnh báo hệ thống, Người chăm sóc, Quản lý gia đình |
-| **Mô tả** | Hệ thống tự động phát hiện và gửi thông báo đẩy khẩn cấp đến điện thoại của Người chăm sóc khi phát hiện người bệnh bỏ lỡ 2 cữ thuốc liên tiếp. |
-| **Tiền điều kiện** | - Bệnh nhân thuộc nhóm gia đình có chỉ định Người chăm sóc.<br>- Đã xảy ra tình trạng bỏ lỡ 2 cữ thuốc liên tiếp. |
-| **Hậu điều kiện** | - Người chăm sóc nhận được cảnh báo kèm nút gọi điện nhắc nhở nhanh. |
-| **Luồng sự kiện chính** | 1. Hệ thống Backend định kỳ quét dữ liệu và phát hiện người bệnh có 2 cữ thuốc liên tiếp bị rơi vào trạng thái `Missed`.<br>2. Hệ thống kiểm tra thời gian chờ chống gửi tin nhắn quá mức (Cooldown 4 giờ).<br>3. Hệ thống gửi thông báo đẩy khẩn cấp (Push Notification) đến điện thoại của Người chăm sóc.<br>4. Người chăm sóc nhấn vào thông báo.<br>5. Ứng dụng mở trực tiếp màn hình Giám sát sức khỏe gia đình, hiển thị chi tiết 2 cữ thuốc bị bỏ lỡ kèm nút "Gọi điện ngay cho người thân".<br>6. Kết thúc Use Case. |
-| **Luồng sự kiện phụ** | 2a. Nếu cảnh báo tương tự đã được gửi trong vòng 4 giờ trước đó, hệ thống tạm hoãn phát cảnh báo mới để tránh làm phiền người chăm sóc. |
+| **Tên Use - case** | Tiếp nhận Cảnh báo khẩn cấp & Nhắc lịch người phụ thuộc |
+| **Tác nhân** | Dịch vụ Cảnh báo hệ thống, Dịch vụ Thông báo thiết bị, Người chăm sóc |
+| **Mô tả** | Gửi thông báo nhắc cữ thuốc định kỳ của Người phụ thuộc đến điện thoại Người chăm sóc khi được bật cấu hình riêng; đồng thời tự động phát hiện và gửi thông báo đẩy khẩn cấp khi người phụ thuộc bỏ lỡ 2 cữ thuốc liên tiếp. |
+| **Tiền điều kiện** | - Người chăm sóc đã kết nối hợp lệ với Người phụ thuộc (`can_manage = true`).<br>- Đối với thông báo nhắc lịch định kỳ: Người chăm sóc đã BẬT tùy chọn nhận lịch nhắc riêng cho Người phụ thuộc này.<br>- Đối với cảnh báo khẩn cấp: Đã xảy ra tình trạng bỏ lỡ 2 cữ thuốc liên tiếp. |
+| **Hậu điều kiện** | - Người chăm sóc nhận được thông báo nhắc cữ thuốc hoặc cảnh báo khẩn cấp kèm nút tương tác trực tiếp. |
+| **Luồng sự kiện chính** | **A. Tiếp nhận Thông báo nhắc lịch cữ thuốc của Người phụ thuộc**:<br>1. Đến đúng giờ hẹn cữ thuốc của Người phụ thuộc, hệ thống kiểm tra thấy Người chăm sóc đang BẬT nhận thông báo cho người phụ thuộc này.<br>2. Hệ thống gửi thông báo đẩy nhắc nhở đến thiết bị Người chăm sóc: *"Đến cữ uống thuốc của [Tên người phụ thuộc]: [Tên thuốc], [Liều lượng]"*.<br>3. Người chăm sóc nhấn vào thông báo để xem chi tiết hoặc bấm xác nhận uống thuốc thay.<br><br>**B. Tiếp nhận Cảnh báo khẩn cấp khi bỏ lỡ 2 cữ liên tiếp**:<br>1. Hệ thống Backend phát hiện người bệnh có 2 cữ thuốc liên tiếp bị rơi vào trạng thái `Missed`.<br>2. Hệ thống kiểm tra thời gian chờ chống spam (Cooldown 4 giờ).<br>3. Hệ thống gửi thông báo đẩy khẩn cấp (Push Notification) đến điện thoại của Người chăm sóc: *"CẢNH BÁO: [Tên người thân] đã bỏ lỡ 2 cữ thuốc liên tiếp. Vui lòng liên hệ kiểm tra"*.<br>4. Người chăm sóc nhấn vào thông báo.<br>5. Ứng dụng mở trực tiếp màn hình Giám sát sức khỏe gia đình, hiển thị chi tiết 2 cữ thuốc bị bỏ lỡ kèm nút "Gọi điện ngay cho người thân".<br>6. Kết thúc Use Case. |
+| **Luồng sự kiện phụ** | 1a (Nhánh A). Nếu Người chăm sóc TẮT tùy chọn nhận lịch nhắc của người phụ thuộc này, hệ thống bỏ qua không gửi thông báo cữ định kỳ nhưng cơ chế cảnh báo khẩn cấp 2 cữ liên tiếp vẫn hoạt động.<br>2a (Nhánh B). Nếu cảnh báo tương tự đã được gửi trong vòng 4 giờ trước đó, hệ thống tạm hoãn phát cảnh báo mới để tránh làm phiền người chăm sóc. |
 | **Luồng sự kiện lỗi hoặc ngoại lệ** | - Người chăm sóc không có kết nối mạng, thông báo sẽ hiển thị ngay khi thiết bị kết nối lại Internet. |
 
 ---

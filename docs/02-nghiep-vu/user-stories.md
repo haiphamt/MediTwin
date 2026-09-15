@@ -76,7 +76,7 @@ Tài liệu này chuẩn hóa toàn bộ các câu chuyện người dùng (User
 | **Vai trò người dùng** | Là một Người cao tuổi, |
 | **Mong muốn** | Tôi muốn điện thoại vẫn đổ chuông báo thức nhắc uống thuốc đúng giờ ngay cả khi không có mạng Wi-Fi hoặc 4G, |
 | **Mục đích** | Để tôi luôn uống thuốc đúng giờ trong mọi hoàn cảnh dù ở nhà hay đi ra ngoài. |
-| **Tiêu chí nghiệm thu** | 1. Khi điện thoại ở chế độ ngoại tuyến (ngắt mạng hoàn toàn), đúng thời điểm cữ thuốc, thông báo toàn màn hình phát chuông báo kèm tên thuốc, liều lượng và nút "Đã uống", "Nhắc lại sau 10 phút".<br>2. Khi bấm "Nhắc lại sau 10 phút", thông báo tạm ẩn và phát chuông báo lại sau đúng 10 phút (cho phép tối đa 3 lần). |
+| **Tiêu chí nghiệm thu** | 1. Khi điện thoại ở chế độ ngoại tuyến (ngắt mạng hoàn toàn), đúng thời điểm cữ thuốc, thông báo toàn màn hình phát chuông báo kèm tên thuốc, liều lượng và nút "Đã uống".<br>2. Nếu người dùng chưa bấm "Đã uống" trong vòng 20 phút, hệ thống tự động phát chuông/thông báo nhắc lại sau mỗi 20 phút (tối đa 3 lần). |
 
 ---
 
@@ -92,21 +92,21 @@ Tài liệu này chuẩn hóa toàn bộ các câu chuyện người dùng (User
 | **Vai trò người dùng** | Là một Bệnh nhân, |
 | **Mong muốn** | Tôi muốn bấm xác nhận đã uống cữ thuốc trực tiếp trên ứng dụng, |
 | **Mục đích** | Để hệ thống tự động trừ số lượng thuốc trong tủ và ghi nhận lịch sử điều trị cho tôi. |
-| **Tiêu chí nghiệm thu** | 1. Khi người dùng bấm nút "Đã uống" trong vòng 30 phút kể từ giờ hẹn cữ thuốc, trạng thái cữ chuyển sang "Uống đúng giờ" và số lượng thuốc trong tủ tự động giảm đúng 1 liều.<br>2. Khi người dùng hoàn thành 100% các cữ thuốc trong ngày, Chuỗi ngày tuân thủ (Streak) tự động tăng thêm 1 ngày. |
+| **Tiêu chí nghiệm thu** | 1. Khi người dùng bấm nút "Đã uống" trên ứng dụng, trạng thái cữ chuyển sang "Đã uống" (`Taken`) và số lượng thuốc trong tủ tự động giảm đúng 1 liều.<br>2. Nếu hết ngày (sau 23:59) mà cữ thuốc chưa được bấm uống, hệ thống tự động tính là Bỏ lỡ (`Missed`).<br>3. Khi người dùng hoàn thành 100% các cữ thuốc trong ngày, Chuỗi ngày tuân thủ (Streak) tự động tăng thêm 1 ngày. |
 
 ---
 
-### 4.2. Xác nhận Uống bù Cữ thuốc Bị bỏ lỡ (US-INT-002)
+### 4.2. Điều chỉnh Tồn kho khi Quên Bấm Xác nhận Cữ thuốc (US-INT-002)
 **Bảng 4.2: Đặc tả User Story US-INT-002**
 
 | Mục | Nội dung |
 | :--- | :--- |
 | **Mã câu chuyện** | US-INT-002 |
-| **Tên câu chuyện** | Xác nhận Uống bù Cữ thuốc Bị bỏ lỡ |
+| **Tên câu chuyện** | Điều chỉnh Tồn kho khi Quên Bấm Xác nhận Cữ thuốc |
 | **Vai trò người dùng** | Là một Bệnh nhân, |
-| **Mong muốn** | Tôi muốn xác nhận uống bù cho cữ thuốc tôi đã uống thực tế nhưng quên bấm app, |
-| **Mục đích** | Để báo cáo thống kê tuân thủ điều trị phản ánh đúng thực tế uống thuốc của tôi. |
-| **Tiêu chí nghiệm thu** | 1. Khi có cữ thuốc bị đánh dấu Bỏ lỡ (Missed) trong vòng 48 giờ gần nhất, người dùng chọn "Uống bù" và nhập giờ uống thực tế, hệ thống chuyển trạng thái sang "Uống trễ" và tự động trừ số lượng thuốc tương ứng trong tủ.<br>2. Nếu cữ thuốc đã quá 48 giờ, hệ thống khóa nút uống bù và thông báo đã hết hạn cho phép bù cữ. |
+| **Mong muốn** | Tôi muốn dùng bộ đếm tồn kho nhanh trên thẻ thuốc để trừ bớt số lượng thuốc đã uống nếu tôi quên bấm xác nhận cữ trên ứng dụng, |
+| **Mục đích** | Để số lượng thuốc thực tế trong tủ luôn khớp với số lượng hiển thị trên ứng dụng mà vẫn giữ nguyên tính khách quan của dữ liệu tuân thủ (cữ thuốc quá giờ vẫn giữ trạng thái Missed). |
+| **Tiêu chí nghiệm thu** | 1. Khi người dùng quên bấm xác nhận khiến cữ thuốc chuyển sang Bỏ lỡ (Missed), hệ thống không hỗ trợ tính năng uống bù để bảo đảm tính trung thực của dữ liệu điều trị.<br>2. Người dùng có thể nhấn trực tiếp nút giảm `[-]` trên bộ đếm nhanh của thẻ thuốc để điều chỉnh giảm số lượng tồn kho theo số liều đã uống thực tế. |
 
 ---
 
@@ -120,9 +120,9 @@ Tài liệu này chuẩn hóa toàn bộ các câu chuyện người dùng (User
 | **Mã câu chuyện** | US-FAM-001 |
 | **Tên câu chuyện** | Quản lý Lịch thuốc cho Người phụ thuộc |
 | **Vai trò người dùng** | Là một Người chăm sóc trong gia đình, |
-| **Mong muốn** | Tôi muốn quản lý đơn thuốc, tạo lịch nhắc và xác nhận uống thuốc thay cho cha mẹ già hoặc con nhỏ, |
-| **Mục đích** | Để người thân của tôi dù không dùng điện thoại thông minh vẫn được chăm sóc y tế chu đáo. |
-| **Tiêu chí nghiệm thu** | 1. Khi tài khoản Người chăm sóc chuyển sang ngữ cảnh hồ sơ Người phụ thuộc, Người chăm sóc có toàn quyền tạo đơn thuốc, thiết lập lịch nhắc và nhận thông báo nhắc nhở hộ.<br>2. Mọi thao tác xác nhận uống thuốc thay đều được ghi nhận rõ tên người xác nhận trong nhật ký. |
+| **Mong muốn** | Tôi muốn gửi yêu cầu kết nối chăm sóc và khi được người thân/người đại diện chấp thuận, tôi có thể quản lý đơn thuốc, tạo lịch nhắc và xác nhận uống thuốc thay cho cha mẹ già hoặc con nhỏ, |
+| **Mục đích** | Để người thân của tôi dù không dùng điện thoại thông minh vẫn được chăm sóc y tế chu đáo dựa trên sự đồng thuận trực tiếp. |
+| **Tiêu chí nghiệm thu** | 1. Khi Người chăm sóc gửi yêu cầu và được User (hoặc người đại diện) bấm chấp nhận, quyền chăm sóc đại diện (`can_manage`) mới được kích hoạt.<br>2. Khi chuyển sang ngữ cảnh hồ sơ được chăm sóc, Người chăm sóc có thể tạo đơn thuốc, thiết lập lịch nhắc, nhận cảnh báo khẩn cấp và xác nhận uống thuốc thay; tên người thực hiện được ghi nhận minh bạch trong nhật ký. |
 
 ---
 

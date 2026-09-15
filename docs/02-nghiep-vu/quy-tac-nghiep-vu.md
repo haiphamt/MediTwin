@@ -28,14 +28,18 @@ Tài liệu này chuẩn hóa toàn bộ các Quy tắc Nghiệp vụ (**Busines
 
 ---
 
-### BR-MED-003: Cảnh báo Ngưỡng Tồn kho thấp & Thuốc Hết hạn
+### BR-MED-003: Cảnh báo Ngưỡng Tồn kho thấp & Hạn Sử dụng Thuốc
 * **Mục đích**: Ngăn ngừa nguy cơ uống phải thuốc quá hạn hoặc gián đoạn điều trị do hết thuốc.
 * **Tác nhân áp dụng**: Bộ điều phối Thông báo, Bệnh nhân, Người chăm sóc.
 * **Quy tắc**:
-  1. **Cảnh báo tồn kho thấp**: Khi số lượng tồn kho còn dưới 3 ngày uống theo lịch hoặc dưới 5 đơn vị liều, hệ thống hiển thị biểu tượng cảnh báo màu vàng cam trên thẻ thuốc và gửi thông báo nhắc mua bổ sung.
-  2. **Cảnh báo hạn sử dụng**:
-     - *Sắp hết hạn*: Còn dưới 30 ngày tính đến ngày hết hạn $\rightarrow$ Hiển thị nhãn cảnh báo màu vàng.
-     - *Đã quá hạn*: Ngày hiện tại lớn hơn ngày hết hạn $\rightarrow$ Hiển thị nhãn cảnh báo màu đỏ đậm: *"ĐÃ HẾT HẠN - KHÔNG ĐƯỢC UỐNG"*, đồng thời hiển thị hộp thoại cảnh báo nguy hiểm khi mở lịch uống thuốc này.
+  1. **Cảnh báo tồn kho thấp**: Khi số lượng tồn kho còn dưới 2 ngày uống theo lịch hoặc dưới 3 đơn vị liều, hệ thống hiển thị biểu tượng cảnh báo màu vàng cam trên thẻ thuốc và gửi thông báo nhắc mua bổ sung.
+  2. **Quy tắc Hạn sử dụng (HSD)**:
+     - Hạn sử dụng là trường **không bắt buộc**, được lưu theo từng hộp/lô thuốc trong tủ thuốc (do cùng một loại thuốc có thể có nhiều hạn sử dụng khác nhau).
+     - Nếu người dùng nhập HSD:
+       * *Sắp hết hạn*: Còn dưới 30 ngày tính đến ngày hết hạn $\rightarrow$ Hiển thị nhãn cảnh báo màu vàng.
+       * *Đã quá hạn*: Ngày hiện tại lớn hơn ngày hết hạn $\rightarrow$ Hiển thị nhãn cảnh báo màu đỏ đậm: *"ĐÃ HẾT HẠN - KHÔNG ĐƯỢC UỐNG"*, đồng thời hiển thị hộp thoại cảnh báo nguy hiểm khi mở xem hoặc lên lịch uống thuốc này.
+     - Nếu người dùng không nhập HSD: Hệ thống vẫn lưu trữ thông tin thuốc bình thường và không đưa ra cảnh báo hạn sử dụng.
+     - Với dạng siro hoặc thuốc đã mở nắp: Cho phép bổ sung thêm thông tin **Ngày mở nắp** và **Hạn dùng sau khi mở nắp** riêng biệt để hệ thống tính toán cảnh báo hạn dùng sau mở nắp.
 
 ---
 
@@ -116,40 +120,40 @@ Tài liệu này chuẩn hóa toàn bộ các Quy tắc Nghiệp vụ (**Busines
 * **Tác nhân áp dụng**: Bộ điều phối Thông báo cục bộ trên thiết bị (SQLite + Local Alarm Manager).
 * **Quy tắc**:
   1. Mỗi khi Lịch trình được tạo hoặc cập nhật, ứng dụng di động tự động đăng ký các mốc báo thức cục bộ trên hệ điều hành cho 7 ngày tiếp theo.
-  2. Tại đúng thời điểm hẹn cữ thuốc, ứng dụng phát thông báo toàn màn hình kèm chuông báo và nút thao tác nhanh: **[ĐÃ UỐNG]** và **[NHẮC LẠI SAU 10 PHÚT]**.
+  2. Tại đúng thời điểm hẹn cữ thuốc, ứng dụng phát thông báo toàn màn hình kèm chuông báo và nút thao tác nhanh: **[ĐÃ UỐNG]** (nếu người dùng chưa bấm xác nhận, hệ thống tự động kích hoạt chu kỳ gửi lại lịch nhắc sau mỗi 20 phút theo [BR-REM-002](#br-rem-002-co-che-nhac-lai--chu-ky-bao-cu-thuoc)).
 
 ---
 
-### BR-REM-002: Cơ chế Nhắc lại & Leo thang Nhắc nhở
-* **Mục đích**: Hạn chế tối đa việc người dùng bỏ quên thuốc khi đang bận công việc.
-* **Tác nhân áp dụng**: Bộ điều phối Thông báo.
+### BR-REM-002: Cơ chế Nhắc lại & Chu kỳ Báo cữ thuốc
+* **Mục đích**: Hạn chế tối đa việc người dùng bỏ quên thuốc khi đang bận công việc hoặc chưa kịp uống đúng giờ hẹn.
+* **Tác nhân áp dụng**: Bộ điều phối Thông báo, Báo thức cục bộ.
 * **Quy tắc**:
-  1. Nếu người dùng nhấn **[NHẮC LẠI SAU 10 PHÚT]** (Snooze): Hệ thống tạm ẩn thông báo và kích hoạt lại sau đúng 10 phút. Một cữ thuốc cho phép nhắc lại tối đa 3 lần (tổng cộng 30 phút).
-  2. Nếu sau 30 phút kể từ giờ hẹn mà người dùng không có tương tác: Hệ thống phát một thông báo nhắc nhở thứ hai với mức độ ưu tiên cao: *"Bạn có cữ thuốc lúc [Giờ] chưa xác nhận uống"*.
+  1. Đến giờ hẹn, hệ thống kích hoạt thông báo hoặc phát chuông báo thức cữ thuốc.
+  2. Nếu trong vòng **20 phút** kể từ giờ hẹn mà người dùng chưa bấm "Đã uống", hệ thống sẽ tự động gửi lại thông báo nhắc nhở.
+  3. Cơ chế gửi lại thông báo thực hiện tối đa **không quá 3 lần** (mỗi lần cách nhau 20 phút).
 
 ---
 
 ## 5. PHÂN HỆ NHẬT KÝ XÁC NHẬN UỐNG THUỐC
 
-### BR-INT-001: Định nghĩa Trạng thái & Cửa sổ Xác nhận
-* **Mục đích**: Phân loại chính xác hành vi tuân thủ điều trị thực tế của người dùng dựa trên trục thời gian.
-* **Tác nhân áp dụng**: Bệnh nhân, Người chăm sóc.
+### BR-INT-001: Định nghĩa Trạng thái Cữ thuốc trong Nhật ký
+* **Mục đích**: Tinh gọn và minh bạch hóa vòng đời cữ thuốc, phản ánh chính xác hành vi uống thuốc thực tế của người dùng.
+* **Tác nhân áp dụng**: Bệnh nhân, Người chăm sóc, Hệ thống tự động.
 * **Quy tắc phân loại trạng thái**:
-  1. **Cửa sổ xác nhận cho phép**: Từ trước giờ hẹn 30 phút đến sau giờ hẹn 120 phút.
-  2. **Trạng thái `Taken` (Đã uống đúng giờ)**: Người dùng bấm xác nhận trong khoảng thời gian từ [-30 phút, +30 phút] so với giờ hẹn.
-  3. **Trạng thái `Taken Late` (Đã uống trễ)**: Người dùng bấm xác nhận trong khoảng thời gian từ (+30 phút, +120 phút] sau giờ hẹn.
-  4. **Trạng thái `Missed` (Bỏ lỡ)**: Quá 120 phút tính từ giờ hẹn mà không có thao tác xác nhận $\rightarrow$ Hệ thống tự động chuyển trạng thái cữ thuốc sang `Missed`.
-  5. **Trạng thái `Skipped` (Chủ động bỏ qua)**: Người dùng bấm "Bỏ qua cữ này", bắt buộc chọn lý do: *Bị nôn ói / Quên mang thuốc / Bác sĩ chỉ định ngưng / Khác*. Cữ thuốc bỏ qua có lý do y tế hợp lệ sẽ không bị trừ điểm trong tỷ lệ tuân thủ.
+  1. **Trạng thái `Scheduled` (Lên lịch)**: Cữ thuốc được khởi tạo tự động theo phác đồ điều trị đã cài đặt.
+  2. **Trạng thái `Taken` (Đã uống)**: Người dùng bấm xác nhận "Đã uống" trên ứng dụng bất kỳ lúc nào trong ngày diễn ra cữ thuốc. Hệ thống tự động chuyển trạng thái sang `Taken` và thực hiện trừ tồn kho tủ thuốc tương ứng (`BR-MED-002`).
+  3. **Trạng thái `Missed` (Bỏ lỡ / Uống thiếu)**: Sau ngày hôm đó (sau 23:59), nếu cữ thuốc vẫn chưa được bấm "Đã uống", hệ thống tự động chốt và chuyển trạng thái cữ thuốc sang `Missed`.
+  4. **Quy tắc loại trừ**: Hệ thống **không** sử dụng trạng thái Uống trễ (`Taken Late`), **không** hỗ trợ chức năng Bỏ qua cữ thuốc (`Skipped`), và **không** có cơ chế Uống bù (`Late Compensation`).
 
 ---
 
-### BR-INT-002: Quy tắc Xác nhận Bù & Chỉnh sửa Lịch sử
-* **Mục đích**: Cho phép người dùng cập nhật lại đúng thực tế nếu đã uống thuốc nhưng quên bấm app tại thời điểm uống.
-* **Tác nhân áp dụng**: Bệnh nhân, Người chăm sóc.
+### BR-INT-002: Xử lý Khi Quên Bấm Xác nhận Uống thuốc
+* **Mục đích**: Định rõ quy tắc xử lý khi người dùng đã uống thuốc thực tế nhưng quên bấm xác nhận trên ứng dụng, đồng thời giữ vững tính toàn vẹn của lịch sử điều trị.
+* **Tác nhân áp dụng**: Bệnh nhân, Người chăm sóc, Tủ thuốc cục bộ.
 * **Quy tắc**:
-  1. Người dùng được phép bấm vào một cữ thuốc đã bị đánh dấu `Missed` trong ngày hiện tại để chuyển thành `Taken Late` (Uống bù).
-  2. Khi xác nhận bù, hệ thống yêu cầu người dùng chọn giờ uống thực tế và tự động trừ tồn kho thuốc tương ứng.
-  3. Người dùng không được phép sửa đổi lịch sử uống thuốc của các ngày trước đó quá 48 giờ để bảo đảm tính trung thực của dữ liệu điều trị.
+  1. **Trong ngày diễn ra cữ thuốc**: Người dùng có thể mở ứng dụng và bấm "Đã uống" bất kỳ lúc nào trước 23:59; hệ thống ghi nhận cữ thành công và tự động trừ tồn kho.
+  2. **Sau ngày hôm đó (sau 23:59)**: Cữ thuốc chưa uống đã chuyển sang trạng thái Bỏ lỡ (`Missed`) và được cố định, không thể chỉnh sửa hay uống bù nhằm bảo đảm tính trung thực của dữ liệu phác đồ điều trị.
+  3. **Đồng bộ tồn kho thực tế qua Bộ đếm Stepper**: Trường hợp người dùng thực tế đã uống thuốc nhưng quên bấm app trong suốt cả ngày khiến cữ thuốc bị chuyển sang `Missed`, người dùng chủ động truy cập danh mục Tủ thuốc và bấm nút giảm `[-]` trên Bộ đếm tồn kho nhanh (`Stock Stepper`) trên thẻ thuốc để trừ bớt số lượng tương ứng với liều đã uống, đảm bảo tồn kho thực tế khớp với số liệu trên ứng dụng.
 
 ---
 
@@ -159,7 +163,7 @@ Tài liệu này chuẩn hóa toàn bộ các Quy tắc Nghiệp vụ (**Busines
 * **Mục đích**: Định lượng mức độ tuân thủ phác đồ điều trị theo tuần, tháng để người dùng và bác sĩ đánh giá hiệu quả.
 * **Tác nhân áp dụng**: Bộ phân tích Dữ liệu, Bảng điều khiển.
 * **Công thức chuẩn**:
-  $$\text{Tỷ lệ Tuân thủ (\%)} = \frac{\text{Số cữ Đúng giờ (Taken) + Số cữ Trễ (Taken Late)}}{\text{Tổng số cữ lên lịch} - \text{Số cữ Bỏ qua có lý do y tế}} \times 100\%$$
+  $$\text{Tỷ lệ Tuân thủ (\%)} = \frac{\text{Số cữ Đã uống (Taken)}}{\text{Tổng số cữ lên lịch (Scheduled)}} \times 100\%$$
 * **Phân loại mức độ tuân thủ**:
   - $\ge 90\%$: **Rất tốt** (Màu xanh lục - Đạt mục tiêu kiểm soát bệnh).
   - $75\% - 89\%$: **Trung bình** (Màu vàng - Cần cải thiện).
@@ -171,9 +175,9 @@ Tài liệu này chuẩn hóa toàn bộ các Quy tắc Nghiệp vụ (**Busines
 * **Mục đích**: Tạo động lực tâm lý khuyến khích người bệnh duy trì thói quen uống thuốc đều đặn.
 * **Tác nhân áp dụng**: Bộ phân tích Dữ liệu.
 * **Quy tắc tính toán**:
-  1. Một ngày được tính là **Hoàn thành đạt chuẩn** khi và chỉ khi: 100% các cữ thuốc được lên lịch trong ngày đó ở trạng thái `Taken`, `Taken Late` hoặc `Skipped có lý do`.
+  1. Một ngày được tính là **Hoàn thành đạt chuẩn** khi và chỉ khi: 100% các cữ thuốc được lên lịch trong ngày đó ở trạng thái `Taken`.
   2. **Tăng chuỗi**: Nếu ngày hôm nay hoàn thành đạt chuẩn $\rightarrow \text{Streak} = \text{Streak} + 1\text{ ngày}$.
-  3. **Quy tắc Reset**: Nếu trong ngày có **bất kỳ 1 cữ thuốc nào bị rơi vào trạng thái `Missed`** mà không được xác nhận bù trước 23:59 cùng ngày $\rightarrow$ Chuỗi `Streak` bị reset về `0`.
+  3. **Quy tắc Reset**: Nếu sau 23:59 cùng ngày có **bất kỳ 1 cữ thuốc nào chưa được uống (rơi vào trạng thái `Missed`)** $\rightarrow$ Chuỗi `Streak` bị reset về `0`.
   4. Hệ thống ghi nhận kỷ lục `Longest Streak` (Chuỗi ngày dài nhất) để người dùng theo dõi tiến bộ.
 
 ---
@@ -199,13 +203,18 @@ Tài liệu này chuẩn hóa toàn bộ các Quy tắc Nghiệp vụ (**Busines
 
 ---
 
-### BR-FAM-003: Quản lý Người phụ thuộc & Quyền Đại diện
-* **Mục đích**: Hỗ trợ chăm sóc trẻ em và người già không có khả năng tự sử dụng ứng dụng.
-* **Tác nhân áp dụng**: Quản lý gia đình, Người chăm sóc.
+### BR-FAM-003: Cơ chế Kết nối Người chăm sóc & Người phụ thuộc
+* **Mục đích**: Bảo đảm tính bảo mật y tế và quyền tự quyết của người dùng; liên kết chăm sóc được thiết lập dựa trên sự đồng thuận trực tiếp.
+* **Tác nhân áp dụng**: Bệnh nhân/Người dùng (`ACT-USER`), Người phụ thuộc (`ROL-DEP`), Người chăm sóc (`ROL-CG`).
 * **Quy tắc**:
-  1. Chỉ có `Family Manager` mới có quyền tạo hồ sơ **Người phụ thuộc (Dependent)** trong nhóm gia đình.
-  2. Khi tạo Người phụ thuộc, Quản lý chỉ định ít nhất một `Caregiver` (Người chăm sóc) trong gia đình và cấp quyền `CanManage = TRUE`.
-  3. Người có quyền `CanManage` được quyền: Quét đơn thuốc hộ, tạo lịch uống thuốc hộ, nhận thông báo nhắc nhở hộ và bấm xác nhận đã uống thuốc hộ cho Người phụ thuộc.
+  1. **Không phân công từ Quản lý gia đình**: Vai trò Quản lý gia đình (`Family Manager`) **KHÔNG** có quyền tự ý khởi tạo hồ sơ Người phụ thuộc và **KHÔNG** có quyền phân công Người chăm sóc (`can_manage`).
+  2. **Cơ chế Yêu cầu & Chấp thuận (Request & Consent Gate)**:
+     - Khi một người dùng muốn đóng vai trò Người chăm sóc (`Caregiver`), người đó gửi **Yêu cầu kết nối chăm sóc** đến tài khoản của người cần chăm sóc (User hoặc người phụ thuộc).
+     - Trạng thái liên kết ban đầu là `pending` (Chờ chấp thuận).
+     - Chỉ khi Người dùng (hoặc người đại diện hợp pháp) bấm **Chấp nhận (Accept)**, liên kết chăm sóc mới chính thức kích hoạt.
+  3. **Quyền hạn của Người chăm sóc khi được chấp thuận**:
+     - Người chăm sóc có đầy đủ quyền hạn đồng hành: theo dõi lịch uống thuốc, nhận thông báo Cảnh báo khẩn cấp (**Caregiver Alert**) khi người thân bỏ lỡ 2 cữ liên tiếp, hỗ trợ quét đơn thuốc, tạo lịch uống và xác nhận uống thuốc thay (`can_manage = true`).
+  4. **Quyền Thu hồi**: Người dùng có thể hủy liên kết chăm sóc bất kỳ lúc nào để bảo vệ quyền riêng tư cá nhân.
 
 ---
 
@@ -239,6 +248,17 @@ Tài liệu này chuẩn hóa toàn bộ các Quy tắc Nghiệp vụ (**Busines
 * **Quy tắc**:
   1. Sau khi đã gửi một thông báo Caregiver Alert cho một trường hợp cụ thể, hệ thống rơi vào trạng thái chờ (Cooldown) trong vòng **4 giờ**.
   2. Trong 4 giờ này, nếu người bệnh tiếp tục bỏ lỡ liều khác, hệ thống chỉ cập nhật nhật ký mà không gửi thêm thông báo đẩy mới, trừ khi người chăm sóc chủ động mở ứng dụng để kiểm tra.
+
+---
+
+### BR-ALT-003: Nhắc nhở Lịch uống của Người phụ thuộc cho Người chăm sóc
+* **Mục đích**: Hỗ trợ Người chăm sóc theo dõi sát sao và chủ động nhắc nhở hoặc cho Người phụ thuộc uống thuốc đúng giờ.
+* **Tác nhân áp dụng**: Người chăm sóc (`ROL-CG`), Dịch vụ Thông báo thiết bị.
+* **Quy tắc quản lý riêng biệt theo từng Người phụ thuộc**:
+  1. Tính năng nhận thông báo lịch uống định kỳ của Người phụ thuộc **mặc định ở trạng thái TẮT** và **được cấu hình/quản lý hoàn toàn riêng biệt cho từng hồ sơ Người phụ thuộc**.
+  2. Người chăm sóc có thể truy cập hồ sơ chi tiết của từng Người phụ thuộc để BẬT hoặc TẮT tùy chọn *"Nhận thông báo lịch nhắc uống thuốc của người này"*.
+  3. **Khi BẬT**: Tại đúng thời điểm đến giờ hẹn cữ thuốc của Người phụ thuộc đó, hệ thống sẽ tự động gửi thông báo đẩy/nhắc nhở đến thiết bị của Người chăm sóc kèm thông tin: Tên người phụ thuộc, tên thuốc, liều lượng và thời điểm uống (trước/sau ăn).
+  4. **Khi TẮT**: Hệ thống không gửi thông báo nhắc cữ định kỳ của Người phụ thuộc đó đến máy Người chăm sóc để tránh gây phiền hà nếu người bệnh có thể tự giác uống. Tuy nhiên, cơ chế **Cảnh báo khẩn cấp khi bỏ lỡ 2 cữ liên tiếp** ([BR-ALT-001](#br-alt-001-dieu-kien-kich-hoat-canh-bao-2-lieu-lien-tiep)) vẫn luôn hoạt động độc lập bất kể tùy chọn này bật hay tắt.
 
 ---
 
@@ -283,3 +303,39 @@ Tài liệu này chuẩn hóa toàn bộ các Quy tắc Nghiệp vụ (**Busines
 * **Quy tắc**:
   1. **Huy hiệu Bác sĩ Chuyên khoa (Tích xanh)** chỉ xuất hiện bên cạnh tên tác giả khi tài khoản Bác sĩ có `Status = 'verified'`.
   2. Nếu tài khoản Bác sĩ bị chuyển sang `suspended` hoặc `rejected`: Hệ thống lập tức gỡ bỏ toàn bộ Huy hiệu trên các bài viết cũ và khóa quyền đăng bài/bình luận mới trên Diễn đàn.
+
+---
+
+## 11. PHÂN HỆ QUẢN TRỊ HỆ THỐNG (ADMIN WEB)
+
+### BR-ADM-001: Bắt buộc Nhập Lý do khi Từ chối Duyệt Bác sĩ (Doctor Rejection Reason Constraint)
+* **Mục đích**: Đảm bảo tính minh bạch, hỗ trợ bác sĩ biết rõ lý do hồ sơ chưa đạt (ví dụ: ảnh mờ, số CCHN sai) để cập nhật lại.
+* **Tác nhân áp dụng**: Quản trị viên hệ thống (System Admin).
+* **Quy tắc**:
+  1. Khi Quản trị viên bấm nút "Từ chối" hồ sơ xác thực của Bác sĩ: Hệ thống bắt buộc mở hộp thoại yêu cầu nhập **Lý do từ chối (Rejection Reason)**.
+  2. Trường lý do không được để trống hoặc chứa toàn khoảng trắng (độ dài tối thiểu 10 ký tự).
+  3. Khi gửi từ chối, bản ghi `DOCTOR_VERIFICATION` chuyển sang trạng thái `rejected` và lưu trường `reject_reason`. Bác sĩ sẽ nhìn thấy chính xác lý do này khi mở ứng dụng để bổ sung hồ sơ.
+
+---
+
+### BR-ADM-002: Khóa Tài khoản & Thu hồi Phiên Tức thì (User Account Lock & Instant Session Revocation)
+* **Mục đích**: Ngăn chặn kịp thời các hành vi phát tán thông tin sai lệch hoặc vi phạm quy chuẩn cộng đồng.
+* **Tác nhân áp dụng**: Quản trị viên hệ thống, Dịch vụ Xác thực Backend.
+* **Quy tắc**:
+  1. Khi Quản trị viên thực hiện khóa tài khoản người dùng (`Status` chuyển từ `active` sang `disabled`):
+  2. Hệ thống lập tức đưa toàn bộ JWT Access Token và Refresh Token của tài khoản đó vào danh sách đen thu hồi (Token Blacklist).
+  3. Mọi kết nối WebSocket và phiên làm việc đang chạy trên ứng dụng của người dùng bị đóng lập tức; ứng dụng tự động đăng xuất và điều hướng về màn hình đăng nhập kèm thông báo tài khoản đã bị khóa.
+
+---
+
+## 12. PHÂN HỆ ĐỒNG BỘ NGOẠI TUYẾN & PHÂN GIẢI XUNG ĐỘT
+
+### BR-SYNC-001: Nguyên tắc Phân giải Xung đột Dữ liệu Ngoại tuyến
+* **Mục đích**: Đảm bảo tính nhất quán dữ liệu điều trị y tế giữa cơ sở dữ liệu cục bộ trên thiết bị và máy chủ trung tâm mà không tự ý làm mất mát thông tin quan trọng.
+* **Tác nhân áp dụng**: Bộ điều phối Đồng bộ ngoại tuyến (`SyncEngine`), Bệnh nhân / Người dùng (`ACT-USER`).
+* **Quy tắc phân giải xung đột**:
+  1. **Ưu tiên mốc thời gian cập nhật mới hơn (Timestamp Priority)**: Khi phát sinh xung đột giữa bản ghi cục bộ trên máy và bản ghi trên máy chủ (cùng một thực thể nhưng dữ liệu khác nhau), hệ thống mặc định ưu tiên bản ghi có mốc thời gian `updated_at` mới hơn.
+  2. **Cơ chế Hộp thoại Xác nhận với Người dùng (User Confirmation Dialog)**: Đồng thời với việc phân giải tự động theo thời gian, hệ thống cung cấp giao diện/hộp thoại xác nhận xung đột để người dùng có thể trực tiếp so sánh phiên bản dữ liệu trên máy và phiên bản trên máy chủ, cho phép người dùng chủ động lựa chọn:
+     - Giữ nguyên bản ghi trên thiết bị và ghi đè lên máy chủ.
+     - Đồng ý lấy bản ghi mới hơn từ máy chủ về thiết bị.
+  3. **Lưu vết Lịch sử Đồng bộ**: Mọi quyết định phân giải xung đột đều được lưu nhật ký vết trong bảng `sync_change_log` để phục vụ đối soát và kiểm toán dữ liệu.
