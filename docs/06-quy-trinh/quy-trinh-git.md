@@ -1,11 +1,10 @@
-# 🌿 HƯỚNG DẪN QUY TRÌNH GIT FLOW, PHÂN QUYỀN & CÁCH LÀM VIỆC (MEDITWIN)
+# HƯỚNG DẪN QUY TRÌNH GIT FLOW, PHÂN QUYỀN & CÁCH LÀM VIỆC (MEDITWIN)
 
 > **Tài liệu quy chuẩn kỹ thuật:** Đặc tả chi tiết về mô hình Monorepo, chiến lược phân nhánh (Branching Strategy), cơ chế kiểm soát phân quyền (Branch Ownership Enforcement), hệ thống CI/CD tự động và quy trình làm việc hàng ngày dành cho toàn bộ nhóm phát triển MediTwin.
-> **Cập nhật lần cuối:** 03/09/2026
 
 ---
 
-## 1. 🏗️ MÔ HÌNH MONOREPO & HỆ THỐNG 4 NHÁNH CHÍNH
+## 1. MÔ HÌNH MONOREPO & HỆ THỐNG 4 NHÁNH CHÍNH
 
 Dự án MediTwin được quản lý theo mô hình **Monorepo hoàn chỉnh**. Tất cả các nhánh **bắt buộc phải giữ đầy đủ toàn bộ cấu trúc thư mục**, không được xóa thư mục của phân hệ khác.
 
@@ -30,7 +29,7 @@ MediTwin (Root Monorepo)
 
 ---
 
-## 2. 🚫 QUY TẮC PHÂN QUYỀN NHÁNH (BRANCH OWNERSHIP RULES)
+## 2. QUY TẮC PHÂN QUYỀN NHÁNH (BRANCH OWNERSHIP RULES)
 
 Để ngăn chặn tình trạng sửa nhầm code hoặc ghi đè phân hệ của nhau, hệ thống tích hợp công cụ kiểm soát tự động: [`scripts/check_branch_ownership.dart`](file:///d:/AISC26/scripts/check_branch_ownership.dart).
 
@@ -63,7 +62,7 @@ flowchart TD
 
 ---
 
-## 3. ⚙️ HỆ THỐNG CI/CD THEO ĐƯỜNG DẪN (PATH FILTERING)
+## 3. HỆ THỐNG CI/CD THEO ĐƯỜNG DẪN (PATH FILTERING)
 
 Hệ thống CI/CD chia thành 5 pipeline độc lập trong `.github/workflows/`:
 
@@ -80,7 +79,7 @@ Hệ thống CI/CD chia thành 5 pipeline độc lập trong `.github/workflows/
 
 ---
 
-## 4. 🚀 QUY TRÌNH PHÁT TRIỂN HÀNG NGÀY (DAILY DEVELOPER WORKFLOW)
+## 4. QUY TRÌNH PHÁT TRIỂN HÀNG NGÀY (DAILY DEVELOPER WORKFLOW)
 
 Mỗi khi phát triển tính năng hoặc sửa lỗi, thành viên trong nhóm thực hiện tuần tự theo 6 bước sau:
 
@@ -112,22 +111,22 @@ git pull origin main
 ```
 
 ### Bước 2: Tạo nhánh tính năng đúng quy ước
-- **Frontend Bệnh nhân**:
+* **Frontend Bệnh nhân**:
   ```bash
   git checkout -b feature/meditwinui/ten-tinh-nang
   # hoặc: fix/meditwinui/ten-loi
   ```
-- **Frontend Bác sĩ & Admin**:
+* **Frontend Bác sĩ & Admin**:
   ```bash
   git checkout -b feature/admindoctorui/ten-tinh-nang
   # hoặc: fix/admindoctorui/ten-loi
   ```
-- **Backend API**:
+* **Backend API**:
   ```bash
   git checkout -b feature/backend/ten-tinh-nang
   # hoặc: fix/backend/ten-loi
   ```
-- **Tài liệu**:
+* **Tài liệu**:
   ```bash
   git checkout -b docs/ten-tai-lieu
   ```
@@ -171,12 +170,12 @@ git push -u origin feature/meditwinui/ten-tinh-nang
 Truy cập GitHub, mở Pull Request vào nhánh tương ứng (`user-ui`, `admin-doctor-ui`, `backend` hoặc `main`).
 
 ### Bước 6: Kiểm tra kết quả CI & Hợp nhất (Merge)
-- Quan sát GitHub Actions: Chỉ có CI của phân hệ bạn sửa đổi mới được kích hoạt.
-- Khi toàn bộ checks báo xanh ✅ và được duyệt (Reviewed) ➔ Thực hiện **Squash & Merge** hoặc **Merge Commit**.
+* Quan sát GitHub Actions: Chỉ có CI của phân hệ bạn sửa đổi mới được kích hoạt.
+* Khi toàn bộ checks báo xanh ✅ và được duyệt (Reviewed) ➔ Thực hiện **Squash & Merge** hoặc **Merge Commit**.
 
 ---
 
-## 5. 📋 BẢNG TIÊU CHUẨN HOÀN THÀNH (DEFINITION OF DONE - DoD)
+## 5. BẢNG TIÊU CHUẨN HOÀN THÀNH (DEFINITION OF DONE - DoD)
 
 Một Pull Request chỉ được coi là hoàn tất và đủ điều kiện merge khi đáp ứng đủ các tiêu chí:
 
@@ -191,7 +190,7 @@ Một Pull Request chỉ được coi là hoàn tất và đủ điều kiện m
 
 ---
 
-## 6. 🛠️ CHEAT SHEET CÁC LỆNH GIT THƯỜNG DÙNG
+## 6. CHEAT SHEET CÁC LỆNH GIT THƯỜNG DÙNG
 
 | Tác vụ | Câu lệnh Git |
 | :--- | :--- |
