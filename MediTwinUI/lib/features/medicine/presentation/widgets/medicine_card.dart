@@ -309,9 +309,8 @@ class MedicineCard extends ConsumerWidget {
                       // ── Compact Subtext ──
                       Text(
                         subtitleText,
-                        style: theme.textTheme.bodyMedium?.copyWith(
+                        style: theme.textTheme.bodySmall?.copyWith(
                           color: AppColors.textSecondary,
-                          fontSize: 12.5,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -339,7 +338,6 @@ class MedicineCard extends ConsumerWidget {
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: isLowStock ? AppColors.error : AppColors.primary,
-                        fontSize: 13,
                       ),
                     ),
                   )

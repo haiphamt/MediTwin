@@ -10,10 +10,10 @@ class AppTypography {
 
   // ── Named styles ────────────────────────────────────────────────────────────
 
-  /// Page / section heading — deep, confident
+  /// Page / section heading — deep, confident (+2px)
   static TextStyle get h1 => const TextStyle(
     fontFamily: fontFamily,
-    fontSize: 24,
+    fontSize: 26,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
     letterSpacing: -0.6,
@@ -22,7 +22,7 @@ class AppTypography {
 
   static TextStyle get h2 => const TextStyle(
     fontFamily: fontFamily,
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
     letterSpacing: -0.4,
@@ -31,16 +31,16 @@ class AppTypography {
 
   static TextStyle get h3 => const TextStyle(
     fontFamily: fontFamily,
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
     height: 1.4,
   );
 
-  /// Standard body — readable mid-tone, not competing with headings
+  /// Standard body — readable mid-tone, not competing with headings (+2px)
   static TextStyle get body => const TextStyle(
     fontFamily: fontFamily,
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: FontWeight.w400,
     color: AppColors.textBody,
     height: 1.5,
@@ -48,35 +48,35 @@ class AppTypography {
 
   static TextStyle get bodyBold => const TextStyle(
     fontFamily: fontFamily,
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
     height: 1.5,
   );
 
-  /// Caption / meta — subdued, purely supporting
+  /// Caption / meta — subdued, purely supporting (+2px)
   static TextStyle get caption => const TextStyle(
     fontFamily: fontFamily,
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: FontWeight.w400,
     color: AppColors.textSecondary,
     height: 1.45,
   );
 
-  /// Uppercase micro-label (e.g. section dividers, chip text)
+  /// Uppercase micro-label (e.g. section dividers, chip text) (+2px)
   static TextStyle get label => const TextStyle(
     fontFamily: fontFamily,
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: FontWeight.w600,
     color: AppColors.textSecondary,
     letterSpacing: 0.4,
     height: 1.3,
   );
 
-  /// Button text — slightly tighter tracking
+  /// Button text — slightly tighter tracking (+2px)
   static TextStyle get button => const TextStyle(
     fontFamily: fontFamily,
-    fontSize: 15,
+    fontSize: 17,
     fontWeight: FontWeight.w700,
     color: Colors.white,
     letterSpacing: 0.1,
@@ -86,15 +86,15 @@ class AppTypography {
   static TextTheme get textTheme {
     return TextTheme(
       displayLarge: h1,
-      displayMedium: h1.copyWith(fontSize: 22),
-      displaySmall: h1.copyWith(fontSize: 20),
-      headlineLarge: h2.copyWith(fontSize: 22),
+      displayMedium: h1.copyWith(fontSize: 24),
+      displaySmall: h1.copyWith(fontSize: 22),
+      headlineLarge: h2.copyWith(fontSize: 24),
       headlineMedium: h2,
-      headlineSmall: h2.copyWith(fontSize: 18),
-      titleLarge: h3.copyWith(fontSize: 18),
+      headlineSmall: h2.copyWith(fontSize: 20),
+      titleLarge: h3.copyWith(fontSize: 20),
       titleMedium: const TextStyle(
         fontFamily: fontFamily,
-        fontSize: 16,
+        fontSize: 18,
         fontWeight: FontWeight.w600,
         color: AppColors.textPrimary,
         letterSpacing: -0.1,
@@ -102,14 +102,14 @@ class AppTypography {
       ),
       titleSmall: const TextStyle(
         fontFamily: fontFamily,
-        fontSize: 14,
+        fontSize: 16,
         fontWeight: FontWeight.w600,
         color: AppColors.textPrimary,
         height: 1.4,
       ),
       bodyLarge: const TextStyle(
         fontFamily: fontFamily,
-        fontSize: 16,
+        fontSize: 18,
         fontWeight: FontWeight.w400,
         color: AppColors.textBody,
         height: 1.55,
@@ -118,14 +118,14 @@ class AppTypography {
       bodySmall: caption,
       labelLarge: const TextStyle(
         fontFamily: fontFamily,
-        fontSize: 14,
+        fontSize: 16,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.1,
       ),
       labelMedium: label,
       labelSmall: const TextStyle(
         fontFamily: fontFamily,
-        fontSize: 11,
+        fontSize: 13,
         fontWeight: FontWeight.w500,
         color: AppColors.textSecondary,
         letterSpacing: 0.2,

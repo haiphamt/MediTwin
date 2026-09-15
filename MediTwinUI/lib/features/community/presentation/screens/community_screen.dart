@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/shared_widgets/app_text_field.dart';
 import '../../../health_profile/presentation/screens/doctor_center_view.dart';
 import '../providers/community_provider.dart';
 import '../../domain/models/community_post_model.dart';
@@ -146,6 +145,85 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen>
     );
   }
 
+  /// Flat, iOS / Material Design style search bar (pill shape, no borders, soft grey fill)
+  Widget _buildSearchBar({
+    required BuildContext context,
+    required String hintText,
+  }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+      child: Container(
+        height: 44,
+        decoration: BoxDecoration(
+          color: isDark
+              ? const Color(0xFF1E293B)
+              : const Color(0xFFF1F5F9),
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Row(
+          children: [
+            const SizedBox(width: 14),
+            const Icon(
+              Icons.search_rounded,
+              size: 20,
+              color: AppColors.textSecondary,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: TextField(
+                controller: _searchController,
+                onChanged: (val) {
+                  setState(() {
+                    _searchQuery = val.trim().toLowerCase();
+                  });
+                },
+                style: theme.textTheme.bodyMedium,
+                decoration: InputDecoration(
+                  hintText: hintText,
+                  hintStyle: TextStyle(
+                    color: AppColors.textSecondary.withValues(alpha: 0.7),
+                    fontSize: 14,
+                  ),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  errorBorder: InputBorder.none,
+                  focusedErrorBorder: InputBorder.none,
+                  disabledBorder: InputBorder.none,
+                  isDense: true,
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ),
+            ),
+            if (_searchQuery.isNotEmpty)
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  setState(() {
+                    _searchQuery = '';
+                    _searchController.clear();
+                  });
+                },
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  child: Icon(
+                    Icons.close_rounded,
+                    size: 18,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              )
+            else
+              const SizedBox(width: 14),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// Messages section: search bar + doctor explore toggle + conversations list
   Widget _buildMessagesSection(BuildContext context) {
     final theme = Theme.of(context);
@@ -154,47 +232,12 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen>
     return Column(
       key: const ValueKey('messages_section'),
       children: [
-        // ── Inline search bar (Zalo-style) ──
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
-          child: AppTextField(
-            controller: _searchController,
-            onChanged: (val) {
-              setState(() {
-                _searchQuery = val.trim().toLowerCase();
-              });
-            },
-            hintText:
-                l10n?.communitySearchPlaceholder ??
-                'Tìm bác sĩ hoặc tin nhắn...',
-            prefixIcon: const Icon(
-              Icons.search_rounded,
-              size: 20,
-              color: AppColors.textSecondary,
-            ),
-            suffixIcon: _searchQuery.isNotEmpty
-                ? IconButton(
-                    icon: const Icon(
-                      Icons.close_rounded,
-                      size: 18,
-                      color: AppColors.textSecondary,
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        _searchQuery = '';
-                        _searchController.clear();
-                      });
-                    },
-                  )
-                : null,
-            borderRadius: 22,
-            fillColor: theme.colorScheme.onSurface.withAlpha(10),
-            borderColor: AppColors.border.withAlpha(80),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 10,
-            ),
-          ),
+        // ── Inline search bar ──
+        _buildSearchBar(
+          context: context,
+          hintText:
+              l10n?.communitySearchPlaceholder ??
+              'Tìm bác sĩ hoặc tin nhắn...',
         ),
         // ── Doctor explore toggle banner ──
         Padding(
@@ -949,7 +992,6 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen>
   }
 
   Widget _buildPostListTab(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final postsAsync = ref.watch(communityPostsProvider);
 
@@ -957,70 +999,12 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen>
       onRefresh: () => ref.read(communityPostsProvider.notifier).loadPosts(),
       child: Column(
         children: [
-          // ── Inline search bar (Zalo-style) for posts ──
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
-            child: Container(
-              height: 44,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.onSurface.withAlpha(10),
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: AppColors.border.withAlpha(80)),
-              ),
-              child: Row(
-                children: [
-                  const SizedBox(width: 12),
-                  const Icon(
-                    Icons.search_rounded,
-                    size: 20,
-                    color: AppColors.textSecondary,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextField(
-                      controller: _searchController,
-                      onChanged: (val) {
-                        setState(() {
-                          _searchQuery = val.trim().toLowerCase();
-                        });
-                      },
-                      style: theme.textTheme.bodyMedium,
-                      decoration: InputDecoration(
-                        hintText:
-                            l10n?.communitySearchPosts ??
-                            'Tìm kiếm bài viết...',
-                        hintStyle: TextStyle(
-                          color: AppColors.textSecondary.withAlpha(160),
-                          fontSize: 14,
-                        ),
-                        border: InputBorder.none,
-                        isDense: true,
-                        contentPadding: EdgeInsets.zero,
-                      ),
-                    ),
-                  ),
-                  if (_searchQuery.isNotEmpty)
-                    GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _searchQuery = '';
-                          _searchController.clear();
-                        });
-                      },
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 10),
-                        child: Icon(
-                          Icons.close_rounded,
-                          size: 18,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    )
-                  else
-                    const SizedBox(width: 12),
-                ],
-              ),
-            ),
+          // ── Inline search bar for posts ──
+          _buildSearchBar(
+            context: context,
+            hintText:
+                l10n?.communitySearchPosts ??
+                'Tìm kiếm bài viết, triệu chứng...',
           ),
           _buildFilterBar(),
           Expanded(

@@ -524,7 +524,6 @@ class _MedicineRow extends StatelessWidget {
                     subtitleText,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: AppColors.textSecondary,
-                      fontSize: 11.5,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -554,7 +553,6 @@ class _MedicineRow extends StatelessWidget {
                             ? AppColors.error
                             : AppColors.textSecondary,
                         fontWeight: FontWeight.bold,
-                        fontSize: 11,
                       ),
                     ),
                   ],

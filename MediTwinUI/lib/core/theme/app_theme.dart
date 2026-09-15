@@ -191,11 +191,13 @@ class AppTheme {
               color: AppColors.primary,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.1,
+              overflow: TextOverflow.ellipsis,
             );
           }
           return AppTypography.textTheme.labelSmall?.copyWith(
             color: AppColors.textSecondary,
             fontWeight: FontWeight.w500,
+            overflow: TextOverflow.ellipsis,
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {

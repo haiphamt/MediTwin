@@ -810,8 +810,8 @@ class ProfileScreen extends ConsumerWidget {
                           ? FontWeight.bold
                           : FontWeight.normal,
                       fontSize: option == TextScaleOption.small
-                          ? 12
-                          : (option == TextScaleOption.large ? 15 : 13),
+                          ? 14
+                          : (option == TextScaleOption.large ? 17 : 15),
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
