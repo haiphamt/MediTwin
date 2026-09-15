@@ -298,6 +298,6 @@ Chuỗi xử lý: `Dữ liệu thô` → `Dữ liệu có cấu trúc` → `Dữ
 * **Xu hướng tra cứu**: Top thuốc tìm kiếm nhiều nhất, từ khóa sai chính tả phổ biến để bổ sung từ điển đồng nghĩa.
 
 #### 7.2. Dashboard theo dõi tuân thủ điều trị (Cá nhân & Gia đình)
-* **Chỉ số tuân thủ cá nhân**: Biểu đồ tròn (% uống đúng giờ, uống trễ, bỏ lỡ), điểm số tuân thủ.
+* **Chỉ số tuân thủ cá nhân**: Biểu đồ phân bố (% đã uống, bỏ lỡ), điểm số tuân thủ.
 * **Biểu đồ chuỗi tuân thủ (Adherence Streak)**: Số ngày liên tục tuân thủ 100%.
 * **Chế độ giám sát gia đình**: Màn hình tổng quan real-time theo dõi việc dùng thuốc của các thành viên gia đình với mã màu trực quan.
