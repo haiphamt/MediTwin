@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class AiMessage {
@@ -6,6 +8,11 @@ class AiMessage {
   final bool isMe;
   final DateTime time;
   final bool isStreaming;
+  final Uint8List? imageBytes;
+  final String? imageName;
+  final String? intent;
+  final String? matchedDrug;
+  final bool isError;
 
   AiMessage({
     required this.id,
@@ -13,6 +20,11 @@ class AiMessage {
     required this.isMe,
     required this.time,
     this.isStreaming = false,
+    this.imageBytes,
+    this.imageName,
+    this.intent,
+    this.matchedDrug,
+    this.isError = false,
   });
 
   AiMessage copyWith({
@@ -21,6 +33,11 @@ class AiMessage {
     bool? isMe,
     DateTime? time,
     bool? isStreaming,
+    Uint8List? imageBytes,
+    String? imageName,
+    String? intent,
+    String? matchedDrug,
+    bool? isError,
   }) {
     return AiMessage(
       id: id ?? this.id,
@@ -28,6 +45,11 @@ class AiMessage {
       isMe: isMe ?? this.isMe,
       time: time ?? this.time,
       isStreaming: isStreaming ?? this.isStreaming,
+      imageBytes: imageBytes ?? this.imageBytes,
+      imageName: imageName ?? this.imageName,
+      intent: intent ?? this.intent,
+      matchedDrug: matchedDrug ?? this.matchedDrug,
+      isError: isError ?? this.isError,
     );
   }
 }

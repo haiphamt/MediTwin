@@ -204,3 +204,25 @@ Nếu phát hiện vi phạm, kịch bản sẽ in chi tiết lỗi và chặn q
      ```bash
      flutter run -d chrome
      ```
+
+### Kết nối Clinic Chatbot
+
+Màn hình **Trợ lý AI** gọi API tương thích với chatbot tại `POST /api/chat`.
+Mặc định ứng dụng dùng `http://localhost:8000` trên web/desktop/iOS simulator và
+`http://10.0.2.2:8000` trên Android emulator. Có thể trỏ tới máy chủ khác khi chạy:
+
+```bash
+flutter run --dart-define=MEDITWIN_API_URL=https://api.meditwin.example.com
+```
+
+Backend chatbot đã nằm trong `MediTwin/backend`. Từ thư mục gốc `MediTwin`, có
+thể khởi chạy cả backend và Flutter UI bằng một lệnh:
+
+```bash
+python run_meditwin.py
+```
+
+Ví dụ chọn Chrome: `python run_meditwin.py -d chrome`.
+
+Ảnh từ camera/thư viện được gửi dưới dạng base64. Ngữ cảnh đơn thuốc chỉ được
+gửi khi người dùng bật quyền **Thuốc đang dùng** trong màn hình Trợ lý AI.

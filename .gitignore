@@ -1,6 +1,7 @@
 # Miscellaneous & OS files
 *.class
 *.log
+*.jsonl
 *.pyc
 *.swp
 .DS_Store
@@ -72,4 +73,3 @@ app.*.map.json
 # Desktop ephemeral build artifacts
 **/windows/flutter/ephemeral/
 **/linux/flutter/ephemeral/
-

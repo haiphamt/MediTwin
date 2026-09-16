@@ -3,10 +3,15 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../medicine/domain/models/prescription_model.dart';
+import '../../../medicine/presentation/providers/medicine_list_provider.dart';
 import '../../../auth/presentation/providers/user_provider.dart';
+import '../../data/repositories/chatbot_repository.dart';
+import '../../domain/models/chatbot_models.dart';
 import '../providers/ai_chat_provider.dart';
 import '../../../../core/shared_widgets/primary_button.dart';
 import '../../../../core/shared_widgets/app_text_field.dart';
@@ -29,8 +34,12 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
   bool _shareLabs = false;
 
   // ── Input bar state ─────────────────────────────────────────────────────
-  /// Simulated attached image name (null = no attachment)
+  /// Selected image name (null = no attachment).
   String? _attachedImageLabel;
+  Uint8List? _attachedImageBytes;
+  String? _attachedImageMimeType;
+  final ImagePicker _imagePicker = ImagePicker();
+  bool _prescriptionMode = false;
 
   /// Voice recording state
   bool _isRecording = false;
@@ -176,7 +185,113 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
     );
   }
 
-  void _sendMessage(String text) {
+  Future<void> _sendMessage(String text) async {
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+    final trimmedText = text.trim();
+    final imageBytes = _attachedImageBytes;
+    final imageName = _attachedImageLabel;
+    final imageMimeType = _attachedImageMimeType;
+    final effectiveText = trimmedText.isNotEmpty
+        ? trimmedText
+        : (_voiceTranscript.isNotEmpty
+              ? _voiceTranscript
+              : (isEn
+                    ? 'Please analyze this health image.'
+                    : 'Hãy phân tích hình ảnh sức khỏe này.'));
+
+    if (effectiveText.trim().isEmpty && imageBytes == null) return;
+    if (_isTyping) return;
+
+    _textController.clear();
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _attachedImageLabel = null;
+      _attachedImageBytes = null;
+      _attachedImageMimeType = null;
+      _voiceTranscript = '';
+      _isTyping = true;
+    });
+
+    ref
+        .read(aiChatProvider.notifier)
+        .addMessage(
+          AiMessage(
+            id: 'user_${DateTime.now().microsecondsSinceEpoch}',
+            text: effectiveText,
+            isMe: true,
+            time: DateTime.now(),
+            imageBytes: imageBytes,
+            imageName: imageName,
+          ),
+        );
+    _scrollToBottom();
+
+    List<ChatPrescriptionItem>? prescriptionContext;
+    if (_shareMeds) {
+      final prescriptions = await ref
+          .read(prescriptionListProvider.future)
+          .catchError((_) => <PrescriptionModel>[]);
+      prescriptionContext = [
+        for (final prescription in prescriptions)
+          for (final medicine in prescription.medicines)
+            ChatPrescriptionItem(
+              drugName: medicine.name,
+              dosage: medicine.dosage,
+              frequency: medicine.frequency,
+              duration: medicine.duration == null
+                  ? null
+                  : '${medicine.duration} ngày',
+              diagnosis: prescription.diagnosis,
+              notes: medicine.note,
+            ),
+      ];
+    }
+
+    try {
+      final response = await ref
+          .read(chatbotRepositoryProvider)
+          .send(
+            ChatbotRequest(
+              message: effectiveText,
+              prescriptionContext: prescriptionContext,
+              revokePrescriptionAccess: !_shareMeds,
+              imageBytes: imageBytes,
+              imageMimeType: imageMimeType,
+            ),
+          );
+      if (!mounted) return;
+      setState(() {
+        _isTyping = false;
+        _prescriptionMode = response.prescriptionMode;
+      });
+      _streamAiResponse(
+        response.reply,
+        intent: response.intent,
+        matchedDrug: response.matchedDrug,
+      );
+    } on ChatbotException catch (error) {
+      if (!mounted) return;
+      setState(() => _isTyping = false);
+      ref
+          .read(aiChatProvider.notifier)
+          .addMessage(
+            AiMessage(
+              id: 'error_${DateTime.now().microsecondsSinceEpoch}',
+              text: isEn
+                  ? 'Unable to contact the health assistant. ${error.message}'
+                  : error.message,
+              isMe: false,
+              time: DateTime.now(),
+              isError: true,
+            ),
+          );
+      _scrollToBottom();
+    }
+  }
+
+  // Kept as reference for the original prototype response scenarios.
+  // ignore: unused_element
+  void _sendMockMessage(String text) {
     final isEn = Localizations.localeOf(context).languageCode == 'en';
     final hasContent =
         text.trim().isNotEmpty ||
@@ -336,7 +451,11 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
     });
   }
 
-  void _streamAiResponse(String fullText) {
+  void _streamAiResponse(
+    String fullText, {
+    String? intent,
+    String? matchedDrug,
+  }) {
     final aiMsgId = 'ai_${DateTime.now().millisecondsSinceEpoch}';
     final initialMsg = AiMessage(
       id: aiMsgId,
@@ -344,6 +463,8 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
       isMe: false,
       time: DateTime.now(),
       isStreaming: true,
+      intent: intent,
+      matchedDrug: matchedDrug,
     );
     ref.read(aiChatProvider.notifier).addMessage(initialMsg);
 
@@ -420,9 +541,24 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(
-          l10n?.navAI ?? 'Trợ lý AI',
-          style: const TextStyle(fontWeight: FontWeight.w600),
+        title: Column(
+          children: [
+            Text(
+              l10n?.navAI ?? 'Trợ lý AI',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            if (_prescriptionMode)
+              Text(
+                Localizations.localeOf(context).languageCode == 'en'
+                    ? 'Using your prescription'
+                    : 'Đang dùng đơn thuốc của bạn',
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+          ],
         ),
         centerTitle: true,
         backgroundColor: AppColors.surface,
@@ -755,7 +891,9 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                     vertical: 12,
                   ),
                   decoration: BoxDecoration(
-                    color: isMe ? AppColors.primary : AppColors.surface,
+                    color: msg.isError
+                        ? const Color(0xFFFFF1F2)
+                        : (isMe ? AppColors.primary : AppColors.surface),
                     borderRadius: BorderRadius.only(
                       topLeft: const Radius.circular(20),
                       topRight: const Radius.circular(20),
@@ -764,14 +902,53 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                     ),
                     border: isMe
                         ? null
-                        : Border.all(color: AppColors.border, width: 1),
+                        : Border.all(
+                            color: msg.isError
+                                ? const Color(0xFFFDA4AF)
+                                : AppColors.border,
+                            width: 1,
+                          ),
                   ),
                   child: Column(
                     crossAxisAlignment: isMe
                         ? CrossAxisAlignment.end
                         : CrossAxisAlignment.start,
                     children: [
+                      if (msg.imageBytes != null) ...[
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.memory(
+                            msg.imageBytes!,
+                            width: 220,
+                            height: 150,
+                            fit: BoxFit.cover,
+                            semanticLabel: msg.imageName,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
                       _buildParsedContent(text, isMe, theme),
+                      if (!isMe &&
+                          !msg.isStreaming &&
+                          (msg.matchedDrug != null || msg.intent != null)) ...[
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            if (msg.matchedDrug != null)
+                              _buildResponseTag(
+                                Icons.medication_outlined,
+                                msg.matchedDrug!,
+                              ),
+                            if (msg.intent != null && msg.intent != 'unknown')
+                              _buildResponseTag(
+                                Icons.auto_awesome_outlined,
+                                msg.intent!,
+                              ),
+                          ],
+                        ),
+                      ],
                       const SizedBox(height: 6),
                       Text(
                         timeStr,
@@ -827,6 +1004,31 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildResponseTag(IconData icon, String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withAlpha(14),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: AppColors.primary),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: const TextStyle(
+              color: AppColors.primary,
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );
@@ -1028,12 +1230,11 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                     icon: Icons.camera_alt_rounded,
                     label: l10n?.aiTakePhoto ?? 'Chụp ảnh mới',
                     color: AppColors.primary,
-                    onTap: () {
+                    onTap: () async {
                       Navigator.pop(context);
-                      setState(
-                        () => _attachedImageLabel = isEn
-                            ? 'Captured photo'
-                            : 'Ảnh vừa chụp',
+                      await _pickImage(
+                        ImageSource.camera,
+                        fallbackName: isEn ? 'Captured photo' : 'Ảnh vừa chụp',
                       );
                     },
                   ),
@@ -1044,12 +1245,13 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                     icon: Icons.photo_library_rounded,
                     label: l10n?.aiPhotoLibrary ?? 'Thư viện ảnh',
                     color: const Color(0xFF7C3AED),
-                    onTap: () {
+                    onTap: () async {
                       Navigator.pop(context);
-                      setState(
-                        () => _attachedImageLabel = isEn
-                            ? 'Lab result.jpg'
-                            : 'Ảnh xét nghiệm.jpg',
+                      await _pickImage(
+                        ImageSource.gallery,
+                        fallbackName: isEn
+                            ? 'Health image.jpg'
+                            : 'Ảnh sức khỏe.jpg',
                       );
                     },
                   ),
@@ -1069,6 +1271,47 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
         ),
       ),
     );
+  }
+
+  Future<void> _pickImage(
+    ImageSource source, {
+    required String fallbackName,
+  }) async {
+    try {
+      final image = await _imagePicker.pickImage(
+        source: source,
+        imageQuality: 88,
+        maxWidth: 1920,
+      );
+      if (image == null) return;
+
+      final bytes = await image.readAsBytes();
+      if (!mounted) return;
+      if (bytes.lengthInBytes > 10 * 1024 * 1024) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Ảnh không được vượt quá 10 MB.')),
+        );
+        return;
+      }
+
+      final extension = image.name.split('.').last.toLowerCase();
+      final mimeType = switch (extension) {
+        'png' => 'image/png',
+        'webp' => 'image/webp',
+        'gif' => 'image/gif',
+        _ => 'image/jpeg',
+      };
+      setState(() {
+        _attachedImageLabel = image.name.isEmpty ? fallbackName : image.name;
+        _attachedImageBytes = bytes;
+        _attachedImageMimeType = mimeType;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Không thể mở camera hoặc thư viện ảnh.')),
+      );
+    }
   }
 
   Widget _buildImageSourceTile({
@@ -1240,7 +1483,11 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                       ),
                       const SizedBox(width: 8),
                       GestureDetector(
-                        onTap: () => setState(() => _attachedImageLabel = null),
+                        onTap: () => setState(() {
+                          _attachedImageLabel = null;
+                          _attachedImageBytes = null;
+                          _attachedImageMimeType = null;
+                        }),
                         child: Container(
                           padding: const EdgeInsets.all(2),
                           decoration: const BoxDecoration(

@@ -13,12 +13,17 @@ backend/
 │   │   ├── config.py           # Cấu hình dự án & Settings
 │   │   └── database.py         # Kết nối CSDL SQLAlchemy
 │   ├── modules/
-│   │   └── cabinet/            # MODULE THỦ THUỐC GIA ĐÌNH
+│   │   ├── cabinet/            # MODULE TỦ THUỐC GIA ĐÌNH
 │   │       ├── models.py       # SQLAlchemy Models (Cabinet, Item, Transaction)
 │   │       ├── schemas.py      # Pydantic Schemas (Input/Output DTOs)
 │   │       ├── repository.py   # Tầng truy xuất dữ liệu CSDL
 │   │       ├── service.py      # Logic nghiệp vụ lõi (Auto Deduct, Stepper, OCR Import, Alerts)
 │   │       └── router.py       # REST Endpoints Swagger
+│   │   └── chatbot/            # TRỢ LÝ AI TÍCH HỢP
+│   │       ├── intent.py       # Nhận diện intent & tên thuốc trong tủ MediTwin
+│   │       ├── service.py      # Gemini, ảnh và quy tắc an toàn y tế
+│   │       ├── schemas.py      # Contract POST /api/chat
+│   │       └── router.py       # Chatbot endpoints
 │   └── main.py                 # Entry point khởi chạy FastAPI
 ├── tests/
 │   ├── test_cabinet.py         # Pytest suite
@@ -32,12 +37,21 @@ backend/
 
 ### 1. Cài đặt thư viện phụ thuộc:
 ```bash
-pip install -r requirements.txt
+backend/.venv/Scripts/python.exe -m ensurepip --upgrade
+backend/.venv/Scripts/python.exe -m pip install -r backend/requirements.txt
 ```
 
-### 2. Khởi chạy Server FastAPI:
+Hai lệnh trên được chạy từ thư mục gốc `MediTwin` trên Windows PowerShell.
+
+### 2. Khởi chạy Server FastAPI từ thư mục gốc `MediTwin`:
 ```bash
-uvicorn app.main:app --reload --port 8000
+python -m uvicorn app.main:app --app-dir backend --reload --port 8000
+```
+
+Hoặc khởi chạy đồng thời backend và Flutter UI:
+
+```bash
+python run_meditwin.py
 ```
 
 ### 3. Kiểm thử tương tác qua Swagger UI (Trực quan trên trình duyệt):
@@ -69,3 +83,5 @@ python tests/run_tests.py
 | **POST** | `/api/v1/cabinets/import-prescription` | **Nạp tự động thuốc từ Đơn thuốc OCR** |
 | **GET** | `/api/v1/cabinets/items/{item_id}/transactions` | Xem lịch sử tăng/giảm/trừ kho (Audit Log) |
 | **GET** | `/api/v1/cabinets/{cabinet_id}/alerts` | **Cảnh báo Thuốc sắp hết hạn / Đã hết hạn / Sắp hết số lượng** |
+| **POST** | `/api/chat` | Trợ lý AI sức khỏe, ảnh và ngữ cảnh đơn thuốc |
+| **GET** | `/health` | Kiểm tra trạng thái backend MediTwin |

@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.database import Base, engine
 from app.modules.cabinet.router import router as cabinet_router
+from app.modules.chatbot.router import router as chatbot_router
 
 # Keep the legacy SQLite prototype convenient, but never let SQLAlchemy silently
 # create a second schema in PostgreSQL. PostgreSQL is managed by database/Alembic.
@@ -24,6 +25,7 @@ app = FastAPI(
     - **Import thuốc tự động từ Đơn thuốc OCR**
     - **Cảnh báo Hạn sử dụng & Tồn kho thấp**
     - **Nhật ký biến động kho (Audit Transaction Log)**
+    - **Trợ lý AI sức khỏe, ảnh đa phương thức và ngữ cảnh đơn thuốc**
     """,
     openapi_url=f"{settings.API_V1_STR}/openapi.json",
     docs_url="/docs",
@@ -41,6 +43,7 @@ app.add_middleware(
 
 # Include Cabinet module router
 app.include_router(cabinet_router, prefix=settings.API_V1_STR)
+app.include_router(chatbot_router)
 
 
 @app.get("/", tags=["Root"])

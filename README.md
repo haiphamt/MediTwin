@@ -75,6 +75,37 @@ Các chức năng chính:
 
 ---
 
+## KHỞI CHẠY MEDITWIN
+
+Chatbot đã được tích hợp trực tiếp vào backend MediTwin. Từ thư mục gốc của
+repository, cài dependency Python rồi khởi chạy backend và Flutter UI bằng một lệnh:
+
+```powershell
+# Nếu backend/.venv đã có sẵn nhưng chưa có pip:
+.\backend\.venv\Scripts\python.exe -m ensurepip --upgrade
+.\backend\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+Copy-Item backend/.env.example backend/.env
+# Cập nhật GEMINI_API_KEY trong backend/.env
+python run_meditwin.py
+```
+
+Chọn thiết bị Flutter cụ thể bằng cách truyền tiếp tham số, ví dụ:
+
+```powershell
+python run_meditwin.py -d chrome
+```
+
+Chỉ chạy backend từ thư mục gốc:
+
+```powershell
+python -m uvicorn app.main:app --app-dir backend --reload --port 8000
+```
+
+API chatbot được phục vụ tại `POST /api/chat`; không cần khởi chạy dịch vụ hoặc
+database chatbot riêng.
+
+---
+
 ## CƠ SỞ DỮ LIỆU
 
 Hệ thống dùng **3 tầng dữ liệu**: 2 database PostgreSQL phía server và SQLite trên thiết bị.
@@ -116,4 +147,3 @@ Dự án áp dụng mô hình **Monorepo** với 4 nhánh chính và cơ chế *
 * [`backend`](https://github.com/haiphamt/MediTwin/tree/backend): Nhánh phát triển Backend API (`backend/**`).
 
 > Chi tiết quy trình phân quyền, bộ lệnh kiểm tra và hướng dẫn tạo Pull Request: xem tại [**`docs/06-phat-trien/git_workflow.md`**](docs/06-phat-trien/git_workflow.md).
-
