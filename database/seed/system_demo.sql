@@ -76,12 +76,13 @@ VALUES (
 ) ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO inventory.stock_lots(
-    id, profile_id, cabinet_id, prescription_item_id, drug_id, drug_release_id,
+    id, profile_id, cabinet_id, source_type, prescription_item_id, drug_id, drug_release_id,
     drug_name_snapshot, strength_snapshot, unit, lot_number, expires_on
 ) VALUES (
     '90000000-0000-0000-0000-000000000001',
     '30000000-0000-0000-0000-000000000001',
     '80000000-0000-0000-0000-000000000001',
+    'prescription',
     '50000000-0000-0000-0000-000000000001',
     'd0000000-0000-0000-0000-000000000001',
     'f0000000-0000-0000-0000-000000000001',
@@ -101,4 +102,3 @@ INSERT INTO inventory.stock_movements(
     '92000000-0000-0000-0000-000000000001',
     'Demo seed only'
 ) ON CONFLICT (id) DO NOTHING;
-

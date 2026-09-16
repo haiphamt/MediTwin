@@ -3,6 +3,16 @@
 This directory is the executable source of truth for MediTwin's three databases.
 The older SQL files under `docs/` remain design references only.
 
+## Documentation
+
+Read [`DATABASE_DOCUMENTATION.md`](DATABASE_DOCUMENTATION.md) for the complete
+database document: ownership boundaries, all three schemas, triggers, RLS,
+offline sync, Kthy ETL adapter, provenance/evidence rules, migration, testing and
+operations. The focused references remain available here:
+
+- [`ARCHITECTURE.md`](ARCHITECTURE.md) — design boundaries and sync protocol
+- [`OPERATIONS.md`](OPERATIONS.md) — deployment, backup/restore, roles and incident runbook
+
 ## Databases
 
 | Database | Technology | Purpose |
@@ -34,7 +44,8 @@ $env:RUN_POSTGRES_TESTS = "1"
 Use `python manage.py current all` to inspect migration versions and
 `python manage.py downgrade <system|drug>` to roll a database back one revision.
 Production deployment, backup/restore drills, role separation, and monitoring are
-covered in [`OPERATIONS.md`](OPERATIONS.md).
+covered in [`OPERATIONS.md`](OPERATIONS.md) and summarized in
+[`DATABASE_DOCUMENTATION.md`](DATABASE_DOCUMENTATION.md).
 
 ## Design rules
 
@@ -43,6 +54,9 @@ covered in [`OPERATIONS.md`](OPERATIONS.md).
   `local_schema_migrations`.
 - All syncable records use UUID identifiers, `row_version`, `updated_at` and
   `deleted_at`.
+- Inventory lots use `source_type` to keep prescription stock separate from
+  self-purchased stock. A prescription lot must reference its exact
+  `prescription_item_id`; self-purchased stock must not reference one.
 - The client pushes idempotent mutations identified by `(device_id, mutation_id)`.
 - The server pull cursor is `sync.change_feed.server_seq`, never a timestamp.
 - Medical intake and stock movements are append-only. Corrections are new events.
@@ -51,6 +65,9 @@ covered in [`OPERATIONS.md`](OPERATIONS.md).
   to workers, not triggers.
 - System DB never creates a cross-database foreign key to Drug DB. User-facing
   records retain a drug name/strength snapshot plus the Drug DB release ID.
+
+Implementation details and the backend/UI contract are recorded in
+[`reports/2026-09-16-stock-source-separation.md`](reports/2026-09-16-stock-source-separation.md).
 
 ## Drug data import boundary
 

@@ -59,6 +59,11 @@ class PostgreSQLContractTests(unittest.TestCase):
             ).fetchone()[0]
             self.assertGreaterEqual(rls_tables, 15)
             self.assertGreaterEqual(trigger_count, 40)
+            self.assertTrue(
+                connection.execute(
+                    "SELECT has_table_privilege('meditwin_system_app', 'inventory.current_stock', 'SELECT')"
+                ).fetchone()[0]
+            )
 
     def test_drug_schema_has_one_canonical_product_model(self) -> None:
         with self.psycopg.connect(self.drug_url) as connection:
@@ -170,10 +175,11 @@ class PostgreSQLContractTests(unittest.TestCase):
             connection.execute(
                 """
                 INSERT INTO inventory.stock_lots(
-                    id, profile_id, cabinet_id, drug_id, drug_name_snapshot, unit
-                ) VALUES (%s, %s, %s, %s, 'Paracetamol', 'tablet')
+                    id, profile_id, cabinet_id, source_type, prescription_item_id,
+                    drug_id, drug_name_snapshot, unit
+                ) VALUES (%s, %s, %s, 'prescription', %s, %s, 'Paracetamol', 'tablet')
                 """,
-                (lot_id, profile_id, cabinet_id, uuid.uuid4()),
+                (lot_id, profile_id, cabinet_id, item_id, uuid.uuid4()),
             )
             connection.execute(
                 """
@@ -264,6 +270,123 @@ class PostgreSQLContractTests(unittest.TestCase):
             self.assertEqual([(first_user,)], visible_users)
             self.assertEqual([(first_profile,)], visible_profiles)
             connection.execute("RESET ROLE")
+            connection.rollback()
+
+    def test_system_stock_source_separates_prescription_and_self_purchased_lots(self) -> None:
+        with self.psycopg.connect(self.system_url) as connection:
+            user_id = uuid.uuid4()
+            profile_id = uuid.uuid4()
+            prescription_id = uuid.uuid4()
+            item_id = uuid.uuid4()
+            cabinet_id = uuid.uuid4()
+            drug_id = uuid.uuid4()
+            prescription_lot_id = uuid.uuid4()
+            self_purchased_lot_id = uuid.uuid4()
+
+            connection.execute(
+                "SELECT set_config('app.user_id', %s, true)", (str(user_id),)
+            )
+            connection.execute(
+                "SELECT set_config('app.request_id', %s, true)", ("stock-source-test",)
+            )
+            connection.execute(
+                """
+                INSERT INTO identity.users(id, email, display_name)
+                VALUES (%s, %s, 'Stock Source Test')
+                """,
+                (user_id, f"{user_id}@example.test"),
+            )
+            connection.execute(
+                """
+                INSERT INTO health.profiles(id, owner_user_id, profile_type, display_name)
+                VALUES (%s, %s, 'self', 'Stock Source Test')
+                """,
+                (profile_id, user_id),
+            )
+            connection.execute(
+                """
+                INSERT INTO medication.prescriptions(
+                    id, profile_id, status, verified_by_user_id, verified_at
+                ) VALUES (%s, %s, 'active', %s, clock_timestamp())
+                """,
+                (prescription_id, profile_id, user_id),
+            )
+            connection.execute(
+                """
+                INSERT INTO medication.prescription_items(
+                    id, profile_id, prescription_id, drug_id, drug_name_snapshot,
+                    dose_amount, dose_unit
+                ) VALUES (%s, %s, %s, %s, 'Paracetamol', 1, 'tablet')
+                """,
+                (item_id, profile_id, prescription_id, drug_id),
+            )
+            connection.execute(
+                """
+                INSERT INTO inventory.cabinets(id, profile_id, name, cabinet_type)
+                VALUES (%s, %s, 'Personal', 'personal')
+                """,
+                (cabinet_id, profile_id),
+            )
+            connection.execute(
+                """
+                INSERT INTO inventory.stock_lots(
+                    id, profile_id, cabinet_id, source_type, prescription_item_id,
+                    drug_id, drug_name_snapshot, unit
+                ) VALUES
+                    (%s, %s, %s, 'prescription', %s, %s, 'Paracetamol', 'tablet'),
+                    (%s, %s, %s, 'self_purchased', NULL, %s, 'Paracetamol', 'tablet')
+                """,
+                (
+                    prescription_lot_id,
+                    profile_id,
+                    cabinet_id,
+                    item_id,
+                    drug_id,
+                    self_purchased_lot_id,
+                    profile_id,
+                    cabinet_id,
+                    drug_id,
+                ),
+            )
+            connection.execute(
+                """
+                INSERT INTO inventory.stock_movements(
+                    profile_id, stock_lot_id, movement_type, quantity_delta, reason
+                ) VALUES
+                    (%s, %s, 'receive', 5, 'prescription stock'),
+                    (%s, %s, 'receive', 7, 'self-purchased stock')
+                """,
+                (profile_id, prescription_lot_id, profile_id, self_purchased_lot_id),
+            )
+
+            rows = connection.execute(
+                """
+                SELECT stock_lot_id, source_type, prescription_item_id, quantity
+                FROM inventory.current_stock
+                WHERE drug_id = %s
+                ORDER BY source_type
+                """,
+                (drug_id,),
+            ).fetchall()
+            self.assertEqual(
+                [
+                    (prescription_lot_id, "prescription", item_id, 5),
+                    (self_purchased_lot_id, "self_purchased", None, 7),
+                ],
+                rows,
+            )
+
+            with self.assertRaises(self.psycopg.errors.CheckViolation):
+                with connection.transaction():
+                    connection.execute(
+                        """
+                        INSERT INTO inventory.stock_lots(
+                            profile_id, cabinet_id, source_type, drug_id,
+                            drug_name_snapshot, unit
+                        ) VALUES (%s, %s, 'prescription', %s, 'Invalid', 'tablet')
+                        """,
+                        (profile_id, cabinet_id, drug_id),
+                    )
             connection.rollback()
 
     def test_drug_scd2_normalization_search_and_evidence_constraint(self) -> None:
