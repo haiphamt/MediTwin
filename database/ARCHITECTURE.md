@@ -35,6 +35,13 @@ recording a taken/skipped dose. It validates actor/device context, classifies th
 time window, inserts an idempotent intake event, updates the occurrence and
 creates the stock movement in one transaction.
 
+Inventory is separated by acquisition source at the lot level. A
+`prescription` lot must reference the exact `medication.prescription_items` row;
+a `self_purchased` lot must not reference one. Quantities remain per
+`stock_lot_id`, so identical `drug_id` values from these two sources are never
+implicitly merged. A prescribed intake defaults to a lot whose
+`prescription_item_id` matches its schedule.
+
 Application transactions must set `app.user_id`, `app.device_id` and
 `app.request_id` with `SET LOCAL`. RLS uses this context as defense in depth.
 
@@ -68,6 +75,9 @@ write trigger creates a full-record mutation with the current `base_version`, th
 increments the local `row_version`. A remote pull sets
 `sync_runtime.suppress_outbox = 1` inside the apply transaction so it cannot echo
 changes back to the server.
+
+`stock_lots.source_type` is included in every local outbox payload. SQLite
+validation triggers enforce the same prescription-link invariant as PostgreSQL.
 
 Intake and stock rows are append-only. An intake is queued as the
 `medication.record_intake` command, allowing the server to update intake and stock
@@ -134,4 +144,3 @@ storage remain outside the first executable migration. They should be added in
 separate migrations after the medication/offline flow is integrated end to end.
 This prevents the original broad draft schema from becoming an untestable big-bang
 deployment.
-

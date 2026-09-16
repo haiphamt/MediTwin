@@ -131,10 +131,11 @@ class SQLiteSchemaTests(unittest.TestCase):
         self.db.execute(
             """
             INSERT INTO stock_lots(
-                id, profile_id, cabinet_id, drug_id, drug_name_snapshot, unit, updated_at
-            ) VALUES (?, ?, ?, ?, 'Paracetamol', 'tablet', ?)
+                id, profile_id, cabinet_id, source_type, prescription_item_id,
+                drug_id, drug_name_snapshot, unit, updated_at
+            ) VALUES (?, ?, ?, 'prescription', ?, ?, 'Paracetamol', 'tablet', ?)
             """,
-            (lot_id, PROFILE_ID, cabinet_id, "drug-1", NOW),
+            (lot_id, PROFILE_ID, cabinet_id, item_id, "drug-1", NOW),
         )
         self.db.execute(
             """
@@ -188,7 +189,187 @@ class SQLiteSchemaTests(unittest.TestCase):
                 (PROFILE_ID, NOW),
             )
 
+    def test_stock_source_keeps_prescription_and_self_purchased_quantities_separate(self) -> None:
+        self.insert_profile()
+        prescription_id = "40000000-0000-0000-0000-000000000002"
+        item_id = "50000000-0000-0000-0000-000000000002"
+        cabinet_id = "80000000-0000-0000-0000-000000000002"
+        prescription_lot_id = "90000000-0000-0000-0000-000000000002"
+        self_purchased_lot_id = "90000000-0000-0000-0000-000000000003"
+
+        self.db.execute(
+            """
+            INSERT INTO prescriptions(id, profile_id, status, verified_at, updated_at)
+            VALUES (?, ?, 'active', ?, ?)
+            """,
+            (prescription_id, PROFILE_ID, NOW, NOW),
+        )
+        self.db.execute(
+            """
+            INSERT INTO prescription_items(
+                id, profile_id, prescription_id, drug_id, is_custom_drug,
+                drug_name_snapshot, dose_amount, dose_unit, updated_at
+            ) VALUES (?, ?, ?, 'drug-shared', 0, 'Paracetamol', 1, 'tablet', ?)
+            """,
+            (item_id, PROFILE_ID, prescription_id, NOW),
+        )
+        self.db.execute(
+            """
+            INSERT INTO cabinets(id, profile_id, name, cabinet_type, updated_at)
+            VALUES (?, ?, 'Personal', 'personal', ?)
+            """,
+            (cabinet_id, PROFILE_ID, NOW),
+        )
+        self.db.execute(
+            """
+            INSERT INTO stock_lots(
+                id, profile_id, cabinet_id, source_type, prescription_item_id,
+                drug_id, drug_name_snapshot, unit, updated_at
+            ) VALUES (?, ?, ?, 'prescription', ?, 'drug-shared', 'Paracetamol', 'tablet', ?)
+            """,
+            (prescription_lot_id, PROFILE_ID, cabinet_id, item_id, NOW),
+        )
+        self.db.execute(
+            """
+            INSERT INTO stock_lots(
+                id, profile_id, cabinet_id, source_type, drug_id,
+                drug_name_snapshot, unit, updated_at
+            ) VALUES (?, ?, ?, 'self_purchased', 'drug-shared', 'Paracetamol', 'tablet', ?)
+            """,
+            (self_purchased_lot_id, PROFILE_ID, cabinet_id, NOW),
+        )
+        self.db.executemany(
+            """
+            INSERT INTO stock_movements(
+                id, profile_id, stock_lot_id, movement_type, quantity_delta,
+                recorded_by_user_id, device_id, mutation_id, created_at
+            ) VALUES (?, ?, ?, 'receive', ?, ?, ?, ?, ?)
+            """,
+            [
+                ("movement-rx", PROFILE_ID, prescription_lot_id, 5, USER_ID, DEVICE_ID, "mutation-rx", NOW),
+                ("movement-otc", PROFILE_ID, self_purchased_lot_id, 7, USER_ID, DEVICE_ID, "mutation-otc", NOW),
+            ],
+        )
+
+        rows = self.db.execute(
+            """
+            SELECT stock_lot_id, source_type, prescription_item_id, quantity
+            FROM current_stock WHERE drug_id = 'drug-shared'
+            ORDER BY source_type
+            """
+        ).fetchall()
+        self.assertEqual(
+            [
+                (prescription_lot_id, "prescription", item_id, 5.0),
+                (self_purchased_lot_id, "self_purchased", None, 7.0),
+            ],
+            rows,
+        )
+
+        payload = self.db.execute(
+            "SELECT payload FROM mutation_queue WHERE entity_id = ? AND entity_type = 'inventory.stock_lots'",
+            (prescription_lot_id,),
+        ).fetchone()[0]
+        self.assertEqual("prescription", json.loads(payload)["source_type"])
+
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """
+                INSERT INTO stock_lots(
+                    id, profile_id, cabinet_id, source_type, drug_id,
+                    drug_name_snapshot, unit, updated_at
+                ) VALUES ('bad-rx-lot', ?, ?, 'prescription', 'drug-shared',
+                          'Paracetamol', 'tablet', ?)
+                """,
+                (PROFILE_ID, cabinet_id, NOW),
+            )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                """
+                INSERT INTO stock_lots(
+                    id, profile_id, cabinet_id, source_type, prescription_item_id,
+                    drug_id, drug_name_snapshot, unit, updated_at
+                ) VALUES ('bad-otc-lot', ?, ?, 'self_purchased', ?, 'drug-shared',
+                          'Paracetamol', 'tablet', ?)
+                """,
+                (PROFILE_ID, cabinet_id, item_id, NOW),
+            )
+
+    def test_stock_source_migration_backfills_legacy_lots(self) -> None:
+        legacy = sqlite3.connect(":memory:")
+        legacy.execute("PRAGMA foreign_keys = ON")
+        try:
+            for migration in sorted(MIGRATIONS.glob("*.sql")):
+                if migration.name == "005_stock_source.sql":
+                    break
+                legacy.executescript(migration.read_text(encoding="utf-8"))
+
+            legacy.execute(
+                "INSERT INTO app_identity(singleton_id, user_id, device_id) VALUES (1, ?, ?)",
+                (USER_ID, DEVICE_ID),
+            )
+            legacy.execute("UPDATE sync_runtime SET suppress_outbox = 1 WHERE singleton_id = 1")
+            legacy.execute(
+                """
+                INSERT INTO profiles(id, owner_user_id, profile_type, display_name, updated_at)
+                VALUES (?, ?, 'self', 'Legacy', ?)
+                """,
+                (PROFILE_ID, USER_ID, NOW),
+            )
+            legacy.execute(
+                """
+                INSERT INTO prescriptions(id, profile_id, status, updated_at)
+                VALUES ('legacy-rx', ?, 'draft', ?)
+                """,
+                (PROFILE_ID, NOW),
+            )
+            legacy.execute(
+                """
+                INSERT INTO prescription_items(
+                    id, profile_id, prescription_id, drug_id, is_custom_drug,
+                    drug_name_snapshot, dose_amount, dose_unit, updated_at
+                ) VALUES ('legacy-item', ?, 'legacy-rx', 'legacy-drug', 0,
+                          'Paracetamol', 1, 'tablet', ?)
+                """,
+                (PROFILE_ID, NOW),
+            )
+            legacy.execute(
+                """
+                INSERT INTO cabinets(id, profile_id, name, cabinet_type, updated_at)
+                VALUES ('legacy-cabinet', ?, 'Personal', 'personal', ?)
+                """,
+                (PROFILE_ID, NOW),
+            )
+            legacy.execute(
+                """
+                INSERT INTO stock_lots(
+                    id, profile_id, cabinet_id, prescription_item_id, drug_id,
+                    drug_name_snapshot, unit, updated_at
+                ) VALUES
+                    ('legacy-prescription', ?, 'legacy-cabinet', 'legacy-item',
+                     'legacy-drug', 'Paracetamol', 'tablet', ?),
+                    ('legacy-self-purchased', ?, 'legacy-cabinet', NULL,
+                     'legacy-drug', 'Paracetamol', 'tablet', ?)
+                """,
+                (PROFILE_ID, NOW, PROFILE_ID, NOW),
+            )
+
+            legacy.executescript(
+                (MIGRATIONS / "005_stock_source.sql").read_text(encoding="utf-8")
+            )
+            rows = legacy.execute(
+                "SELECT id, source_type FROM stock_lots ORDER BY id"
+            ).fetchall()
+            self.assertEqual(
+                [
+                    ("legacy-prescription", "prescription"),
+                    ("legacy-self-purchased", "self_purchased"),
+                ],
+                rows,
+            )
+        finally:
+            legacy.close()
+
 
 if __name__ == "__main__":
     unittest.main()
-

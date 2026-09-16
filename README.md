@@ -82,7 +82,10 @@ Hệ thống dùng **3 tầng dữ liệu**: 2 database PostgreSQL phía server 
 | Nguồn | Nội dung |
 |---|---|
 | [`database/`](database/) | **Nguồn thực thi chính thức**: Alembic cho System/Drug PostgreSQL, migration SQLite, Docker Compose và database tests |
+| [`database/DATABASE_DOCUMENTATION.md`](database/DATABASE_DOCUMENTATION.md) | **Tài liệu database đầy đủ**: 3 DB, schema, trigger, RLS, sync, ETL, provenance, vận hành và kiểm thử |
 | [`database/ARCHITECTURE.md`](database/ARCHITECTURE.md) | Quyền sở hữu dữ liệu, invariant, trigger, RLS và hợp đồng đồng bộ |
+| [`database/OPERATIONS.md`](database/OPERATIONS.md) | Runbook triển khai, backup/restore, role và giám sát |
+| [`database/reports/2026-09-16-stock-source-separation.md`](database/reports/2026-09-16-stock-source-separation.md) | Báo cáo tách tồn kho thuốc kê đơn và thuốc tự mua |
 | [`docs/system-db.sql`](docs/system-db.sql) | Bản thiết kế lịch sử, chỉ dùng để tham khảo; không chạy trực tiếp |
 | [`docs/drug-db.sql`](docs/drug-db.sql) | Bản thiết kế lịch sử, chỉ dùng để tham khảo; không chạy trực tiếp |
 | [`docs/local-sqlite.sql`](docs/local-sqlite.sql) | Bản thiết kế lịch sử, chỉ dùng để tham khảo; không chạy trực tiếp |
@@ -97,6 +100,9 @@ python -m venv .venv
 .\.venv\Scripts\python manage.py upgrade all
 .\.venv\Scripts\python -m unittest discover -s tests -v
 ```
+
+Adapter nhập dữ liệu thuốc từ repository của Kthy được mô tả trong
+[`MEDITWIN_V01_ADAPTER.md`](https://github.com/NgKthy/medi-drug-database/blob/main/docs/integration/MEDITWIN_V01_ADAPTER.md).
 
 ---
 
