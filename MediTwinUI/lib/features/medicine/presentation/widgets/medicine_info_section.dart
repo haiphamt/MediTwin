@@ -73,23 +73,25 @@ class MedicineInfoSection extends ConsumerWidget {
           ),
         ),
 
-        CheckboxListTile(
-          contentPadding: EdgeInsets.zero,
-          activeColor: AppColors.primary,
-          checkColor: Colors.white,
-          title: Text(
-            l10n?.unknownDrugName ?? 'Tôi không biết tên thuốc',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w500,
+        // BR-RX-004: Only OTC self-added medicines can be marked unknown name
+        if (formState.selectedType == MedicineType.otc && !isAddingToPrescription)
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            activeColor: AppColors.primary,
+            checkColor: Colors.white,
+            title: Text(
+              l10n?.unknownDrugName ?? 'Tôi không biết tên thuốc',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w500,
+              ),
             ),
+            controlAffinity: ListTileControlAffinity.leading,
+            value: formState.isUnknownName,
+            onChanged: (val) {
+              formNotifier.toggleUnknownName(val ?? false);
+            },
           ),
-          controlAffinity: ListTileControlAffinity.leading,
-          value: formState.isUnknownName,
-          onChanged: (val) {
-            formNotifier.toggleUnknownName(val ?? false);
-          },
-        ),
 
         AnimatedSize(
           duration: const Duration(milliseconds: 300),
@@ -243,6 +245,91 @@ class MedicineInfoSection extends ConsumerWidget {
             );
           }).toList(),
         ),
+        if (formState.shape == MedicineShape.liquid) ...[
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: AppColors.primary.withValues(alpha: 0.2),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.water_drop_rounded,
+                      size: 20,
+                      color: AppColors.primary,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Theo dõi hạn sau khi mở nắp (BR-MED-003)',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate: formState.openedDate ?? DateTime.now(),
+                            firstDate: DateTime.now().subtract(const Duration(days: 365)),
+                            lastDate: DateTime.now(),
+                          );
+                          if (picked != null) {
+                            formNotifier.setOpenedDate(picked);
+                          }
+                        },
+                        icon: const Icon(Icons.calendar_today_rounded, size: 16),
+                        label: Text(
+                          formState.openedDate != null
+                              ? 'Mở nắp: ${formState.openedDate!.day}/${formState.openedDate!.month}/${formState.openedDate!.year}'
+                              : 'Chọn ngày mở nắp',
+                          style: const TextStyle(fontSize: 12),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Text(
+                        'Hạn: ${formState.openShelfLifeDays ?? 30} ngày',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 20),
 
         Padding(
