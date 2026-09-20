@@ -23,16 +23,34 @@ class _ShareRecordBottomSheetState extends State<ShareRecordBottomSheet> {
     final isEn = Localizations.localeOf(context).languageCode == 'en';
 
     final records = [
-      l10n?.communityCurrentCabinet ??
-          (isEn ? 'Current Medicine Cabinet' : 'Tủ thuốc hiện tại'),
-      l10n?.communityBloodTestRecord ??
-          (isEn
-              ? 'Blood Test Results (10/07/2026)'
-              : 'Kết quả Xét nghiệm máu (10/07/2026)'),
-      l10n?.communityUltrasoundRecord ??
-          (isEn
-              ? 'Abdominal Ultrasound Results (15/06/2026)'
-              : 'Kết quả Siêu âm ổ bụng (15/06/2026)'),
+      {
+        'type': 'prescription',
+        'title': 'Đơn thuốc: Viêm họng cấp',
+        'subtitle': 'Bác sĩ kê: BS. Trần Văn A · 3 loại thuốc',
+        'content': '[Đơn thuốc] Viêm họng cấp (BS. Trần Văn A)',
+        'icon': Icons.receipt_long_rounded,
+      },
+      {
+        'type': 'prescription',
+        'title': 'Đơn thuốc: Cảm cúm mùa',
+        'subtitle': 'Bác sĩ kê: BS. Mai Anh Tuấn · 2 loại thuốc',
+        'content': '[Đơn thuốc] Cảm cúm mùa (BS. Mai Anh Tuấn)',
+        'icon': Icons.receipt_long_rounded,
+      },
+      {
+        'type': 'lab',
+        'title': l10n?.communityBloodTestRecord ?? (isEn ? 'Blood Test Results' : 'Xét nghiệm máu tổng quát'),
+        'subtitle': 'Ngày khám: 10/07/2026 · BV Đa khoa Tâm Anh',
+        'content': '[Xét nghiệm] Kết quả Xét nghiệm máu tổng quát (10/07/2026)',
+        'icon': Icons.biotech_rounded,
+      },
+      {
+        'type': 'lab',
+        'title': l10n?.communityUltrasoundRecord ?? (isEn ? 'Abdominal Ultrasound' : 'Siêu âm ổ bụng tổng quát'),
+        'subtitle': 'Ngày khám: 15/06/2026 · Phòng khám Đa khoa Quốc tế',
+        'content': '[Xét nghiệm] Kết quả Siêu âm ổ bụng (15/06/2026)',
+        'icon': Icons.document_scanner_rounded,
+      },
     ];
 
     return Padding(
@@ -80,43 +98,69 @@ class _ShareRecordBottomSheetState extends State<ShareRecordBottomSheet> {
               itemCount: records.length,
               separatorBuilder: (context, index) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
+                final item = records[index];
                 final isSelected = _selectedIndex == index;
                 return InkWell(
                   onTap: () => setState(() => _selectedIndex = index),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
                   child: Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? theme.colorScheme.primaryContainer
-                          : theme.colorScheme.onSurface.withValues(alpha: 0.04),
-                      borderRadius: BorderRadius.circular(12),
+                          ? theme.colorScheme.primary.withValues(alpha: 0.08)
+                          : theme.colorScheme.onSurface.withValues(alpha: 0.03),
+                      borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: isSelected
                             ? theme.colorScheme.primary
                             : Colors.transparent,
+                        width: 1.5,
                       ),
                     ),
                     child: Row(
                       children: [
-                        Icon(
-                          Icons.description_rounded,
-                          color: isSelected
-                              ? theme.colorScheme.primary
-                              : theme.colorScheme.onSurfaceVariant,
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? theme.colorScheme.primary.withValues(alpha: 0.15)
+                                : theme.colorScheme.onSurface.withValues(alpha: 0.06),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            item['icon'] as IconData,
+                            color: isSelected
+                                ? theme.colorScheme.primary
+                                : theme.colorScheme.onSurfaceVariant,
+                            size: 22,
+                          ),
                         ),
-                        const SizedBox(width: 16),
+                        const SizedBox(width: 14),
                         Expanded(
-                          child: Text(
-                            records[index],
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: isSelected
-                                  ? FontWeight.bold
-                                  : FontWeight.normal,
-                              color: isSelected
-                                  ? theme.colorScheme.onPrimaryContainer
-                                  : theme.colorScheme.onSurface,
-                            ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item['title'] as String,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: isSelected
+                                      ? theme.colorScheme.primary
+                                      : theme.colorScheme.onSurface,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                item['subtitle'] as String,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
                           ),
                         ),
                         if (isSelected)
@@ -133,13 +177,13 @@ class _ShareRecordBottomSheetState extends State<ShareRecordBottomSheet> {
             const SizedBox(height: 32),
             SizedBox(
               width: double.infinity,
-              height: 56,
+              height: 52,
               child: PrimaryButton(
                 text: isEn ? 'Share Now' : 'Chia sẻ ngay',
                 onPressed: () {
                   if (_selectedIndex >= 0) {
                     Navigator.pop(context);
-                    widget.onShare(records[_selectedIndex]);
+                    widget.onShare(records[_selectedIndex]['content'] as String);
                   }
                 },
               ),
