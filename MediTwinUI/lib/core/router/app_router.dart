@@ -17,6 +17,7 @@ import '../../features/community/presentation/screens/post_detail_screen.dart';
 import '../../features/ai_assistant/presentation/screens/ai_assistant_screen.dart';
 import '../../features/medicine/presentation/screens/add_medicine_screen.dart';
 import '../../features/medicine/presentation/screens/add_prescription_screen.dart';
+import '../../features/medicine/presentation/screens/schedule_create_screen.dart';
 import '../../features/medicine/presentation/screens/medicine_detail_screen.dart';
 import '../../features/medicine/presentation/screens/prescription_detail_screen.dart';
 
@@ -150,7 +151,7 @@ class AppRouter {
         path: '/shared-cabinet',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
-          final member = state.extra as FamilyMemberModel;
+          final member = state.extra as FamilyMemberModel?;
           final familyId = state.uri.queryParameters['familyId'] ?? '';
           return SharedMedicineCabinetScreen(
             member: member,
@@ -193,6 +194,11 @@ class AppRouter {
           final familyId = extra?['familyId'] as String?;
           return AddPrescriptionScreen(familyId: familyId);
         },
+      ),
+      GoRoute(
+        path: '/create-schedule',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const ScheduleCreateScreen(),
       ),
       GoRoute(
         path: '/medicine-detail/:id',
