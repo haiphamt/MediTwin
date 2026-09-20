@@ -6,17 +6,16 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../medicine/presentation/providers/medicine_list_provider.dart';
 import '../../../medicine/presentation/widgets/medicine_card.dart';
 import '../../../medicine/presentation/widgets/prescription_card.dart';
-import '../../../home/presentation/providers/notification_provider.dart';
 import '../../domain/models/family_member_model.dart';
 import '../providers/family_provider.dart';
 
 class SharedMedicineCabinetScreen extends ConsumerStatefulWidget {
-  final FamilyMemberModel member;
+  final FamilyMemberModel? member;
   final String familyId;
 
   const SharedMedicineCabinetScreen({
     super.key,
-    required this.member,
+    this.member,
     required this.familyId,
   });
 
@@ -37,24 +36,41 @@ class _SharedMedicineCabinetScreenState
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final avatarColor = _parseHexColor(widget.member.avatarColorHex);
-
     final medicineListAsync = ref.watch(medicineListProvider);
     final prescriptionListAsync = ref.watch(prescriptionListProvider);
     final membersAsync = ref.watch(familyMembersProvider(widget.familyId));
+    final familyListAsync = ref.watch(familyListProvider);
 
-    // Resolve the current state of this member from the provider to keep it reactive
-    final currentMember =
-        membersAsync.value?.firstWhere(
-          (m) => m.name == widget.member.name,
-          orElse: () => widget.member,
-        ) ??
-        widget.member;
+    // Resolve current family
+    final currentFamily = familyListAsync.value?.firstWhere(
+      (f) => f.id == widget.familyId,
+      orElse: () => null as dynamic,
+    );
+    final familyName = currentFamily?.name ?? 'Gia đình';
+
+    // Resolve member if specified
+    final currentMember = widget.member != null
+        ? membersAsync.value?.firstWhere(
+            (m) => m.name == widget.member!.name,
+            orElse: () => widget.member!,
+          ) ?? widget.member!
+        : null;
+
+    final avatarColor = currentMember != null
+        ? _parseHexColor(currentMember.avatarColorHex)
+        : AppColors.primary;
+
+    final pageTitle = currentMember != null
+        ? 'Tủ thuốc của ${currentMember.name}'
+        : 'Tủ thuốc chung $familyName';
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text('Tủ thuốc của ${currentMember.name}'),
+        title: Text(
+          pageTitle,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+        ),
         centerTitle: true,
         scrolledUnderElevation: 0,
         backgroundColor: Colors.transparent,
@@ -68,107 +84,26 @@ class _SharedMedicineCabinetScreenState
                   ref.read(medicineListProvider.notifier).loadMedicines(),
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Member Info & Reminders Option
-                    Material(
-                      color: AppColors.surface,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
-                        side: BorderSide(
-                          color: AppColors.border.withAlpha(120),
-                        ),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          children: [
-                            Row(
-                              children: [
-                                CircleAvatar(
-                                  radius: 24,
-                                  backgroundColor: avatarColor,
-                                  child: Text(
-                                    currentMember.name.isNotEmpty
-                                        ? currentMember.name[0].toUpperCase()
-                                        : 'M',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 18,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        currentMember.name,
-                                        style: const TextStyle(
-                                          color: AppColors.textPrimary,
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        currentMember.role,
-                                        style: const TextStyle(
-                                          color: AppColors.textSecondary,
-                                          fontSize: 13,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const Divider(
-                              height: 24,
-                              thickness: 1,
-                              color: AppColors.border,
-                            ),
-
-                            // Toggle Reminders
-                            SwitchListTile(
-                              contentPadding: EdgeInsets.zero,
-                              title: const Text(
-                                'Nhận nhắc nhở uống thuốc',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                              subtitle: Text(
-                                'Nhận thông báo khi ${currentMember.name} đến giờ hoặc quên uống thuốc.',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                              value: currentMember.isRemindersEnabled,
-                              onChanged: (val) =>
-                                  _toggleReminders(currentMember, val),
-                              activeThumbColor: AppColors.primary,
-                              activeTrackColor: AppColors.primary.withAlpha(40),
-                            ),
-                          ],
-                        ),
-                      ),
+                    // ─── 1. GIÁM SÁT SỨC KHỎE TÍCH HỢP (TỐI GIẢN & HIỆN ĐẠI) ───
+                    _buildHealthMonitorCard(
+                      context,
+                      currentMember: currentMember,
+                      familyName: familyName,
+                      avatarColor: avatarColor,
                     ),
                     const SizedBox(height: 16),
 
-                    // Medicines and Prescriptions list
+                    // ─── 2. DANH MỤC THUỐC (ĐƠN THUỐC & OTC) ───
                     medicineListAsync.when(
                       loading: () =>
-                          const Center(child: CircularProgressIndicator()),
+                          const Center(child: Padding(
+                            padding: EdgeInsets.all(32.0),
+                            child: CircularProgressIndicator(),
+                          )),
                       error: (err, stack) =>
                           const Center(child: Text('Lỗi tải dữ liệu tủ thuốc')),
                       data: (medicines) {
@@ -179,79 +114,48 @@ class _SharedMedicineCabinetScreenState
                             child: Text('Lỗi tải dữ liệu đơn thuốc'),
                           ),
                           data: (prescriptions) {
-                            // Filter medicines and prescriptions for this specific member name
-                            final memberMeds = medicines
-                                .where(
-                                  (m) =>
-                                      m.ownerName == currentMember.name &&
-                                      m.prescriptionId == null,
-                                )
-                                .toList();
-                            final memberPrescriptions = prescriptions
-                                .where((p) => p.ownerName == currentMember.name)
-                                .toList();
+                            final targetMeds = currentMember != null
+                                ? medicines
+                                    .where(
+                                      (m) =>
+                                          m.ownerName == currentMember.name &&
+                                          m.prescriptionId == null,
+                                    )
+                                    .toList()
+                                : medicines
+                                    .where((m) => m.prescriptionId == null)
+                                    .toList();
 
-                            if (memberMeds.isEmpty &&
-                                memberPrescriptions.isEmpty) {
-                              return _buildEmptyState(theme);
-                            }
+                            final targetPrescriptions = currentMember != null
+                                ? prescriptions
+                                    .where((p) => p.ownerName == currentMember.name)
+                                    .toList()
+                                : prescriptions;
 
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 // Prescriptions section
-                                if (memberPrescriptions.isNotEmpty) ...[
-                                  Row(
-                                    children: [
-                                      Text(
-                                        'Đơn thuốc',
-                                        style: theme.textTheme.titleLarge
-                                            ?.copyWith(
-                                              fontWeight: FontWeight.bold,
-                                              color: AppColors.textPrimary,
-                                            ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 3,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.primary.withAlpha(
-                                            25,
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            12,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          '${memberPrescriptions.length}',
-                                          style: theme.textTheme.bodyMedium
-                                              ?.copyWith(
-                                                color: AppColors.primary,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                        ),
-                                      ),
-                                    ],
+                                if (targetPrescriptions.isNotEmpty) ...[
+                                  _buildSectionHeader(
+                                    title: 'Đơn thuốc',
+                                    count: targetPrescriptions.length,
+                                    theme: theme,
                                   ),
-                                  const SizedBox(height: 8),
-                                  ...memberPrescriptions.map(
+                                  const SizedBox(height: 10),
+                                  ...targetPrescriptions.map(
                                     (p) => Padding(
-                                      padding: const EdgeInsets.only(
-                                        bottom: 12.0,
-                                      ),
+                                      padding: const EdgeInsets.only(bottom: 12.0),
                                       child: PrescriptionCard(
                                         prescription: p,
-                                        isReadOnly: true,
+                                        isReadOnly: false,
                                         onMedicineTap: (id) => context.push(
                                           '/medicine-detail/$id',
-                                          extra: {'isReadOnly': true},
+                                          extra: {'isReadOnly': false},
                                         ),
                                         onTap: () => context.push(
                                           '/prescription-detail/${p.id}',
-                                          extra: {'isReadOnly': true},
+                                          extra: {'isReadOnly': false},
                                         ),
                                       ),
                                     ),
@@ -260,59 +164,38 @@ class _SharedMedicineCabinetScreenState
                                 ],
 
                                 // OTC Section
-                                if (memberMeds.isNotEmpty) ...[
-                                  Row(
-                                    children: [
-                                      Text(
-                                        'Thuốc không kê đơn',
-                                        style: theme.textTheme.titleLarge
-                                            ?.copyWith(
-                                              fontWeight: FontWeight.bold,
-                                              color: AppColors.textPrimary,
-                                            ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 3,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.primary.withAlpha(
-                                            25,
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            12,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          '${memberMeds.length}',
-                                          style: theme.textTheme.bodyMedium
-                                              ?.copyWith(
-                                                color: AppColors.primary,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                        ),
-                                      ),
-                                    ],
+                                if (targetMeds.isNotEmpty) ...[
+                                  _buildSectionHeader(
+                                    title: 'Thuốc không kê đơn',
+                                    count: targetMeds.length,
+                                    theme: theme,
                                   ),
-                                  const SizedBox(height: 8),
-                                  ...memberMeds.map(
-                                    (m) => Padding(
-                                      padding: const EdgeInsets.only(
-                                        bottom: 12.0,
-                                      ),
+                                  const SizedBox(height: 10),
+                                  ...targetMeds.map(
+                                    (med) => Padding(
+                                      padding: const EdgeInsets.only(bottom: 12.0),
                                       child: MedicineCard(
-                                        medicine: m,
-                                        isReadOnly: true,
+                                        medicine: med,
+                                        isReadOnly: false,
                                         onTap: () => context.push(
-                                          '/medicine-detail/${m.id}',
-                                          extra: {'isReadOnly': true},
+                                          '/medicine-detail/${med.id}',
+                                          extra: {'isReadOnly': false},
                                         ),
                                       ),
                                     ),
                                   ),
+                                  const SizedBox(height: 20),
                                 ],
+
+                                if (targetMeds.isEmpty &&
+                                    targetPrescriptions.isEmpty) ...[
+                                  _buildEmptyState(theme),
+                                  const SizedBox(height: 20),
+                                ],
+
+                                // ─── 3. LỊCH SỬ THUỐC GIA ĐÌNH (THEO QUY TẮC BR-FAM-001) ───
+                                _buildFamilyMedicineHistorySection(theme),
+                                const SizedBox(height: 32),
                               ],
                             );
                           },
@@ -329,89 +212,414 @@ class _SharedMedicineCabinetScreenState
     );
   }
 
-  void _toggleReminders(FamilyMemberModel member, bool val) async {
-    final membersAsync = ref.read(familyMembersProvider(widget.familyId));
-    if (membersAsync.value != null) {
-      final index = membersAsync.value!.indexWhere(
-        (m) => m.name == member.name,
-      );
-      if (index != -1) {
-        // Save reminder enable state in mock repo
-        await ref
-            .read(familyRepositoryProvider)
-            .updateMember(
-              widget.familyId,
-              index,
-              member.copyWith(isRemindersEnabled: val),
-            );
-        ref.invalidate(familyMembersProvider(widget.familyId));
-
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              val
-                  ? 'Đã bật nhận nhắc nhở từ ${member.name}'
-                  : 'Đã tắt nhận nhắc nhở từ ${member.name}',
-            ),
-            backgroundColor: val ? AppColors.success : AppColors.textSecondary,
-            duration: const Duration(seconds: 2),
+  Widget _buildHealthMonitorCard(
+    BuildContext context, {
+    required FamilyMemberModel? currentMember,
+    required String familyName,
+    required Color avatarColor,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border.withAlpha(120)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
-        );
-
-        // Simulating constraint 4: triggers a push alert from A's cabinet after a small delay
-        if (val) {
-          Future.delayed(const Duration(seconds: 3), () {
-            ref
-                .read(notificationProvider.notifier)
-                .addNotification(
-                  AppNotification(
-                    id: 'notif_shared_${DateTime.now().millisecondsSinceEpoch}',
-                    title: 'Nhắc thuốc từ ${member.name}',
-                    body:
-                        'Đến giờ uống Esomeprazole 40mg (1 viên) của ${member.name}. Hãy hỗ trợ nhắc nhở nếu cần nhé!',
-                    time: DateTime.now(),
-                    icon: Icons.medication_outlined,
-                    color: AppColors.primary,
-                    routePath: '/family',
+        ],
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Member / Family Header
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 22,
+                backgroundColor: avatarColor,
+                child: Text(
+                  currentMember != null
+                      ? (currentMember.name.isNotEmpty
+                          ? currentMember.name[0].toUpperCase()
+                          : 'M')
+                      : familyName[0].toUpperCase(),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
                   ),
-                );
-          });
-        }
-      }
-    }
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      currentMember != null
+                          ? currentMember.name
+                          : 'Tủ thuốc chung $familyName',
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      currentMember != null
+                          ? 'Vai trò: ${currentMember.role}'
+                          : 'Quản lý dùng chung cả nhà',
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 14),
+          const Divider(height: 1, color: AppColors.border),
+          const SizedBox(height: 14),
+
+          // Health Adherence Stats Row
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: AppColors.success.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.verified_rounded, color: AppColors.success, size: 20),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: const [
+                            Text(
+                              '95% Tuân thủ',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                                color: AppColors.success,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              'Đạt chuẩn y tế',
+                              style: TextStyle(fontSize: 10, color: AppColors.textSecondary),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF59E0B).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.local_fire_department_rounded, color: Color(0xFFF59E0B), size: 20),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: const [
+                            Text(
+                              '12 Ngày Streak',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                                color: Color(0xFFB45309),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              'Uống đều đặn',
+                              style: TextStyle(fontSize: 10, color: AppColors.textSecondary),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          // Caregiver Alert Banner (BR-ALT-001: 2 cữ bỏ lỡ liên tiếp)
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.error.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.warning_amber_rounded, color: AppColors.error, size: 22),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: const [
+                      Text(
+                        'Cảnh báo: Bỏ lỡ cữ thuốc',
+                        style: TextStyle(
+                          color: AppColors.error,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Chưa xác nhận uống cữ trưa nay. Hãy liên hệ hỗ trợ!',
+                        style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FilledButton.icon(
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Đang kích hoạt cuộc gọi cho người thân...')),
+                    );
+                  },
+                  icon: const Icon(Icons.phone, size: 14),
+                  label: const Text('Gọi ngay', style: TextStyle(fontSize: 11)),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.error,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Toggle Nhận nhắc nhở định kỳ (BR-ALT-003)
+          if (currentMember != null) ...[
+            const SizedBox(height: 8),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text(
+                'Nhận thông báo nhắc cữ thuốc định kỳ',
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppColors.textPrimary),
+              ),
+              subtitle: Text(
+                'Báo thức khi ${currentMember.name} đến giờ uống thuốc.',
+                style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+              ),
+              value: currentMember.isRemindersEnabled,
+              onChanged: (val) => _toggleReminders(currentMember, val),
+              activeThumbColor: AppColors.primary,
+              activeTrackColor: AppColors.primary.withAlpha(40),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSectionHeader({
+    required String title,
+    required int count,
+    required ThemeData theme,
+  }) {
+    return Row(
+      children: [
+        Flexible(
+          child: Text(
+            title,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: BoxDecoration(
+            color: AppColors.primary.withAlpha(25),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Text(
+            '$count',
+            style: const TextStyle(
+              color: AppColors.primary,
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFamilyMedicineHistorySection(ThemeData theme) {
+    final historyLogs = [
+      {'user': 'Bố', 'action': 'Đã cập nhật tồn kho', 'detail': 'Panadol Extra: 20 ➔ 30 viên (+10)', 'time': 'Hôm qua 18:30'},
+      {'user': 'Mẹ', 'action': 'Đã uống 1 cữ', 'detail': 'Amlodipine 5mg (-1 viên)', 'time': 'Hôm nay 08:00'},
+      {'user': 'Con gái', 'action': 'Thêm đơn thuốc mới', 'detail': 'Khám nhi khoa BV Nhi Đồng', 'time': '2 ngày trước'},
+    ];
+
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border.withAlpha(120)),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.history_rounded, size: 20, color: AppColors.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Lịch sử thay đổi thuốc gia đình',
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ...historyLogs.map((log) => Padding(
+                padding: const EdgeInsets.only(bottom: 10.0),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      margin: const EdgeInsets.only(top: 3),
+                      width: 6,
+                      height: 6,
+                      decoration: const BoxDecoration(
+                        color: AppColors.primary,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  '${log['user']} • ${log['action']}',
+                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              Text(
+                                log['time']!,
+                                style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            log['detail']!,
+                            style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              )),
+        ],
+      ),
+    );
   }
 
   Widget _buildEmptyState(ThemeData theme) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 40.0),
+        padding: const EdgeInsets.symmetric(vertical: 24.0),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.medication_rounded,
-              size: 64,
-              color: AppColors.textSecondary.withAlpha(80),
-            ),
-            const SizedBox(height: 16),
+            Icon(Icons.medication_outlined, size: 48, color: AppColors.textSecondary.withAlpha(80)),
+            const SizedBox(height: 12),
             const Text(
-              'Tủ thuốc trống',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-                fontSize: 16,
-              ),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Thành viên này chưa thêm thuốc cá nhân nào.',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
-              textAlign: TextAlign.center,
+              'Chưa có thuốc nào trong tủ thuốc này.',
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
             ),
           ],
         ),
       ),
     );
+  }
+
+  void _toggleReminders(FamilyMemberModel member, bool value) async {
+    final members = await ref.read(familyMembersProvider(widget.familyId).future);
+    final index = members.indexWhere((m) => m.name == member.name);
+    if (index != -1) {
+      await ref.read(familyRepositoryProvider).updateMember(
+        widget.familyId,
+        index,
+        member.copyWith(isRemindersEnabled: value),
+      );
+      ref.invalidate(familyMembersProvider(widget.familyId));
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            value
+                ? 'Đã bật nhận nhắc nhở uống thuốc của ${member.name}'
+                : 'Đã tắt nhận nhắc nhở của ${member.name}',
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
   }
 }

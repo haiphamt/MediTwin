@@ -309,7 +309,7 @@ class _FamilyListScreenState extends ConsumerState<FamilyListScreen> {
             const SizedBox(height: 24),
             ElevatedButton.icon(
               onPressed: () {
-                context.push('/shared-cabinet/$_selectedFamilyId');
+                context.push('/shared-cabinet?familyId=$_selectedFamilyId');
               },
               icon: const Icon(Icons.medication_rounded),
               label: Text(l10n?.sharedCabinetTitle ?? 'Mở tủ thuốc chung'),
