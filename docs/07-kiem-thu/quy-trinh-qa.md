@@ -13,8 +13,8 @@ Quy trình QA được lồng ghép chặt chẽ vào quy trình phát triển m
 graph LR
     DevWrite["💻 Lập trình Tính năng"] --> RunLinter["🔍 Chạy flutter analyze"]
     RunLinter --> RunTests["🧪 Chạy dart tests & check_encoding"]
-    RunTests --> SubmitPR["📬 Mở Pull Request vào develop"]
-    SubmitPR --> CIBuild["⚙️ Pipeline CI Tự động Thực thi"]
+    RunTests --> SubmitPR["📬 Mở Pull Request vào main hoặc nhánh phân hệ"]
+    SubmitPR --> CIBuild["⚙️ Pipeline CI Tự động Thực thi (Database CI)"]
     CIBuild --> ManualAudit["👀 Peer Review & Kiểm thử QA Thủ công"]
     ManualAudit --> ApprovedMerge["✅ Phê duyệt & Hợp nhất Mã nguồn"]
 ```

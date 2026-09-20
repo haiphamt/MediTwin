@@ -6,18 +6,17 @@ Tài liệu này dùng để theo dõi tình trạng phát triển của dự á
 - [`docs/01-tong-quan/tong-quan-du-an.md`](file:///d:/AISC26/docs/01-tong-quan/tong-quan-du-an.md) — Tổng quan bài toán, mục tiêu và phạm vi hệ thống.
 - [`docs/01-tong-quan/vai-tro-va-phan-quyen.md`](file:///d:/AISC26/docs/01-tong-quan/vai-tro-va-phan-quyen.md) — Định nghĩa tác nhân, vai trò gia đình và ma trận phân quyền.
 - [`docs/01-tong-quan/thuat-ngu-he-thong.md`](file:///d:/AISC26/docs/01-tong-quan/thuat-ngu-he-thong.md) — Giải thích thuật ngữ Y tế và Công nghệ.
-- [`docs/02-nghiep-vu/quy-tac-nghiep-vu.md`](file:///d:/AISC26/docs/02-nghiep-vu/quy-tac-nghiep-vu.md) — Danh mục các quy tắc nghiệp vụ cốt lõi (BR).
-- [`docs/02-nghiep-vu/dac-ta-use-case.md`](file:///d:/AISC26/docs/02-nghiep-vu/dac-ta-use-case.md) — Bảng đặc tả 23 Use Case (UC01 – UC23).
-- [`docs/02-nghiep-vu/dac-ta-tinh-nang.md`](file:///d:/AISC26/docs/02-nghiep-vu/dac-ta-tinh-nang.md) — Đặc tả 13 tính năng chính của MediTwin.
-- [`docs/02-nghiep-vu/user-stories.md`](file:///d:/AISC26/docs/02-nghiep-vu/user-stories.md) — Danh sách User Story và tiêu chí nghiệm thu.
-- [`docs/03-yeu-cau/yeu-cau-chuc-nang.md`](file:///d:/AISC26/docs/03-yeu-cau/yeu-cau-chuc-nang.md) — Yêu cầu chức năng kiểm thử được (FR).
+- [`docs/02-nghiep-vu/quy-tac-nghiep-vu.md`](file:///d:/AISC26/docs/02-nghiep-vu/quy-tac-nghiep-vu.md) — Danh mục 25 quy tắc nghiệp vụ cốt lõi (BR) và luồng nghiệp vụ (BF).
+- [`docs/02-nghiep-vu/dac-ta-use-case.md`](file:///d:/AISC26/docs/02-nghiep-vu/dac-ta-use-case.md) — Bảng ánh xạ Tính năng và đặc tả 23 Use Case (UC01 – UC23).
+- [`docs/02-nghiep-vu/user-stories.md`](file:///d:/AISC26/docs/02-nghiep-vu/user-stories.md) — Danh sách User Story chuẩn Agile và tiêu chí nghiệm thu dạng Checklist.
+- [`docs/03-yeu-cau/dac-ta-yeu-cau.md`](file:///d:/AISC26/docs/03-yeu-cau/dac-ta-yeu-cau.md) — Đặc tả yêu cầu chức năng (FR) và phi chức năng (NFR).
 - [`docs/03-yeu-cau/ma-tran-truy-vet.md`](file:///d:/AISC26/docs/03-yeu-cau/ma-tran-truy-vet.md) — Ma trận đối soát truy vết xuyên suốt (RTM).
 - [`docs/04-giao-dien/danh-sach-man-hinh.md`](file:///d:/AISC26/docs/04-giao-dien/danh-sach-man-hinh.md) — Danh sách các màn hình Bệnh nhân, Bác sĩ và Web Admin.
 - [`docs/05-kien-truc/kien-truc-tong-the.md`](file:///d:/AISC26/docs/05-kien-truc/kien-truc-tong-the.md) — Sơ đồ kiến trúc tổng thể và cơ chế Offline-First & Sync.
 - [`docs/05-kien-truc/thiet-ke-co-so-du-lieu.md`](file:///d:/AISC26/docs/05-kien-truc/thiet-ke-co-so-du-lieu.md) — Cấu trúc 3 CSDL (PostgreSQL, SQLite, Drug DB).
 - [`docs/05-kien-truc/dac-ta-api.md`](file:///d:/AISC26/docs/05-kien-truc/dac-ta-api.md) — Danh mục endpoint API các phân hệ.
 - [`docs/06-quy-trinh/quy-chuan-lap-trinh.md`](file:///d:/AISC26/docs/06-quy-trinh/quy-chuan-lap-trinh.md) — Quy chuẩn code Flutter, FastAPI, mã hóa UTF-8.
-- [`docs/06-quy-trinh/ke-hoach-kiem-thu.md`](file:///d:/AISC26/docs/06-quy-trinh/ke-hoach-kiem-thu.md) — Chiến lược kiểm thử tự động và kịch bản test mẫu.
+- [`docs/07-kiem-thu/chien-luoc-kiem-thu.md`](file:///d:/AISC26/docs/07-kiem-thu/chien-luoc-kiem-thu.md) — Chiến lược kiểm thử tự động và kịch bản test mẫu.
 
 ---
 
@@ -45,8 +44,8 @@ Tài liệu này dùng để theo dõi tình trạng phát triển của dự á
 - [x] **Đa ngôn ngữ & Cài đặt**: Tích hợp chuyển đổi ngôn ngữ song ngữ Tiếng Việt / Tiếng Anh tức thì, trang quản lý hồ sơ cá nhân.
 
 ### 2. Phân hệ Bác sĩ & Web Quản trị (AdminDoctorUI)
-- [x] **Ứng dụng Bác sĩ (Mobile)**: Giao diện nộp hồ sơ chứng chỉ hành nghề, danh sách phòng khám và phòng chat tư vấn bệnh nhân.
-- [x] **Trang Quản trị Web (Admin Web)**: Bảng điều khiển KPI tổng quan, biểu đồ đăng ký người dùng, danh sách xét duyệt bác sĩ (kèm dialog nhập lý do từ chối), danh sách quản lý tài khoản người dùng.
+- [x] **Ứng dụng Bác sĩ (Mobile)**: Giao diện nộp hồ sơ chứng chỉ hành nghề (VerificationScreen), Trang chủ KPI bác sĩ, Diễn đàn y khoa, Danh sách bệnh nhân của tôi, phòng chat tư vấn bệnh nhân và thông báo.
+- [x] **Trang Quản trị Web (Admin Web - `AdminDoctorUI/admin_web`)**: Khung giao diện Sidebar hoàn chỉnh gồm Bảng điều khiển KPI tổng quan, biểu đồ đăng ký người dùng, danh sách xét duyệt bác sĩ (kèm dialog nhập lý do từ chối), quản lý tài khoản người dùng (khóa/mở khóa), kiểm duyệt diễn đàn và cài đặt hệ thống.
 
 ---
 
