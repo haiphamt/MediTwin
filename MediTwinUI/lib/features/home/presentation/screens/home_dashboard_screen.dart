@@ -16,7 +16,6 @@ import '../widgets/home_sliding_carousel.dart';
 import '../widgets/streak_pet_badge_widget.dart';
 import '../widgets/upcoming_schedule_section.dart';
 import '../widgets/ai_assistant_card.dart';
-import '../widgets/add_new_bottom_sheet.dart';
 
 class HomeDashboardScreen extends ConsumerWidget {
   const HomeDashboardScreen({super.key});
@@ -252,33 +251,8 @@ class HomeDashboardScreen extends ConsumerWidget {
               const UpcomingScheduleSection(),
               const SizedBox(height: 24),
               const AiAssistantCard(),
-              const SizedBox(height: 120), // Extra space for Floating Dock
+              const SizedBox(height: 100), // Extra space for Floating Dock
             ],
-          ),
-        ),
-      ),
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 72.0),
-        child: FloatingActionButton.extended(
-          heroTag: 'home_add_fab',
-          onPressed: () {
-            showModalBottomSheet(
-              context: context,
-              backgroundColor: Theme.of(context).colorScheme.surface,
-              isScrollControlled: true,
-              shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-              ),
-              builder: (context) => const AddNewBottomSheet(),
-            );
-          },
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-          elevation: 4,
-          icon: const Icon(Icons.add_rounded, size: 22),
-          label: Text(
-            l10n?.add ?? 'Thêm mới',
-            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
       ),
