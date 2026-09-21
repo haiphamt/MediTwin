@@ -16,6 +16,27 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
 
+def table_schema_args(schema_name: str, *args, **kwargs):
+    """Trả về __table_args__ với schema trên PostgreSQL, hoặc bỏ qua schema trên SQLite."""
+    is_sqlite = "sqlite" in settings.DATABASE_URL.lower()
+    if not is_sqlite:
+        kwargs["schema"] = schema_name
+    if args and kwargs:
+        return (*args, kwargs)
+    if args:
+        return args if len(args) > 1 else args[0]
+    return kwargs if kwargs else None
+
+
+def fk_ref(target: str) -> str:
+    """Trả về target có schema trên PostgreSQL ('identity.users.id'), hoặc bỏ schema trên SQLite ('users.id')."""
+    if "sqlite" in settings.DATABASE_URL.lower():
+        parts = target.split(".")
+        if len(parts) == 3:
+            return f"{parts[1]}.{parts[2]}"
+    return target
+
+
 def get_db():
     """Dependency cung cấp Session SQLAlchemy cho FastAPI endpoints."""
     db = SessionLocal()
@@ -23,3 +44,4 @@ def get_db():
         yield db
     finally:
         db.close()
+

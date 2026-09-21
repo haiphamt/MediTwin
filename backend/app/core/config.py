@@ -20,19 +20,29 @@ class Settings(BaseSettings):
     GEMINI_MODEL: str = "gemini-3.1-flash-lite"
     CHAT_LOG_PATH: str = str(_BACKEND_DIR / "chat_log.jsonl")
     
-    # Backward-compatible runtime connection. Production should set
-    # SYSTEM_DATABASE_URL and apply database/ Alembic migrations first.
-    DATABASE_URL: str = os.getenv(
+    # Database connections
+    SYSTEM_DATABASE_URL: str = os.getenv(
         "SYSTEM_DATABASE_URL",
         os.getenv("DATABASE_URL", f"sqlite:///{_BACKEND_DIR / 'cabinet.db'}"),
     )
+    DATABASE_URL: str = SYSTEM_DATABASE_URL
     DRUG_DATABASE_URL: str = os.getenv(
         "DRUG_DATABASE_URL",
         "postgresql+psycopg://meditwin:meditwin_dev@localhost:55433/meditwin_drug",
     )
-    AUTO_CREATE_LEGACY_SCHEMA: bool = os.getenv(
-        "AUTO_CREATE_LEGACY_SCHEMA",
-        "true" if DATABASE_URL.startswith("sqlite") else "false",
-    ).lower() in {"1", "true", "yes"}
+    REDIS_URL: str = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+    FIREBASE_CREDENTIALS_PATH: str = os.getenv(
+        "FIREBASE_CREDENTIALS_PATH",
+        str(_BACKEND_DIR / "secrets" / "firebase-credentials.json"),
+    )
+    
+    # Flags & Timers
+    CAREGIVER_ALERT_COOLDOWN_SECONDS: int = 14400  # 4 hours (BR-ALT-002)
+    DRUG_CACHE_TTL_SECONDS: int = 86400  # 24 hours
+    SECONDARY_REMINDER_DELAY_MINUTES: int = 20  # BR-REM-002
+    SECONDARY_REMINDER_MAX_ATTEMPTS: int = 3
+    LOW_STOCK_MIN_QUANTITY: int = 3  # BR-MED-003
+    LOW_STOCK_MIN_DAYS: int = 2
+    EXPIRING_SOON_DAYS: int = 30
 
 settings = Settings()
