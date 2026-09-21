@@ -48,6 +48,22 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
           ],
         ],
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'create_schedule_fab',
+        onPressed: () => context.push('/create-schedule'),
+        icon: const Icon(Icons.alarm_add_rounded, color: Colors.white, size: 20),
+        label: Text(
+          l10n?.createScheduleAction ?? 'Tạo lịch uống thuốc',
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 0.2,
+          ),
+        ),
+        backgroundColor: AppColors.primary,
+        elevation: 4,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
       body: Column(
         children: [
           Expanded(

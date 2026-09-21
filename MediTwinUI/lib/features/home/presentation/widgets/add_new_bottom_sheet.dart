@@ -56,17 +56,6 @@ class AddNewBottomSheet extends StatelessWidget {
               ),
               _buildOption(
                 context,
-                icon: Icons.alarm_add_rounded,
-                title: l10n?.createScheduleAction ?? 'Tạo lịch uống thuốc',
-                subtitle: 'Thiết lập cữ uống định kỳ và thông báo nhắc nhở',
-                color: const Color(0xFFD97706),
-                onTap: () {
-                  Navigator.pop(context);
-                  context.push('/create-schedule');
-                },
-              ),
-              _buildOption(
-                context,
                 icon: Icons.biotech_rounded,
                 title: l10n?.addLabResultTitle ?? 'Thêm kết quả xét nghiệm',
                 subtitle: l10n?.labResultsTitle ?? 'Lưu trữ hồ sơ xét nghiệm chỉ số máu, nước tiểu...',
@@ -74,17 +63,6 @@ class AddNewBottomSheet extends StatelessWidget {
                 onTap: () {
                   Navigator.pop(context);
                   context.push('/add-lab-result');
-                },
-              ),
-              _buildOption(
-                context,
-                icon: Icons.vaccines_rounded,
-                title: l10n?.addVaccineTitle ?? 'Thêm lịch tiêm chủng',
-                subtitle: l10n?.vaccinesTitle ?? 'Theo dõi lịch hẹn và nhắc mũi tiêm kế tiếp',
-                color: const Color(0xFFE11D48),
-                onTap: () {
-                  Navigator.pop(context);
-                  context.push('/add-vaccine');
                 },
               ),
             ],

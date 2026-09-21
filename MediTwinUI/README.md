@@ -154,6 +154,15 @@ dart run scripts/check_constraints.dart
 ```
 Nếu phát hiện vi phạm, kịch bản sẽ in chi tiết lỗi và chặn quy trình chạy nếu có lỗi nghiêm trọng (`[ERROR]`).
 
+### 📱 4. Ràng buộc Cứng về Bố cục Co Giãn & Chống Tràn (Responsive & Zero-Overflow Policy)
+Mọi màn hình và widget trong dự án phải tuân thủ nghiêm ngặt các quy tắc sau:
+* **Không tràn màn hình (Zero Overflow)**: Tuyệt đối không để phát sinh lỗi `RenderFlex overflow` (ngang/dọc) trên bất kỳ thiết bị nào (từ máy nhỏ **320dp** đến máy tính bảng **1024dp+**).
+* **Bọc văn bản trong Row**: Mọi widget text động trong `Row` bắt buộc phải bọc trong `Expanded` hoặc `Flexible` và có `overflow: TextOverflow.ellipsis`.
+* **Cấm hardcode kích thước**: Không dùng `width`/`height` cố định cho các khối chứa nội dung biến thiên.
+* **Cuộn cho Form & Modal**: Mọi Dialog/BottomSheet có nhập liệu (`TextField`) phải bọc trong `SingleChildScrollView` và bù trừ `MediaQuery.viewInsetsOf(context).bottom` khi bàn phím ảo xuất hiện.
+* **Tôn trọng SafeArea**: Giữ toàn bộ nút bấm và tiêu đề bên trong vùng an toàn, không bị che bởi tai thỏ hay thanh điều hướng cử chỉ.
+
+
 
 ---
 

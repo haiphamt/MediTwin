@@ -193,9 +193,7 @@ class _SharedMedicineCabinetScreenState
                                   const SizedBox(height: 20),
                                 ],
 
-                                // ─── 3. LỊCH SỬ THUỐC GIA ĐÌNH (THEO QUY TẮC BR-FAM-001) ───
-                                _buildFamilyMedicineHistorySection(theme),
-                                const SizedBox(height: 32),
+                                const SizedBox(height: 24),
                               ],
                             );
                           },
@@ -293,7 +291,7 @@ class _SharedMedicineCabinetScreenState
           const Divider(height: 1, color: AppColors.border),
           const SizedBox(height: 14),
 
-          // Health Adherence Stats Row
+          // Health Adherence Stats Row với Pet Level System
           Row(
             children: [
               Expanded(
@@ -301,7 +299,8 @@ class _SharedMedicineCabinetScreenState
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
                     color: AppColors.success.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.success.withValues(alpha: 0.15)),
                   ),
                   child: Row(
                     children: [
@@ -339,29 +338,37 @@ class _SharedMedicineCabinetScreenState
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF59E0B).withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
+                    color: const Color(0xFF10B981).withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.2)),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.local_fire_department_rounded, color: Color(0xFFF59E0B), size: 20),
+                      Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Text('🌱', style: TextStyle(fontSize: 14)),
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: const [
                             Text(
-                              '12 Ngày Streak',
+                              'Bé Mầm Lv.3',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
-                                color: Color(0xFFB45309),
+                                color: Color(0xFF047857),
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                             Text(
-                              'Uống đều đặn',
+                              'Chuỗi 12 ngày',
                               style: TextStyle(fontSize: 10, color: AppColors.textSecondary),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -376,79 +383,29 @@ class _SharedMedicineCabinetScreenState
             ],
           ),
 
-          // Caregiver Alert Banner (BR-ALT-001: 2 cữ bỏ lỡ liên tiếp)
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.error.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.warning_amber_rounded, color: AppColors.error, size: 22),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      Text(
-                        'Cảnh báo: Bỏ lỡ cữ thuốc',
-                        style: TextStyle(
-                          color: AppColors.error,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      SizedBox(height: 2),
-                      Text(
-                        'Chưa xác nhận uống cữ trưa nay. Hãy liên hệ hỗ trợ!',
-                        style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                FilledButton.icon(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Đang kích hoạt cuộc gọi cho người thân...')),
-                    );
-                  },
-                  icon: const Icon(Icons.phone, size: 14),
-                  label: const Text('Gọi ngay', style: TextStyle(fontSize: 11)),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.error,
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    visualDensity: VisualDensity.compact,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // Toggle Nhận nhắc nhở định kỳ (BR-ALT-003)
+          // Toggle Nhận nhắc nhở định kỳ (BR-ALT-003) - Thu gọn, tiết kiệm diện tích
           if (currentMember != null) ...[
-            const SizedBox(height: 8),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text(
-                'Nhận thông báo nhắc cữ thuốc định kỳ',
-                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppColors.textPrimary),
+            const SizedBox(height: 10),
+            Material(
+              color: Colors.transparent,
+              child: SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: const Text(
+                  'Nhắc cữ thuốc định kỳ',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12, color: AppColors.textPrimary),
+                ),
+                subtitle: Text(
+                  'Nhận báo thức khi ${currentMember.name} đến giờ uống thuốc',
+                  style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                value: currentMember.isRemindersEnabled,
+                onChanged: (val) => _toggleReminders(currentMember, val),
+                activeThumbColor: AppColors.primary,
+                activeTrackColor: AppColors.primary.withAlpha(40),
               ),
-              subtitle: Text(
-                'Báo thức khi ${currentMember.name} đến giờ uống thuốc.',
-                style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
-              ),
-              value: currentMember.isRemindersEnabled,
-              onChanged: (val) => _toggleReminders(currentMember, val),
-              activeThumbColor: AppColors.primary,
-              activeTrackColor: AppColors.primary.withAlpha(40),
             ),
           ],
         ],
@@ -491,92 +448,6 @@ class _SharedMedicineCabinetScreenState
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildFamilyMedicineHistorySection(ThemeData theme) {
-    final historyLogs = [
-      {'user': 'Bố', 'action': 'Đã cập nhật tồn kho', 'detail': 'Panadol Extra: 20 ➔ 30 viên (+10)', 'time': 'Hôm qua 18:30'},
-      {'user': 'Mẹ', 'action': 'Đã uống 1 cữ', 'detail': 'Amlodipine 5mg (-1 viên)', 'time': 'Hôm nay 08:00'},
-      {'user': 'Con gái', 'action': 'Thêm đơn thuốc mới', 'detail': 'Khám nhi khoa BV Nhi Đồng', 'time': '2 ngày trước'},
-    ];
-
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border.withAlpha(120)),
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.history_rounded, size: 20, color: AppColors.primary),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Lịch sử thay đổi thuốc gia đình',
-                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          ...historyLogs.map((log) => Padding(
-                padding: const EdgeInsets.only(bottom: 10.0),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      margin: const EdgeInsets.only(top: 3),
-                      width: 6,
-                      height: 6,
-                      decoration: const BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  '${log['user']} • ${log['action']}',
-                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              Text(
-                                log['time']!,
-                                style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            log['detail']!,
-                            style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              )),
-        ],
-      ),
     );
   }
 

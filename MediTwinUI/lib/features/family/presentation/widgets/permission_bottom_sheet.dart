@@ -87,31 +87,38 @@ class _PermissionBottomSheetState extends State<PermissionBottomSheet> {
               ],
             ),
             const SizedBox(height: 24),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text(
-                'Xem Tủ thuốc & Đơn thuốc',
-                style: TextStyle(fontWeight: FontWeight.w600),
+            Material(
+              color: Colors.transparent,
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text(
+                      'Xem Tủ thuốc & Đơn thuốc',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: const Text(
+                      'Cho phép thành viên này xem các loại thuốc bạn đang dùng',
+                    ),
+                    value: _canViewMedicine,
+                    onChanged: (val) => setState(() => _canViewMedicine = val),
+                    activeThumbColor: theme.colorScheme.primary,
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text(
+                      'Xem Kết quả xét nghiệm',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: const Text(
+                      'Cho phép thành viên này xem hồ sơ xét nghiệm của bạn',
+                    ),
+                    value: _canViewLabs,
+                    onChanged: (val) => setState(() => _canViewLabs = val),
+                    activeThumbColor: theme.colorScheme.primary,
+                  ),
+                ],
               ),
-              subtitle: const Text(
-                'Cho phép thành viên này xem các loại thuốc bạn đang dùng',
-              ),
-              value: _canViewMedicine,
-              onChanged: (val) => setState(() => _canViewMedicine = val),
-              activeThumbColor: theme.colorScheme.primary,
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text(
-                'Xem Kết quả xét nghiệm',
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-              subtitle: const Text(
-                'Cho phép thành viên này xem hồ sơ xét nghiệm của bạn',
-              ),
-              value: _canViewLabs,
-              onChanged: (val) => setState(() => _canViewLabs = val),
-              activeThumbColor: theme.colorScheme.primary,
             ),
             const SizedBox(height: 32),
             SizedBox(
