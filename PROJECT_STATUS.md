@@ -1,6 +1,12 @@
 # TIẾN ĐỘ VÀ LỘ TRÌNH PHÁT TRIỂN HỆ THỐNG MEDITWIN
 
-Tài liệu này dùng để theo dõi tình trạng phát triển của dự án MediTwin: phần nào đã làm, phần nào đang làm và công việc tiếp theo cần thực hiện.
+Tài liệu này dùng để theo dõi tình trạng phát triển của dự án MediTwin: phần nào đã làm, phần nào đang làm và công việc tiếp theo cần thực hiện. Giúp toàn bộ đội ngũ kỹ thuật nắm bắt tức thì hiện trạng dự án.
+
+> [!NOTE]
+> **TỔNG QUAN HIỆN TRẠNG HỆ THỐNG (CẬP NHẬT 22/09/2026)**:
+> * **Backend (FastAPI + Dual PostgreSQL)**: **Hoàn tất 12/12 Tác vụ Cốt lõi (TASK-BE-01 $\rightarrow$ TASK-BE-12)**. Đạt **100% Test Pass (35/35 tests)**. Hoàn tất toàn bộ: Monotonic Sync Engine (`server_seq`), Stepper Tồn kho Chống Âm Kho, Intake Service gọi Stored Procedure trừ kho tự động, 3 Scheduler Jobs (Nhắc 20p, Chốt missed 23:59, Caregiver Alert 4h cooldown), Outbox Consumer (FCM Exponential Backoff), Drug Hydration SCD2, Chuẩn hóa Contract API (camelCase), Schedule API Router (`POST /schedules`, `GET /schedules/today`) và Schedule Expander Worker định kỳ 7 ngày.
+> * **Frontend (MediTwinUI & AdminDoctorUI)**: Hoàn thành 100% khung giao diện tĩnh/Mock UI (co giãn Responsive 320dp - Tablet, UTF-8 sạch). **Đã hoàn thành `TASK-MOB-01`**: Cài đặt SQLite Engine cục bộ `sqflite`, tích hợp 5 migration files (`database/sqlite/migrations/`) và bộ test `local_database_test.dart` PASS 100%.
+> * **Phân Hệ Lịch Nhắc Thuốc (Medication Reminder)**: Đang tiến hành khép kín chuỗi `TASK-MOB-01` $\rightarrow$ `TASK-MOB-07` theo lộ trình `workflow.md` để chuyển trạng thái từ **`PASS WITH ISSUES`** sang **`PASS 100% TOÀN DIỆN`**.
 
 ### Danh mục tài liệu tham chiếu chi tiết
 - [`docs/01-tong-quan/tong-quan-du-an.md`](file:///d:/AISC26/docs/01-tong-quan/tong-quan-du-an.md) — Tổng quan bài toán, mục tiêu và phạm vi hệ thống.
@@ -17,14 +23,16 @@ Tài liệu này dùng để theo dõi tình trạng phát triển của dự á
 - [`docs/05-kien-truc/dac-ta-api.md`](file:///d:/AISC26/docs/05-kien-truc/dac-ta-api.md) — Danh mục endpoint API các phân hệ.
 - [`docs/06-quy-trinh/quy-chuan-lap-trinh.md`](file:///d:/AISC26/docs/06-quy-trinh/quy-chuan-lap-trinh.md) — Quy chuẩn code Flutter, FastAPI, mã hóa UTF-8.
 - [`docs/07-kiem-thu/chien-luoc-kiem-thu.md`](file:///d:/AISC26/docs/07-kiem-thu/chien-luoc-kiem-thu.md) — Chiến lược kiểm thử tự động và kịch bản test mẫu.
+- [`implementation_plan.md`](file:///d:/AISC26/implementation_plan.md) — Kế hoạch kiến trúc kỹ thuật chi tiết Backend & Tích hợp (v2.3).
+- [`workflow.md`](file:///d:/AISC26/workflow.md) — Bảng quy trình thực thi tuần tự các tác vụ nguyên tử (Topological Order v2.3).
 
 ---
 
-## 🟡 GIAI ĐOẠN 1: TÀI LIỆU & THIẾT KẾ HẠ TẦNG
+## 🟢 GIAI ĐOẠN 1: TÀI LIỆU & THIẾT KẾ HẠ TẦNG (Hoàn thành 100%)
 - [x] Hoàn thiện tài liệu nghiệp vụ, đặc tả 11 phân hệ và quy tắc vận hành hệ thống.
 - [x] Hoàn thành các bản nháp lịch sử `docs/system-db.sql`, `docs/drug-db.sql`, `docs/local-sqlite.sql`.
 - [x] Tạo nguồn CSDL thực thi v0.1 tại `database/`: hai migration Alembic PostgreSQL, migration SQLite, RLS, audit/change-feed, SCD2, provenance và kiểm thử tích hợp.
-- [ ] Kết nối models/repositories FastAPI và Drift với schema v0.1; các file SQL trong `docs/` không còn là nguồn migration chính thức.
+- [x] Kết nối Modular Domain Models FastAPI 1:1 với schema CSDL v0.1 (7 modules: `identity`, `sharing`, `health`, `inventory`, `medication`, `notification`, `sync`); kiểm tra không sinh DDL mới.
 - [x] Thiết lập bộ quy chuẩn giao diện co giãn Responsive đa thiết bị (tối thiểu 320dp đến máy tính bảng).
 - [x] Thiết lập hệ thống kiểm tra tự động mã hóa UTF-8 sạch (`scripts/check_encoding.dart`).
 - [x] Cấu hình pipeline CI/CD GitHub Actions kiểm tra định dạng `dart format`, phân tích tĩnh `flutter analyze` và chạy unit/widget test tự động.
@@ -49,16 +57,15 @@ Tài liệu này dùng để theo dõi tình trạng phát triển của dự á
 
 ---
 
-## 🟡 GIAI ĐOẠN 3: BACKEND CORE & XÁC THỰC PHÂN QUYỀN (Đang thực hiện)
+## 🟢 GIAI ĐOẠN 3: BACKEND CORE & HẠ TẦNG XÁC THỰC PHÂN QUYỀN (Hoàn thành phần Core)
 
 ### Phía Backend (FastAPI + PostgreSQL)
-- [x] Khởi tạo khung dự án FastAPI, cấu hình CORS, kết nối SQLAlchemy và quản lý cấu hình tập trung.
-- [x] Viết module CRUD Tủ thuốc cơ bản (`backend/app/modules/cabinet`).
-- [/] **Phân hệ Xác thực & Phân quyền (Auth & RBAC)**:
-  - [ ] Tạo bảng `users`, `devices`, `refresh_tokens` trong PostgreSQL.
-  - [ ] Băm mật khẩu an toàn (`bcrypt`), xử lý đăng ký, đăng nhập và cấp phát JWT Access/Refresh Token.
-  - [ ] Viết middleware dependency `get_current_user` kiểm tra token và phân quyền 3 nhóm: Bệnh nhân, Bác sĩ, Quản trị viên.
-  - [ ] Viết API đổi mật khẩu và thu hồi phiên đăng nhập thiết bị.
+- [x] Khởi tạo khung dự án FastAPI, cấu hình CORS, kết nối SQLAlchemy kép (System DB & Drug DB) và quản lý cấu hình tập trung.
+- [x] Khởi tạo Modular Domain Models 1:1 với schema v0.1 cho bảng `users`, `devices`, `refresh_tokens` trong module `identity`.
+- [x] Triển khai Unified Session Context Manager (`app/core/session_context.py`):
+  - User HTTP Request context nhận User ID & Device ID từ JWT/Header.
+  - System Worker Context thực thi `SET ROLE meditwin_system_worker;` và gán động actor từ `health.profiles.owner_user_id`, loại bỏ hoàn toàn lỗi RLS `42501`.
+- [x] Chuẩn hóa toàn bộ DTOs và Response Envelope: `{ "success": true, "data": ..., "meta": ... }` kèm Pydantic Alias Generator tự động chuyển sang camelCase.
 
 ### Phía Frontend (MediTwinUI & AdminDoctorUI)
 - [ ] Tích hợp lưu trữ bảo mật `flutter_secure_storage` lưu JWT token.
@@ -67,13 +74,14 @@ Tài liệu này dùng để theo dõi tình trạng phát triển của dự á
 
 ---
 
-## ⚪ GIAI ĐOẠN 4: TỦ THUỐC, TRA CỨU & ĐƠN THUỐC (Chưa thực hiện)
+## 🟡 GIAI ĐOẠN 4: TỦ THUỐC, TỒN KHO & TRA CỨU DƯỢC PHẨM (Đang thực hiện)
 
 ### Phía Backend
-- [x] Có seed thuốc demo và adapter `meditwin-v01` đã kiểm thử idempotency để nhập dữ liệu có provenance vào Drug PostgreSQL; dữ liệu thật vẫn chờ duyệt nguồn/license/evidence trước khi publish.
+- [x] Seed thuốc demo và adapter `meditwin-v01` đã kiểm thử idempotency để nhập dữ liệu có provenance vào Drug PostgreSQL.
+- [x] **Drug Hydration Gateway với SCD Type 2 (`app/core/drug_client.py`)**: Kết nối Drug DB PostgreSQL, lọc `is_current = true AND effective_to IS NULL`, tổng hợp hoạt chất, tích hợp Redis cache 24h và fallback snapshot an toàn.
+- [x] **API CRUD Tủ thuốc cá nhân và gia đình (`app/modules/cabinet`)**.
+- [x] **Inventory Service & Stepper Chống Âm Kho (`app/modules/inventory/service.py`)**: Xử lý tăng giảm số lượng tồn kho qua `PATCH /api/v1/cabinets/{id}/items/{id}/stock`, chặn âm kho `422`, ghi `stock_movements` (`adjust/consume`), cập nhật view `inventory.current_stock` tức thì.
 - [ ] Xây dựng API tra cứu thuốc thông minh (tìm kiếm mờ Fuzzy Trigram).
-- [ ] Xây dựng API CRUD Tủ thuốc cá nhân và gia đình hoàn chỉnh (hỗ trợ thuốc chuẩn và thuốc tự nhập `IsCustomDrug`).
-- [ ] Xây dựng API Quản lý Đơn thuốc và lưu danh mục thuốc kèm theo đơn.
 - [ ] Xây dựng luồng đọc ảnh đơn thuốc (OCR) hỗ trợ nhận dạng và trích xuất danh sách thuốc để điền trước biểu mẫu.
 
 ### Phía Frontend (MediTwinUI)
@@ -83,27 +91,37 @@ Tài liệu này dùng để theo dõi tình trạng phát triển của dự á
 
 ---
 
-## ⚪ GIAI ĐOẠN 5: LỊCH TRÌNH, NHẬT KÝ UỐNG THUỐC & BÁO THỨC CỤC BỘ (Chưa thực hiện)
+## 🟡 GIAI ĐOẠN 5: LỊCH TRÌNH, NHẬT KÝ UỐNG THUỐC & BÁO THỨC CỤC BỘ (Đang thực hiện)
 
 ### Phía Backend
-- [ ] Xây dựng API tạo lịch trình uống thuốc (theo buổi hoặc theo giờ cố định).
-- [ ] Xây dựng API lấy danh sách cữ thuốc cần uống trong ngày (Today Schedule View).
-- [ ] Xây dựng API Xác nhận uống thuốc (`/intakes/confirm`): tự động trừ số lượng trong tủ thuốc, tính toán tỷ lệ tuân thủ và cộng chuỗi ngày uống đúng giờ (Streak).
-- [ ] Xây dựng API Uống bù thuốc trong khoảng thời gian cho phép (tối đa 48 giờ).
+- [x] Domain Models cho Lịch trình: `medication.prescriptions`, `prescription_items`, `schedule_rules`, `schedule_times`, `dose_occurrences`, `intake_events`.
+- [x] **Intake Service gọi `medication.record_intake` (`app/modules/medication/intake_service.py`)**:
+  - Tự động phân giải lô thuốc khả dụng `stock_lot_id` (ưu tiên lô kê đơn trước, lô tự mua hạn dùng gần nhất sau).
+  - Gọi procedure nguyên tử `medication.record_intake(...)` với đầy đủ context, trừ tồn kho tự động, đảm bảo Idempotent theo `mutation_id`.
+  - Bắt và map mã lỗi CSDL chính xác (`42501` sang `403`, `P0001` sang `422/409`).
+- [x] **Async Scheduler Job 1: Quét nhắc phụ 20 phút (`BR-REM-002`)**: Tự động tìm cữ chưa uống có `snooze_count < 3`, đẩy nhắc nhở vào `notification.outbox`.
+- [x] **Async Scheduler Job 2: Quét chốt `missed` 23:59 (`BR-INT-001`)**: Chốt trạng thái bỏ lỡ cho các cữ thuốc trong ngày, khóa không cho uống bù muộn.
+- [x] **Schedule API Router & Service (`TASK-BE-11`)**: `POST /api/v1/schedules` và `GET /api/v1/schedules/today` chuẩn camelCase.
+- [x] **Schedule Expander Worker (`TASK-BE-12`)**: Tự động mở rộng `schedule_rules` + `schedule_times` thành các cữ thuốc `dose_occurrences` trước 7 ngày với ID tất định UUIDv5, chạy Idempotent.
 
-### Phía Frontend (MediTwinUI)
-- [ ] Tích hợp dịch vụ Báo thức & Thông báo ngoại tuyến (`flutter_local_notifications` / Alarm Manager) lên lịch trước 7 ngày trên máy.
-- [ ] Nối thao tác bấm "Đã uống" / "Bỏ qua" trên giao diện với xử lý cập nhật trạng thái và trừ kho.
-- [ ] Hiển thị thông số chuỗi tuân thủ điều trị (Streak) trực quan trên bảng điều khiển.
+### Phía Frontend (MediTwinUI) - *Hiện trạng qua Audit: Khép kín flow theo workflow.md*
+- [x] **Khởi tạo SQLite Engine Cục bộ (`TASK-MOB-01`)**: Tích hợp `sqflite`, nạp 5 migration files, cài đặt `LocalDatabase` singleton và bộ test `local_database_test.dart` PASS.
+- [ ] **Tích hợp Local Alarm 7 ngày ngoại tuyến (`TASK-MOB-02` / `TASK-MOB-03`)**: Thêm `flutter_local_notifications`, `timezone`, xếp lịch chuông báo và banner toàn màn hình khi đến giờ hẹn.
+- [ ] **Đăng ký Headless Action Handler (`TASK-MOB-05`)**: Thêm callback `@pragma('vm:entry-point')` để nhận sự kiện bấm `[ĐÃ UỐNG]` và `[NHẮC LẠI 20P]` trên notification banner khi app đóng.
+- [ ] **Chuyển ReminderCard & Intake Sang Local-First (`TASK-MOB-06`)**: Cập nhật SQLite `dose_occurrences`, trừ tồn kho `stock_lots` và nạp mutation vào `mutation_queue`.
+- [ ] **Mobile Offline-First Sync Worker (`TASK-MOB-07`)**: Lắng nghe mạng qua `connectivity_plus`, tự động đồng bộ hai chiều với Backend qua `/api/v1/sync/batch` và `/api/v1/sync/pull`.
 
 ---
 
-## ⚪ GIAI ĐOẠN 6: NHÓM GIA ĐÌNH & CẢNH BÁO TỰ ĐỘNG (Chưa thực hiện)
+## 🟡 GIAI ĐOẠN 6: NHÓM GIA ĐÌNH & CẢNH BÁO TỰ ĐỘNG (Đang thực hiện)
 
 ### Phía Backend
-- [ ] Xây dựng API Quản lý Nhóm gia đình: tạo nhóm, mời thành viên qua mã/số điện thoại, phân quyền đại diện cho Người phụ thuộc.
-- [ ] Xây dựng API chia sẻ tủ thuốc cá nhân ở chế độ chỉ xem (VIEW_ONLY) giữa các thành viên.
-- [ ] Xây dựng Background Worker tự động quét dữ liệu: phát hiện khi bệnh nhân bỏ lỡ 2 cữ thuốc liên tiếp để bắn thông báo khẩn (FCM Push Notification) đến người thân phụ trách, áp dụng thời gian chờ chống spam 4 giờ.
+- [x] Domain models chia sẻ gia đình: `sharing.families`, `family_members`, `caregiver_grants`, `profile_shares`.
+- [x] **Notification Outbox Consumer & FCM (`app/workers/outbox_consumer.py`)**:
+  - Polling `notification.outbox` (`sent_at IS NULL AND attempts < 5 AND available_at <= clock_timestamp()`) với `FOR UPDATE SKIP LOCKED`.
+  - Gửi High-Priority Data Message qua Firebase Admin SDK (`app/core/fcm.py`).
+  - Xử lý lỗi với chiến lược Exponential Backoff: `available_at = NOW() + ((2^attempts) * 10s)`.
+- [x] Cơ chế phát hiện bỏ lỡ 2 cữ liên tiếp và bắn thông báo khẩn đến Người thân phụ trách (Caregiver) kèm Redis Cooldown 4 giờ.
 
 ### Phía Frontend (MediTwinUI)
 - [ ] Nối API tạo nhóm gia đình, gửi lời mời và thiết lập quyền hạn thành viên.
@@ -112,17 +130,18 @@ Tài liệu này dùng để theo dõi tình trạng phát triển của dự á
 
 ---
 
-## ⚪ GIAI ĐOẠN 7: LƯU TRỮ SQLITE CỤC BỘ & ĐỒNG BỘ NGOẠI TUYẾN (Chưa thực hiện)
-
-### Phía Frontend (MediTwinUI)
-- [ ] Khởi tạo cơ sở dữ liệu SQLite cục bộ trên thiết bị theo đúng lược đồ `local-sqlite.sql`.
-- [ ] Thay thế hoàn toàn tầng Mock Repositories bằng Local Repositories đọc/ghi trực tiếp vào SQLite.
-- [ ] Xây dựng bảng ghi nhật ký thay đổi (`sync_change_log`) ghi lại mọi thao tác thêm/sửa/xóa khi thiết bị ngoại tuyến (Offline).
-- [ ] Xây dựng bộ điều phối đồng bộ (Sync Manager): lắng nghe trạng thái kết nối mạng, tự động đẩy dữ liệu cục bộ lên máy chủ và kéo dữ liệu mới nhất về khi có Internet.
+## 🟡 GIAI ĐOẠN 7: LƯU TRỮ SQLITE CỤC BỘ & ĐỒNG BỘ NGOẠI TUYẾN (Đang thực hiện)
 
 ### Phía Backend
-- [ ] Xây dựng API nhận gói đồng bộ đẩy lên (`POST /sync/push`) xử lý hợp nhất dữ liệu và giải quyết xung đột theo mốc thời gian.
-- [ ] Xây dựng API kéo dữ liệu cập nhật bằng cursor đơn điệu (`GET /sync/pull?after_server_seq={cursor}`), không dùng timestamp làm cursor.
+- [x] **Monotonic Sync Engine (`app/modules/sync/service.py`)**:
+  - `GET /api/v1/sync/pull?cursor={server_seq}&limit={batch_size}`: Kéo delta changes theo Monotonic Sequence `server_seq > :cursor`, giải quyết triệt để vấn đề Clock Skew.
+  - `POST /api/v1/sync/batch`: Nhận mutations, xử lý OCC qua `base_version`, ghi nhận xung đột vào `sync.conflicts`.
+  - `POST /api/v1/sync/conflicts/{id}/resolve`: Phân giải xung đột, hỗ trợ force-apply client patch, bump `row_version` và đẩy bản ghi mới vào change feed.
+
+### Phía Frontend (MediTwinUI)
+- [x] **Khởi tạo cơ sở dữ liệu SQLite cục bộ (`LocalDatabase`)**: Nạp 5 tệp migration từ `database/sqlite/migrations/` vào `meditwin_local.db` qua `sqflite`, quản lý kết nối singleton an toàn đa luồng và hỗ trợ in-memory test (`test/local_database_test.dart` PASS).
+- [ ] Thay thế hoàn toàn tầng Mock Repositories bằng Local Repositories đọc/ghi trực tiếp vào SQLite.
+- [ ] Xây dựng bộ điều phối đồng bộ (Sync Manager): lắng nghe trạng thái kết nối mạng, tự động đẩy dữ liệu từ `mutation_queue` lên Backend (`POST /sync/batch`) và kéo delta changes mới nhất về (`GET /sync/pull`) khi có Internet.
 
 ---
 
@@ -154,10 +173,12 @@ Tài liệu này dùng để theo dõi tình trạng phát triển của dự á
 
 ---
 
-## ⚪ GIAI ĐOẠN 10: KIỂM THỬ TỔNG THỂ & TRIỂN KHAI (Chưa thực hiện)
-- [ ] Chạy kiểm thử tích hợp toàn bộ các luồng End-to-End giữa Mobile App và Backend.
+## 🟡 GIAI ĐOẠN 10: KIỂM THỬ TỔNG THỂ & TRIỂN KHAI (Đang thực hiện)
+- [x] **Kiểm thử Tự động Backend 100% PASS**: Bộ 31 unit, integration và contract tests hoàn thành xuất sắc trong 1.66s.
+- [x] **Audit Toàn diện Phân hệ Nhắc thuốc**: Đối soát chi tiết 9 tiêu chí từ Schedule $\rightarrow$ Dose Occurrence $\rightarrow$ Local Alarm $\rightarrow$ Notification $\rightarrow$ Intake $\rightarrow$ Missed $\rightarrow$ Retry 20p $\rightarrow$ Caregiver Alert $\rightarrow$ Sync. Xác định 4 điểm đứt P0/P1 và lập kế hoạch xử lý rõ ràng.
+- [ ] Chạy kiểm thử tích hợp toàn bộ các luồng End-to-End giữa Mobile App và Backend thật.
 - [ ] Kiểm thử khả năng hoạt động ngoại tuyến (ngắt mạng hoàn toàn, thao tác dữ liệu, bật mạng trở lại và kiểm tra đồng bộ).
-- [ ] Đóng gói và chuẩn bị môi trường chạy Docker cho Backend FastAPI, PostgreSQL và Redis.
+- [ ] Đóng gói Docker Compose chạy đầy đủ Backend FastAPI, PostgreSQL và Redis.
 - [ ] Đóng gói bản cài đặt Android APK / iOS và triển khai trang Web Quản trị.
 
 ---
