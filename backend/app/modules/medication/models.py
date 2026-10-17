@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime, date, time
-from sqlalchemy import Column, String, DateTime, Date, Time, BigInteger, Numeric, Boolean, Text, ForeignKey, SmallInteger
+from sqlalchemy import Column, String, DateTime, Date, Time, BigInteger, Numeric, Boolean, Text, ForeignKey, SmallInteger, Uuid
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base, table_schema_args, fk_ref
@@ -14,7 +14,7 @@ class Prescription(Base):
     __tablename__ = "prescriptions"
     __table_args__ = table_schema_args("medication")
 
-    id = Column(String(36), primary_key=True, default=generate_uuid)
+    id = Column(String(36).with_variant(Uuid(as_uuid=False), "postgresql"), primary_key=True, default=generate_uuid)
     profile_id = Column(String(36), nullable=False)
     source_document_id = Column(String(36), nullable=True)
     ocr_job_id = Column(String(36), nullable=True)
@@ -36,9 +36,9 @@ class PrescriptionItem(Base):
     __tablename__ = "prescription_items"
     __table_args__ = table_schema_args("medication")
 
-    id = Column(String(36), primary_key=True, default=generate_uuid)
+    id = Column(String(36).with_variant(Uuid(as_uuid=False), "postgresql"), primary_key=True, default=generate_uuid)
     profile_id = Column(String(36), nullable=False)
-    prescription_id = Column(String(36), ForeignKey(fk_ref("medication.prescriptions.id")), nullable=False)
+    prescription_id = Column(String(36).with_variant(Uuid(as_uuid=False), "postgresql"), ForeignKey(fk_ref("medication.prescriptions.id")), nullable=False)
     drug_id = Column(String(36), nullable=True)
     drug_release_id = Column(String(36), nullable=True)
     is_custom_drug = Column(Boolean, nullable=False, default=False)

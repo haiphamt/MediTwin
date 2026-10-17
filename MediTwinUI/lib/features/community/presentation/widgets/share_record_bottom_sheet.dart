@@ -39,14 +39,18 @@ class _ShareRecordBottomSheetState extends State<ShareRecordBottomSheet> {
       },
       {
         'type': 'lab',
-        'title': l10n?.communityBloodTestRecord ?? (isEn ? 'Blood Test Results' : 'Xét nghiệm máu tổng quát'),
+        'title':
+            l10n?.communityBloodTestRecord ??
+            (isEn ? 'Blood Test Results' : 'Xét nghiệm máu tổng quát'),
         'subtitle': 'Ngày khám: 10/07/2026 · BV Đa khoa Tâm Anh',
         'content': '[Xét nghiệm] Kết quả Xét nghiệm máu tổng quát (10/07/2026)',
         'icon': Icons.biotech_rounded,
       },
       {
         'type': 'lab',
-        'title': l10n?.communityUltrasoundRecord ?? (isEn ? 'Abdominal Ultrasound' : 'Siêu âm ổ bụng tổng quát'),
+        'title':
+            l10n?.communityUltrasoundRecord ??
+            (isEn ? 'Abdominal Ultrasound' : 'Siêu âm ổ bụng tổng quát'),
         'subtitle': 'Ngày khám: 15/06/2026 · Phòng khám Đa khoa Quốc tế',
         'content': '[Xét nghiệm] Kết quả Siêu âm ổ bụng (15/06/2026)',
         'icon': Icons.document_scanner_rounded,
@@ -123,8 +127,12 @@ class _ShareRecordBottomSheetState extends State<ShareRecordBottomSheet> {
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? theme.colorScheme.primary.withValues(alpha: 0.15)
-                                : theme.colorScheme.onSurface.withValues(alpha: 0.06),
+                                ? theme.colorScheme.primary.withValues(
+                                    alpha: 0.15,
+                                  )
+                                : theme.colorScheme.onSurface.withValues(
+                                    alpha: 0.06,
+                                  ),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
@@ -183,7 +191,9 @@ class _ShareRecordBottomSheetState extends State<ShareRecordBottomSheet> {
                 onPressed: () {
                   if (_selectedIndex >= 0) {
                     Navigator.pop(context);
-                    widget.onShare(records[_selectedIndex]['content'] as String);
+                    widget.onShare(
+                      records[_selectedIndex]['content'] as String,
+                    );
                   }
                 },
               ),

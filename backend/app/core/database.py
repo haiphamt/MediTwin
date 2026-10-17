@@ -1,15 +1,20 @@
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import declarative_base, sessionmaker
 from app.core.config import settings
 
 # SQLite require check_same_thread=False
-connect_args = {"check_same_thread": False} if "sqlite" in settings.DATABASE_URL else {}
+connect_args = {"check_same_thread": False, "timeout": 30} if "sqlite" in settings.DATABASE_URL else {}
 
 engine = create_engine(
     settings.DATABASE_URL,
     connect_args=connect_args,
     echo=False
 )
+
+if engine.dialect.name == "sqlite":
+    @event.listens_for(engine, "connect")
+    def enable_foreign_keys(connection, _):
+        connection.execute("PRAGMA foreign_keys=ON")
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
@@ -24,7 +29,7 @@ def table_schema_args(schema_name: str, *args, **kwargs):
     if args and kwargs:
         return (*args, kwargs)
     if args:
-        return args if len(args) > 1 else args[0]
+        return args
     return kwargs if kwargs else None
 
 

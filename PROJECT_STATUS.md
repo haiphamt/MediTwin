@@ -69,8 +69,8 @@ Tài liệu này dùng để theo dõi tình trạng phát triển của dự á
 
 ### Phía Frontend (MediTwinUI & AdminDoctorUI)
 - [ ] Tích hợp lưu trữ bảo mật `flutter_secure_storage` lưu JWT token.
-- [ ] Chuyển đổi màn hình Đăng nhập/Đăng ký từ Mock sang gọi API Backend thật.
-- [ ] Tự động chuyển hướng màn hình dựa trên vai trò người dùng (Bệnh nhân ➔ MediTwinUI Shell, Bác sĩ/Admin ➔ AdminDoctorUI Shell).
+- [x] Đăng nhập/đăng ký thật cho phân hệ cộng đồng, JWT/refresh/logout; phiên client giữ trong bộ nhớ.
+- [x] Chuyển hướng theo vai trò bệnh nhân/bác sĩ/admin trong luồng cộng đồng và portal quản trị riêng.
 
 ---
 
@@ -145,29 +145,34 @@ Tài liệu này dùng để theo dõi tình trạng phát triển của dự á
 
 ---
 
-## ⚪ GIAI ĐOẠN 8: TRỢ LÝ SỨC KHỎE AI & TƯ VẤN BÁC SĨ (Chưa thực hiện)
+## 🟡 GIAI ĐOẠN 8: TRỢ LÝ SỨC KHỎE AI & TƯ VẤN BÁC SĨ (Đang thực hiện)
 
 ### 1. Phân hệ Trợ lý AI (Google Gemini + RAG)
 - [ ] **Backend**: Xây dựng API cấp quyền truy cập dữ liệu tạm thời (có thời hạn 24 giờ), xây dựng luồng AI tổng hợp ngữ cảnh (đơn thuốc, hồ sơ sức khỏe) kèm lớp kiểm duyệt an toàn y khoa.
 - [ ] **Frontend**: Nối hộp thoại cấp quyền rõ ràng trước khi mở phiên chat, xử lý gửi câu hỏi và nhận câu trả lời từ AI theo luồng thời gian thực.
 
 ### 2. Phân hệ Bác sĩ & Tư vấn 1-1
-- [ ] **Backend**: Xây dựng luồng gửi yêu cầu kết nối bệnh nhân - bác sĩ, xây dựng cổng WebSocket phục vụ nhắn tin thời gian thực và đính kèm thẻ dữ liệu y tế.
-- [ ] **Frontend Bệnh nhân**: Gửi yêu cầu tư vấn, chọn đính kèm thẻ đơn thuốc hoặc phiếu xét nghiệm vào cuộc trò chuyện.
-- [ ] **Frontend Bác sĩ**: Nhận thông báo yêu cầu kết nối, chấp nhận/từ chối và trao đổi trực tiếp với bệnh nhân.
+- [x] **Backend cộng đồng**: API forum/chủ đề/bình luận/thích/báo cáo; danh bạ bác sĩ đã xác minh; hội thoại/tin nhắn lưu database; WebSocket, trạng thái đọc và chia sẻ thẻ đơn thuốc có kiểm tra quyền sở hữu. Migration System DB `20261016_0003`.
+- [x] **Frontend Bệnh nhân**: Forum dùng API, tìm kiếm/lọc/phân trang, tạo bài và bình luận, hộp thư, mở tư vấn, chấp nhận/từ chối yêu cầu từ bác sĩ, WebSocket và chọn chia sẻ thẻ đơn thuốc thực từ server.
+- [x] **Frontend Bác sĩ**: API thật cho forum và tin nhắn; tạo/trả lời/sửa/xóa nội dung của mình, báo cáo vi phạm, gửi yêu cầu tư vấn và trao đổi khi hội thoại hoạt động.
+- [x] Auth/JWT thật, scrypt, refresh luân chuyển, thu hồi phiên, khóa đăng nhập sai; không dùng danh tính mẫu trong ba ứng dụng.
+- [x] Kiểm duyệt bài/bình luận qua API admin, lịch sử quyết định, báo cáo lại sau chỉnh sửa; chặn cụm từ vi phạm và spam liên kết. Quản lý chuyên mục tạo/sửa/lưu trữ/khôi phục.
+- [ ] Chia sẻ thẻ xét nghiệm (chờ model/API dữ liệu xét nghiệm), thông báo đẩy.
+
+Hướng dẫn chạy thử và các giới hạn: [`docs/06-quy-trinh/chay-thu-cong-dong.md`](docs/06-quy-trinh/chay-thu-cong-dong.md).
 
 ---
 
-## ⚪ GIAI ĐOẠN 9: QUẢN TRỊ HỆ THỐNG & DUYỆT BÁC SĨ (Chưa thực hiện)
+## 🟡 GIAI ĐOẠN 9: QUẢN TRỊ HỆ THỐNG & DUYỆT BÁC SĨ (Hoàn thành phần cộng đồng 16/10/2026)
 
 ### Phía Backend
-- [ ] Xây dựng API nộp hồ sơ chứng chỉ hành nghề của bác sĩ (tải ảnh chứng chỉ, giấy phép).
-- [ ] Xây dựng API lấy danh sách hồ sơ chờ duyệt cho quản trị viên.
-- [ ] Xây dựng API phê duyệt (cấp tích xanh) hoặc từ chối bác sĩ (bắt buộc nhập lý do từ chối rõ ràng).
+- [x] API nộp ảnh chứng chỉ PNG/JPEG riêng tư và thông tin giấy phép thật; kiểm tra quyền sở hữu ảnh.
+- [x] API danh sách hồ sơ chờ duyệt và xem ảnh chỉ dành cho admin.
+- [x] Phê duyệt, từ chối có lý do, đình chỉ xác minh; chặn duyệt phiên bản hồ sơ đã thay đổi.
 - [ ] Xây dựng API khóa/mở khóa tài khoản người dùng và thống kê tổng quan hệ thống.
 
 ### Phía Frontend (Admin Web)
-- [ ] Nối API danh sách xét duyệt bác sĩ, tích hợp gửi lý do từ chối qua hộp thoại.
+- [x] Portal admin đăng nhập thật, tổng quan cộng đồng, kiểm duyệt, chuyên mục và xét duyệt bác sĩ. Không có dữ liệu mẫu trong các màn hình này.
 - [ ] Nối API thống kê số liệu lên các thẻ KPI và biểu đồ tăng trưởng.
 - [ ] Nối bảng danh sách người dùng và thao tác cập nhật trạng thái tài khoản.
 

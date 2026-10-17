@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:meditwin/l10n/app_localizations.dart';
 
 /// Helper class to run responsive and layout tests in Flutter widget tests.
 ///
@@ -80,6 +81,9 @@ class ResponsiveTestHelper {
               await tester.pumpWidget(
                 ProviderScope(
                   child: MaterialApp(
+                    localizationsDelegates:
+                        AppLocalizations.localizationsDelegates,
+                    supportedLocales: AppLocalizations.supportedLocales,
                     theme: ThemeData(
                       brightness: brightness,
                       useMaterial3: true,

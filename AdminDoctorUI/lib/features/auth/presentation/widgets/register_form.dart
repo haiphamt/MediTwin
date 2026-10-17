@@ -14,7 +14,6 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
   final _formKey = GlobalKey<FormState>();
   final _fullNameController = TextEditingController();
   final _emailController = TextEditingController();
-  final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
@@ -25,7 +24,6 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
   void dispose() {
     _fullNameController.dispose();
     _emailController.dispose();
-    _phoneController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
@@ -95,16 +93,6 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
           ),
           const SizedBox(height: 14),
 
-          // Phone
-          TextFormField(
-            controller: _phoneController,
-            validator: (value) => value == null || value.isEmpty
-                ? 'Vui lòng nhập số điện thoại'
-                : null,
-            decoration: _buildDecoration('Số điện thoại', Icons.phone_outlined),
-          ),
-          const SizedBox(height: 14),
-
           // Password
           TextFormField(
             controller: _passwordController,
@@ -112,7 +100,7 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
             validator: (value) {
               if (value == null || value.isEmpty)
                 return 'Vui lòng nhập mật khẩu';
-              if (value.length < 6) return 'Mật khẩu phải có ít nhất 6 ký tự';
+              if (value.length < 8) return 'Mật khẩu phải có ít nhất 8 ký tự';
               return null;
             },
             decoration: _buildDecoration('Mật khẩu', Icons.lock_outline_rounded)
@@ -176,7 +164,7 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
                             .register(
                               _fullNameController.text,
                               _emailController.text,
-                              _phoneController.text,
+                              '',
                               _passwordController.text,
                               'doctor',
                             );

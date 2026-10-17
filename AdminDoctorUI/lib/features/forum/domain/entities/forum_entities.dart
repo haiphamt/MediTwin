@@ -28,6 +28,8 @@ class Post {
   final int commentCount;
   final bool hasDoctorReply;
   final bool isAnsweredByMe;
+  final int likesCount;
+  final bool likedByMe;
 
   const Post({
     required this.postID,
@@ -47,6 +49,8 @@ class Post {
     required this.commentCount,
     required this.hasDoctorReply,
     required this.isAnsweredByMe,
+    this.likesCount = 0,
+    this.likedByMe = false,
   });
 }
 

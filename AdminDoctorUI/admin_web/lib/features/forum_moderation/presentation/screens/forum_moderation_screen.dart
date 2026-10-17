@@ -1,936 +1,321 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/network/admin_api.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/admin_data_widgets.dart';
 
 class ForumModerationScreen extends ConsumerStatefulWidget {
   const ForumModerationScreen({super.key});
-
   @override
   ConsumerState<ForumModerationScreen> createState() =>
       _ForumModerationScreenState();
 }
 
 class _ForumModerationScreenState extends ConsumerState<ForumModerationScreen> {
-  String _activeFilter = 'Chờ duyệt';
+  List<Map<String, dynamic>> _reports = [];
+  String _status = 'pending';
+  String _type = '';
+  String? _error;
+  String? _busyId;
+  bool _loading = true;
+  int _offset = 0;
+  int _requestId = 0;
+  static const _limit = 30;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final requestId = ++_requestId;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final data = await ref
+          .read(adminApiProvider)
+          .get(
+            '/admin/forum/reports',
+            query: {
+              'status': _status,
+              if (_type.isNotEmpty) 'type': _type,
+              'offset': '$_offset',
+              'limit': '$_limit',
+            },
+          );
+      if (!mounted || requestId != _requestId) return;
+      setState(
+        () => _reports = (data as List)
+            .map((e) => Map<String, dynamic>.from(e as Map))
+            .toList(),
+      );
+    } catch (error) {
+      if (mounted && requestId == _requestId) {
+        setState(() => _error = error.toString());
+      }
+    } finally {
+      if (mounted && requestId == _requestId) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _resolve(Map<String, dynamic> report, String action) async {
+    final hide = action == 'hide';
+    final note = await askAdminReason(
+      context,
+      title: hide ? 'Ẩn nội dung vi phạm?' : 'Bỏ qua báo cáo?',
+      description: hide
+          ? 'Nội dung sẽ bị ẩn khỏi cộng đồng. Lý do được lưu trong lịch sử kiểm duyệt.'
+          : 'Báo cáo được đánh dấu đã xem xét; nội dung vẫn hiển thị.',
+      action: hide ? 'Ẩn nội dung' : 'Bỏ qua báo cáo',
+    );
+    if (note == null || !mounted) return;
+    final id = report['id'].toString();
+    setState(() => _busyId = id);
+    try {
+      await ref
+          .read(adminApiProvider)
+          .post('/admin/forum/reports/$id/resolve', {
+            'action': action,
+            'note': note,
+            'expected_target_updated_at': report['target_updated_at'],
+          });
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            hide
+                ? 'Đã ẩn nội dung và lưu kết quả xử lý.'
+                : 'Đã bỏ qua báo cáo.',
+          ),
+        ),
+      );
+      await _load();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
+        if (error is AdminApiException && error.statusCode == 409) {
+          await _load();
+        }
+      }
+    } finally {
+      if (mounted) setState(() => _busyId = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => RefreshIndicator(
+    onRefresh: _load,
+    child: ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        const Text(
+          'Xem nội dung và lý do báo cáo trước khi xử lý. Mỗi quyết định đều được lưu lại.',
+          style: TextStyle(color: AppColors.onSurfaceVariant),
+        ),
+        const SizedBox(height: 20),
+        Wrap(
+          spacing: 8,
+          runSpacing: 12,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            // KPI Cards
-            Row(
-              children: [
-                Expanded(
-                  child: _buildKpiCard(
-                    'Bài viết chờ duyệt',
-                    '12',
-                    Icons.assignment_late_outlined,
-                    false,
-                  ),
-                ),
-                const SizedBox(width: 20),
-                Expanded(
-                  child: _buildKpiCard(
-                    'Đã duyệt hôm nay',
-                    '45',
-                    Icons.check_circle_outline_rounded,
-                    false,
-                  ),
-                ),
-                const SizedBox(width: 20),
-                Expanded(
-                  child: _buildKpiCard(
-                    'Báo cáo vi phạm',
-                    '8',
-                    Icons.warning_amber_rounded,
-                    true,
-                  ),
-                ),
-              ],
+            for (final entry in {
+              'pending': 'Chờ xử lý',
+              'resolved': 'Đã ẩn nội dung',
+              'dismissed': 'Đã bỏ qua',
+            }.entries)
+              ChoiceChip(
+                label: Text(entry.value),
+                selected: _status == entry.key,
+                onSelected: _busyId != null
+                    ? null
+                    : (_) {
+                        setState(() {
+                          _status = entry.key;
+                          _offset = 0;
+                        });
+                        _load();
+                      },
+              ),
+            SizedBox(
+              width: 180,
+              child: DropdownButtonFormField<String>(
+                initialValue: _type,
+                decoration: const InputDecoration(labelText: 'Loại nội dung'),
+                items: const [
+                  DropdownMenuItem(value: '', child: Text('Tất cả')),
+                  DropdownMenuItem(value: 'post', child: Text('Bài viết')),
+                  DropdownMenuItem(value: 'comment', child: Text('Bình luận')),
+                ],
+                onChanged: _busyId != null
+                    ? null
+                    : (value) {
+                        setState(() {
+                          _type = value ?? '';
+                          _offset = 0;
+                        });
+                        _load();
+                      },
+              ),
             ),
-            const SizedBox(height: 24),
-
-            // Main Content Layout
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Left Column (70%)
-                Expanded(
-                  flex: 7,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Filter Pill Bar
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(
-                            color: AppColors.outlineVariant.withValues(
-                              alpha: 0.6,
-                            ),
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(
-                                0xFF0F172A,
-                              ).withValues(alpha: 0.02),
-                              blurRadius: 10,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            _buildFilterChip('Tất cả'),
-                            _buildFilterChip('Chờ duyệt'),
-                            _buildFilterChip('Đã duyệt'),
-                            _buildFilterChip('Từ chối'),
-                            _buildFilterChip('Vi phạm'),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-
-                      // Post List
-                      _buildPostCard(
-                        author: 'Trần Văn A',
-                        time: '10 phút trước',
-                        specialty: 'Tim mạch',
-                        title: 'Đau nhói vùng ngực trái khi hít thở sâu...',
-                        content:
-                            'Chào bác sĩ, dạo gần đây em hay bị đau nhói ở ngực trái mỗi khi hít thở sâu hoặc vận động mạnh. Không biết triệu chứng này có nguy hiểm không ạ? Em xin cảm ơn.',
-                        status: 'pending',
-                        avatarUrl:
-                            'https://ui-avatars.com/api/?background=00418F&color=fff&name=Tran+Van+A',
-                      ),
-                      const SizedBox(height: 16),
-                      _buildPostCard(
-                        author: 'Lê Thị B',
-                        time: '45 phút trước',
-                        specialty: 'Dinh dưỡng',
-                        title: 'Chia sẻ thực đơn giảm cân an toàn...',
-                        content:
-                            'Mọi người tham khảo thực đơn Eat Clean mình đang áp dụng nhé. Rất dễ ăn và hiệu quả. Sáng: 2 lát bánh mì đen + trứng ốp la...',
-                        status: 'pending',
-                        avatarUrl:
-                            'https://ui-avatars.com/api/?background=0EA5E9&color=fff&name=Le+Thi+B',
-                      ),
-                      const SizedBox(height: 16),
-                      _buildPostCard(
-                        author: 'Nguyễn Văn C',
-                        time: '2 giờ trước',
-                        specialty: 'Nhi khoa',
-                        title: 'Trẻ 2 tuổi sốt cao co giật, xử lý thế nào?',
-                        content:
-                            'Bé nhà em 2 tuổi đang sốt 39.5 độ và có dấu hiệu co giật nhẹ. Em nên làm gì bây giờ ạ?',
-                        status: 'approved',
-                        avatarUrl:
-                            'https://ui-avatars.com/api/?background=10B981&color=fff&name=Nguyen+Van+C',
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 24),
-                // Right Column (30%)
-                Expanded(
-                  flex: 3,
-                  child: Column(
-                    children: [
-                      _buildSidebarCard(
-                        title: 'Lọc theo chuyên mục',
-                        icon: Icons.tune_rounded,
-                        child: Column(
-                          children: [
-                            _buildCheckboxItem('Tim mạch', 4, true),
-                            _buildCheckboxItem('Dinh dưỡng', 6, true),
-                            _buildCheckboxItem('Nhi khoa', 2, false),
-                            _buildCheckboxItem('Da liễu', 1, false),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      _buildSidebarCard(
-                        title: 'Tài khoản cần chú ý',
-                        icon: Icons.warning_amber_rounded,
-                        child: Column(
-                          children: [
-                            _buildWarnUserItem(
-                              context,
-                              'Phạm Thị D',
-                              '3 cảnh cáo',
-                              'https://ui-avatars.com/api/?background=DC2626&color=fff&name=Pham+Thi+D',
-                            ),
-                            const Divider(
-                              height: 24,
-                              color: AppColors.outlineVariant,
-                            ),
-                            _buildWarnUserItem(
-                              context,
-                              'Hoàng Văn E',
-                              '2 cảnh cáo',
-                              'https://ui-avatars.com/api/?background=F59E0B&color=fff&name=Hoang+Van+E',
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            IconButton(
+              tooltip: 'Tải lại báo cáo',
+              onPressed: _loading || _busyId != null ? null : _load,
+              icon: const Icon(Icons.refresh),
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildKpiCard(
-    String title,
-    String value,
-    IconData icon,
-    bool isError,
-  ) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: isError
-              ? AppColors.error.withValues(alpha: 0.3)
-              : AppColors.outlineVariant.withValues(alpha: 0.6),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.03),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.onSurfaceVariant,
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: isError
-                      ? AppColors.errorContainer.withValues(alpha: 0.5)
-                      : AppColors.primaryContainer.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  icon,
-                  color: isError ? AppColors.error : AppColors.primary,
-                  size: 20,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 32,
-              fontWeight: FontWeight.bold,
-              color: isError ? AppColors.error : AppColors.onSurface,
-              letterSpacing: -0.5,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFilterChip(String label) {
-    final isActive = _activeFilter == label;
-    return Padding(
-      padding: const EdgeInsets.only(right: 6),
-      child: InkWell(
-        onTap: () => setState(() => _activeFilter = label),
-        borderRadius: BorderRadius.circular(20),
-        mouseCursor: SystemMouseCursors.click,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            color: isActive ? AppColors.pastelBlueBg : Colors.transparent,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: isActive ? AppColors.pastelBlueBorder : Colors.transparent,
-            ),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: isActive ? AppColors.primary : AppColors.onSurfaceVariant,
-              fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
-              fontSize: 13,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPostCard({
-    required String author,
-    required String time,
-    required String specialty,
-    required String title,
-    required String content,
-    required String status,
-    required String avatarUrl,
-  }) {
-    final isPending = status == 'pending';
-    final statusColor = isPending
-        ? AppColors.pastelAmberText
-        : AppColors.pastelGreenText;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: AppColors.outlineVariant.withValues(alpha: 0.6),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.03),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(width: 6, color: statusColor),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              CircleAvatar(
-                                backgroundImage: NetworkImage(avatarUrl),
-                                radius: 20,
-                                backgroundColor: AppColors.pastelBlueBg,
-                              ),
-                              const SizedBox(width: 12),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    author,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14,
-                                      color: AppColors.onSurface,
-                                    ),
-                                  ),
-                                  Text(
-                                    time,
-                                    style: const TextStyle(
-                                      color: AppColors.outline,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.pastelBlueBg,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: AppColors.pastelBlueBorder,
-                              ),
-                            ),
-                            child: Text(
-                              specialty,
-                              style: const TextStyle(
-                                color: AppColors.primary,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        content,
-                        style: const TextStyle(
-                          color: AppColors.onSurfaceVariant,
-                          fontSize: 14,
-                          height: 1.5,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      if (status == 'pending')
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            InkWell(
-                              onTap: () {},
-                              borderRadius: BorderRadius.circular(18),
-                              mouseCursor: SystemMouseCursors.click,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 18,
-                                  vertical: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.pastelRoseBg,
-                                  borderRadius: BorderRadius.circular(18),
-                                  border: Border.all(
-                                    color: AppColors.pastelRoseBorder,
-                                  ),
-                                ),
-                                child: const Text(
-                                  'Từ chối',
-                                  style: TextStyle(
-                                    color: AppColors.pastelRoseText,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            InkWell(
-                              onTap: () {},
-                              borderRadius: BorderRadius.circular(18),
-                              mouseCursor: SystemMouseCursors.click,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 18,
-                                  vertical: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.pastelGreenBg,
-                                  borderRadius: BorderRadius.circular(18),
-                                  border: Border.all(
-                                    color: AppColors.pastelGreenBorder,
-                                  ),
-                                ),
-                                child: const Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.check_rounded,
-                                      size: 16,
-                                      color: AppColors.pastelGreenText,
-                                    ),
-                                    SizedBox(width: 6),
-                                    Text(
-                                      'Duyệt bài',
-                                      style: TextStyle(
-                                        color: AppColors.pastelGreenText,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        )
-                      else
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.pastelGreenBg,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: AppColors.pastelGreenBorder,
-                                ),
-                              ),
-                              child: const Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.check_circle_rounded,
-                                    color: AppColors.pastelGreenText,
-                                    size: 16,
-                                  ),
-                                  SizedBox(width: 6),
-                                  Text(
-                                    'Đã duyệt hiển thị',
-                                    style: TextStyle(
-                                      color: AppColors.pastelGreenText,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const Spacer(),
-                            TextButton(
-                              onPressed: () {},
-                              style: TextButton.styleFrom(
-                                foregroundColor: AppColors.outline,
-                              ),
-                              child: const Text('Hoàn tác'),
-                            ),
-                          ],
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSidebarCard({
-    required String title,
-    required IconData icon,
-    required Widget child,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: AppColors.outlineVariant.withValues(alpha: 0.6),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.03),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        const SizedBox(height: 24),
+        if (_loading) const LinearProgressIndicator(),
+        if (_error != null)
+          AdminErrorPanel(error: _error!, onRetry: _load)
+        else if (!_loading && _reports.isEmpty)
+          const AdminEmptyState(
+            title: 'Không có báo cáo trong bộ lọc này',
+            message: 'Báo cáo do thành viên gửi sẽ xuất hiện tại đây.',
+          )
+        else if (!_loading)
+          ..._reports.map(_reportCard),
+        if (!_loading && _error == null)
           Padding(
-            padding: const EdgeInsets.all(20),
-            child: Row(
+            padding: const EdgeInsets.only(top: 16),
+            child: Wrap(
+              spacing: 16,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Icon(icon, color: AppColors.primary, size: 20),
-                const SizedBox(width: 10),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.onSurface,
-                  ),
+                OutlinedButton(
+                  onPressed: _offset > 0 && _busyId == null
+                      ? () {
+                          setState(() => _offset -= _limit);
+                          _load();
+                        }
+                      : null,
+                  child: const Text('Trang trước'),
+                ),
+                Text('Trang ${_offset ~/ _limit + 1}'),
+                OutlinedButton(
+                  onPressed: _reports.length == _limit && _busyId == null
+                      ? () {
+                          setState(() => _offset += _limit);
+                          _load();
+                        }
+                      : null,
+                  child: const Text('Trang sau'),
                 ),
               ],
             ),
           ),
-          const Divider(height: 1, color: AppColors.outlineVariant),
-          Padding(padding: const EdgeInsets.all(20), child: child),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCheckboxItem(String label, int count, bool isChecked) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 20,
-            height: 20,
-            child: Checkbox(
-              value: isChecked,
-              onChanged: (val) {},
-              activeColor: AppColors.primary,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(6),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Text(
-            label,
-            style: const TextStyle(
-              color: AppColors.onSurface,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const Spacer(),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              '$count',
-              style: const TextStyle(
-                color: AppColors.outline,
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildWarnUserItem(
-    BuildContext context,
-    String name,
-    String warning,
-    String avatarUrl,
-  ) {
-    return Row(
-      children: [
-        CircleAvatar(backgroundImage: NetworkImage(avatarUrl), radius: 20),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                name,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
-                  color: AppColors.onSurface,
-                ),
-              ),
-              Text(
-                warning,
-                style: const TextStyle(
-                  color: AppColors.error,
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-        ),
-        IconButton(
-          icon: const Icon(Icons.more_vert, color: AppColors.outline, size: 20),
-          mouseCursor: SystemMouseCursors.click,
-          onPressed: () =>
-              _showWarnUserDetailDialog(context, name, warning, avatarUrl),
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(),
-        ),
       ],
-    );
-  }
+    ),
+  );
 
-  void _showWarnUserDetailDialog(
-    BuildContext context,
-    String name,
-    String warning,
-    String avatarUrl,
-  ) {
-    showDialog(
-      context: context,
-      builder: (context) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        child: Container(
-          width: 580,
-          padding: const EdgeInsets.all(28),
+  Widget _reportCard(Map<String, dynamic> report) {
+    final author = report['author'] as Map?;
+    final reporter = report['reporter'] as Map?;
+    final pending = report['status'] == 'pending';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header
-              Row(
+              Wrap(
+                spacing: 12,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  CircleAvatar(
-                    backgroundImage: NetworkImage(avatarUrl),
-                    radius: 24,
+                  Icon(
+                    report['target_type'] == 'comment'
+                        ? Icons.chat_bubble_outline
+                        : Icons.article_outlined,
+                    color: AppColors.primary,
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          name,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.onSurface,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        const Text(
-                          'Vai trò: Bệnh nhân (Patient) • ID: USR-9482',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.outline,
-                          ),
-                        ),
-                      ],
-                    ),
+                  Text(
+                    report['target_type'] == 'comment'
+                        ? 'Báo cáo bình luận'
+                        : 'Báo cáo bài viết',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.close_rounded),
-                    onPressed: () => Navigator.pop(context),
+                  Text(
+                    adminDate(report['created_at']),
+                    style: const TextStyle(color: AppColors.onSurfaceVariant),
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
-              const Divider(color: AppColors.outlineVariant),
               const SizedBox(height: 16),
-
-              // Account Status & Violations
-              Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: AppColors.errorContainer.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: AppColors.error.withValues(alpha: 0.3),
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Trạng thái cảnh báo',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColors.error,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            warning,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.error,
-                            ),
-                          ),
-                        ],
-                      ),
+              if ((report['title']?.toString() ?? '').isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: SelectableText(
+                    report['title'].toString(),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
                     ),
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceContainerLow,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: AppColors.outlineVariant.withValues(
-                            alpha: 0.6,
-                          ),
-                        ),
-                      ),
-                      child: const Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Bài đăng vi phạm',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColors.outline,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            '3 bài viết bị gỡ',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.onSurface,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-
-              // Activity Detail & Reported Post
-              const Text(
-                'Chi tiết hoạt động bị báo cáo gần nhất:',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
-                  color: AppColors.onSurface,
                 ),
+              SelectableText(
+                report['content']?.toString() ?? 'Nội dung đã bị xóa.',
               ),
-              const SizedBox(height: 10),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: AppColors.outlineVariant.withValues(alpha: 0.6),
-                  ),
+              const SizedBox(height: 16),
+              Text(
+                'Tác giả: ${author?['display_name'] ?? 'Tài khoản không còn hoạt động'}',
+              ),
+              Text(
+                'Người báo cáo: ${reporter?['display_name'] ?? 'Tài khoản không còn hoạt động'}',
+                style: const TextStyle(color: AppColors.onSurfaceVariant),
+              ),
+              const Divider(height: 32),
+              Text(
+                'Lý do: ${report['reason'] ?? ''}',
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              if (!pending) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'Kết quả: ${report['status'] == 'resolved' ? 'Đã ẩn nội dung' : 'Đã bỏ qua'} · ${adminDate(report['resolved_at'])}',
                 ),
-                child: const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                if ((report['resolution_note']?.toString() ?? '').isNotEmpty)
+                  Text('Ghi chú: ${report['resolution_note']}'),
+              ],
+              if (pending) ...[
+                const SizedBox(height: 20),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
                   children: [
-                    Text(
-                      'Tiêu đề: "Tự điều trị triệu chứng ho sốt bằng thuốc lạ"',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                        color: AppColors.onSurface,
-                      ),
+                    ElevatedButton.icon(
+                      onPressed: _busyId == null
+                          ? () => _resolve(report, 'hide')
+                          : null,
+                      icon: const Icon(Icons.visibility_off_outlined, size: 18),
+                      label: const Text('Ẩn nội dung'),
                     ),
-                    SizedBox(height: 6),
-                    Text(
-                      'Nội dung: "Tôi mới mua thuốc này dùng thử thấy hết ngay, ai cần thông tin nhắn tin riêng cho tôi..."',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: AppColors.onSurfaceVariant,
-                      ),
+                    OutlinedButton(
+                      onPressed: _busyId == null
+                          ? () => _resolve(report, 'dismiss')
+                          : null,
+                      child: const Text('Bỏ qua báo cáo'),
                     ),
-                    SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.flag_rounded,
-                          size: 14,
-                          color: AppColors.error,
+                    if (_busyId == report['id'].toString())
+                      const Padding(
+                        padding: EdgeInsets.all(8),
+                        child: SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
                         ),
-                        SizedBox(width: 6),
-                        Text(
-                          'Lý do báo cáo: Quảng cáo sản phẩm chưa kiểm chứng / Spam',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.error,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 28),
-
-              // Moderation Actions
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Đã gửi thông báo nhắc nhở'),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.mark_email_unread_rounded, size: 16),
-                    label: const Text(
-                      'Gửi cảnh cáo',
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 12,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      enabledMouseCursor: SystemMouseCursors.click,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Đã khóa tài khoản vi phạm'),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.block_rounded, size: 16),
-                    label: const Text(
-                      'Tạm khóa tài khoản',
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.error,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 12,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      enabledMouseCursor: SystemMouseCursors.click,
-                    ),
-                  ),
-                ],
-              ),
+              ],
             ],
           ),
         ),

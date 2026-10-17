@@ -1,5 +1,20 @@
 # 💊 MediTwin Backend - Dịch vụ Tủ Thuốc Gia Đình (Family Medicine Cabinet API)
 
+Phân hệ cộng đồng dùng tài khoản thật, JWT, refresh luân chuyển và thu hồi phiên.
+Forum, bình luận, báo cáo, kiểm duyệt, chuyên mục, hồ sơ chứng chỉ bác sĩ và tư vấn
+1–1 đều lưu database. Trang quản trị đọc số liệu và báo cáo từ API. Không có dữ
+liệu mẫu được tạo khi khởi động. Xem [hướng dẫn cộng đồng](../docs/06-quy-trinh/chay-thu-cong-dong.md)
+để tạo database rỗng, cấp tài khoản admin và chạy ba giao diện bằng `run_forum.py`.
+
+`COMMUNITY_ALLOW_DEV_IDENTITY` phải giữ **false** trong luồng sử dụng thật.
+PostgreSQL dùng migration `system_0003` đến `system_0005`, có RLS, audit và role
+auth riêng; xem [cấu hình xác thực](app/modules/auth/README.md). WebSocket hiện dùng
+một API process; nhiều worker cần fan-out chung. Thẻ chia sẻ hiện hỗ trợ đơn thuốc
+thật có kiểm tra quyền sở hữu; dữ liệu xét nghiệm chưa có nguồn server tương ứng.
+
+Kiểm thử phân hệ từ `backend`:
+`python -m pytest tests/test_auth.py tests/test_forum_product.py tests/test_community.py tests/test_community_realtime.py -q`.
+
 Dịch vụ Backend được phát triển bằng **Python FastAPI**, đáp ứng đầy đủ và chính xác các nghiệp vụ cho phần **Tủ thuốc gia đình (MediTwinUI)** và chuẩn Cơ sở dữ liệu (`AdminDoctorUI/CSDL.md`).
 
 ---

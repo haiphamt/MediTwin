@@ -1719,4 +1719,129 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unavailable => 'Unavailable';
+
+  @override
+  String get communityActionError =>
+      'Could not complete this action. Your draft has been kept. Please try again.';
+
+  @override
+  String get communityLoadError =>
+      'Could not load data. Check your connection and try again.';
+
+  @override
+  String get communityClearSearch => 'Clear search';
+
+  @override
+  String get communityTopicsRetry => 'Reload categories';
+
+  @override
+  String get communityNoSearchResults => 'No matching results';
+
+  @override
+  String get communityTryAnotherSearch =>
+      'Try another search or change the filters.';
+
+  @override
+  String get communityInboxEmptyDescription =>
+      'Connect with a doctor to start a private conversation.';
+
+  @override
+  String get communityPendingRequest => 'Connection request pending';
+
+  @override
+  String get communityConnectDoctor => 'Message doctor';
+
+  @override
+  String get communityVerifiedDoctor => 'Verified doctor';
+
+  @override
+  String get communityLike => 'Like';
+
+  @override
+  String get communityDeletePost => 'Delete post';
+
+  @override
+  String get communityDeletePostConfirm =>
+      'This post and its comments will be deleted. Continue?';
+
+  @override
+  String get communityReportReason => 'Reason for reporting';
+
+  @override
+  String get communityReportReasonRequired =>
+      'Enter a reason with at least 5 characters.';
+
+  @override
+  String get communityPostUnavailable => 'Post unavailable';
+
+  @override
+  String get communityPostOptions => 'Post options';
+
+  @override
+  String get communityNoComments => 'No comments yet. Start the discussion.';
+
+  @override
+  String get communityPublicReminder =>
+      'Posts are visible to the community. Avoid sharing phone numbers, addresses or medical records with personal information.';
+
+  @override
+  String get communityTopicRequired => 'Please select a category.';
+
+  @override
+  String get communityTitleRequired => 'Title must have at least 5 characters.';
+
+  @override
+  String get communityContentRequired =>
+      'Content must have at least 10 characters.';
+
+  @override
+  String get communityPublishing => 'Publishing…';
+
+  @override
+  String get communityIncomingRequest =>
+      'This doctor wants to connect and chat with you. Accept to enable messaging.';
+
+  @override
+  String get communityWaitingForDoctor =>
+      'Request sent. You can send messages when the doctor accepts.';
+
+  @override
+  String get communityAcceptRequest => 'Accept';
+
+  @override
+  String get communityRejectRequest => 'Decline';
+
+  @override
+  String get communityConversationClosed =>
+      'This conversation is closed. New messages cannot be sent.';
+
+  @override
+  String get communityNoMessages => 'No messages yet';
+
+  @override
+  String get communityMessagePrivacy =>
+      'Messages are visible only to you and the doctor in this conversation.';
+
+  @override
+  String get communityWriteMessage => 'Write a message…';
+
+  @override
+  String get communityPrescriptionShared => 'Shared prescription';
+
+  @override
+  String get communityLoadMore => 'Load more posts';
+
+  @override
+  String get communityShareConfirmation =>
+      'A copy of this record will be sent to this conversation with the doctor. Share it?';
+
+  @override
+  String get communityOwnedRecordsOnly =>
+      'Select one of your records to share with the doctor in this conversation.';
+
+  @override
+  String get communityNoShareableRecords => 'No records available to share';
+
+  @override
+  String get communityOlderMessages => 'Older messages';
 }

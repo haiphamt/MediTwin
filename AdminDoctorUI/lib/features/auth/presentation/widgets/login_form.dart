@@ -14,7 +14,6 @@ class _LoginFormState extends ConsumerState<LoginForm> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
-  bool _rememberMe = true;
 
   @override
   void dispose() {
@@ -68,7 +67,7 @@ class _LoginFormState extends ConsumerState<LoginForm> {
               color: AppColors.textHint,
               size: 20,
             ),
-            hintText: 'Medical ID hoặc Email',
+            labelText: 'Email',
             hintStyle: const TextStyle(
               color: AppColors.textHint,
               fontSize: 13.5,
@@ -148,50 +147,6 @@ class _LoginFormState extends ConsumerState<LoginForm> {
           ),
         ),
         const SizedBox(height: 16),
-
-        // Remember & Forgot
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: Checkbox(
-                    value: _rememberMe,
-                    onChanged: (val) =>
-                        setState(() => _rememberMe = val ?? false),
-                    activeColor: AppColors.primary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                const Text(
-                  'Ghi nhớ',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-            ),
-            TextButton(
-              onPressed: () {},
-              child: const Text(
-                'Quên mật khẩu?',
-                style: TextStyle(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 24),
 
         // Login Button
         SizedBox(

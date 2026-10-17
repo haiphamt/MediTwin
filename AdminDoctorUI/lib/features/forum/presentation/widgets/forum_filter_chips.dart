@@ -21,6 +21,8 @@ class ForumFilterChips extends StatelessWidget {
         children: [
           _buildChip('Tất cả', 'all', Icons.grid_view_rounded),
           const SizedBox(width: 8),
+          _buildChip('Bài viết của tôi', 'mine', Icons.person_outline),
+          const SizedBox(width: 8),
           _buildChip('Chưa trả lời', 'unanswered', Icons.help_outline_rounded),
           const SizedBox(width: 8),
           _buildChip(
