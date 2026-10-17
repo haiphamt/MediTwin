@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://www.uit.edu.vn/">
-    <img src="https://i.imgur.com/WmMnSRt.png" alt="Trường Đại học Công nghệ Thông tin — ĐHQG TP.HCM" width="110">
+    <img src="https://i.imgur.com/WmMnSRt.png" alt="Trường Đại học Công nghệ Thông tin — ĐHQG TP.HCM" width="600">
   </a>
 </p>
 
