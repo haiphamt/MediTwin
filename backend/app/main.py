@@ -8,6 +8,10 @@ from app.modules.chatbot.router import router as chatbot_router
 from app.modules.inventory.router import router as inventory_router
 from app.modules.medication.router import router as medication_router
 from app.modules.sync.router import router as sync_router
+from app.modules.community.router import router as community_router
+from app.modules.community.admin_router import router as community_admin_router
+from app.modules.auth.router import router as auth_router
+from app.modules.community.errors import install_community_errors
 
 # Keep the legacy SQLite prototype convenient, but never let SQLAlchemy silently
 # create a second schema in PostgreSQL. PostgreSQL is managed by database/Alembic.
@@ -40,6 +44,10 @@ app.include_router(medication_router, prefix=settings.API_V1_STR)
 app.include_router(sync_router, prefix=settings.API_V1_STR)
 app.include_router(cabinet_router, prefix=settings.API_V1_STR)
 app.include_router(chatbot_router)
+app.include_router(community_router, prefix=settings.API_V1_STR)
+app.include_router(community_admin_router, prefix=settings.API_V1_STR)
+app.include_router(auth_router, prefix=settings.API_V1_STR)
+install_community_errors(app)
 
 
 @app.get("/", tags=["Root"])

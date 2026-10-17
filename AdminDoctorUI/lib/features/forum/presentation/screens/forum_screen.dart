@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,9 +9,12 @@ import '../../../../core/widgets/skeleton_widget.dart';
 import '../../../../core/widgets/empty_state_widget.dart';
 import '../../../../core/widgets/error_state_widget.dart';
 import '../../../../core/widgets/app_fade_slide.dart';
+import '../../../../core/widgets/community_polling.dart';
+import '../../domain/entities/forum_entities.dart';
 import '../providers/forum_provider.dart';
 import '../widgets/forum_filter_chips.dart';
 import '../widgets/forum_post_card.dart';
+import '../widgets/forum_create_dialog.dart';
 
 class ForumScreen extends ConsumerStatefulWidget {
   const ForumScreen({super.key});
@@ -19,7 +23,45 @@ class ForumScreen extends ConsumerStatefulWidget {
   ConsumerState<ForumScreen> createState() => _ForumScreenState();
 }
 
-class _ForumScreenState extends ConsumerState<ForumScreen> {
+class _ForumScreenState extends ConsumerState<ForumScreen>
+    with CommunityPolling<ForumScreen> {
+  Timer? _searchDebounce;
+
+  @override
+  void initState() {
+    super.initState();
+    startCommunityPolling();
+  }
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    stopCommunityPolling();
+    super.dispose();
+  }
+
+  @override
+  void refreshCommunity() =>
+      ref.read(forumProvider.notifier).loadPosts(silent: true);
+
+  void _search(String value) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
+      if (mounted)
+        ref.read(forumProvider.notifier).loadPosts(query: value.trim());
+    });
+  }
+
+  Future<void> _createPost() async {
+    final post = await showDialog<Post>(
+      context: context,
+      builder: (_) => const ForumCreateDialog(),
+    );
+    if (!mounted || post == null) return;
+    await ref.read(forumProvider.notifier).loadPosts();
+    if (mounted) context.push('/forum/${post.postID}');
+  }
+
   Future<void> _onRefresh() async {
     await ref.read(forumProvider.notifier).loadPosts();
   }
@@ -34,13 +76,14 @@ class _ForumScreenState extends ConsumerState<ForumScreen> {
         children: [
           // Reuse AppHeader
           AppHeader(
+            showNotifications: false,
             title: 'Diễn đàn',
             subtitle: 'Kết nối và thảo luận chuyên môn',
             variant: AppHeaderVariant.simple,
             showProfileIcon: false,
             showSearch: true,
             searchHint: 'Tìm kiếm câu hỏi, chuyên khoa...',
-            unreadNotifications: 1, // mock
+            onSearch: _search,
           ),
 
           // Filters
@@ -59,6 +102,15 @@ class _ForumScreenState extends ConsumerState<ForumScreen> {
             ),
           ),
         ],
+      ),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 84),
+        child: FloatingActionButton(
+          heroTag: 'forum_create',
+          tooltip: 'Đăng bài chuyên môn',
+          onPressed: _createPost,
+          child: const Icon(Icons.edit_outlined),
+        ),
       ),
     );
   }
@@ -115,7 +167,7 @@ class _ForumScreenState extends ConsumerState<ForumScreen> {
       );
     }
 
-    if (state.error != null) {
+    if (state.error != null && state.posts == null) {
       return ErrorStateWidget(message: state.error!, onRetry: _onRefresh);
     }
 
@@ -130,11 +182,45 @@ class _ForumScreenState extends ConsumerState<ForumScreen> {
       );
     }
 
+    final posts = state.posts!;
+    if (posts.isEmpty)
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: const [
+          Padding(
+            padding: EdgeInsets.all(32),
+            child: Text(
+              'Không tìm thấy bài viết phù hợp.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
+      );
     return ListView.builder(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 100),
-      itemCount: state.posts!.length,
+      itemCount: posts.length + 1,
       itemBuilder: (context, index) {
-        final post = state.posts![index];
+        if (index == posts.length)
+          return Column(
+            children: [
+              if (state.error != null)
+                Text(
+                  state.error!,
+                  style: const TextStyle(color: AppColors.error),
+                ),
+              if (state.hasMore)
+                TextButton(
+                  onPressed: state.isLoadingMore
+                      ? null
+                      : () => ref.read(forumProvider.notifier).loadMorePosts(),
+                  child: Text(
+                    state.isLoadingMore ? 'Đang tải...' : 'Xem thêm bài viết',
+                  ),
+                ),
+            ],
+          );
+        final post = posts[index];
 
         return AppFadeSlide(
           key: ValueKey(post.postID),

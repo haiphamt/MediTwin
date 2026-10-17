@@ -1,17 +1,37 @@
-# admin_web
+# MediTwin Admin — quản trị cộng đồng
 
-A new Flutter project.
+Ứng dụng quản trị dùng tài khoản `admin` thật và dữ liệu từ backend. Đăng nhập là bắt buộc; API luôn kiểm tra quyền ở máy chủ. Cổng cộng đồng chỉ mở các chức năng đã nối dữ liệu thật:
 
-## Getting Started
+- Tổng quan: số bài viết, bình luận, chuyên mục hoạt động, báo cáo và hồ sơ bác sĩ đang chờ.
+- Kiểm duyệt: báo cáo bài viết/bình luận, phân trang, bộ lọc trạng thái, ẩn nội dung hoặc bỏ qua báo cáo kèm lý do lưu vào lịch sử.
+- Chuyên mục: thêm, sửa, sắp thứ tự, lưu trữ và mở lại; lưu trữ giữ nguyên lịch sử.
+- Xác minh bác sĩ: xem giấy phép bằng yêu cầu có xác thực, duyệt, từ chối, đình chỉ; phải xem giấy phép trước khi duyệt.
 
-This project is a starting point for a Flutter application.
+Danh sách trống hiển thị trạng thái trống. Các module quản trị cũ chưa có API thật không xuất hiện trên điều hướng của cổng này.
 
-A few resources to get you started if this is your first Flutter project:
+## Chạy
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Chuẩn bị database, migration và tài khoản admin theo hướng dẫn backend. Cấu hình CORS của backend cho phép địa chỉ cổng admin. Sau đó chạy tại thư mục này:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```powershell
+flutter pub get
+flutter run -d chrome --web-port 8093 --dart-define=MEDITWIN_API_URL=http://localhost:8011
+```
+
+Hoặc tạo bản web tĩnh:
+
+```powershell
+flutter build web --dart-define=MEDITWIN_API_URL=http://localhost:8011
+python -m http.server 8093 --bind 127.0.0.1 --directory build/web
+```
+
+Đặt `MEDITWIN_API_URL` thành địa chỉ backend thật khi triển khai; phục vụ cả hai qua HTTPS. Không truyền email, mật khẩu hoặc token bằng cấu hình build. JWT và refresh token chỉ giữ trong bộ nhớ phiên, làm mới khi API trả 401; tải lại trang yêu cầu đăng nhập lại. Đăng xuất thu hồi phiên ở backend và xóa phiên tại client.
+
+## Kiểm tra
+
+```powershell
+flutter analyze
+flutter test
+```
+
+Các kiểm tra bao phủ chặn truy cập chưa đăng nhập, từ chối tài khoản không phải admin, thu hồi phiên, làm mới token đồng thời, tải giấy phép bằng Bearer, xử lý báo cáo bình luận và giữ nội dung biểu mẫu khi máy chủ từ chối lưu.

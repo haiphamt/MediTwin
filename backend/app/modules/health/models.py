@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime, date
-from sqlalchemy import Column, String, DateTime, Date, BigInteger, ForeignKey, Text
+from sqlalchemy import Column, String, DateTime, Date, BigInteger, ForeignKey, Text, Uuid
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base, table_schema_args, fk_ref
@@ -14,8 +14,8 @@ class Profile(Base):
     __tablename__ = "profiles"
     __table_args__ = table_schema_args("health")
 
-    id = Column(String(36), primary_key=True, default=generate_uuid)
-    owner_user_id = Column(String(36), nullable=True)
+    id = Column(String(36).with_variant(Uuid(as_uuid=False), "postgresql"), primary_key=True, default=generate_uuid)
+    owner_user_id = Column(String(36).with_variant(Uuid(as_uuid=False), "postgresql"), nullable=True)
     family_id = Column(String(36), nullable=True)
     profile_type = Column(String(20), nullable=False, default="self")  # self, dependent
     display_name = Column(String(255), nullable=False)

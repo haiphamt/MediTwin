@@ -1,4 +1,55 @@
-p align="center">
+# MediTwinUI — Ứng dụng cộng đồng bệnh nhân
+
+Ứng dụng hiện mở **đăng ký / đăng nhập → cộng đồng → tài khoản**. Danh tính được lấy từ phiên đăng nhập thực với backend; diễn đàn, bình luận, chủ đề, danh sách bác sĩ và hội thoại đều đọc/ghi dữ liệu trong database. Không tạo bài viết, bác sĩ hay người dùng mẫu khi khởi chạy.
+
+## Chức năng đang sử dụng
+
+- Đăng ký tài khoản bệnh nhân bằng họ tên, email và mật khẩu; đăng nhập, gia hạn phiên và đăng xuất có thu hồi phiên.
+- Diễn đàn: tìm kiếm, lọc chủ đề, xem bài của tôi, phân trang, đăng / sửa / xóa bài của mình, thích bài viết.
+- Bình luận: đăng / sửa / xóa nội dung của mình; báo cáo bài viết hoặc bình luận để quản trị viên xử lý. Thông báo chặn nội dung do backend kiểm tra được hiển thị và bản nháp được giữ khi gửi lỗi.
+- Danh sách và hồ sơ bác sĩ chỉ hiển thị thông tin thực đã xác minh. Nhắn tin 1–1 có luồng chấp nhận / từ chối yêu cầu, lịch sử và trạng thái đọc; chia sẻ hồ sơ sẵn có cần xác nhận của người dùng.
+- Nếu chưa có chuyên mục, quản trị viên phải tạo chuyên mục trước khi người dùng đăng bài. Dữ liệu rỗng được hiển thị đúng trạng thái rỗng.
+
+Các màn hình thuốc, gia đình, sức khỏe, AI và hồ sơ cũ còn trong mã nguồn nhưng **chưa được mở từ bộ định tuyến cộng đồng hiện tại**. Chúng cần hoàn tất tích hợp riêng trước khi đưa lại vào sản phẩm; mô tả lịch sử nằm ở cuối tài liệu.
+
+## Chạy ứng dụng
+
+Xem [hướng dẫn chạy toàn bộ sản phẩm](../docs/06-quy-trinh/chay-thu-cong-dong.md) để khởi động backend, tạo quản trị viên đầu tiên và mở ba giao diện. Ứng dụng bệnh nhân chạy ở `http://localhost:8091`, backend sản phẩm cục bộ ở `http://localhost:8011`.
+
+Từ thư mục này, nếu chạy Flutter trực tiếp:
+
+```sh
+flutter pub get
+flutter run -d chrome --web-port=8091 --dart-define=MEDITWIN_API_URL=http://localhost:8011
+```
+
+`MEDITWIN_API_URL` chỉ là địa chỉ máy chủ, không gồm `/api/v1`; thiết bị thật cần địa chỉ máy chủ trong cùng mạng. Không cấu hình ID người dùng hay token trong lệnh build. Không có chế độ tự đăng nhập hoặc chuyển sang dữ liệu mẫu khi máy chủ lỗi.
+
+Phiên đăng nhập được giữ **trong bộ nhớ**; tải lại / đóng ứng dụng cần đăng nhập lại. Mật khẩu và refresh token không được lưu vào localStorage hay SharedPreferences. WebSocket dùng token của phiên hiện tại qua subprotocol, không đưa token vào URL.
+
+## Kiểm tra
+
+```sh
+flutter test test/auth_session_test.dart test/community test/community_screens_test.dart
+flutter analyze lib/core/auth lib/core/router lib/features/auth/presentation lib/features/community
+flutter build web --release --dart-define=MEDITWIN_API_URL=http://localhost:8011
+```
+
+## Vị trí mã nguồn chính
+
+- `lib/core/auth/auth_session.dart`: HTTP, đăng nhập, refresh và logout.
+- `lib/core/router/app_router.dart`: các màn hình sản phẩm được mở và bảo vệ phiên.
+- `lib/features/community/`: repository thật, dữ liệu diễn đàn / chat và giao diện.
+- `lib/features/auth/presentation/`: đăng ký, đăng nhập và người dùng hiện tại.
+
+## Tài liệu thiết kế lịch sử của các module khác
+
+Phần dưới bảo lưu định hướng và cấu trúc cũ. Các tính năng ngoài cộng đồng không được xem là đã tích hợp hoặc khả dụng trong sản phẩm hiện tại chỉ vì xuất hiện trong tài liệu này.
+
+<details>
+<summary>Mở tài liệu giao diện và các module trước khi tích hợp cộng đồng</summary>
+
+<p align="center">
   <a href="https://www.uit.edu.vn/" title="Trường Đại học Công nghệ Thông tin">
     <img src="https://i.imgur.com/WmMnSRt.png" alt="Trường Đại học Công nghệ Thông tin | University of Information Technology">
   </a>
@@ -63,11 +114,9 @@ Tài liệu này đặc tả và hướng dẫn phát triển phần **Giao di�
 * **Phân quyền chi tiết:** Bật/tắt quyền xem tủ thuốc hoặc xem hồ sơ xét nghiệm cho từng thành viên trong gia đình thông qua các thẻ Toggle tiện lợi.
 * **Chia sẻ Tủ thuốc cá nhân:** Cho phép thành viên chia sẻ tủ thuốc cá nhân (chế độ chỉ xem VIEW_ONLY) cho thành viên khác trong Family. Người được chia sẻ có thể xem danh sách thuốc/đơn thuốc và chủ động bật/tắt nhận thông báo nhắc uống thuốc của người chia sẻ.
 
-### 🌍 7. Cộng đồng & Kết nối Bác sĩ (Community & Chats)
-* **Feed thảo luận:** Đăng bài viết hỏi đáp, chia sẻ kiến thức sức khỏe, theo dõi các bài viết chuyên môn của bác sĩ.
-* **Trung tâm Bác sĩ (Doctor Center):** Tìm kiếm bác sĩ theo chuyên khoa. Hồ sơ bác sĩ hiển thị đầy đủ avatar, chuyên môn, bài viết và **Huy hiệu Xác minh (Tích xanh)**.
-* **Trò chuyện Realtime:** Người dùng có thể gửi yêu cầu trò chuyện riêng đến bác sĩ. Chỉ khi bác sĩ chấp nhận yêu cầu, phòng chat 1-1 mới được kích hoạt.
-* **Chia sẻ hồ sơ an toàn:** Ngay trong phòng chat, người dùng có thể đính kèm nhanh đơn thuốc hoặc kết quả xét nghiệm (render thành thẻ Widget trực quan). Bác sĩ chỉ có quyền truy cập các tệp được đính kèm này.
+### 🌍 7. Cộng đồng & Kết nối Bác sĩ
+
+Phần cộng đồng hiện dùng API và phiên đăng nhập thật như mô tả ở đầu tài liệu. Nội dung chi tiết các module khác dưới đây là tài liệu thiết kế lịch sử, chưa được mở trong luồng cộng đồng hiện tại.
 
 ---
 
@@ -166,72 +215,5 @@ Mọi màn hình và widget trong dự án phải tuân thủ nghiêm ngặt cá
 
 ---
 
-## 🔑 Dữ Liệu Tài Khoản Thử Nghiệm (Demo Credentials)
 
-| Vai trò | Số điện thoại / Tài khoản | Mật khẩu | Họ tên | Mô tả trải nghiệm |
-|---|---|---|---|---|
-| **Bệnh nhân (Mặc định)** | `0987654321` | `password123` | Tiền Lê | Tài khoản chính để trải nghiệm đầy đủ các tính năng của Bệnh nhân |
-| **Bệnh nhân** | `0912345678` | `password123` | Nguyễn Văn A | Tài khoản phụ dùng cho việc kiểm tra, test dữ liệu |
-| **Bệnh nhân** | `0988888888` | `password123` | Trần Thị B | Tài khoản phụ dùng cho việc kiểm tra, test dữ liệu |
-
----
-
-## HƯỚNG DẪN CÀI ĐẶT & CHẠY THỬ
-
-### 📋 Yêu cầu hệ thống
-* Flutter SDK (hỗ trợ Dart SDK ^3.12.2 trở lên).
-* Thiết bị giả lập (Android Emulator / iOS Simulator) hoặc trình duyệt Chrome để chạy thử nghiệm.
-
-### 🚀 Các bước cài đặt và khởi chạy
-
-1. **Lấy các thư viện phụ thuộc (Dependencies):**
-   ```bash
-   flutter pub get
-   ```
-
-2. **Sinh mã nguồn tự động (đối với Riverpod Generator và Drift DB):**
-   ```bash
-   dart run build_runner build --delete-conflicting-outputs
-   ```
-
-3. **Kiểm tra mã hóa ký tự UTF-8 (Tránh lỗi Mojibake):**
-   ```bash
-   dart run scripts/check_encoding.dart
-   ```
-
-4. **Kiểm tra các ràng buộc phát triển toàn dự án:**
-   ```bash
-   dart run scripts/check_constraints.dart
-   ```
-
-5. **Khởi chạy ứng dụng:**
-   * Chạy trên thiết bị di động kết nối hiện tại:
-     ```bash
-     flutter run
-     ```
-   * Chạy thử trên trình duyệt Chrome:
-     ```bash
-     flutter run -d chrome
-     ```
-
-### Kết nối Clinic Chatbot
-
-Màn hình **Trợ lý AI** gọi API tương thích với chatbot tại `POST /api/chat`.
-Mặc định ứng dụng dùng `http://localhost:8000` trên web/desktop/iOS simulator và
-`http://10.0.2.2:8000` trên Android emulator. Có thể trỏ tới máy chủ khác khi chạy:
-
-```bash
-flutter run --dart-define=MEDITWIN_API_URL=https://api.meditwin.example.com
-```
-
-Backend chatbot đã nằm trong `MediTwin/backend`. Từ thư mục gốc `MediTwin`, có
-thể khởi chạy cả backend và Flutter UI bằng một lệnh:
-
-```bash
-python run_meditwin.py
-```
-
-Ví dụ chọn Chrome: `python run_meditwin.py -d chrome`.
-
-Ảnh từ camera/thư viện được gửi dưới dạng base64. Ngữ cảnh đơn thuốc chỉ được
-gửi khi người dùng bật quyền **Thuốc đang dùng** trong màn hình Trợ lý AI.
+</details>

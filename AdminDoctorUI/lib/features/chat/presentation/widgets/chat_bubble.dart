@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../app/theme/colors.dart';
+import '../../../../core/network/community_api.dart';
 import '../../domain/entities/chat_entities.dart';
 
 class ChatBubble extends StatefulWidget {
@@ -77,8 +78,14 @@ class _ChatBubbleState extends State<ChatBubble>
           children: [
             Builder(
               builder: (context) {
-                final isRecord = widget.message.content.startsWith('[Đơn thuốc]') ||
-                    widget.message.content.startsWith('[Xét nghiệm]');
+                if (widget.message.attachmentType == 'prescription_card' &&
+                    widget.message.attachment != null) {
+                  return _prescriptionCard(context, widget.message.attachment!);
+                }
+                final isRecord =
+                    !CommunityConfig.useApi &&
+                    (widget.message.content.startsWith('[Đơn thuốc]') ||
+                        widget.message.content.startsWith('[Xét nghiệm]'));
 
                 if (isRecord) {
                   final isRx = widget.message.content.startsWith('[Đơn thuốc]');
@@ -116,10 +123,11 @@ class _ChatBubbleState extends State<ChatBubble>
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: (isRx
-                                        ? const Color(0xFF0D9488)
-                                        : const Color(0xFF7C3AED))
-                                    .withValues(alpha: 0.12),
+                                color:
+                                    (isRx
+                                            ? const Color(0xFF0D9488)
+                                            : const Color(0xFF7C3AED))
+                                        .withValues(alpha: 0.12),
                                 shape: BoxShape.circle,
                               ),
                               child: Icon(
@@ -170,8 +178,14 @@ class _ChatBubbleState extends State<ChatBubble>
                               showDialog(
                                 context: context,
                                 builder: (ctx) => AlertDialog(
-                                  title: Text(isRx ? 'Chi tiết đơn thuốc' : 'Chi tiết kết quả'),
-                                  content: Text('Hồ sơ: $cleanTitle\n\nBệnh nhân đã chia sẻ hồ sơ này để bác sĩ xem xét trong buổi tư vấn.'),
+                                  title: Text(
+                                    isRx
+                                        ? 'Chi tiết đơn thuốc'
+                                        : 'Chi tiết kết quả',
+                                  ),
+                                  content: Text(
+                                    'Hồ sơ: $cleanTitle\n\nBệnh nhân đã chia sẻ hồ sơ này để bác sĩ xem xét trong buổi tư vấn.',
+                                  ),
                                   actions: [
                                     TextButton(
                                       onPressed: () => Navigator.pop(ctx),
@@ -210,7 +224,10 @@ class _ChatBubbleState extends State<ChatBubble>
                   constraints: BoxConstraints(
                     maxWidth: MediaQuery.of(context).size.width * 0.75,
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
                     color: widget.isMe
                         ? AppColors.primary
@@ -271,6 +288,112 @@ class _ChatBubbleState extends State<ChatBubble>
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _prescriptionCard(BuildContext context, Map<String, dynamic> record) {
+    final title = record['title'] as String? ?? 'Thẻ đơn thuốc';
+    final items = (record['items'] as List?) ?? const [];
+    return Container(
+      constraints: BoxConstraints(
+        maxWidth: MediaQuery.sizeOf(context).width * .8,
+      ),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.receipt_long_rounded, color: AppColors.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '${items.length} thuốc · ${record['prescribed_on'] ?? 'Chưa có ngày kê'}',
+            style: const TextStyle(color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton(
+            onPressed: () => showDialog(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: Text(title),
+                scrollable: true,
+                content: SizedBox(
+                  width: 460,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Bệnh nhân đã chia sẻ bản chụp thông tin này trong cuộc trò chuyện.',
+                        style: TextStyle(color: AppColors.textSecondary),
+                      ),
+                      if (record['prescriber_name'] != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: Text(
+                            'Bác sĩ kê: ${record['prescriber_name']}',
+                          ),
+                        ),
+                      if (record['diagnosis'] != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text('Chẩn đoán: ${record['diagnosis']}'),
+                        ),
+                      if (record['prescribed_on'] != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text('Ngày kê: ${record['prescribed_on']}'),
+                        ),
+                      ...items.map(
+                        (item) => Padding(
+                          padding: const EdgeInsets.only(top: 16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${item['name']} ${item['strength'] ?? ''}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text(
+                                '${item['dose_amount']} ${item['dose_unit']}',
+                              ),
+                              if (item['instructions'] != null)
+                                Text(item['instructions'] as String),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Đóng'),
+                  ),
+                ],
+              ),
+            ),
+            child: const Text('Xem đơn thuốc đã chia sẻ'),
+          ),
+        ],
       ),
     );
   }

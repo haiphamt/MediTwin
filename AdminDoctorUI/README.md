@@ -1,25 +1,66 @@
-# 🏥 MediTwin — Hệ Thống Y Tế Thông Minh & Cổng Bác Sĩ / Quản Trị Viên
+# MediTwin — Ứng dụng bác sĩ và quản trị cộng đồng
 
-[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter)](https://flutter.dev)
-[![Riverpod](https://img.shields.io/badge/State_Management-Riverpod_2.6-blueviolet)](https://riverpod.dev)
-[![Architecture](https://img.shields.io/badge/Architecture-Clean_Architecture-green)](https://docs.flutter.dev)
-[![Branch](https://img.shields.io/badge/Branch-admin--doctor--ui-1E88E5)](#)
+Thư mục này có hai ứng dụng độc lập: **ứng dụng bác sĩ** trong `lib/` và **cổng quản trị** trong `admin_web/`. Cả hai dùng đăng nhập, phân quyền và API thật. Không tự chọn danh tính phát triển và không chuyển sang dữ liệu mẫu khi API lỗi.
 
-**MediTwin** là nền tảng quản lý sức khỏe cá nhân và gia đình theo hướng lấy dữ liệu làm trung tâm (Data-centric) và Offline-First. Hệ thống chuẩn hóa hồ sơ y tế phân tán, hỗ trợ tủ thuốc gia đình, kết nối người bệnh với mạng lưới bác sĩ chuyên khoa đã qua xác thực và tích hợp trợ lý AI thông minh.
+## Ứng dụng bác sĩ hiện tại
 
----
+- Đăng ký tài khoản bác sĩ bằng họ tên, email, mật khẩu; đăng nhập, gia hạn phiên và đăng xuất thực.
+- Bác sĩ mới gửi số giấy phép, cơ sở công tác, chuyên khoa và ảnh giấy phép PNG/JPEG tối đa 5 MB. Ảnh thật được tải lên backend trước khi gửi hồ sơ.
+- Bác sĩ chưa được duyệt xem được trạng thái hồ sơ và lý do từ chối; cần quản trị viên xét duyệt trước khi đăng bài, trả lời hoặc nhắn tin. Không tự cấp huy hiệu dựa trên thông tin người dùng tự nhập.
+- Bác sĩ được duyệt sử dụng diễn đàn thật: tìm kiếm, lọc, phân trang, đăng bài, xem bài của tôi, bình luận theo luồng, thích, sửa / xóa nội dung của mình và báo cáo vi phạm.
+- Tin nhắn dùng hội thoại thật có yêu cầu kết nối, chấp nhận / từ chối, lịch sử, trạng thái đọc và hồ sơ mà người bệnh chủ động chia sẻ.
+- Tài khoản hiển thị danh tính phiên hiện tại và hỗ trợ đăng xuất. Dữ liệu theo người dùng được làm mới khi đổi tài khoản.
 
-## 📌 Phạm Vi Triển Khai Trong Nhánh Này (`admin-doctor-ui`)
+Điều hướng hiện tại chỉ mở xác minh, diễn đàn, tin nhắn và tài khoản. Dashboard/KPI, danh sách bệnh nhân, chỉnh sửa hồ sơ và thông báo cũ còn trong mã nguồn nhưng **chưa được mở trước khi hoàn tất tích hợp dữ liệu thực**.
 
-Nhánh này chịu trách nhiệm xây dựng toàn bộ giao diện, luồng nghiệp vụ và trạng thái cho 2 vai trò trọng tâm:
-1. 👨‍⚕️ **Ứng dụng Mobile — Phân hệ Bác sĩ (Doctor Portal)**
-2. 🛡️ **Ứng dụng Web — Cổng Quản trị viên (Admin Portal)**
+## Cổng quản trị
 
-> ⚠️ **Lưu ý cho thành viên nhóm**: Phân hệ Bệnh nhân (*Patient App*) do thành viên khác phụ trách. Vui lòng không sửa đổi các file nghiệp vụ của bệnh nhân khi merge nhánh.
+Mở ứng dụng riêng trong `admin_web/` bằng tài khoản quản trị đã được tạo trên backend. Cổng này quản lý kiểm duyệt bài viết / bình luận và báo cáo, chủ đề, quy tắc nội dung, tài khoản và hồ sơ xác minh bác sĩ bằng dữ liệu thực. Tài khoản quản trị không được đăng ký công khai từ ứng dụng bác sĩ.
 
----
+## Chạy sản phẩm
 
-## 🌟 Tính Năng Chính Đã Hoàn Thiện
+Làm theo [hướng dẫn chạy toàn bộ sản phẩm](../docs/06-quy-trinh/chay-thu-cong-dong.md) để khởi động backend, chuẩn bị tài khoản quản trị đầu tiên và chạy các giao diện:
+
+| Giao diện | Địa chỉ cục bộ |
+|---|---|
+| Bệnh nhân | `http://localhost:8091` |
+| Bác sĩ | `http://localhost:8092` |
+| Quản trị | `http://localhost:8093` |
+| Backend | `http://localhost:8011` |
+
+Từ thư mục `AdminDoctorUI`, có thể chạy bác sĩ trực tiếp:
+
+```sh
+flutter pub get
+flutter run -d chrome --web-port=8092 --dart-define=MEDITWIN_API_URL=http://localhost:8011
+```
+
+Cổng quản trị chạy từ `admin_web/`:
+
+```sh
+flutter pub get
+flutter run -d chrome --web-port=8093 --dart-define=MEDITWIN_API_URL=http://localhost:8011
+```
+
+`MEDITWIN_API_URL` chỉ định máy chủ, không gồm `/api/v1`; thiết bị thật cần địa chỉ máy chủ trong cùng mạng. Không cần cờ bật API cộng đồng, ID người dùng cố định hoặc token trong lệnh build.
+
+Các ứng dụng giữ phiên **trong bộ nhớ** để không lưu mật khẩu / refresh token vào localStorage hoặc SharedPreferences; tải lại / đóng ứng dụng cần đăng nhập lại. Không có tài khoản đăng nhập giả được cài sẵn.
+
+## Kiểm tra ứng dụng bác sĩ
+
+```sh
+flutter test test/auth_session_test.dart test/community_api_test.dart test/community_widgets_test.dart
+flutter build web --release --dart-define=MEDITWIN_API_URL=http://localhost:8011
+```
+
+Các phần chính: `lib/core/auth/auth_session.dart`, `lib/core/network/community_api.dart`, `lib/app/router.dart`, `lib/features/auth`, `lib/features/verification`, `lib/features/forum`, `lib/features/chat`. Hướng dẫn kiểm tra cổng quản trị nằm trong [hướng dẫn chung](../docs/06-quy-trinh/chay-thu-cong-dong.md).
+
+## Tài liệu giao diện lịch sử
+
+Phần dưới bảo lưu ý tưởng ban đầu về những module và màn hình khác. Đây không phải danh sách tính năng đã tích hợp vào sản phẩm hiện tại; các mô tả về dashboard, quyền tự động, hồ sơ mở rộng hay hoạt ảnh cần được đối chiếu với trạng thái triển khai ở đầu tài liệu.
+
+<details>
+<summary>Mở tài liệu thiết kế giao diện cũ</summary>
 
 ### 1. 📱 Phân Hệ Bác Sĩ (Doctor Mobile App)
 
@@ -64,98 +105,5 @@ Nhánh này chịu trách nhiệm xây dựng toàn bộ giao diện, luồng ng
 
 ---
 
-## 📂 Cấu Trúc Thư Mục Dự Án (Clean Architecture)
 
-```text
-AISC26/
-├── lib/
-│   ├── app/
-│   │   ├── routes/              # Cấu hình GoRouter điều hướng và kiểm soát quyền truy cập
-│   │   └── theme/               # Design Tokens (AppColors, AppSpacing, Typography)
-│   ├── core/
-│   │   └── widgets/             # Reusable UI (AppHeader, AppCard, AppBottomNav, AppFadeSlide, EmptyState...)
-│   └── features/
-│       ├── auth/                # Đăng nhập, Đăng ký bác sĩ, Auth Provider
-│       ├── home/                # Dashboard Bác sĩ, KPI Cards, Hoạt động gần đây
-│       ├── chat/                # Danh sách tin nhắn, Cuộc trò chuyện mới, Chat Detail
-│       ├── forum/               # Diễn đàn, Thảo luận, Bình luận có badge bác sĩ
-│       ├── doctor_patients/     # Quản lý danh sách bệnh nhân được chia sẻ hồ sơ
-│       ├── verification/        # Màn hình & Widget tải lên / xét duyệt chứng chỉ
-│       ├── profile/             # Thông tin cá nhân, Chứng chỉ, Cài đặt bác sĩ
-│       └── notification/        # Danh sách thông báo hệ thống
-├── admin_web/                   # Cổng Web Quản trị riêng biệt (Flutter Web)
-│   └── lib/
-│       └── features/            # Dashboard, User Management, Doctor Approval, Moderation
-├── assets/                      # Hình ảnh minh họa, icon và tài nguyên đồ họa
-├── CSDL.md                      # Đặc tả thiết kế Cơ sở dữ liệu chuẩn
-├── DESIGN.md                    # Quy chuẩn thiết kế UI/UX & Design Tokens
-└── PROJECT_CONTEXT.md           # Tài liệu bối cảnh và quy tắc nghiệp vụ hệ thống
-```
-
----
-
-## 🚀 Hướng Dẫn Cài Đặt & Chạy Ứng Dụng
-
-### 📋 Yêu cầu tiên quyết
-*   [Flutter SDK](https://docs.flutter.dev/get-started/install) (Khuyến nghị bản `>= 3.12.0`)
-*   [Dart SDK](https://dart.dev/get-dart)
-*   Trình duyệt Google Chrome (để chạy Web) hoặc Thiết bị Android/iOS/Giả lập.
-
----
-
-### 1️⃣ Khởi chạy Ứng dụng Bác Sĩ (Doctor Mobile App)
-
-```bash
-# 1. Di chuyển vào thư mục gốc của dự án
-cd AISC26
-
-# 2. Cài đặt các thư viện cần thiết
-flutter pub get
-
-# 3. Chạy ứng dụng trên trình duyệt Chrome (Preview)
-flutter run -d chrome
-
-# Hoặc chạy trên thiết bị Android/iOS kết nối
-flutter run
-```
-
----
-
-### 2️⃣ Khởi chạy Cổng Quản Trị (Admin Web Portal)
-
-```bash
-# 1. Di chuyển vào thư mục admin_web
-cd admin_web
-
-# 2. Cài đặt dependencies cho portal admin
-flutter pub get
-
-# 3. Khởi chạy trên Chrome
-flutter run -d chrome
-```
-
----
-
-## 🔑 Dữ Liệu Tài Khoản Thử Nghiệm (Demo Credentials)
-
-| Vai trò | Email / Tài khoản | Trạng thái mặc định | Mô tả trải nghiệm |
-|---|---|---|---|
-| **Bác sĩ đã duyệt** | `bs.minhtri@meditwin.vn` | `Verified` | Toàn quyền sử dụng Dashboard, Chat, Trả lời Forum có huy hiệu |
-| **Bác sĩ chờ duyệt** | `bs.hoangnam@meditwin.vn` | `Pending` | Chặn truy cập tab chính, hiển thị trạng thái chờ xét duyệt chứng chỉ |
-| **Quản trị viên** | `admin@meditwin.vn` | `Admin` | Đăng nhập Admin Web duyệt chứng chỉ, khóa/mở khóa tài khoản |
-
-PASSWORD: 12345
----
-
-## 🛠️ Quy Tắc Đóng Góp & Commit (Branch Rules)
-
-1. **State Management**: Sử dụng `Flutter Riverpod` cho toàn bộ dự án.
-2. **Kiến trúc phân lớp**: Mọi module phân chia rõ `presentation/`, `application/`, `data/` & `domain/`.
-3. **Quy tắc màu cảnh báo**: Sử dụng đúng 3 mức màu: `MAJOR` = Đỏ (`#EF4444`), `MODERATE` = Vàng (`#F59E0B`), `MINOR` = Xám (`#94A3B8`).
-4. **Kiểm tra cú pháp trước khi push**:
-   ```bash
-   flutter analyze
-   ```
-
----
-*Phát triển bởi Đội ngũ MediTwin — Sức Khỏe Cho Mọi Gia Đình.*
+</details>

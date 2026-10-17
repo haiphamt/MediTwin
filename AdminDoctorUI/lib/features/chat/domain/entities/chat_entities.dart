@@ -63,6 +63,8 @@ class Message {
   final String content;
   final DateTime sentAt;
   final bool isRead;
+  final String? attachmentType;
+  final Map<String, dynamic>? attachment;
 
   const Message({
     required this.messageID,
@@ -71,6 +73,8 @@ class Message {
     required this.content,
     required this.sentAt,
     required this.isRead,
+    this.attachmentType,
+    this.attachment,
   });
 }
 
