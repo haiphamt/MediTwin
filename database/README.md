@@ -86,6 +86,40 @@ clinical statements without exact evidence spans must not be published. A succes
 ingest batch is still not a public release; publishing a release is a separate
 reviewed operation.
 
+### DAV internal import for the chatbot
+
+`import_dav.py` reuses the companion repository's `dav_snapshot_v01` adapter;
+it does not load the legacy SQL dump. By default the companion checkout is
+`../medi-drug-database`; override with `--source-repo` when needed.
+Install this package's requirements in its virtual environment, then:
+
+```powershell
+.\.venv\Scripts\python import_dav.py preflight
+# Set DRUG_DB_URL to an isolated, migrated target using an ETL credential.
+.\.venv\Scripts\python manage.py upgrade drug
+.\.venv\Scripts\python import_dav.py import
+# After reviewing the dry-run report, commit to that internal target:
+.\.venv\Scripts\python import_dav.py import --execute
+```
+
+The wrapper defaults to preflight; `import` without `--execute` rolls back.
+Reports go to ignored `.local/dav-preflight.json`. Do not place credentials in
+checked-in reports. The upstream DAV manifest currently approves internal
+ingest only (`approved_for_release: false`); successful ingest is **not**
+permission to publish. It contains regulatory identity data, not verified
+clinical indications, interactions, contraindications or side effects.
+
+The chatbot migration `drug_0002` exposes `drug_core.reference_sources` to the
+reader role without giving access to raw ingest. Public retrieval requires a
+published release and complete release-approved source metadata (code,
+official base URI, reviewed license, reviewer, snapshot time and checksum).
+The backend can pin a reviewed release with `DRUG_RELEASE_ID`. Until review is
+complete, the chatbot reports that the database is unavailable for public
+answers and attempts eligible official web sources when configured.
+
+Never change the upstream approval flag solely to make the chatbot respond.
+Complete the release/licensing review and verified evidence workflow first.
+
 ## Request context
 
 Before a System DB transaction, the API should set transaction-local context:

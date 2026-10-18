@@ -22,6 +22,7 @@ Thumbs.db
 *.jks
 
 # Databases
+database/.local/
 *.db
 *.sqlite
 *.sqlite3
