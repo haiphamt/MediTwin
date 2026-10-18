@@ -1,0 +1,311 @@
+from __future__ import annotations
+
+import json
+import uuid
+from datetime import datetime, date, time, timedelta
+from typing import Any, Dict, List, Optional, Union
+from zoneinfo import ZoneInfo
+from sqlalchemy import func
+from sqlalchemy.orm import Session
+
+from app.modules.medication.models import ScheduleRule, ScheduleTime, DoseOccurrence, IntakeEvent
+from app.modules.inventory.models import StockLot
+
+
+VIETNAM_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
+
+
+def map_meal_relation(val: Optional[str]) -> str:
+    if not val:
+        return "independent"
+    v = val.lower().strip()
+    if v in ("before", "before_meal"):
+        return "before"
+    if v in ("after", "after_meal"):
+        return "after"
+    if v in ("during", "during_meal"):
+        return "during"
+    return "independent"
+
+
+def map_recurrence_type(val: Optional[str]) -> str:
+    if not val:
+        return "daily"
+    v = val.lower().strip()
+    if v in ("daily", "hang_ngay"):
+        return "daily"
+    if v in ("interval", "interval_days", "cach_ngay"):
+        return "interval_days"
+    if v in ("weekdays", "ngay_trong_tuan"):
+        return "weekdays"
+    return "daily"
+
+
+def parse_time_string(time_str: str) -> time:
+    # Handles "08:00", "8:00", "08:00:00"
+    parts = [int(p) for p in time_str.strip().split(":")]
+    if len(parts) == 2:
+        return time(hour=parts[0], minute=parts[1])
+    elif len(parts) >= 3:
+        return time(hour=parts[0], minute=parts[1], second=parts[2])
+    return time(hour=8, minute=0)
+
+
+def expand_occurrences_for_rule(
+    db: Session,
+    rule: ScheduleRule,
+    start_from: Optional[date] = None,
+    days: int = 7
+) -> List[DoseOccurrence]:
+    """
+    Sinh các cữ thuốc trong khoảng [start_from, start_from + days].
+    Áp dụng ID sinh bằng UUIDv5(namespace, schedule_id:scheduled_for) đảm bảo tính tất định (Deterministic ID),
+    giúp đồng bộ Mobile <-> Backend hoàn toàn không bao giờ bị lệch ID hoặc trùng lặp.
+    """
+    if not rule.times:
+        db.refresh(rule)
+
+    if start_from is None:
+        start_from = datetime.now(VIETNAM_TZ).date()
+
+    end_horizon = start_from + timedelta(days=days)
+
+    # Parse weekdays if present
+    allowed_weekdays = set()
+    if rule.weekdays:
+        try:
+            parsed = json.loads(rule.weekdays)
+            if isinstance(parsed, list):
+                allowed_weekdays = {int(x) for x in parsed}
+        except Exception:
+            for part in str(rule.weekdays).split(","):
+                if part.strip().isdigit():
+                    allowed_weekdays.add(int(part.strip()))
+
+    created_occurrences: List[DoseOccurrence] = []
+
+    curr_date = start_from
+    while curr_date <= end_horizon:
+        # Check rule date boundaries
+        if curr_date < rule.start_date:
+            curr_date += timedelta(days=1)
+            continue
+        if rule.end_date and curr_date > rule.end_date:
+            break
+
+        # Check recurrence type
+        matches = False
+        if rule.recurrence_type == "daily":
+            matches = True
+        elif rule.recurrence_type == "interval_days":
+            interval = rule.interval_days or 1
+            diff = (curr_date - rule.start_date).days
+            if diff >= 0 and diff % interval == 0:
+                matches = True
+        elif rule.recurrence_type == "weekdays":
+            # Monday is 1, Sunday is 7
+            if curr_date.isoweekday() in allowed_weekdays:
+                matches = True
+
+        if matches:
+            for t in rule.times:
+                local_t = t.local_time
+                scheduled_dt = datetime.combine(curr_date, local_t, tzinfo=VIETNAM_TZ)
+                iso_dt_str = scheduled_dt.isoformat()
+
+                # Deterministic UUIDv5 based on rule.id + scheduled_for
+                det_id = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"{rule.id}:{iso_dt_str}"))
+
+                # Check if already exists in DB
+                existing = (
+                    db.query(DoseOccurrence)
+                    .filter(
+                        DoseOccurrence.schedule_id == rule.id,
+                        DoseOccurrence.scheduled_for == scheduled_dt,
+                        DoseOccurrence.deleted_at.is_(None)
+                    )
+                    .first()
+                )
+
+                if not existing:
+                    new_occ = DoseOccurrence(
+                        id=det_id,
+                        profile_id=rule.profile_id,
+                        schedule_id=rule.id,
+                        scheduled_for=scheduled_dt,
+                        status="scheduled",
+                        snooze_count=0
+                    )
+                    db.add(new_occ)
+                    created_occurrences.append(new_occ)
+
+        curr_date += timedelta(days=1)
+
+    db.flush()
+    return created_occurrences
+
+
+def create_schedule_service(
+    db: Session,
+    profile_id: str,
+    dosage_amount: float,
+    dosage_unit: str,
+    time_slots: List[Dict[str, Any]],
+    drug_name: Optional[str] = None,
+    cabinet_item_id: Optional[str] = None,
+    prescription_item_id: Optional[str] = None,
+    drug_id: Optional[str] = None,
+    drug_release_id: Optional[str] = None,
+    frequency_type: str = "daily",
+    interval_days: Optional[int] = None,
+    weekdays: Optional[Union[List[int], str]] = None,
+    meal_relation: str = "after",
+    start_date: Optional[date] = None,
+    end_date: Optional[date] = None,
+    schedule_id: Optional[str] = None,
+    timezone_str: str = "Asia/Ho_Chi_Minh"
+) -> Dict[str, Any]:
+    """
+    Tạo một schedule_rule và các schedule_times, sau đó tự động sinh cữ thuốc 7 ngày tới.
+    """
+    # 1. Resolve drug name and drug_id if cabinet_item_id is provided
+    resolved_drug_name = drug_name
+    resolved_drug_id = drug_id
+
+    if cabinet_item_id:
+        stock_lot = db.query(StockLot).filter(StockLot.id == cabinet_item_id).first()
+        if stock_lot:
+            if not resolved_drug_name:
+                resolved_drug_name = stock_lot.drug_name_snapshot
+            if not resolved_drug_id:
+                resolved_drug_id = stock_lot.drug_id
+            if not dosage_unit and stock_lot.unit:
+                dosage_unit = stock_lot.unit
+
+    if not resolved_drug_name:
+        resolved_drug_name = "Thuốc theo lịch"
+
+    if start_date is None:
+        start_date = datetime.now(VIETNAM_TZ).date()
+
+    norm_recurrence = map_recurrence_type(frequency_type)
+    norm_meal = map_meal_relation(meal_relation)
+
+    weekdays_str = None
+    if weekdays:
+        if isinstance(weekdays, list):
+            weekdays_str = json.dumps(weekdays)
+        else:
+            weekdays_str = str(weekdays)
+
+    rule_uuid = schedule_id or str(uuid.uuid4())
+
+    schedule_rule = ScheduleRule(
+        id=rule_uuid,
+        profile_id=profile_id,
+        prescription_item_id=prescription_item_id,
+        drug_id=resolved_drug_id,
+        drug_release_id=drug_release_id,
+        drug_name_snapshot=resolved_drug_name,
+        dose_amount=dosage_amount,
+        dose_unit=dosage_unit or "viên",
+        recurrence_type=norm_recurrence,
+        interval_days=interval_days,
+        weekdays=weekdays_str,
+        meal_relation=norm_meal,
+        start_date=start_date,
+        end_date=end_date,
+        timezone=timezone_str,
+        status="active"
+    )
+    db.add(schedule_rule)
+    db.flush()
+
+    # 2. Add time slots
+    slot_ids = []
+    for slot in time_slots:
+        raw_t = slot.get("time") if isinstance(slot, dict) else str(slot)
+        parsed_t = parse_time_string(raw_t)
+        st_id = str(uuid.uuid4())
+        st = ScheduleTime(
+            id=st_id,
+            profile_id=profile_id,
+            schedule_id=schedule_rule.id,
+            local_time=parsed_t
+        )
+        db.add(st)
+        slot_ids.append(st_id)
+
+    db.flush()
+
+    # 3. Expand occurrences for the next 7 days
+    occurrences = expand_occurrences_for_rule(db, schedule_rule, start_from=start_date, days=7)
+    db.commit()
+
+    return {
+        "scheduleId": schedule_rule.id,
+        "profileId": profile_id,
+        "drugName": resolved_drug_name,
+        "timeSlotIds": slot_ids,
+        "occurrencesGenerated": len(occurrences)
+    }
+
+
+def get_today_schedule_service(
+    db: Session,
+    profile_id: str,
+    query_date: Optional[date] = None
+) -> List[Dict[str, Any]]:
+    """
+    Lấy danh sách các cữ thuốc trong ngày chỉ định cho một profile_id (chuẩn Today View).
+    """
+    if query_date is None:
+        query_date = datetime.now(VIETNAM_TZ).date()
+
+    start_dt = datetime.combine(query_date, time(0, 0, 0), tzinfo=VIETNAM_TZ)
+    end_dt = datetime.combine(query_date, time(23, 59, 59, 999999), tzinfo=VIETNAM_TZ)
+
+    occurrences = (
+        db.query(DoseOccurrence)
+        .join(ScheduleRule, ScheduleRule.id == DoseOccurrence.schedule_id)
+        .filter(
+            DoseOccurrence.profile_id == profile_id,
+            DoseOccurrence.scheduled_for >= start_dt,
+            DoseOccurrence.scheduled_for <= end_dt,
+            DoseOccurrence.deleted_at.is_(None)
+        )
+        .order_by(DoseOccurrence.scheduled_for.asc())
+        .all()
+    )
+
+    results = []
+    for occ in occurrences:
+        rule = occ.schedule
+        local_time_str = occ.scheduled_for.astimezone(VIETNAM_TZ).strftime("%H:%M")
+
+        # Find latest intake event if taken
+        latest_intake = (
+            db.query(IntakeEvent)
+            .filter(IntakeEvent.occurrence_id == occ.id)
+            .order_by(IntakeEvent.created_at.desc())
+            .first()
+        )
+
+        intake_time_str = None
+        if latest_intake and latest_intake.actual_at:
+            intake_time_str = latest_intake.actual_at.isoformat()
+
+        results.append({
+            "occurrenceId": occ.id,
+            "scheduleId": rule.id if rule else None,
+            "drugName": rule.drug_name_snapshot if rule else "Thuốc",
+            "dosage": f"{int(rule.dose_amount) if float(rule.dose_amount).is_integer() else float(rule.dose_amount)} {rule.dose_unit}" if rule else "",
+            "scheduledTime": local_time_str,
+            "scheduledFor": occ.scheduled_for.isoformat(),
+            "mealRelation": rule.meal_relation if rule else "independent",
+            "status": occ.status,
+            "snoozeCount": occ.snooze_count,
+            "intakeTime": intake_time_str
+        })
+
+    return results

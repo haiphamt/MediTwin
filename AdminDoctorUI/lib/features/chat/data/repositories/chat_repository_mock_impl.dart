@@ -3,6 +3,15 @@ import '../../domain/entities/chat_entities.dart';
 import '../../domain/repositories/chat_repository.dart';
 
 class ChatRepositoryMockImpl implements ChatRepository {
+  @override
+  Future<void> markAsRead(String conversationID) async {
+    final index = _conversations.indexWhere(
+      (item) => item.conversationID == conversationID,
+    );
+    if (index != -1)
+      _conversations[index] = _conversations[index].copyWith(unreadCount: 0);
+  }
+
   final String currentUserID;
 
   // Mock singleton state so data persists during session
@@ -122,7 +131,10 @@ class ChatRepositoryMockImpl implements ChatRepository {
   }
 
   @override
-  Future<List<Message>> getMessages(String conversationID) async {
+  Future<List<Message>> getMessages(
+    String conversationID, {
+    DateTime? before,
+  }) async {
     await Future.delayed(const Duration(milliseconds: 500));
     final msgs = _messages
         .where((m) => m.conversationID == conversationID)

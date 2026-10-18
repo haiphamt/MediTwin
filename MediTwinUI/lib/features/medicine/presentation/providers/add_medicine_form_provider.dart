@@ -18,6 +18,8 @@ class AddMedicineFormState {
   final int reminderCountPerDay;
   final List<TimeOfDay> reminderTimes;
   final MealTiming mealTiming;
+  final DateTime? openedDate;
+  final int? openShelfLifeDays;
 
   const AddMedicineFormState({
     this.selectedType = MedicineType.otc,
@@ -32,6 +34,8 @@ class AddMedicineFormState {
     this.reminderCountPerDay = 1,
     this.reminderTimes = const [TimeOfDay(hour: 8, minute: 0)],
     this.mealTiming = MealTiming.none,
+    this.openedDate,
+    this.openShelfLifeDays,
   });
 
   AddMedicineFormState copyWith({
@@ -47,6 +51,8 @@ class AddMedicineFormState {
     int? reminderCountPerDay,
     List<TimeOfDay>? reminderTimes,
     MealTiming? mealTiming,
+    DateTime? openedDate,
+    int? openShelfLifeDays,
   }) {
     return AddMedicineFormState(
       selectedType: selectedType ?? this.selectedType,
@@ -61,6 +67,8 @@ class AddMedicineFormState {
       reminderCountPerDay: reminderCountPerDay ?? this.reminderCountPerDay,
       reminderTimes: reminderTimes ?? this.reminderTimes,
       mealTiming: mealTiming ?? this.mealTiming,
+      openedDate: openedDate ?? this.openedDate,
+      openShelfLifeDays: openShelfLifeDays ?? this.openShelfLifeDays,
     );
   }
 }
@@ -100,12 +108,24 @@ class AddMedicineFormNotifier extends Notifier<AddMedicineFormState> {
   void setType(MedicineType type) {
     state = state.copyWith(
       selectedType: type,
-      isUnknownName: type == MedicineType.otc ? false : state.isUnknownName,
+      isUnknownName: type == MedicineType.prescription ? false : state.isUnknownName,
     );
   }
 
   void toggleUnknownName(bool isUnknown) {
+    // BR-RX-004: Only OTC medicines can be marked unknown name
+    if (state.selectedType == MedicineType.prescription) {
+      state = state.copyWith(isUnknownName: false);
+      return;
+    }
     state = state.copyWith(isUnknownName: isUnknown);
+  }
+
+  void setOpenedDate(DateTime? date, {int shelfLifeDays = 30}) {
+    state = state.copyWith(
+      openedDate: date,
+      openShelfLifeDays: shelfLifeDays,
+    );
   }
 
   void setShape(MedicineShape newShape) {

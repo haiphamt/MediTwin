@@ -1718,4 +1718,128 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get unavailable => 'Không khả dụng';
+
+  @override
+  String get communityActionError =>
+      'Chưa thực hiện được. Nội dung bạn nhập vẫn được giữ lại. Vui lòng thử lại.';
+
+  @override
+  String get communityLoadError =>
+      'Không tải được dữ liệu. Kiểm tra kết nối và thử lại.';
+
+  @override
+  String get communityClearSearch => 'Xóa tìm kiếm';
+
+  @override
+  String get communityTopicsRetry => 'Tải lại danh mục';
+
+  @override
+  String get communityNoSearchResults => 'Không tìm thấy kết quả phù hợp';
+
+  @override
+  String get communityTryAnotherSearch =>
+      'Thử từ khóa khác hoặc thay đổi bộ lọc.';
+
+  @override
+  String get communityInboxEmptyDescription =>
+      'Kết nối với bác sĩ để bắt đầu cuộc trò chuyện riêng.';
+
+  @override
+  String get communityPendingRequest => 'Yêu cầu kết nối đang chờ';
+
+  @override
+  String get communityConnectDoctor => 'Nhắn tin với bác sĩ';
+
+  @override
+  String get communityVerifiedDoctor => 'Bác sĩ đã xác minh';
+
+  @override
+  String get communityLike => 'Thích';
+
+  @override
+  String get communityDeletePost => 'Xóa bài viết';
+
+  @override
+  String get communityDeletePostConfirm =>
+      'Bài viết và các bình luận sẽ bị xóa. Bạn muốn tiếp tục?';
+
+  @override
+  String get communityReportReason => 'Lý do báo cáo';
+
+  @override
+  String get communityReportReasonRequired => 'Nhập lý do ít nhất 5 ký tự.';
+
+  @override
+  String get communityPostUnavailable => 'Bài viết không khả dụng';
+
+  @override
+  String get communityPostOptions => 'Tùy chọn bài viết';
+
+  @override
+  String get communityNoComments =>
+      'Chưa có bình luận. Hãy bắt đầu cuộc thảo luận.';
+
+  @override
+  String get communityPublicReminder =>
+      'Bài viết hiển thị trong cộng đồng. Tránh chia sẻ số điện thoại, địa chỉ hoặc hồ sơ y tế có thông tin cá nhân.';
+
+  @override
+  String get communityTopicRequired => 'Vui lòng chọn danh mục.';
+
+  @override
+  String get communityTitleRequired => 'Tiêu đề cần ít nhất 5 ký tự.';
+
+  @override
+  String get communityContentRequired => 'Nội dung cần ít nhất 10 ký tự.';
+
+  @override
+  String get communityPublishing => 'Đang đăng bài…';
+
+  @override
+  String get communityIncomingRequest =>
+      'Bác sĩ muốn kết nối và trò chuyện với bạn. Chấp nhận để mở tin nhắn.';
+
+  @override
+  String get communityWaitingForDoctor =>
+      'Đã gửi yêu cầu. Bạn có thể nhắn tin khi bác sĩ chấp nhận.';
+
+  @override
+  String get communityAcceptRequest => 'Chấp nhận';
+
+  @override
+  String get communityRejectRequest => 'Từ chối';
+
+  @override
+  String get communityConversationClosed =>
+      'Cuộc trò chuyện đã đóng. Bạn không thể gửi tin nhắn mới.';
+
+  @override
+  String get communityNoMessages => 'Chưa có tin nhắn';
+
+  @override
+  String get communityMessagePrivacy =>
+      'Tin nhắn chỉ hiển thị cho bạn và bác sĩ trong cuộc trò chuyện này.';
+
+  @override
+  String get communityWriteMessage => 'Nhập tin nhắn…';
+
+  @override
+  String get communityPrescriptionShared => 'Đơn thuốc được chia sẻ';
+
+  @override
+  String get communityLoadMore => 'Xem thêm bài viết';
+
+  @override
+  String get communityShareConfirmation =>
+      'Bản sao hồ sơ này sẽ được gửi vào cuộc trò chuyện với bác sĩ. Bạn muốn chia sẻ?';
+
+  @override
+  String get communityOwnedRecordsOnly =>
+      'Chọn hồ sơ của bạn để chia sẻ với bác sĩ trong cuộc trò chuyện này.';
+
+  @override
+  String get communityNoShareableRecords => 'Chưa có hồ sơ có thể chia sẻ';
+
+  @override
+  String get communityOlderMessages => 'Tin nhắn cũ hơn';
 }

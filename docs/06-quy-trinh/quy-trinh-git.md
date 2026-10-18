@@ -1,207 +1,209 @@
-# HƯỚNG DẪN QUY TRÌNH GIT FLOW, PHÂN QUYỀN & CÁCH LÀM VIỆC (MEDITWIN)
+# QUY TRÌNH GIT FLOW, PHÂN NHÁNH VÀ CI/CD (GIT & CI/CD WORKFLOW - MEDITWIN)
 
-> **Tài liệu quy chuẩn kỹ thuật:** Đặc tả chi tiết về mô hình Monorepo, chiến lược phân nhánh (Branching Strategy), cơ chế kiểm soát phân quyền (Branch Ownership Enforcement), hệ thống CI/CD tự động và quy trình làm việc hàng ngày dành cho toàn bộ nhóm phát triển MediTwin.
+> **Tài liệu quy chuẩn kỹ thuật:** Đặc tả chi tiết về cấu trúc Monorepo, chiến lược phân nhánh (Branching Strategy), quy chuẩn kiểm tra cục bộ (Local Validation), hệ thống CI/CD tự động trên GitHub Actions và quy trình làm việc hàng ngày của toàn bộ đội ngũ phát triển MediTwin.
 
 ---
 
-## 1. MÔ HÌNH MONOREPO & HỆ THỐNG 4 NHÁNH CHÍNH
+## 1. CẤU TRÚC MONOREPO & HỆ THỐNG PHÂN NHÁNH THỰC TẾ
 
-Dự án MediTwin được quản lý theo mô hình **Monorepo hoàn chỉnh**. Tất cả các nhánh **bắt buộc phải giữ đầy đủ toàn bộ cấu trúc thư mục**, không được xóa thư mục của phân hệ khác.
+Dự án MediTwin được quản lý theo mô hình **Monorepo thống nhất**. Tất cả các nhánh bắt buộc phải duy trì đầy đủ cấu trúc thư mục của dự án, không tự ý xóa bỏ thư mục của phân hệ khác.
 
 ```text
 MediTwin (Root Monorepo)
-├── MediTwinUI/          → Frontend User (Ứng dụng Bệnh nhân - Flutter)
-├── AdminDoctorUI/       → Frontend Admin & Doctor (Bác sĩ & Web Quản trị - Flutter)
-│   └── admin_web/       → Web Portal riêng cho Quản trị viên
-├── backend/             → Backend API Engine (Python / FastAPI)
-├── docs/                → Toàn bộ tài liệu đặc tả nghiệp vụ & kiến trúc tiếng Việt
-└── scripts/             → Bộ công cụ kiểm tra UTF-8 và Phân quyền nhánh
+├── MediTwinUI/          → Frontend Bệnh nhân (Ứng dụng di động Flutter)
+├── AdminDoctorUI/       → Frontend Bác sĩ (Mobile) & Web Quản trị viên (admin_web)
+├── backend/             → Backend API Engine (Python / FastAPI & Dịch vụ AI)
+├── database/            → Hạ tầng 3 CSDL (PostgreSQL System, Drug DB pgvector & SQLite)
+├── docs/                → Toàn bộ tài liệu nghiệp vụ, kiến trúc, quy trình tiếng Việt
+├── scripts/             → Bộ script kiểm tra mã hóa UTF-8 và ràng buộc giao diện Responsive
+└── .github/workflows/   → Pipeline CI/CD tự động (GitHub Actions)
 ```
 
-### Danh mục 4 nhánh làm việc lâu dài:
+### 1.1. Danh mục các Nhánh Dài hạn (Long-lived / Trunk Branches)
 
-| Tên Nhánh | Phạm vi Phụ trách | Phạm vi ĐƯỢC PHÉP thay đổi | Nguyên tắc Vận hành |
+| Tên Nhánh | Phạm vi Phụ trách | Thư mục Trọng tâm | Nguyên tắc Vận hành |
 | :--- | :--- | :--- | :--- |
-| **`main`** | **Single Source of Truth** | Toàn bộ Monorepo | Nhánh tổng hợp ổn định nhất, luôn luôn build/test PASS 100%. **Không push trực tiếp.** |
-| **`user-ui`** | **Frontend Bệnh nhân** | `MediTwinUI/**` (và docs/scripts) | Nhánh tích hợp tính năng người dùng, nhận PR từ `feature/meditwinui/*`. |
-| **`admin-doctor-ui`** | **Frontend Bác sĩ & Admin** | `AdminDoctorUI/**` (và docs/scripts) | Nhánh tích hợp phân hệ bác sĩ/quản trị, nhận PR từ `feature/admindoctorui/*`. |
-| **`backend`** | **Backend API Engine** | `backend/**` (và docs/scripts) | Nhánh tích hợp API server, nhận PR từ `feature/backend/*`. |
+| **`main`** | **Single Source of Truth** | Toàn bộ Monorepo | Nhánh tổng hợp ổn định nhất của dự án. **Tuyệt đối không push trực tiếp lên `main`**; mọi thay đổi phải thông qua Pull Request (PR) và được review. |
+| **`user-ui`** | **Phân hệ Bệnh nhân** | `MediTwinUI/**` | Nhánh tích hợp các tính năng giao diện và logic của ứng dụng Bệnh nhân. |
+| **`admin-doctor-ui`** | **Phân hệ Bác sĩ & Admin** | `AdminDoctorUI/**` | Nhánh tích hợp giao diện ứng dụng Bác sĩ và cổng Web Quản trị viên (`admin_web`). |
+| **`backend`** | **Phân hệ Backend API** | `backend/**` | Nhánh tích hợp các dịch vụ API FastAPI, mô hình xử lý OCR và nghiệp vụ máy chủ. |
+| **`chatbot`** | **Phân hệ Trợ lý Ảo AI** | `backend/ai/**` | Nhánh nghiên cứu và tích hợp mô hình AI, RAG và tư vấn sức khỏe. |
 
 ---
 
-## 2. QUY TẮC PHÂN QUYỀN NHÁNH (BRANCH OWNERSHIP RULES)
+### 1.2. Quy ước Đặt tên Nhánh Tính năng (Feature & Fix Branches)
 
-Để ngăn chặn tình trạng sửa nhầm code hoặc ghi đè phân hệ của nhau, hệ thống tích hợp công cụ kiểm soát tự động: [`scripts/check_branch_ownership.dart`](file:///d:/AISC26/scripts/check_branch_ownership.dart).
+Mọi thành viên khi phát triển tính năng hoặc sửa lỗi bắt buộc phải tạo nhánh ngắn hạn theo đúng tiền tố chuẩn:
 
-```mermaid
-flowchart TD
-    A[Push / PR Commit] --> B[CI chạy check_branch_ownership.dart]
-    B --> C{Nhánh đang làm việc?}
-    
-    C -->|user-ui hoặc feature/meditwinui/*| D{Có sửa AdminDoctorUI hoặc backend?}
-    D -->|Có| FAIL1[❌ CI FAIL: Vi phạm phạm vi User UI]
-    D -->|Không| PASS[✅ CI PASS -> Chạy Test/Lint của MediTwinUI]
+* **Thêm tính năng mới**: `feature/<tên-tính-năng>`  
+  *(Ví dụ: `feature/inventory-source-separation`, `feature/prescription-ocr-review`, `feature/family-cabinet`)*
+* **Sửa lỗi chức năng / giao diện**: `fix/<tên-lỗi>`  
+  *(Ví dụ: `fix/overflow-profile-card`, `fix/alarm-offline-sync`, `fix/doctor-badge`)*
+* **Cập nhật tài liệu**: `docs/<nội-dung-cập-nhật>`  
+  *(Ví dụ: `docs/update-git-process`, `docs/business-rules-merge`)*
+* **Tái cấu trúc mã nguồn**: `refactor/<tên-phân-hệ>`  
+  *(Ví dụ: `refactor/medicine-provider`, `refactor/auth-guard`)*
 
-    C -->|admin-doctor-ui hoặc feature/admindoctorui/*| E{Có sửa MediTwinUI hoặc backend?}
-    E -->|Có| FAIL2[❌ CI FAIL: Vi phạm phạm vi Admin/Doctor UI]
-    E -->|Không| PASS2[✅ CI PASS -> Chạy Test/Lint của AdminDoctorUI]
+---
 
-    C -->|backend hoặc feature/backend/*| F{Có sửa MediTwinUI hoặc AdminDoctorUI?}
-    F -->|Có| FAIL3[❌ CI FAIL: Vi phạm phạm vi Backend]
-    F -->|Không| PASS3[✅ CI PASS -> Chạy Pytest Backend]
+## 2. QUY CHUẨN PHÂN QUYỀN TRÁCH NHIỆM (DOMAIN OWNERSHIP)
+
+Để đảm bảo tính độc lập và tránh xung đột mã nguồn trong Monorepo:
+1. **Trách nhiệm theo phân hệ (Code Ownership)**:
+   - Thành viên phụ trách phân hệ nào chỉ thực hiện thay đổi trong thư mục phân hệ đó (`MediTwinUI`, `AdminDoctorUI`, `backend`, hoặc `database`).
+   - Hạn chế tối đa việc chỉnh sửa chéo mã nguồn của phân hệ khác trong cùng một commit.
+2. **Kiểm soát qua Pull Request (Peer Review)**:
+   - Mọi Pull Request muốn merge vào `main` hoặc các nhánh phân hệ chính bắt buộc phải có ít nhất 1 phê duyệt (Approval) từ thành viên phụ trách phân hệ liên quan.
+   - Khi có thay đổi liên quan đến cấu trúc CSDL hoặc API dùng chung, người tạo PR phải tag đầy đủ các bên liên quan để đối soát tính tương thích.
+
+---
+
+## 3. HỆ THỐNG CI/CD VÀ KIỂM THỬ TỰ ĐỘNG (GITHUB ACTIONS)
+
+### 3.1. Pipeline CI Cơ sở Dữ liệu (`database.yml`)
+Hệ thống CI tự động hiện tại được thiết lập tại [`.github/workflows/database.yml`](file:///d:/AISC26/.github/workflows/database.yml) nhằm kiểm soát chất lượng hợp đồng dữ liệu (**Database Contract**):
+
+* **Điều kiện kích hoạt (Triggers)**:
+  - Khi có Pull Request hoặc Push vào nhánh `main` có thay đổi trong `database/**` hoặc `.github/workflows/database.yml`.
+* **Môi trường thực thi**:
+  - Máy ảo `ubuntu-latest` chạy Python 3.13.
+  - Khởi tạo đồng thời 2 dịch vụ cơ sở dữ liệu container:
+    1. **`system-db`**: `postgres:16-alpine` (Port 55432, CSDL `meditwin_system`).
+    2. **`drug-db`**: `pgvector/pgvector:pg16` (Port 55433, CSDL `meditwin_drug` hỗ trợ vector search).
+* **Các bước kiểm tra tự động**:
+  1. Cài đặt thư viện: `pip install -r database/requirements.txt`.
+  2. Nâng cấp cấu trúc bảng tự động: `python database/manage.py upgrade all` (chạy toàn bộ migration của cả 2 CSDL).
+  3. Thực thi bộ kiểm thử tự động: `python -m unittest discover -s database/tests -v` với cờ `RUN_POSTGRES_TESTS=1`.
+
+---
+
+### 3.2. Quy trình Kiểm tra Cục bộ Bắt buộc (Local Pre-push Validation)
+Để giữ cho pipeline gọn nhẹ và đảm bảo tính sẵn sàng trước khi đẩy mã nguồn lên GitHub, **lập trình viên bắt buộc phải tự chạy kiểm tra cục bộ theo phân hệ tương ứng**:
+
+#### A. Đối với Frontend Flutter (`MediTwinUI` & `AdminDoctorUI`)
+Trước khi commit, bắt buộc chạy chuỗi lệnh:
+```bash
+# 1. Kiểm tra 100% mã hóa UTF-8 sạch (tại thư mục gốc monorepo)
+dart run scripts/check_encoding.dart
+
+# 2. Kiểm tra ràng buộc Responsive & Layout (chống tràn viền RenderFlex theo AGENTS.md)
+dart run scripts/check_constraints.dart
+
+# 3. Định dạng mã nguồn & Phân tích tĩnh
+cd MediTwinUI  # hoặc cd AdminDoctorUI
+dart format lib test
+flutter analyze
+
+# 4. Chạy toàn bộ bài kiểm thử tự động
+flutter test
+```
+> [!IMPORTANT]
+> Lệnh `flutter analyze` bắt buộc phải báo **0 issues found** và `flutter test` phải vượt qua **100% test cases**. Không được phép commit khi còn lỗi cú pháp hoặc cảnh báo linter nghiêm trọng.
+
+#### B. Đối với Backend Python (`backend/`)
+```bash
+cd backend
+pytest tests/ -v
 ```
 
-### Chi tiết ràng buộc phạm vi:
-* ⛔ **Nhánh User (`user-ui`, `feature/meditwinui/*`)**: Tuyệt đối **KHÔNG** sửa đổi file trong `AdminDoctorUI/**` hoặc `backend/**`.
-* ⛔ **Nhánh Doctor/Admin (`admin-doctor-ui`, `feature/admindoctorui/*`)**: Tuyệt đối **KHÔNG** sửa đổi file trong `MediTwinUI/**` hoặc `backend/**`.
-* ⛔ **Nhánh Backend (`backend`, `feature/backend/*`)**: Tuyệt đối **KHÔNG** sửa đổi file trong `MediTwinUI/**` hoặc `AdminDoctorUI/**`.
-* ⛔ **Nhánh Tài liệu (`docs/*`)**: Tuyệt đối **KHÔNG** sửa đổi mã nguồn phần mềm.
-
-> [!WARNING]
-> Nếu bạn sửa nhầm tệp ngoài phạm vi phân hệ của mình, bước đầu tiên của GitHub Actions CI sẽ **báo lỗi đỏ ngay lập tức** và hiển thị danh sách các tệp vi phạm kèm hướng dẫn khắc phục.
+#### C. Đối với Cơ sở dữ liệu (`database/`)
+```bash
+python database/manage.py upgrade all
+python -m unittest discover -s database/tests -v
+```
 
 ---
 
-## 3. HỆ THỐNG CI/CD THEO ĐƯỜNG DẪN (PATH FILTERING)
+## 4. QUY TRÌNH PHÁT TRIỂN HÀNG NGÀY (DAILY WORKFLOW)
 
-Hệ thống CI/CD chia thành 5 pipeline độc lập trong `.github/workflows/`:
-
-1. **`meditwin_ui_ci.yml`**: Kích hoạt khi có thay đổi trong `MediTwinUI/**`.
-   - Các bước: Kiểm tra Ownership ➔ Cài thư viện ➔ `flutter gen-l10n` ➔ `dart format` ➔ `flutter analyze` ➔ `flutter test`.
-2. **`admin_doctor_ui_ci.yml`**: Kích hoạt khi có thay đổi trong `AdminDoctorUI/**`.
-   - Các bước: Kiểm tra Ownership ➔ `flutter pub get` ➔ `dart format` ➔ `flutter analyze` ➔ `flutter test` (cả app lẫn `admin_web`).
-3. **`backend_ci.yml`**: Kích hoạt khi có thay đổi trong `backend/**`.
-   - Các bước: Kiểm tra Ownership ➔ Cài Python requirements ➔ `pytest tests/ -v`.
-4. **`encoding_docs_ci.yml`**: Kích hoạt khi có thay đổi trong `docs/**`, `scripts/**`, `*.md`.
-   - Các bước: Quét toàn bộ tệp tin đảm bảo 100% chuẩn **UTF-8 sạch, không Mojibake**.
-5. **`integration_ci.yml`**: Kích hoạt khi mở Pull Request vào `main`.
-   - Các bước: Chạy kiểm tra toàn diện cả 4 phân hệ cùng lúc để đảm bảo an toàn tuyệt đối cho Monorepo.
-
----
-
-## 4. QUY TRÌNH PHÁT TRIỂN HÀNG NGÀY (DAILY DEVELOPER WORKFLOW)
-
-Mỗi khi phát triển tính năng hoặc sửa lỗi, thành viên trong nhóm thực hiện tuần tự theo 6 bước sau:
+Quy trình chuẩn 6 bước từ khi bắt đầu làm việc đến khi mã nguồn được tích hợp vào hệ thống:
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor Dev as Lập trình viên
     participant Local as Máy tính cục bộ
-    participant Remote as GitHub Feature Branch
+    participant Remote as GitHub Remote
     participant CI as GitHub Actions CI
-    participant Main as Nhánh Main / Module Branch
+    participant Target as Nhánh Đích (main / user-ui / backend)
 
-    Dev->>Local: git pull origin main (Cập nhật code mới nhất)
-    Dev->>Local: git checkout -b feature/<module>/<ten-tinh-nang>
-    Dev->>Local: Lập trình tính năng theo đúng thư mục phân hệ
-    Dev->>Local: Chạy kiểm tra cục bộ (analyze, format, test)
-    Dev->>Local: git commit -m "feat/fix: mô tả chuẩn Conventional Commits"
-    Dev->>Remote: git push origin feature/<module>/<ten-tinh-nang>
-    Remote->>CI: Tự động kích hoạt CI theo Path Filtering
-    CI-->>Dev: Báo kết quả kiểm tra (Tích xanh ✅)
-    Dev->>Main: Mở Pull Request (PR) & Yêu cầu Review
-    Main-->>Dev: Review chấp thuận ➔ Merge vào nhánh chính
+    Dev->>Local: git checkout main && git pull origin main
+    Dev->>Local: git checkout -b feature/<ten-tinh-nang>
+    Dev->>Local: Lập trình tính năng & Chạy Local Validation (analyze, test, encoding)
+    Dev->>Local: git commit -m "feat(scope): mô tả theo Conventional Commits"
+    Dev->>Remote: git push -u origin feature/<ten-tinh-nang>
+    Remote->>CI: Tự động kích hoạt Database CI (nếu sửa database/)
+    CI-->>Dev: Báo trạng thái kiểm thử (Tích xanh ✅)
+    Dev->>Target: Mở Pull Request (PR) & Gắn Reviewer
+    Target-->>Dev: Code Review hoàn tất ➔ Squash & Merge vào nhánh chính
 ```
 
-### Bước 1: Luôn cập nhật mã nguồn mới nhất từ `main`
+### Bước 1: Luôn cập nhật mã nguồn mới nhất
 ```bash
 git checkout main
 git pull origin main
 ```
 
 ### Bước 2: Tạo nhánh tính năng đúng quy ước
-* **Frontend Bệnh nhân**:
-  ```bash
-  git checkout -b feature/meditwinui/ten-tinh-nang
-  # hoặc: fix/meditwinui/ten-loi
-  ```
-* **Frontend Bác sĩ & Admin**:
-  ```bash
-  git checkout -b feature/admindoctorui/ten-tinh-nang
-  # hoặc: fix/admindoctorui/ten-loi
-  ```
-* **Backend API**:
-  ```bash
-  git checkout -b feature/backend/ten-tinh-nang
-  # hoặc: fix/backend/ten-loi
-  ```
-* **Tài liệu**:
-  ```bash
-  git checkout -b docs/ten-tai-lieu
-  ```
+```bash
+git checkout -b feature/<ten-tinh-nang>
+# Hoặc sửa lỗi:
+git checkout -b fix/<ten-loi>
+```
 
 ### Bước 3: Lập trình & Tự kiểm tra cục bộ (Local Validation)
-Trước khi commit, **bắt buộc chạy bộ lệnh kiểm tra tương ứng**:
-
-* **Nếu sửa `MediTwinUI`**:
-  ```bash
-  dart run scripts/check_encoding.dart
-  cd MediTwinUI
-  flutter gen-l10n
-  dart format lib test
-  flutter analyze
-  flutter test
-  ```
-* **Nếu sửa `AdminDoctorUI`**:
-  ```bash
-  dart run scripts/check_encoding.dart
-  cd AdminDoctorUI
-  dart format lib test
-  flutter analyze
-  flutter test
-  ```
-* **Nếu sửa `backend`**:
-  ```bash
-  pytest backend/tests/
-  ```
+Thực hiện lập trình theo đúng phạm vi phân hệ, sau đó chạy bộ kiểm tra cục bộ tương ứng như quy định tại Mục 3.2.
 
 ### Bước 4: Tạo commit theo chuẩn Conventional Commits (Tiếng Việt)
-Cú pháp commit ngắn gọn, rõ nghĩa:
-* `feat(module): thêm tính năng mới` (ví dụ: `feat(medicine): tích hợp chia sẻ tủ thuốc gia đình`)
-* `fix(module): sửa lỗi chức năng hoặc giao diện` (ví dụ: `fix(ai): tối ưu khung chat AI và căn chỉnh input`)
-* `docs(module): cập nhật tài liệu nghiệp vụ` (ví dụ: `docs(api): đặc tả các endpoint quản lý đơn thuốc`)
-* `refactor(module): tái cấu trúc code nhưng không đổi logic` (ví dụ: `refactor(auth): tách biệt AuthProvider`)
+Cú pháp commit bắt buộc gồm loại thay đổi (type), phạm vi (scope) và mô tả ngắn gọn:
+* `feat(scope): mô tả tính năng mới` (ví dụ: `feat(medicine): phân tách thuốc kê đơn và thuốc OTC trong tủ`)
+* `fix(scope): mô tả sửa lỗi` (ví dụ: `fix(layout): xử lý tràn viền card hồ sơ sức khỏe trên màn hình 320dp`)
+* `docs(scope): cập nhật tài liệu` (ví dụ: `docs(git): chuẩn hóa quy trình phân nhánh và CI/CD`)
+* `refactor(scope): tái cấu trúc không đổi logic` (ví dụ: `refactor(sync): tối ưu cơ chế phân giải xung đột`)
+* `test(scope): bổ sung kiểm thử` (ví dụ: `test(auth): viết thêm widget test cho màn hình đăng nhập`)
 
-### Bước 5: Đẩy nhánh lên GitHub và tạo Pull Request (PR)
+### Bước 5: Đẩy nhánh lên GitHub và Tạo Pull Request (PR)
 ```bash
-git push -u origin feature/meditwinui/ten-tinh-nang
+git push -u origin feature/<ten-tinh-nang>
 ```
-Truy cập GitHub, mở Pull Request vào nhánh tương ứng (`user-ui`, `admin-doctor-ui`, `backend` hoặc `main`).
+1. Truy cập GitHub repository: [https://github.com/haiphamt/MediTwin](https://github.com/haiphamt/MediTwin).
+2. Tạo Pull Request vào nhánh đích tương ứng (`main` hoặc nhánh phân hệ `user-ui`, `admin-doctor-ui`, `backend`).
+3. Điền mô tả PR rõ ràng: Những thay đổi đã thực hiện, kết quả kiểm tra cục bộ và bằng chứng kiểm thử (ảnh chụp/video nếu có thay đổi UI).
 
-### Bước 6: Kiểm tra kết quả CI & Hợp nhất (Merge)
-* Quan sát GitHub Actions: Chỉ có CI của phân hệ bạn sửa đổi mới được kích hoạt.
-* Khi toàn bộ checks báo xanh ✅ và được duyệt (Reviewed) ➔ Thực hiện **Squash & Merge** hoặc **Merge Commit**.
-
----
-
-## 5. BẢNG TIÊU CHUẨN HOÀN THÀNH (DEFINITION OF DONE - DoD)
-
-Một Pull Request chỉ được coi là hoàn tất và đủ điều kiện merge khi đáp ứng đủ các tiêu chí:
-
-- [ ] Đúng phạm vi phân hệ được giao (không sửa chéo file của phân hệ khác).
-- [ ] 100% tệp tin được lưu chuẩn UTF-8 không BOM (`dart run scripts/check_encoding.dart` đạt 100%).
-- [ ] Đã chạy `dart format` định dạng mã nguồn sạch sẽ.
-- [ ] `flutter analyze` hoặc linter báo **0 lỗi, 0 cảnh báo**.
-- [ ] Toàn bộ unit/widget tests chạy qua 100% (`flutter test` / `pytest`).
-- [ ] Giao diện đáp ứng (Responsive) tốt từ màn hình nhỏ **320dp** đến tablet, không bị tràn viền (`RenderFlex Overflow`).
-- [ ] Toàn bộ chuỗi hiển thị đều được khai báo qua gói đa ngôn ngữ (`app_vi.arb` & `app_en.arb`).
-- [ ] Pipeline CI/CD trên GitHub Actions có tích xanh ✅.
+### Bước 6: Review & Hợp nhất (Merge)
+* Kiểm tra trạng thái các check CI trên GitHub Actions đảm bảo đạt tích xanh ✅.
+* Nhận ít nhất 1 Approval từ thành viên trong nhóm.
+* Thực hiện **Squash and Merge** để giữ lịch sử commit trên nhánh chính gọn gàng và liền mạch.
 
 ---
 
-## 6. CHEAT SHEET CÁC LỆNH GIT THƯỜNG DÙNG
+## 5. TIÊU CHUẨN HOÀN THÀNH CÔNG VIỆC (DEFINITION OF DONE - DoD)
 
-| Tác vụ | Câu lệnh Git |
+Một Pull Request chỉ được coi là hoàn tất và đủ điều kiện merge khi đáp ứng toàn bộ các tiêu chí:
+
+- [ ] **Phạm vi chuẩn xác**: Chỉ chỉnh sửa đúng các tệp tin trong phân hệ được giao.
+- [ ] **Mã hóa UTF-8 sạch**: 100% tệp tin lưu chuẩn UTF-8 không lỗi font (`dart run scripts/check_encoding.dart` đạt 100%).
+- [ ] **Không tràn viền (Zero Overflow)**: Đã chạy `dart run scripts/check_constraints.dart` đạt kết quả sạch; giao diện co giãn tốt từ màn hình tối thiểu **320dp** đến tablet.
+- [ ] **Định dạng code sạch sẽ**: Đã chạy `dart format` (Flutter) hoặc `black/flake8` (Python).
+- [ ] **Không còn cảnh báo linter**: `flutter analyze` báo 0 lỗi, 0 cảnh báo.
+- [ ] **Kiểm thử tự động thành công**: Toàn bộ unit/widget tests vượt qua 100% (`flutter test`, `pytest`).
+- [ ] **Đa ngôn ngữ**: Toàn bộ văn bản hiển thị trên UI đều được khai báo qua file ARB (`app_vi.arb` & `app_en.arb`), không hardcode chuỗi hiển thị.
+- [ ] **CI báo xanh ✅**: Nếu PR có liên quan đến `database/`, workflow `Database contract` trên GitHub Actions phải vượt qua 100%.
+
+---
+
+## 6. BẢNG TRA CỨU CÁC LỆNH GIT THÔNG DỤNG (CHEAT SHEET)
+
+| Thao tác | Câu lệnh Git |
 | :--- | :--- |
 | **Kiểm tra trạng thái tệp** | `git status` |
-| **Cập nhật nhánh hiện tại** | `git pull origin <ten-nhanh>` |
-| **Chuyển nhánh** | `git checkout <ten-nhanh>` |
-| **Tạo nhánh mới và chuyển sang** | `git checkout -b <ten-nhanh-moi>` |
-| **Thêm tệp đã sửa vào stage** | `git add <duong-dan-thu-muc>/` |
+| **Cập nhật nhánh hiện tại** | `git pull origin <tên-nhánh>` |
+| **Chuyển sang nhánh khác** | `git checkout <tên-nhánh>` |
+| **Tạo nhánh mới và chuyển sang** | `git checkout -b <tên-nhánh-mới>` |
+| **Thêm tệp vào Staging** | `git add <đường-dẫn-tệp-hoặc-thư-mục>` |
 | **Tạo commit chuẩn** | `git commit -m "feat(scope): mô tả ngắn gọn"` |
-| **Đẩy nhánh lên remote** | `git push -u origin <ten-nhanh>` |
-| **Kiểm tra lịch sử ngắn gọn** | `git log --oneline -n 10` |
-| **Xem biểu đồ nhánh** | `git log --oneline --graph --decorate --all -n 15` |
-| **Hủy thay đổi chưa commit** | `git restore <file>` |
-| **Đồng bộ nhánh main vào feature** | `git checkout feature/... && git merge main` |
+| **Đẩy nhánh lên GitHub** | `git push -u origin <tên-nhánh>` |
+| **Xem lịch sử commit ngắn gọn** | `git log --oneline -n 10` |
+| **Xem biểu đồ nhánh** | `git log --all --graph --oneline -n 15` |
+| **Hủy thay đổi chưa commit** | `git restore <đường-dẫn-tệp>` |
+| **Đồng bộ mã nguồn mới từ main** | `git checkout <nhánh-của-bạn> && git merge main` |

@@ -2,6 +2,41 @@ import '../../domain/entities/forum_entities.dart';
 import '../../domain/repositories/forum_repository.dart';
 
 class ForumRepositoryMockImpl implements ForumRepository {
+  @override
+  Future<List<Topic>> getTopics() async => [
+    for (final post in _posts)
+      Topic(topicID: post.topicID, topicName: post.topicName, description: ''),
+  ];
+
+  @override
+  Future<Post> createPost(String topicID, String title, String content) async {
+    final topic = (await getTopics()).firstWhere(
+      (item) => item.topicID == topicID,
+    );
+    final post = Post(
+      postID: 'post_${DateTime.now().microsecondsSinceEpoch}',
+      authorUserID: currentUserID,
+      authorName: 'Bác sĩ',
+      authorRole: 'doctor',
+      isAuthorVerified: true,
+      topicID: topicID,
+      topicName: topic.topicName,
+      postType: 'article',
+      title: title,
+      content: content,
+      status: 'active',
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+      commentCount: 0,
+      hasDoctorReply: false,
+      isAnsweredByMe: false,
+    );
+    _posts.insert(0, post);
+    return post;
+  }
+
+  @override
+  Future<void> toggleLike(String postID) async {}
   final String currentUserID;
 
   ForumRepositoryMockImpl({required this.currentUserID});
@@ -139,14 +174,26 @@ class ForumRepositoryMockImpl implements ForumRepository {
   ];
 
   @override
-  Future<List<Post>> getPosts({String filter = 'all'}) async {
+  Future<List<Post>> getPosts({
+    String filter = 'all',
+    String query = '',
+    int offset = 0,
+    int limit = 30,
+  }) async {
     await Future.delayed(const Duration(milliseconds: 800));
-    if (filter == 'unanswered') {
-      return _posts.where((p) => !p.hasDoctorReply).toList();
-    } else if (filter == 'answered') {
-      return _posts.where((p) => p.isAnsweredByMe).toList();
-    }
-    return _posts; // 'all'
+    return _posts
+        .where(
+          (post) =>
+              (filter == 'all' ||
+                  (filter == 'unanswered' && !post.hasDoctorReply) ||
+                  (filter == 'answered' && post.hasDoctorReply)) &&
+              '${post.title} ${post.content} ${post.topicName} ${post.authorName}'
+                  .toLowerCase()
+                  .contains(query.toLowerCase()),
+        )
+        .skip(offset)
+        .take(limit)
+        .toList();
   }
 
   @override

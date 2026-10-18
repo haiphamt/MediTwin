@@ -4,9 +4,13 @@ import '../../../../app/theme/colors.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/skeleton_widget.dart';
+import '../../../../core/network/community_api.dart';
+import '../../../../core/widgets/community_polling.dart';
+import '../../../../core/widgets/error_state_widget.dart';
 import '../../domain/entities/forum_entities.dart';
 import '../providers/forum_provider.dart';
 import '../widgets/forum_comment_item.dart';
+import '../widgets/forum_content_menu.dart';
 
 class ForumDetailScreen extends ConsumerStatefulWidget {
   final String postID;
@@ -16,14 +20,27 @@ class ForumDetailScreen extends ConsumerStatefulWidget {
   ConsumerState<ForumDetailScreen> createState() => _ForumDetailScreenState();
 }
 
-class _ForumDetailScreenState extends ConsumerState<ForumDetailScreen> {
+class _ForumDetailScreenState extends ConsumerState<ForumDetailScreen>
+    with CommunityPolling<ForumDetailScreen> {
   final TextEditingController _replyController = TextEditingController();
   final FocusNode _replyFocusNode = FocusNode();
   Comment? _replyingToComment;
   bool _isSubmitting = false;
 
   @override
+  void initState() {
+    super.initState();
+    startCommunityPolling();
+  }
+
+  @override
+  void refreshCommunity() => ref
+      .read(postDetailProvider(widget.postID).notifier)
+      .loadDetails(silent: true);
+
+  @override
   void dispose() {
+    stopCommunityPolling();
     _replyController.dispose();
     _replyFocusNode.dispose();
     super.dispose();
@@ -45,22 +62,25 @@ class _ForumDetailScreenState extends ConsumerState<ForumDetailScreen> {
   }
 
   Future<void> _submitReply() async {
-    if (_replyController.text.trim().isEmpty) return;
+    if (_isSubmitting || _replyController.text.trim().isEmpty) return;
 
     setState(() => _isSubmitting = true);
-    await ref
+    final submitted = await ref
         .read(postDetailProvider(widget.postID).notifier)
         .submitComment(
           _replyController.text.trim(),
           parentCommentID: _replyingToComment?.commentID,
         );
 
+    if (!mounted) return;
     setState(() {
       _isSubmitting = false;
-      _replyController.clear();
-      _replyingToComment = null;
+      if (submitted) {
+        _replyController.clear();
+        _replyingToComment = null;
+      }
     });
-    _replyFocusNode.unfocus();
+    if (submitted) _replyFocusNode.unfocus();
   }
 
   String _formatTime(DateTime time) {
@@ -82,6 +102,24 @@ class _ForumDetailScreenState extends ConsumerState<ForumDetailScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         backgroundColor: AppColors.primary,
+        actions: [
+          if (detailState.post != null)
+            ForumContentMenu(
+              id: detailState.post!.postID,
+              authorId: detailState.post!.authorUserID,
+              content: detailState.post!.content,
+              title: detailState.post!.title,
+              onChanged: () {
+                refreshCommunity();
+                ref.read(forumProvider.notifier).loadPosts();
+              },
+            ),
+          IconButton(
+            tooltip: 'Tải lại',
+            onPressed: refreshCommunity,
+            icon: const Icon(Icons.refresh_rounded),
+          ),
+        ],
         leading: const Padding(
           padding: EdgeInsets.only(left: 12),
           child: Center(
@@ -115,13 +153,8 @@ class _ForumDetailScreenState extends ConsumerState<ForumDetailScreen> {
       );
     }
 
-    if (state.error != null) {
-      return Center(
-        child: Text(
-          'Lỗi: ${state.error}',
-          style: const TextStyle(color: AppColors.error),
-        ),
-      );
+    if (state.error != null && state.post == null) {
+      return ErrorStateWidget(message: state.error!, onRetry: refreshCommunity);
     }
 
     final post = state.post;
@@ -134,6 +167,14 @@ class _ForumDetailScreenState extends ConsumerState<ForumDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (state.error != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                state.error!,
+                style: const TextStyle(color: AppColors.error),
+              ),
+            ),
           // Original Post Card
           AppCard(
             borderRadius: 24,
@@ -160,11 +201,15 @@ class _ForumDetailScreenState extends ConsumerState<ForumDetailScreen> {
                         children: [
                           Row(
                             children: [
-                              Text(
-                                post.authorName,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14.5,
+                              Flexible(
+                                child: Text(
+                                  post.authorName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14.5,
+                                  ),
                                 ),
                               ),
                               if (post.isAuthorVerified)
@@ -188,21 +233,25 @@ class _ForumDetailScreenState extends ConsumerState<ForumDetailScreen> {
                         ],
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.tertiary.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Text(
-                        post.topicName,
-                        style: const TextStyle(
-                          color: AppColors.tertiary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.tertiary.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Text(
+                          post.topicName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.tertiary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
@@ -226,6 +275,19 @@ class _ForumDetailScreenState extends ConsumerState<ForumDetailScreen> {
                     color: AppColors.textPrimary,
                   ),
                 ),
+                if (CommunityConfig.useApi)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: TextButton.icon(
+                      onPressed: () => ref
+                          .read(postDetailProvider(widget.postID).notifier)
+                          .toggleLike(),
+                      icon: Icon(
+                        post.likedByMe ? Icons.favorite : Icons.favorite_border,
+                      ),
+                      label: Text('${post.likesCount} lượt thích'),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -280,6 +342,7 @@ class _ForumDetailScreenState extends ConsumerState<ForumDetailScreen> {
                   return ForumCommentItem(
                     comment: comments[index],
                     onReply: _onReplyToComment,
+                    onChanged: refreshCommunity,
                   );
                 },
               ),
@@ -351,12 +414,15 @@ class _ForumDetailScreenState extends ConsumerState<ForumDetailScreen> {
               Expanded(
                 child: TextField(
                   controller: _replyController,
+                  enabled: !_isSubmitting,
+                  maxLength: 5000,
                   focusNode: _replyFocusNode,
                   maxLines: 3,
                   minLines: 1,
                   textInputAction: TextInputAction.send,
                   onSubmitted: (_) => _submitReply(),
                   decoration: InputDecoration(
+                    counterText: '',
                     hintText: 'Nhập câu trả lời chuyên môn...',
                     hintStyle: const TextStyle(
                       color: AppColors.textHint,

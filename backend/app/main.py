@@ -5,10 +5,17 @@ from app.core.config import settings
 from app.core.database import Base, engine
 from app.modules.cabinet.router import router as cabinet_router
 from app.modules.chatbot.router import router as chatbot_router
+from app.modules.inventory.router import router as inventory_router
+from app.modules.medication.router import router as medication_router
+from app.modules.sync.router import router as sync_router
+from app.modules.community.router import router as community_router
+from app.modules.community.admin_router import router as community_admin_router
+from app.modules.auth.router import router as auth_router
+from app.modules.community.errors import install_community_errors
 
 # Keep the legacy SQLite prototype convenient, but never let SQLAlchemy silently
 # create a second schema in PostgreSQL. PostgreSQL is managed by database/Alembic.
-if settings.AUTO_CREATE_LEGACY_SCHEMA:
+if getattr(settings, "AUTO_CREATE_LEGACY_SCHEMA", False):
     Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
@@ -16,16 +23,6 @@ app = FastAPI(
     version=settings.VERSION,
     description="""
     ### 💊 MediTwin Backend - Dịch vụ Tủ Thuốc Gia Đình (Family Medicine Cabinet API)
-    
-    Cung cấp đầy đủ các API nghiệp vụ theo đặc tả `MediTwinUI` & `CSDL.md`:
-    - **Quản lý Tủ thuốc (Cá nhân & Gia đình)**
-    - **Thêm/Sửa/Xóa thuốc (Kê đơn, OTC, Custom)**
-    - **Tăng/Giảm kho nhanh (Stepper `[-] [+]` & Bottom Sheet `+5, +10, +20`)**
-    - **Tự động trừ tồn kho khi uống thuốc (`Auto-Deduct`)**
-    - **Import thuốc tự động từ Đơn thuốc OCR**
-    - **Cảnh báo Hạn sử dụng & Tồn kho thấp**
-    - **Nhật ký biến động kho (Audit Transaction Log)**
-    - **Trợ lý AI sức khỏe, ảnh đa phương thức và ngữ cảnh đơn thuốc**
     """,
     openapi_url=f"{settings.API_V1_STR}/openapi.json",
     docs_url="/docs",
@@ -41,9 +38,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Include Cabinet module router
+# Include module routers under API prefix
+app.include_router(inventory_router, prefix=settings.API_V1_STR)
+app.include_router(medication_router, prefix=settings.API_V1_STR)
+app.include_router(sync_router, prefix=settings.API_V1_STR)
 app.include_router(cabinet_router, prefix=settings.API_V1_STR)
 app.include_router(chatbot_router)
+app.include_router(community_router, prefix=settings.API_V1_STR)
+app.include_router(community_admin_router, prefix=settings.API_V1_STR)
+app.include_router(auth_router, prefix=settings.API_V1_STR)
+install_community_errors(app)
 
 
 @app.get("/", tags=["Root"])

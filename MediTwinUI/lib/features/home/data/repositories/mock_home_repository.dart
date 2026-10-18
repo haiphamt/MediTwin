@@ -51,4 +51,10 @@ class MockHomeRepositoryImpl implements HomeRepository {
       _reminders[index] = _reminders[index].copyWith(isTaken: true);
     }
   }
+
+  @override
+  Future<void> addReminder(ReminderModel reminder) async {
+    await Future.delayed(const Duration(milliseconds: 200));
+    _reminders.add(reminder);
+  }
 }

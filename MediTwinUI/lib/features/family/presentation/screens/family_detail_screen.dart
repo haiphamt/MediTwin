@@ -604,53 +604,60 @@ class _FamilyDetailScreenState extends ConsumerState<FamilyDetailScreen> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text(
-                          'Xem Tủ thuốc & Đơn thuốc',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14,
-                            color: AppColors.textPrimary,
-                          ),
+                      Material(
+                        color: Colors.transparent,
+                        child: Column(
+                          children: [
+                            SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: const Text(
+                                'Xem Tủ thuốc & Đơn thuốc',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              subtitle: const Text(
+                                'Cho phép thành viên này xem các loại thuốc bạn đang dùng',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                              value: canViewMedicine,
+                              onChanged: (val) {
+                                setSheetState(() => canViewMedicine = val);
+                              },
+                              activeThumbColor: AppColors.primary,
+                              activeTrackColor: AppColors.primary.withAlpha(40),
+                            ),
+                            SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: const Text(
+                                'Xem Kết quả xét nghiệm',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              subtitle: const Text(
+                                'Cho phép thành viên này xem hồ sơ xét nghiệm của bạn',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                              value: canViewLabs,
+                              onChanged: (val) {
+                                setSheetState(() => canViewLabs = val);
+                              },
+                              activeThumbColor: AppColors.primary,
+                              activeTrackColor: AppColors.primary.withAlpha(40),
+                            ),
+                          ],
                         ),
-                        subtitle: const Text(
-                          'Cho phép thành viên này xem các loại thuốc bạn đang dùng',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                        value: canViewMedicine,
-                        onChanged: (val) {
-                          setSheetState(() => canViewMedicine = val);
-                        },
-                        activeThumbColor: AppColors.primary,
-                        activeTrackColor: AppColors.primary.withAlpha(40),
-                      ),
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text(
-                          'Xem Kết quả xét nghiệm',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        subtitle: const Text(
-                          'Cho phép thành viên này xem hồ sơ xét nghiệm của bạn',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                        value: canViewLabs,
-                        onChanged: (val) {
-                          setSheetState(() => canViewLabs = val);
-                        },
-                        activeThumbColor: AppColors.primary,
-                        activeTrackColor: AppColors.primary.withAlpha(40),
                       ),
                       const SizedBox(height: 16),
                       SizedBox(

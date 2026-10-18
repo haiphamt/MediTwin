@@ -42,6 +42,22 @@ class _VaccinesScreenState extends ConsumerState<VaccinesScreen> {
           const SizedBox(width: 8),
         ],
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'create_vaccine_fab',
+        onPressed: () => context.push('/add-vaccine'),
+        icon: const Icon(Icons.vaccines_rounded, color: Colors.white, size: 20),
+        label: Text(
+          l10n?.addVaccineTitle ?? 'Thêm lịch tiêm chủng',
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 0.2,
+          ),
+        ),
+        backgroundColor: const Color(0xFFE11D48),
+        elevation: 4,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
       body: RefreshIndicator(
         onRefresh: () => ref.read(vaccinesProvider.notifier).loadVaccines(),
         child: vaccinesAsync.when(

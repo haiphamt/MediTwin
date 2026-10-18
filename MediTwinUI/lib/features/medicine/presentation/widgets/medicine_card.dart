@@ -60,7 +60,8 @@ class MedicineCard extends ConsumerWidget {
 
   void _showQuickEditQuantityDialog(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final controller = TextEditingController(text: '${medicine.quantity ?? 0}');
+    final oldQty = medicine.quantity ?? 0;
+    final controller = TextEditingController(text: '$oldQty');
     controller.selection = TextSelection(
       baseOffset: 0,
       extentOffset: controller.text.length,
@@ -71,134 +72,236 @@ class MedicineCard extends ConsumerWidget {
       context: context,
       builder: (context) {
         final theme = Theme.of(context);
-        return AlertDialog(
-          backgroundColor: theme.colorScheme.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
-          titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-          contentPadding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-          actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          title: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.edit_rounded,
-                  color: AppColors.primary,
-                  size: 24,
-                ),
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            final currentInput = int.tryParse(controller.text) ?? oldQty;
+            final delta = currentInput - oldQty;
+
+            return AlertDialog(
+              backgroundColor: theme.colorScheme.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  l10n?.editStock ?? 'Chỉnh sửa số lượng',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          content: Form(
-            key: formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${medicine.name}:',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: controller,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  autofocus: true,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
-                  decoration: InputDecoration(
-                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.border),
+              titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
+              contentPadding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+              actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              title: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.1),
+                      shape: BoxShape.circle,
                     ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(
-                        color: AppColors.primary,
-                        width: 2,
+                    child: const Icon(
+                      Icons.inventory_2_rounded,
+                      color: AppColors.primary,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      l10n?.editStock ?? 'Cập nhật tồn kho',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    filled: true,
-                    fillColor: Colors.grey[50],
                   ),
-                  validator: (val) {
-                    if (val == null || val.trim().isEmpty) {
-                      return l10n?.valRequired ?? 'Vui lòng nhập số lượng';
+                ],
+              ),
+              content: SingleChildScrollView(
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        medicine.name,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Tồn kho hiện tại: $oldQty ${medicine.unit ?? "viên"}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: controller,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        autofocus: true,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                        ),
+                        decoration: InputDecoration(
+                          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: const BorderSide(color: AppColors.border),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: const BorderSide(
+                              color: AppColors.primary,
+                              width: 2,
+                            ),
+                          ),
+                          filled: true,
+                          fillColor: AppColors.surface,
+                        ),
+                        onChanged: (_) {
+                          setDialogState(() {});
+                        },
+                        validator: (val) {
+                          if (val == null || val.trim().isEmpty) {
+                            return l10n?.valRequired ?? 'Vui lòng nhập số lượng';
+                          }
+                          final n = int.tryParse(val);
+                          if (n == null || n < 0) {
+                            return l10n?.valPositiveNumberNotNum ??
+                                'Số lượng không hợp lệ';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 14),
+                      // Realtime Delta Calculation Display
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: delta > 0
+                              ? AppColors.success.withValues(alpha: 0.1)
+                              : delta < 0
+                                  ? AppColors.warning.withValues(alpha: 0.1)
+                                  : Colors.grey.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              delta > 0
+                                  ? Icons.add_circle_outline_rounded
+                                  : delta < 0
+                                      ? Icons.remove_circle_outline_rounded
+                                      : Icons.info_outline_rounded,
+                              size: 18,
+                              color: delta > 0
+                                  ? AppColors.success
+                                  : delta < 0
+                                      ? AppColors.warning
+                                      : AppColors.textSecondary,
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                delta > 0
+                                    ? 'Tăng: +$delta ${medicine.unit ?? "viên"} (Nhập bổ sung)'
+                                    : delta < 0
+                                        ? 'Giảm: $delta ${medicine.unit ?? "viên"} (Đã dùng/hao hụt)'
+                                        : 'Không thay đổi số lượng',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: delta > 0
+                                      ? AppColors.success
+                                      : delta < 0
+                                          ? AppColors.warning
+                                          : AppColors.textSecondary,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(
+                    l10n?.cancel ?? 'Hủy',
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    if (formKey.currentState?.validate() ?? false) {
+                      final newQty = int.parse(controller.text);
+                      final diff = newQty - oldQty;
+                      Navigator.pop(context);
+                      if (diff != 0) {
+                        ref
+                            .read(medicineListProvider.notifier)
+                            .updateQuantity(medicine.id, diff);
+                        ScaffoldMessenger.of(context).clearSnackBars();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              diff > 0
+                                  ? 'Đã tăng tồn kho +$diff ${medicine.unit ?? "viên"}'
+                                  : 'Đã cập nhật tồn kho $diff ${medicine.unit ?? "viên"}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            behavior: SnackBarBehavior.floating,
+                            backgroundColor: AppColors.primary,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            duration: const Duration(milliseconds: 1800),
+                          ),
+                        );
+                      }
                     }
-                    final n = int.tryParse(val);
-                    if (n == null || n < 0) {
-                      return l10n?.valPositiveNumberNotNum ??
-                          'Số lượng không hợp lệ';
-                    }
-                    return null;
                   },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(100),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 10,
+                    ),
+                  ),
+                  child: Text(
+                    l10n?.confirm ?? 'Xác nhận',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(
-                l10n?.cancel ?? 'Hủy',
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                if (formKey.currentState?.validate() ?? false) {
-                  final newQty = int.parse(controller.text);
-                  Navigator.pop(context);
-                  ref
-                      .read(medicineListProvider.notifier)
-                      .updateMedicine(medicine.copyWith(quantity: newQty));
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(100),
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-              ),
-              child: Text(
-                l10n?.confirm ?? 'Xác nhận',
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ),
-          ],
+            );
+          },
         );
       },
     );

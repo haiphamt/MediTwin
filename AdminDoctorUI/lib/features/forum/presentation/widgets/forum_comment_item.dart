@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'forum_content_menu.dart';
 import '../../../../app/theme/colors.dart';
 import '../../domain/entities/forum_entities.dart';
 
@@ -6,12 +7,14 @@ class ForumCommentItem extends StatefulWidget {
   final Comment comment;
   final int depth; // up to 3 for max nesting
   final Function(Comment) onReply;
+  final VoidCallback? onChanged;
 
   const ForumCommentItem({
     super.key,
     required this.comment,
     this.depth = 0,
     required this.onReply,
+    this.onChanged,
   });
 
   @override
@@ -132,8 +135,7 @@ class _ForumCommentItemState extends State<ForumCommentItem>
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
-                                      if (widget.comment.isAuthorVerified ||
-                                          isDoctor) ...[
+                                      if (widget.comment.isAuthorVerified) ...[
                                         const SizedBox(width: 6),
                                         Container(
                                           padding: const EdgeInsets.symmetric(
@@ -212,6 +214,17 @@ class _ForumCommentItemState extends State<ForumCommentItem>
                           ],
                         ),
                         const SizedBox(height: 6),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            ForumContentMenu(
+                              id: widget.comment.commentID,
+                              authorId: widget.comment.authorUserID,
+                              content: widget.comment.content,
+                              onChanged: widget.onChanged ?? () {},
+                            ),
+                          ],
+                        ),
                         Text(
                           widget.comment.content,
                           style: const TextStyle(
@@ -259,6 +272,7 @@ class _ForumCommentItemState extends State<ForumCommentItem>
               comment: reply,
               depth: widget.depth + 1,
               onReply: widget.onReply,
+              onChanged: widget.onChanged,
             ),
           ),
       ],

@@ -1,18 +1,13 @@
+import '../../../../core/auth/auth_session.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/repositories/auth_repository.dart';
+import '../../presentation/providers/auth_provider.dart';
 
-// TODO: chưa test với backend thật
 class AuthRepositoryImpl implements AuthRepository {
-  // TODO: Inject Dio/Http client here when backend is ready
-  AuthRepositoryImpl();
-
   @override
   Future<AuthUser> login(String email, String password) async {
-    // throw UnimplementedError('API thật chưa sẵn sàng');
-    // Code API mẫu:
-    // final response = await dio.post(ApiEndpoints.login, data: {'email': email, 'password': password});
-    // return UserModel.fromJson(response.data['data']).toEntity();
-    throw UnimplementedError();
+    await authSession.login(email, password, role: 'doctor');
+    return parseSessionUser(authSession.user!);
   }
 
   @override
@@ -23,21 +18,10 @@ class AuthRepositoryImpl implements AuthRepository {
     String password,
     String role,
   ) async {
-    // throw UnimplementedError('API thật chưa sẵn sàng');
-    // Code API mẫu:
-    // final response = await dio.post(ApiEndpoints.register, data: {
-    //   'FullName': fullName,
-    //   'Email': email,
-    //   'PhoneNumber': phoneNumber,
-    //   'Password': password,
-    //   'Role': role,
-    // });
-    // return UserModel.fromJson(response.data['data']).toEntity();
-    throw UnimplementedError();
+    await authSession.register(fullName, email, password, role: 'doctor');
+    return parseSessionUser(authSession.user!);
   }
 
   @override
-  Future<void> logout() async {
-    // final response = await dio.post(ApiEndpoints.logout);
-  }
+  Future<void> logout() => authSession.logout();
 }

@@ -26,7 +26,7 @@ class _MoodTrackerSectionState extends State<MoodTrackerSection> {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(24),
@@ -41,14 +41,16 @@ class _MoodTrackerSectionState extends State<MoodTrackerSection> {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             l10n?.moodTitle ?? 'Hôm nay bạn thế nào?',
-            style: Theme.of(
-              context,
-            ).textTheme.titleLarge?.copyWith(color: AppColors.textPrimary),
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,8 +69,8 @@ class _MoodTrackerSectionState extends State<MoodTrackerSection> {
                         aspectRatio: 1.0,
                         child: Container(
                           constraints: const BoxConstraints(
-                            maxWidth: 54,
-                            maxHeight: 54,
+                            maxWidth: 44,
+                            maxHeight: 44,
                           ),
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
@@ -83,20 +85,21 @@ class _MoodTrackerSectionState extends State<MoodTrackerSection> {
                               return Text(
                                 moods[index]['icon'] as String,
                                 style: TextStyle(
-                                  fontSize: size * 0.5 > 28 ? 28 : size * 0.5,
+                                  fontSize: size * 0.5 > 24 ? 24 : size * 0.5,
                                 ),
                               );
                             },
                           ),
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
                       Text(
                         moods[index]['label'] as String,
                         textAlign: TextAlign.center,
-                        maxLines: 2,
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          fontSize: 10,
                           color: isSelected
                               ? AppColors.textPrimary
                               : AppColors.textSecondary,
