@@ -88,6 +88,20 @@ class PostgreSQLContractTests(unittest.TestCase):
             }
             self.assertEqual({'pg_trgm', 'unaccent', 'vector'}, extensions)
 
+    def test_chatbot_role_can_read_reference_provenance_without_raw_ingest(self) -> None:
+        with self.psycopg.connect(self.drug_url) as connection:
+            connection.execute("SET ROLE meditwin_drug_reader")
+            connection.execute("SET TRANSACTION READ ONLY")
+            connection.execute("SELECT code, base_uri FROM drug_core.reference_sources LIMIT 1")
+            normalized = connection.execute(
+                "SELECT maintenance.normalize_text('VD-123')"
+            ).fetchone()[0]
+            self.assertEqual('vd 123', normalized)
+            self.assertFalse(connection.execute(
+                "SELECT has_schema_privilege(current_user, 'ingest', 'USAGE')"
+            ).fetchone()[0])
+            connection.rollback()
+
     def test_system_intake_command_is_idempotent_and_updates_stock_atomically(self) -> None:
         with self.psycopg.connect(self.system_url) as connection:
             user_id = uuid.uuid4()

@@ -35,8 +35,9 @@ backend/
 │   │       ├── service.py      # Logic nghiệp vụ lõi (Auto Deduct, Stepper, OCR Import, Alerts)
 │   │       └── router.py       # REST Endpoints Swagger
 │   │   └── chatbot/            # TRỢ LÝ AI TÍCH HỢP
-│   │       ├── intent.py       # Nhận diện intent & tên thuốc trong tủ MediTwin
-│   │       ├── service.py      # Gemini, ảnh và quy tắc an toàn y tế
+│   │       ├── repository.py   # Chỉ đọc Drug DB đã duyệt phát hành
+│   │       ├── sources.py      # Chính sách nguồn và hồ sơ duyệt
+│   │       ├── service.py      # Bóc tách yêu cầu/ảnh, database → web có bằng chứng
 │   │       ├── schemas.py      # Contract POST /api/chat
 │   │       └── router.py       # Chatbot endpoints
 │   └── main.py                 # Entry point khởi chạy FastAPI
@@ -100,3 +101,56 @@ python tests/run_tests.py
 | **GET** | `/api/v1/cabinets/{cabinet_id}/alerts` | **Cảnh báo Thuốc sắp hết hạn / Đã hết hạn / Sắp hết số lượng** |
 | **POST** | `/api/chat` | Trợ lý AI sức khỏe, ảnh và ngữ cảnh đơn thuốc |
 | **GET** | `/health` | Kiểm tra trạng thái backend MediTwin |
+
+## Chatbot có bằng chứng
+
+Giữ `GEMINI_MODEL=gemini-3.1-flash-lite`. Đổi model bằng cấu hình; ví dụ
+`gemini-3.5-flash-lite` hoặc `gemini-3.8-flash` khi tài khoản có quyền sử dụng.
+Không tự chuyển model khi lỗi. Cấu hình `GEMINI_API_KEY` ở backend; Flutter
+không giữ khóa. `GEMINI_WEB_SEARCH_ENABLED=true` cho phép Google Search sau khi
+Drug DB thiếu bằng chứng, cần dự án Google có billing/quota phù hợp.
+Đặt `false` để chỉ phục vụ database và các thao tác không cần web.
+Tài liệu: [model](https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite),
+[grounding](https://ai.google.dev/gemini-api/docs/google-search),
+[giá và điều kiện](https://ai.google.dev/gemini-api/docs/pricing).
+
+`DRUG_DATABASE_URL` phải dùng tài khoản kế thừa `meditwin_drug_reader`, khác
+tài khoản migration/ETL. Áp dụng migration Drug DB `drug_0002` trước khi chạy.
+`DRUG_RELEASE_ID` có thể ghim UUID một release; để trống sẽ chọn release đã xuất
+bản mới nhất có hồ sơ nguồn hợp lệ. Không đọc tủ thuốc chung của người dùng.
+
+Luồng tra cứu tìm theo tên, hoạt chất, tên gần đúng hoặc số đăng ký trong
+`release.release_items`. Nhiều sản phẩm phù hợp yêu cầu xác nhận trước khi
+trả lời. Release phải `published`, có checksum và manifest nguồn được duyệt
+nhập/phát hành, người duyệt, thời điểm snapshot, checksum snapshot và quyền sử
+dụng đã hoàn tất. Dữ liệu demo/internal chưa duyệt không được phục vụ.
+Thông tin lâm sàng chỉ lấy claim đã xác minh với đoạn bằng chứng nguyên văn và
+checksum tương ứng. Có tên thuốc trong database không chứng minh công dụng.
+
+Chỉ phần thiếu được gửi Google Search qua chủ đề/tên thuốc đã bóc tách. Không
+gửi ảnh, câu hỏi nguyên bản, ngữ cảnh đơn thuốc hay định danh vào truy vấn web.
+Chỉ nhận HTTPS của `moh.gov.vn`, `dav.gov.vn` và tên miền con sau khi kiểm tra
+đích chuyển hướng, hỗ trợ trích dẫn của Google và nội dung tài liệu gốc.
+Chỉ hiển thị đoạn nguyên văn khớp tài liệu HTML hoặc PDF có lớp chữ; PDF scan,
+tài liệu quá 5 MB/100 trang, nguồn không truy cập được hoặc không khớp bị bỏ qua.
+Không có bằng chứng thì báo chưa đủ căn cứ. Không suy đoán tồn kho, hạn dùng
+từng lô hoặc nhầm với hạn đăng ký lưu hành.
+
+`POST /api/chat` giữ các trường cũ. Request thêm `language` (`vi`/`en`, mặc định
+`vi`); response thêm `sources`, `retrieval_status`, `database_status`,
+`drug_choices`, `image_reading`, `search_suggestions_html`. Các trạng thái tra
+cứu là `answered`, `partial`, `insufficient_evidence`, `needs_confirmation`,
+`unavailable`. Nguồn gồm `database`, `web`, `prescription`; mỗi đoạn trả lời có
+chỉ số nguồn `[n]`. Bản chép ảnh hiển thị riêng để đối chiếu, không tự tạo đơn.
+Ảnh tối đa 10 MB, JPEG/PNG/WebP, backend kiểm tra nội dung file thực tế.
+Đơn thuốc chỉ được đọc khi người dùng chủ động chia sẻ và chưa thu hồi.
+
+Kiểm thử từ thư mục backend:
+
+```powershell
+.\.venv\Scripts\python -m pytest -q
+```
+
+Hướng dẫn nhập DAV và điều kiện dữ liệu ở [database/README.md](../database/README.md).
+Kết quả triển khai và các bước nghiệm thu còn cần môi trường thật ở
+[báo cáo chatbot](../docs/chatbot-upgrade-validation.md).

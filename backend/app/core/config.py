@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api/v1"
     GEMINI_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-3.1-flash-lite"
+    GEMINI_WEB_SEARCH_ENABLED: bool = True
+    GEMINI_AI_FALLBACK_ENABLED: bool = True
+    DRUG_RELEASE_ID: str = ""
     CHAT_LOG_PATH: str = str(_BACKEND_DIR / "chat_log.jsonl")
     COMMUNITY_ALLOW_DEV_IDENTITY: bool = False
     COMMUNITY_EVIDENCE_DIR: str = str(_BACKEND_DIR / ".runtime" / "verifications")

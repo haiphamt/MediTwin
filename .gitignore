@@ -23,6 +23,7 @@ Thumbs.db
 **/.runtime/
 
 # Databases
+database/.local/
 *.db
 *.sqlite
 *.sqlite3
