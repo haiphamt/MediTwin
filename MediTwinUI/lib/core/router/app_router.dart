@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import '../auth/auth_session.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/community/presentation/screens/community_screen.dart';
+import '../../features/medicine/presentation/screens/add_prescription_screen.dart';
+import '../../features/medicine/presentation/screens/add_medicine_screen.dart';
 import '../../features/community/presentation/screens/post_detail_screen.dart';
 import '../../features/community/presentation/screens/chat_screen.dart';
 import '../../features/community/presentation/screens/create_post_screen.dart';
@@ -23,6 +26,29 @@ class AppRouter {
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
       GoRoute(path: '/community', builder: (_, _) => const CommunityScreen()),
+      GoRoute(
+        path: '/add-prescription',
+        builder: (_, state) => AddPrescriptionScreen(
+          familyId:
+              (state.extra as Map<String, dynamic>?)?['familyId'] as String?,
+        ),
+      ),
+      GoRoute(
+        path: '/add-medicine',
+        builder: (_, state) {
+          final extra = state.extra;
+          return AddMedicineScreen(
+            isAddingToPrescription: extra is bool
+                ? extra
+                : extra is Map<String, dynamic>
+                ? extra['isForPrescription'] as bool? ?? false
+                : false,
+            familyId: extra is Map<String, dynamic>
+                ? extra['familyId'] as String?
+                : null,
+          );
+        },
+      ),
       GoRoute(
         path: '/community/create-post',
         builder: (_, _) => const CreatePostScreen(),

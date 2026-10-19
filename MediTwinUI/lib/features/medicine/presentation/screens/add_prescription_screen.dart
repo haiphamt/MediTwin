@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:meditwin/core/auth/auth_session.dart';
+
+import '../../data/prescription_ocr_repository.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:meditwin/core/shared_widgets/primary_button.dart';
@@ -27,7 +31,11 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
       TextEditingController();
   final TextEditingController _doctorNameController = TextEditingController();
   final TextEditingController _diagnosisController = TextEditingController();
-  DateTime _date = DateTime.now();
+  DateTime? _date = DateTime.now();
+  bool _scanning = false;
+  final _dateController = TextEditingController(
+    text: DateFormat('dd/MM/yyyy').format(DateTime.now()),
+  );
 
   final List<MedicineModel> _medicines = [];
   final DateFormat _dateFormat = DateFormat('dd/MM/yyyy');
@@ -37,19 +45,28 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
     _prescriptionNameController.dispose();
     _doctorNameController.dispose();
     _diagnosisController.dispose();
+    _dateController.dispose();
     super.dispose();
   }
 
   Future<void> _selectDate() async {
+    final firstDate = DateTime(1900);
+    final lastDate = DateTime.now().add(const Duration(days: 365));
+    final selected = _date ?? DateTime.now();
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: _date,
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
+      initialDate: selected.isBefore(firstDate)
+          ? firstDate
+          : selected.isAfter(lastDate)
+          ? lastDate
+          : selected,
+      firstDate: firstDate,
+      lastDate: lastDate,
     );
     if (picked != null && picked != _date) {
       setState(() {
         _date = picked;
+        _dateController.text = _dateFormat.format(picked);
       });
     }
   }
@@ -72,147 +89,233 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
     });
   }
 
-  void _scanPrescription(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        content: Row(
-          children: [
-            const CircularProgressIndicator(),
-            const SizedBox(width: 24),
-            Text(l10n?.ocrExtracting ?? 'AI đang trích xuất đơn thuốc...'),
+  void _leaveScreen() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/community');
+    }
+  }
+
+  Future<void> _scanPrescription() async {
+    if (_scanning) return;
+    setState(() => _scanning = true);
+    try {
+      final repository = ref.read(prescriptionOcrProvider);
+      final image = await repository.pickImage();
+      if (image == null || !mounted) return;
+      final bytes = await image.readAsBytes();
+      final reading = await repository.scan(bytes);
+      if (!mounted) return;
+      setState(() => _scanning = false);
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Kiểm tra kết quả OCR'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Đối chiếu từng dòng với ảnh gốc. Chữ viết tay có thể được nhận dạng sai.',
+                ),
+                const SizedBox(height: 12),
+                Image.memory(
+                  bytes,
+                  fit: BoxFit.contain,
+                  semanticLabel: 'Ảnh đơn thuốc đã chọn',
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Tên đơn: ${reading.title ?? "Không đọc được / không có trong ảnh"}',
+                ),
+                Text(
+                  'Bác sĩ: ${reading.doctor ?? "Không đọc được / không có trong ảnh"}',
+                ),
+                Text(
+                  'Chẩn đoán: ${reading.diagnosis ?? "Không đọc được / không có trong ảnh"}',
+                ),
+                Text(
+                  'Ngày kê: ${reading.date == null ? "Không đọc được / không có trong ảnh" : _dateFormat.format(reading.date!)}',
+                ),
+                const Divider(),
+                if (reading.medicines.isEmpty)
+                  const Text(
+                    'Chưa đọc rõ tên thuốc. Hãy chọn ảnh rõ hơn hoặc nhập tay.',
+                  ),
+                for (final entry in reading.medicines.asMap().entries) ...[
+                  Text(
+                    '${entry.key + 1}. ${entry.value.name}',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  Text(
+                    'Hướng dẫn trên ảnh: ${entry.value.note ?? "Chưa đọc được"}',
+                  ),
+                  Text(
+                    'Số lượng: ${entry.value.quantity == null ? "Chưa có — cần bổ sung" : "${entry.value.quantity} ${entry.value.unit ?? ""}"}',
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                for (final warning in reading.warnings)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      warning,
+                      style: const TextStyle(color: AppColors.textSecondary),
+                    ),
+                  ),
+                const Text(
+                  'Xác nhận sẽ thay nội dung biểu mẫu bằng kết quả này. Bạn vẫn cần bổ sung phần thiếu; chưa lưu đơn và chưa tạo lịch uống.',
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Hủy'),
+            ),
+            FilledButton(
+              onPressed: reading.medicines.isEmpty
+                  ? null
+                  : () => Navigator.pop(dialogContext, true),
+              child: const Text('Xác nhận và điền'),
+            ),
           ],
         ),
+      );
+      if (confirmed != true || !mounted) return;
+      setState(() {
+        _prescriptionNameController.text = reading.title ?? '';
+        _doctorNameController.text = reading.doctor ?? '';
+        _diagnosisController.text = reading.diagnosis ?? '';
+        _date = reading.date;
+        _dateController.text = _date == null ? '' : _dateFormat.format(_date!);
+        _medicines
+          ..clear()
+          ..addAll(reading.medicines);
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Đã điền kết quả từ ảnh. Kiểm tra và bổ sung thông tin trước khi lưu.',
+          ),
+        ),
+      );
+    } on SessionException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Không thể đọc ảnh. Vui lòng thử lại; nội dung đã nhập vẫn được giữ nguyên.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _scanning = false);
+    }
+  }
+
+  Future<void> _editOcrMedicine(int index) async {
+    final medicine = _medicines[index];
+    final name = TextEditingController(text: medicine.name);
+    final directions = TextEditingController(text: medicine.note);
+    final quantity = TextEditingController(
+      text: medicine.quantity?.toString() ?? '',
+    );
+    final unit = TextEditingController(text: medicine.unit);
+    final key = GlobalKey<FormState>();
+    final route = DialogRoute<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Kiểm tra thông tin thuốc'),
+        content: SingleChildScrollView(
+          child: Form(
+            key: key,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  controller: name,
+                  decoration: const InputDecoration(
+                    labelText: 'Tên thuốc và hàm lượng',
+                  ),
+                  maxLines: null,
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? 'Nhập tên thuốc'
+                      : null,
+                ),
+                TextFormField(
+                  controller: directions,
+                  decoration: const InputDecoration(
+                    labelText: 'Hướng dẫn ghi trên đơn',
+                  ),
+                  maxLines: null,
+                ),
+                TextFormField(
+                  controller: quantity,
+                  decoration: const InputDecoration(
+                    labelText: 'Số lượng được cấp (nếu có)',
+                  ),
+                  keyboardType: TextInputType.number,
+                  validator: (value) =>
+                      value == null ||
+                          value.trim().isEmpty ||
+                          (int.tryParse(value) ?? 0) > 0
+                      ? null
+                      : 'Nhập số nguyên lớn hơn 0',
+                ),
+                TextFormField(
+                  controller: unit,
+                  decoration: const InputDecoration(
+                    labelText: 'Đơn vị (nếu có)',
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Hủy'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (key.currentState!.validate()) {
+                Navigator.pop(dialogContext, true);
+              }
+            },
+            child: const Text('Cập nhật'),
+          ),
+        ],
       ),
     );
-
-    Future.delayed(const Duration(seconds: 1), () {
-      if (!context.mounted) return;
-      Navigator.pop(context); // Close loading dialog
-
-      // Show review dialog
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) {
-          return AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppConstants.radiusCard),
-            ),
-            title: Text(l10n?.ocrReviewTitle ?? 'Xác nhận kết quả OCR'),
-            content: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    l10n?.ocrExtractedDesc ??
-                        'AI đã trích xuất các thông tin dưới đây từ đơn thuốc. Vui lòng kiểm tra kỹ trước khi điền.',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    '${l10n?.prescriptionName ?? "Tên đơn thuốc"}:',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  const Text('Khám cảm cúm mùa'),
-                  const SizedBox(height: 8),
-                  Text(
-                    '${l10n?.doctor ?? "Bác sĩ"}:',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  const Text('Bác sĩ Nguyễn Văn A'),
-                  const SizedBox(height: 8),
-                  Text(
-                    '${l10n?.diagnosis ?? "Chẩn đoán"}:',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  const Text('Cảm cúm & Viêm họng cấp'),
-                  const SizedBox(height: 16),
-                  Text(
-                    '${l10n?.cabinetTitle ?? "Danh sách thuốc phát hiện"}:',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  const Divider(color: AppColors.border),
-                  const Text(
-                    '1. Paracetamol 500mg\n   Liều dùng: 2 lần/ngày • SL: 10',
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    '2. Vitamin C 500mg\n   Liều dùng: 1 lần/ngày • SL: 5',
-                  ),
-                ],
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(
-                  l10n?.cancel ?? 'Hủy bỏ',
-                  style: const TextStyle(color: AppColors.textSecondary),
-                ),
-              ),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(100),
-                  ),
-                ),
-                onPressed: () {
-                  Navigator.pop(context);
-                  setState(() {
-                    _prescriptionNameController.text = 'Khám cảm cúm mùa';
-                    _doctorNameController.text = 'Bác sĩ Nguyễn Văn A';
-                    _diagnosisController.text = 'Cảm cúm & Viêm họng cấp';
-                    _medicines.clear();
-                    _medicines.addAll([
-                      MedicineModel(
-                        id: 'ocr_med_1',
-                        name: 'Paracetamol 500mg',
-                        type: MedicineType.prescription,
-                        quantity: 10,
-                        unit: l10n?.unit ?? 'Viên',
-                        dosage: '1',
-                        frequency: '2',
-                        duration: 5,
-                        reminderTimes: ['08:00', '20:00'],
-                      ),
-                      MedicineModel(
-                        id: 'ocr_med_2',
-                        name: 'Vitamin C 500mg',
-                        type: MedicineType.prescription,
-                        quantity: 5,
-                        unit: l10n?.unit ?? 'Viên',
-                        dosage: '1',
-                        frequency: '1',
-                        duration: 5,
-                        reminderTimes: ['12:00'],
-                      ),
-                    ]);
-                  });
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        l10n?.success ??
-                            'Đã tự động điền dữ liệu trích xuất OCR!',
-                      ),
-                      backgroundColor: AppColors.success,
-                    ),
-                  );
-                },
-                child: Text(l10n?.confirm ?? 'Xác nhận & Điền'),
-              ),
-            ],
-          );
-        },
-      );
-    });
+    final confirmed = await Navigator.of(context).push(route);
+    await route.completed;
+    if (confirmed == true && mounted) {
+      setState(() {
+        _medicines[index] = MedicineModel(
+          id: medicine.id,
+          type: medicine.type,
+          name: name.text.trim(),
+          note: directions.text.trim(),
+          quantity: int.tryParse(quantity.text),
+          unit: unit.text.trim(),
+        );
+      });
+    }
+    name.dispose();
+    directions.dispose();
+    quantity.dispose();
+    unit.dispose();
   }
 
   Widget _buildScanPrescriptionButton(BuildContext context) {
@@ -226,7 +329,7 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
         side: const BorderSide(color: AppColors.border, width: 1),
       ),
       child: InkWell(
-        onTap: () => _scanPrescription(context),
+        onTap: _scanning ? null : _scanPrescription,
         borderRadius: BorderRadius.circular(AppConstants.radiusCard),
         child: Padding(
           padding: const EdgeInsets.all(20.0),
@@ -250,7 +353,9 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n?.scanOCR ?? 'Quét đơn thuốc bằng OCR',
+                      _scanning
+                          ? 'Đang đọc ảnh đơn thuốc…'
+                          : l10n?.scanOCR ?? 'Quét đơn thuốc bằng OCR',
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
@@ -258,8 +363,9 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      l10n?.ocrScanningSubtitle ??
-                          'AI tự động quét và điền thông tin',
+                      _scanning
+                          ? 'Vui lòng chờ kết quả nhận dạng'
+                          : 'Chọn ảnh PNG, JPEG hoặc WebP • Tối đa 10 MB',
                       style: const TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 13,
@@ -268,11 +374,18 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
                   ],
                 ),
               ),
-              const Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 16,
-                color: AppColors.textSecondary,
-              ),
+              if (_scanning)
+                const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              else
+                const Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 16,
+                  color: AppColors.textSecondary,
+                ),
             ],
           ),
         ),
@@ -299,7 +412,7 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
       id: id,
       title: _prescriptionNameController.text.trim(),
       doctorName: _doctorNameController.text.trim(),
-      date: _date,
+      date: _date!,
       diagnosis: _diagnosisController.text.trim(),
       medicines: _medicines
           .map((m) => m.copyWith(prescriptionId: id, familyId: widget.familyId))
@@ -315,7 +428,7 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
       ),
     );
 
-    context.pop();
+    _leaveScreen();
   }
 
   @override
@@ -335,7 +448,7 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () => context.pop(),
+          onPressed: _leaveScreen,
         ),
       ),
       body: SafeArea(
@@ -392,9 +505,9 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
                       ),
                       const SizedBox(height: 16),
                       AppTextField(
-                        controller: TextEditingController(
-                          text: _dateFormat.format(_date),
-                        ),
+                        controller: _dateController,
+                        validator: (_) =>
+                            _date == null ? 'Vui lòng chọn ngày kê đơn' : null,
                         label: l10n?.prescriptionDate ?? "Ngày khám",
                         isRequired: true,
                         hintText: 'DD/MM/YYYY',
@@ -506,7 +619,16 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
-                                          '${med.dosage} ${med.unit ?? "viên"}/lần • ${med.frequency} lần/ngày',
+                                          med.note ??
+                                              (med.dosage == null &&
+                                                      med.frequency == null
+                                                  ? 'Chưa đọc được hướng dẫn dùng'
+                                                  : [
+                                                      if (med.dosage != null)
+                                                        '${med.dosage} ${med.unit ?? ""}/lần',
+                                                      if (med.frequency != null)
+                                                        '${med.frequency} lần/ngày',
+                                                    ].join(' • ')),
                                           style: theme.textTheme.bodyMedium
                                               ?.copyWith(
                                                 color: AppColors.textSecondary,
@@ -515,7 +637,14 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
                                       ],
                                     ),
                                   ),
+                                  if (med.id.startsWith('ocr-'))
+                                    IconButton(
+                                      tooltip: 'Sửa thuốc đã nhận dạng',
+                                      onPressed: () => _editOcrMedicine(index),
+                                      icon: const Icon(Icons.edit_outlined),
+                                    ),
                                   IconButton(
+                                    tooltip: 'Xóa thuốc khỏi đơn',
                                     icon: const Icon(
                                       Icons.remove_circle_outline,
                                       color: AppColors.error,
@@ -545,7 +674,7 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
                 width: double.infinity,
                 child: PrimaryButton(
                   text: l10n?.save ?? 'Lưu đơn thuốc',
-                  onPressed: _save,
+                  onPressed: _scanning ? null : _save,
                 ),
               ),
             ),
