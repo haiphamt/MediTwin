@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/theme/colors.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/skeleton_widget.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../../core/network/community_api.dart';
+import '../../../../core/widgets/community_polling.dart';
+import '../../../../core/widgets/error_state_widget.dart';
 import '../providers/chat_provider.dart';
 import '../widgets/chat_bubble.dart';
 
@@ -17,13 +19,26 @@ class ChatDetailScreen extends ConsumerStatefulWidget {
   ConsumerState<ChatDetailScreen> createState() => _ChatDetailScreenState();
 }
 
-class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
+class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen>
+    with CommunityPolling<ChatDetailScreen> {
   final TextEditingController _msgController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   bool _isSending = false;
 
   @override
+  void initState() {
+    super.initState();
+    startCommunityPolling();
+  }
+
+  @override
+  void refreshCommunity() => ref
+      .read(chatDetailProvider(widget.conversationID).notifier)
+      .loadDetails(silent: true);
+
+  @override
   void dispose() {
+    stopCommunityPolling();
     _msgController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -40,19 +55,22 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
   }
 
   Future<void> _sendMessage() async {
-    if (_msgController.text.trim().isEmpty) return;
+    if (_isSending || _msgController.text.trim().isEmpty) return;
     final text = _msgController.text.trim();
 
     setState(() {
       _isSending = true;
-      _msgController.clear();
     });
 
-    await ref
+    final sent = await ref
         .read(chatDetailProvider(widget.conversationID).notifier)
         .sendMessage(text);
 
-    setState(() => _isSending = false);
+    if (!mounted) return;
+    setState(() {
+      _isSending = false;
+      if (sent) _msgController.clear();
+    });
 
     Future.delayed(const Duration(milliseconds: 100), _scrollToBottom);
   }
@@ -389,10 +407,11 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final detailState = ref.watch(chatDetailProvider(widget.conversationID));
-    final currentUser = ref.watch(authProvider).user;
+    final currentUserID = ref.watch(communityCurrentUserIdProvider);
 
     ref.listen(chatDetailProvider(widget.conversationID), (previous, next) {
-      if (previous?.messages?.length != next.messages?.length) {
+      if (previous?.messages?.lastOrNull?.messageID !=
+          next.messages?.lastOrNull?.messageID) {
         Future.delayed(const Duration(milliseconds: 100), _scrollToBottom);
       }
     });
@@ -434,19 +453,23 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                               )
                             : null,
                       ),
-                      Positioned(
-                        right: 0,
-                        bottom: 0,
-                        child: Container(
-                          width: 10,
-                          height: 10,
-                          decoration: BoxDecoration(
-                            color: AppColors.verifiedGreen,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 1.5),
+                      if (!CommunityConfig.useApi)
+                        Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              color: AppColors.verifiedGreen,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Colors.white,
+                                width: 1.5,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
                     ],
                   ),
                   const SizedBox(width: 12),
@@ -465,11 +488,15 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 2),
-                        const Text(
-                          'Đang hoạt động',
+                        Text(
+                          CommunityConfig.useApi
+                              ? 'Tư vấn sức khỏe'
+                              : 'Đang hoạt động',
                           style: TextStyle(
                             fontSize: 11,
-                            color: AppColors.verifiedGreen,
+                            color: CommunityConfig.useApi
+                                ? AppColors.textSecondary
+                                : AppColors.verifiedGreen,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -479,30 +506,38 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
                 ],
               ),
         actions: [
-          MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: IconButton(
-              icon: Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.08),
-                  shape: BoxShape.circle,
+          IconButton(
+            tooltip: 'Tải lại',
+            onPressed: refreshCommunity,
+            icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
+          ),
+          if (!CommunityConfig.useApi)
+            MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: IconButton(
+                icon: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.08),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.info_outline_rounded,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
                 ),
-                child: const Icon(
-                  Icons.info_outline_rounded,
-                  color: AppColors.primary,
-                  size: 20,
+                onPressed: () => _showConversationInfoModal(
+                  context,
+                  detailState.conversation,
                 ),
               ),
-              onPressed: () =>
-                  _showConversationInfoModal(context, detailState.conversation),
             ),
-          ),
           const SizedBox(width: 8),
         ],
       ),
-      body: _buildBody(detailState, currentUser?.userID ?? ''),
+      body: _buildBody(detailState, currentUserID),
     );
   }
 
@@ -513,13 +548,8 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
       );
     }
 
-    if (state.error != null) {
-      return Center(
-        child: Text(
-          state.error!,
-          style: const TextStyle(color: AppColors.error),
-        ),
-      );
+    if (state.error != null && state.conversation == null) {
+      return ErrorStateWidget(message: state.error!, onRetry: refreshCommunity);
     }
 
     final conversation = state.conversation;
@@ -527,8 +557,16 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
 
     return Column(
       children: [
+        if (state.error != null)
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Text(
+              state.error!,
+              style: const TextStyle(color: AppColors.error),
+            ),
+          ),
         // Demo testing buttons (only if pending)
-        if (conversation.status == 'pending')
+        if (conversation.status == 'pending' && !CommunityConfig.useApi)
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             padding: const EdgeInsets.all(12),
@@ -675,9 +713,11 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
           ),
-          child: const Text(
-            'Hôm nay, 14:30',
-            style: TextStyle(
+          child: Text(
+            _dateLabel(
+              state.messages?.firstOrNull?.sentAt ?? conversation.createdAt,
+            ),
+            style: const TextStyle(
               fontSize: 11,
               color: AppColors.textSecondary,
               fontWeight: FontWeight.w600,
@@ -690,10 +730,32 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
           child: ListView.builder(
             controller: _scrollController,
             padding: const EdgeInsets.symmetric(vertical: 12),
-            itemCount: state.messages?.length ?? 0,
+            itemCount: (state.messages?.length ?? 0) + 1,
             itemBuilder: (context, index) {
-              final msg = state.messages![index];
+              if (index == 0)
+                return state.hasOlder
+                    ? Center(
+                        child: TextButton(
+                          onPressed: state.isLoadingOlder
+                              ? null
+                              : () => ref
+                                    .read(
+                                      chatDetailProvider(
+                                        widget.conversationID,
+                                      ).notifier,
+                                    )
+                                    .loadOlderMessages(),
+                          child: Text(
+                            state.isLoadingOlder
+                                ? 'Đang tải...'
+                                : 'Xem tin nhắn trước',
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink();
+              final msg = state.messages![index - 1];
               return ChatBubble(
+                key: ValueKey(msg.messageID),
                 message: msg,
                 isMe: msg.senderUserID == currentUserID,
               );
@@ -714,119 +776,128 @@ class _ChatDetailScreenState extends ConsumerState<ChatDetailScreen> {
   }
 
   Widget _buildInputArea() {
-    return Container(
-      padding: EdgeInsets.only(
-        left: 12,
-        right: 12,
-        top: 10,
-        bottom: 12 + MediaQuery.of(context).viewInsets.bottom,
-      ),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 12,
-            offset: const Offset(0, -3),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: IconButton(
-              icon: const Icon(
-                Icons.add_circle_outline_rounded,
-                color: AppColors.primary,
-                size: 26,
-              ),
-              onPressed: _pickAttachment,
+    return SafeArea(
+      top: false,
+      child: Container(
+        padding: EdgeInsets.only(left: 12, right: 12, top: 10, bottom: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 12,
+              offset: const Offset(0, -3),
             ),
-          ),
-          MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: IconButton(
-              icon: const Icon(
-                Icons.camera_alt_outlined,
-                color: AppColors.primary,
-                size: 24,
-              ),
-              onPressed: _pickImage,
-            ),
-          ),
-          Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: AppColors.scaffoldBg,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: AppColors.border.withValues(alpha: 0.6),
+          ],
+        ),
+        child: Row(
+          children: [
+            if (!CommunityConfig.useApi)
+              MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: IconButton(
+                  icon: const Icon(
+                    Icons.add_circle_outline_rounded,
+                    color: AppColors.primary,
+                    size: 26,
+                  ),
+                  onPressed: _pickAttachment,
                 ),
               ),
-              child: TextField(
-                controller: _msgController,
-                maxLines: 4,
-                minLines: 1,
-                textInputAction: TextInputAction.send,
-                onSubmitted: (_) => _sendMessage(),
-                style: const TextStyle(fontSize: 14),
-                decoration: const InputDecoration(
-                  hintText: 'Nhập tin nhắn tư vấn...',
-                  hintStyle: TextStyle(color: AppColors.textHint, fontSize: 13),
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
+            if (!CommunityConfig.useApi)
+              MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: IconButton(
+                  icon: const Icon(
+                    Icons.camera_alt_outlined,
+                    color: AppColors.primary,
+                    size: 24,
+                  ),
+                  onPressed: _pickImage,
+                ),
+              ),
+            Expanded(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: AppColors.scaffoldBg,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(
+                    color: AppColors.border.withValues(alpha: 0.6),
+                  ),
+                ),
+                child: TextField(
+                  controller: _msgController,
+                  enabled: !_isSending,
+                  maxLength: 5000,
+                  maxLines: 4,
+                  minLines: 1,
+                  textInputAction: TextInputAction.send,
+                  onSubmitted: (_) => _sendMessage(),
+                  style: const TextStyle(fontSize: 14),
+                  decoration: const InputDecoration(
+                    hintText: 'Nhập tin nhắn tư vấn...',
+                    counterText: '',
+                    hintStyle: TextStyle(
+                      color: AppColors.textHint,
+                      fontSize: 13,
+                    ),
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(width: 8),
-          _isSending
-              ? const Padding(
-                  padding: EdgeInsets.all(8),
-                  child: SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                )
-              : MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: Container(
-                    width: 42,
-                    height: 42,
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Color(0x400058BC),
-                          blurRadius: 10,
-                          offset: Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: IconButton(
-                      icon: const Icon(
-                        Icons.send_rounded,
-                        color: Colors.white,
-                        size: 19,
+            const SizedBox(width: 8),
+            _isSending
+                ? const Padding(
+                    padding: EdgeInsets.all(8),
+                    child: SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.primary,
                       ),
-                      onPressed: _sendMessage,
+                    ),
+                  )
+                : MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      decoration: const BoxDecoration(
+                        color: AppColors.primary,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Color(0x400058BC),
+                            blurRadius: 10,
+                            offset: Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: IconButton(
+                        icon: const Icon(
+                          Icons.send_rounded,
+                          color: Colors.white,
+                          size: 19,
+                        ),
+                        onPressed: _sendMessage,
+                      ),
                     ),
                   ),
-                ),
-        ],
+          ],
+        ),
       ),
     );
   }
+
+  String _dateLabel(DateTime date) =>
+      '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
 }

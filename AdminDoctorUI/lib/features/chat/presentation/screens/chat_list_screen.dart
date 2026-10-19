@@ -8,6 +8,7 @@ import '../../../../core/widgets/skeleton_widget.dart';
 import '../../../../core/widgets/empty_state_widget.dart';
 import '../../../../core/widgets/error_state_widget.dart';
 import '../../../../core/widgets/app_fade_slide.dart';
+import '../../../../core/widgets/community_polling.dart';
 import '../providers/chat_provider.dart';
 import '../widgets/chat_list_item.dart';
 
@@ -18,10 +19,24 @@ class ChatListScreen extends ConsumerStatefulWidget {
   ConsumerState<ChatListScreen> createState() => _ChatListScreenState();
 }
 
-class _ChatListScreenState extends ConsumerState<ChatListScreen> {
+class _ChatListScreenState extends ConsumerState<ChatListScreen>
+    with CommunityPolling<ChatListScreen> {
+  String _query = '';
+
+  @override
+  void refreshCommunity() =>
+      ref.read(chatListProvider.notifier).loadConversations(silent: true);
+
+  @override
+  void dispose() {
+    stopCommunityPolling();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
+    startCommunityPolling();
     // Refresh list when arriving
     Future.microtask(
       () => ref.read(chatListProvider.notifier).loadConversations(),
@@ -37,12 +52,14 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
       body: Column(
         children: [
           AppHeader(
+            showNotifications: false,
             title: 'Tin nhắn',
             variant: AppHeaderVariant.simple,
             showProfileIcon: false,
             showSearch: true,
             searchHint: 'Tìm kiếm bệnh nhân...',
-            unreadNotifications: 1,
+            onSearch: (value) =>
+                setState(() => _query = value.trim().toLowerCase()),
           ),
           Expanded(
             child: RefreshIndicator(
@@ -96,7 +113,7 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
       );
     }
 
-    if (state.error != null) {
+    if (state.error != null && state.conversations == null) {
       return ErrorStateWidget(
         message: state.error!,
         onRetry: () => ref.read(chatListProvider.notifier).loadConversations(),
@@ -114,17 +131,32 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
       );
     }
 
-    final pending = state.conversations!
-        .where((c) => c.status == 'pending')
+    final conversations = state.conversations!
+        .where((c) => c.partnerName.toLowerCase().contains(_query))
         .toList();
-    final active = state.conversations!
-        .where((c) => c.status == 'active')
-        .toList();
+    final pending = conversations.where((c) => c.status == 'pending').toList();
+    final active = conversations.where((c) => c.status == 'active').toList();
     int itemIndex = 0;
 
     return ListView(
       padding: const EdgeInsets.only(top: 8, bottom: 100),
       children: [
+        if (state.error != null)
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              state.error!,
+              style: const TextStyle(color: AppColors.error),
+            ),
+          ),
+        if (conversations.isEmpty)
+          const Padding(
+            padding: EdgeInsets.all(32),
+            child: Text(
+              'Không tìm thấy cuộc trò chuyện phù hợp.',
+              textAlign: TextAlign.center,
+            ),
+          ),
         if (pending.isNotEmpty) ...[
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 24, vertical: 8),
@@ -175,6 +207,26 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
               ),
             );
           }),
+        ],
+        if (conversations.any((c) => c.status == 'rejected')) ...[
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+            child: Text(
+              'Đã từ chối',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: AppColors.textHint,
+              ),
+            ),
+          ),
+          ...conversations
+              .where((c) => c.status == 'rejected')
+              .map(
+                (c) => ChatListItem(
+                  conversation: c,
+                  onTap: () => context.push('/chat/${c.conversationID}'),
+                ),
+              ),
         ],
       ],
     );

@@ -3367,6 +3367,228 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không khả dụng'**
   String get unavailable;
+
+  /// No description provided for @communityActionError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa thực hiện được. Nội dung bạn nhập vẫn được giữ lại. Vui lòng thử lại.'**
+  String get communityActionError;
+
+  /// No description provided for @communityLoadError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được dữ liệu. Kiểm tra kết nối và thử lại.'**
+  String get communityLoadError;
+
+  /// No description provided for @communityClearSearch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa tìm kiếm'**
+  String get communityClearSearch;
+
+  /// No description provided for @communityTopicsRetry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải lại danh mục'**
+  String get communityTopicsRetry;
+
+  /// No description provided for @communityNoSearchResults.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy kết quả phù hợp'**
+  String get communityNoSearchResults;
+
+  /// No description provided for @communityTryAnotherSearch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử từ khóa khác hoặc thay đổi bộ lọc.'**
+  String get communityTryAnotherSearch;
+
+  /// No description provided for @communityInboxEmptyDescription.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết nối với bác sĩ để bắt đầu cuộc trò chuyện riêng.'**
+  String get communityInboxEmptyDescription;
+
+  /// No description provided for @communityPendingRequest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Yêu cầu kết nối đang chờ'**
+  String get communityPendingRequest;
+
+  /// No description provided for @communityConnectDoctor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắn tin với bác sĩ'**
+  String get communityConnectDoctor;
+
+  /// No description provided for @communityVerifiedDoctor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bác sĩ đã xác minh'**
+  String get communityVerifiedDoctor;
+
+  /// No description provided for @communityLike.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thích'**
+  String get communityLike;
+
+  /// No description provided for @communityDeletePost.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa bài viết'**
+  String get communityDeletePost;
+
+  /// No description provided for @communityDeletePostConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài viết và các bình luận sẽ bị xóa. Bạn muốn tiếp tục?'**
+  String get communityDeletePostConfirm;
+
+  /// No description provided for @communityReportReason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do báo cáo'**
+  String get communityReportReason;
+
+  /// No description provided for @communityReportReasonRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập lý do ít nhất 5 ký tự.'**
+  String get communityReportReasonRequired;
+
+  /// No description provided for @communityPostUnavailable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài viết không khả dụng'**
+  String get communityPostUnavailable;
+
+  /// No description provided for @communityPostOptions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tùy chọn bài viết'**
+  String get communityPostOptions;
+
+  /// No description provided for @communityNoComments.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có bình luận. Hãy bắt đầu cuộc thảo luận.'**
+  String get communityNoComments;
+
+  /// No description provided for @communityPublicReminder.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài viết hiển thị trong cộng đồng. Tránh chia sẻ số điện thoại, địa chỉ hoặc hồ sơ y tế có thông tin cá nhân.'**
+  String get communityPublicReminder;
+
+  /// No description provided for @communityTopicRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng chọn danh mục.'**
+  String get communityTopicRequired;
+
+  /// No description provided for @communityTitleRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiêu đề cần ít nhất 5 ký tự.'**
+  String get communityTitleRequired;
+
+  /// No description provided for @communityContentRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung cần ít nhất 10 ký tự.'**
+  String get communityContentRequired;
+
+  /// No description provided for @communityPublishing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang đăng bài…'**
+  String get communityPublishing;
+
+  /// No description provided for @communityIncomingRequest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bác sĩ muốn kết nối và trò chuyện với bạn. Chấp nhận để mở tin nhắn.'**
+  String get communityIncomingRequest;
+
+  /// No description provided for @communityWaitingForDoctor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi yêu cầu. Bạn có thể nhắn tin khi bác sĩ chấp nhận.'**
+  String get communityWaitingForDoctor;
+
+  /// No description provided for @communityAcceptRequest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấp nhận'**
+  String get communityAcceptRequest;
+
+  /// No description provided for @communityRejectRequest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối'**
+  String get communityRejectRequest;
+
+  /// No description provided for @communityConversationClosed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cuộc trò chuyện đã đóng. Bạn không thể gửi tin nhắn mới.'**
+  String get communityConversationClosed;
+
+  /// No description provided for @communityNoMessages.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có tin nhắn'**
+  String get communityNoMessages;
+
+  /// No description provided for @communityMessagePrivacy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tin nhắn chỉ hiển thị cho bạn và bác sĩ trong cuộc trò chuyện này.'**
+  String get communityMessagePrivacy;
+
+  /// No description provided for @communityWriteMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tin nhắn…'**
+  String get communityWriteMessage;
+
+  /// No description provided for @communityPrescriptionShared.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn thuốc được chia sẻ'**
+  String get communityPrescriptionShared;
+
+  /// No description provided for @communityLoadMore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem thêm bài viết'**
+  String get communityLoadMore;
+
+  /// No description provided for @communityShareConfirmation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản sao hồ sơ này sẽ được gửi vào cuộc trò chuyện với bác sĩ. Bạn muốn chia sẻ?'**
+  String get communityShareConfirmation;
+
+  /// No description provided for @communityOwnedRecordsOnly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn hồ sơ của bạn để chia sẻ với bác sĩ trong cuộc trò chuyện này.'**
+  String get communityOwnedRecordsOnly;
+
+  /// No description provided for @communityNoShareableRecords.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có hồ sơ có thể chia sẻ'**
+  String get communityNoShareableRecords;
+
+  /// No description provided for @communityOlderMessages.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tin nhắn cũ hơn'**
+  String get communityOlderMessages;
 }
 
 class _AppLocalizationsDelegate

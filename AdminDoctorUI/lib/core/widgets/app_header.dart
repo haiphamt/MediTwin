@@ -16,6 +16,7 @@ class AppHeader extends StatelessWidget {
   final int unreadNotifications;
   final AppHeaderVariant variant;
   final bool showSearch;
+  final bool showNotifications;
   final String searchHint;
   final ValueChanged<String>? onSearch;
   final bool showProfileIcon;
@@ -33,6 +34,7 @@ class AppHeader extends StatelessWidget {
     this.unreadNotifications = 0,
     this.variant = AppHeaderVariant.home,
     this.showSearch = false,
+    this.showNotifications = true,
     this.searchHint = 'Tìm kiếm...',
     this.onSearch,
     this.showProfileIcon = true,
@@ -126,47 +128,48 @@ class AppHeader extends StatelessWidget {
               ),
               Row(
                 children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Stack(
-                      children: [
-                        Center(
-                          child: IconButton(
-                            icon: const Icon(
-                              Icons.notifications_none_rounded,
-                              color: Colors.white,
-                              size: 22,
+                  if (showNotifications)
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.15),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Stack(
+                        children: [
+                          Center(
+                            child: IconButton(
+                              icon: const Icon(
+                                Icons.notifications_none_rounded,
+                                color: Colors.white,
+                                size: 22,
+                              ),
+                              onPressed:
+                                  onNotificationTap ??
+                                  () => context.pushNamed('notifications'),
                             ),
-                            onPressed:
-                                onNotificationTap ??
-                                () => context.pushNamed('notifications'),
                           ),
-                        ),
-                        if (unreadNotifications > 0)
-                          Positioned(
-                            top: 8,
-                            right: 8,
-                            child: Container(
-                              width: 9,
-                              height: 9,
-                              decoration: BoxDecoration(
-                                color: AppColors.error,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: AppColors.primary,
-                                  width: 1.5,
+                          if (unreadNotifications > 0)
+                            Positioned(
+                              top: 8,
+                              right: 8,
+                              child: Container(
+                                width: 9,
+                                height: 9,
+                                decoration: BoxDecoration(
+                                  color: AppColors.error,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: AppColors.primary,
+                                    width: 1.5,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
                   if (showProfileIcon) ...[
                     const SizedBox(width: 8),
                     GestureDetector(

@@ -11,10 +11,10 @@ class UserModel {
     required this.id,
     required this.fullName,
     required this.avatarUrl,
-    this.age = 28,
-    this.phone = '0987 654 321',
-    this.email = 'user@gmail.com',
-    this.gender = 'Nam',
+    this.age = 0,
+    this.phone = '',
+    this.email = '',
+    this.gender = '',
   });
 
   String get name => fullName;

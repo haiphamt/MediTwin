@@ -54,7 +54,7 @@ Hệ thống phân tách quyền hạn theo 3 tầng độc lập:
 | **Tên tác nhân** | Bác sĩ Chuyên môn (Verified Doctor) |
 | **Ứng dụng truy cập** | `AdminDoctorUI` (Flutter Mobile) |
 | **Mô tả** | Chuyên gia y tế có chứng chỉ hành nghề hợp pháp, đã nộp hồ sơ và được Quản trị viên đối soát, cấp trạng thái xác thực (`verified`). |
-| **Quyền hạn cốt lõi** | • Trả lời bài viết trên Diễn đàn Hỏi đáp y tế (câu trả lời được tự động gắn **Huy hiệu Bác sĩ Chuyên môn**).<br>• Tiếp nhận yêu cầu kết nối và nhắn tin tư vấn trực tiếp 1-1 với Bệnh nhân.<br>• Xem Thẻ Đơn thuốc hoặc kết quả điều trị khi được Bệnh nhân chủ động đính kèm vào cuộc trò chuyện.<br>• *Ràng buộc bảo mật*: Tuyệt đối không có quyền tự ý truy lục hồ sơ y tế của người dùng khi chưa được chia sẻ.<br>• *Ràng buộc trạng thái*: Bác sĩ ở trạng thái `pending`, `rejected` hoặc `suspended` sẽ bị khóa toàn bộ quyền tư vấn và gắn huy hiệu. |
+| **Quyền hạn cốt lõi** | • Trả lời bài viết trên Diễn đàn Hỏi đáp y tế (câu trả lời được tự động gắn **Huy hiệu Bác sĩ Chuyên môn**).<br>• Tiếp nhận yêu cầu kết nối và nhắn tin tư vấn trực tiếp 1-1 với Bệnh nhân.<br>• Xem Thẻ Đơn thuốc hoặc kết quả điều trị khi được Bệnh nhân chủ động đính kèm vào cuộc trò chuyện.<br>• Quản lý danh sách "Bệnh nhân của tôi" (`DoctorPatients`): Theo dõi danh sách các bệnh nhân đã từng kết nối tư vấn hoặc đang trong phác đồ theo dõi sức khỏe.<br>• *Ràng buộc bảo mật*: Tuyệt đối không có quyền tự ý truy lục hồ sơ y tế của người dùng khi chưa được chia sẻ.<br>• *Ràng buộc trạng thái*: Bác sĩ ở trạng thái `pending`, `rejected` hoặc `suspended` sẽ bị khóa toàn bộ quyền tư vấn và gắn huy hiệu. |
 
 ---
 
@@ -135,6 +135,7 @@ Một tài khoản người dùng có thể đóng các vai trò khác nhau tron
 | **Đơn thuốc & OCR** | Quét OCR & Lưu đơn thuốc | **Toàn quyền** | Không | Không | Cho người nhận chăm sóc | Không | Không |
 | **Tư vấn & Chat** | Đăng bài / Trả lời Diễn đàn | Bình thường | Bình thường | Bình thường | Không | **Gắn Huy hiệu** | Kiểm duyệt bài |
 | **Tư vấn & Chat** | Nhắn tin 1-1 & Chia sẻ Thẻ Đơn | **Chia sẻ thẻ** | Không | Không | Không | Xem khi được gửi | Không |
+| **Quản lý Bệnh nhân** | Xem danh sách Bệnh nhân kết nối | Không | Không | Không | Không | **Xem danh sách kết nối** | Không |
 | **Quản trị Hệ thống** | Duyệt Bác sĩ / Khóa tài khoản | Không | Không | Không | Không | Không | **Toàn quyền** |
 
 ---

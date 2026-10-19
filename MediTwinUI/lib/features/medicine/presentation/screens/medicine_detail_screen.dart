@@ -138,6 +138,11 @@ class MedicineDetailScreen extends ConsumerWidget {
       durationValue = 'Theo nhu cầu điều trị';
     }
 
+    final isPersonalOtc = medicine.familyId == null &&
+        medicine.ownerName == null &&
+        medicine.prescriptionId == null &&
+        medicine.type == MedicineType.otc;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -421,103 +426,215 @@ class MedicineDetailScreen extends ConsumerWidget {
               ),
             ),
 
-            const SizedBox(height: 20),
-
             // ── Section Card: Lịch sử dùng thuốc (Transactions) ──
-            _buildSectionCard(
-              context,
-              title: l10n?.historyTitle ?? 'Lịch sử dùng thuốc',
-              icon: Icons.history_rounded,
-              child: txsAsync.when(
-                data: (txs) {
-                  if (txs.isEmpty) {
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: Center(
-                        child: Text(
-                          l10n?.emptyReminders ?? 'Chưa có lịch sử giao dịch',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: AppColors.textSecondary,
+            // Quy tắc: Thuốc cá nhân không kê đơn (OTC cá nhân thuần túy) thì không hiển thị lịch sử trên giao diện (lưu trữ ngầm).
+            if (!isPersonalOtc) ...[
+              const SizedBox(height: 20),
+              _buildSectionCard(
+                context,
+                title: l10n?.historyTitle ?? 'Lịch sử dùng thuốc',
+                icon: Icons.history_rounded,
+                child: txsAsync.when(
+                  data: (txs) {
+                    if (txs.isEmpty) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 20),
+                        child: Center(
+                          child: Column(
+                            children: [
+                              Icon(
+                                Icons.history_toggle_off_rounded,
+                                size: 36,
+                                color: AppColors.textSecondary.withValues(alpha: 0.5),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                l10n?.emptyReminders ?? 'Chưa có lịch sử dùng thuốc',
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                    );
-                  }
-                  return ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: txs.length,
-                    separatorBuilder: (_, __) =>
-                        const Divider(height: 1, color: AppColors.border),
-                    itemBuilder: (context, index) {
-                      final tx = txs[index];
-                      final isAdd = tx.type == 'add';
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: isAdd
-                                    ? AppColors.success.withValues(alpha: 0.1)
-                                    : AppColors.error.withValues(alpha: 0.1),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                isAdd
-                                    ? Icons.add_rounded
-                                    : Icons.remove_rounded,
-                                color: isAdd
-                                    ? AppColors.success
-                                    : AppColors.error,
-                                size: 16,
-                              ),
+                      );
+                    }
+                    return ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: txs.length,
+                      separatorBuilder: (_, __) =>
+                          const Divider(height: 20, color: Color(0xFFF1F5F9)),
+                      itemBuilder: (context, index) {
+                        final tx = txs[index];
+                        final isAdd = tx.type == 'add' || tx.type == 'refill';
+                        final unit = medicine.unit ?? (l10n?.unit ?? 'viên');
+                        final timeStr =
+                            '${tx.createdAt.hour.toString().padLeft(2, '0')}:${tx.createdAt.minute.toString().padLeft(2, '0')} • ${tx.createdAt.day.toString().padLeft(2, '0')}/${tx.createdAt.month.toString().padLeft(2, '0')}/${tx.createdAt.year}';
+
+                        return Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isAdd
+                                ? const Color(0xFFF0FDF4)
+                                : const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: isAdd
+                                  ? const Color(0xFFDCFCE7)
+                                  : const Color(0xFFE2E8F0),
+                              width: 1,
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Hàng 1: Người thực hiện + Badge số lượng & hành động
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
-                                  Text(
-                                    isAdd
-                                        ? (l10n?.addStock ?? 'Thêm vào tủ')
-                                        : (l10n?.takeNow ?? 'Đã sử dụng'),
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.textPrimary,
+                                  // Icon chỉ báo
+                                  Container(
+                                    width: 34,
+                                    height: 34,
+                                    decoration: BoxDecoration(
+                                      color: isAdd
+                                          ? AppColors.success.withValues(alpha: 0.15)
+                                          : AppColors.primary.withValues(alpha: 0.12),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      isAdd
+                                          ? Icons.add_circle_outline_rounded
+                                          : Icons.medication_rounded,
+                                      color: isAdd
+                                          ? AppColors.success
+                                          : AppColors.primary,
+                                      size: 18,
                                     ),
                                   ),
-                                  Text(
-                                    '${tx.createdAt.hour.toString().padLeft(2, '0')}:${tx.createdAt.minute.toString().padLeft(2, '0')} - ${tx.createdAt.day}/${tx.createdAt.month}/${tx.createdAt.year}',
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: AppColors.textSecondary,
+                                  const SizedBox(width: 10),
+                                  // Tên người dùng / Người uống
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          tx.userName ?? (isAdd ? 'Thành viên gia đình' : 'Người thân'),
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 14,
+                                            color: AppColors.textPrimary,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        Text(
+                                          timeStr,
+                                          style: const TextStyle(
+                                            fontSize: 11.5,
+                                            color: AppColors.textSecondary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  // Badge Hành động & Số lượng: "Đã uống 1 viên" hoặc "+10 viên"
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: isAdd
+                                          ? AppColors.success.withValues(alpha: 0.12)
+                                          : AppColors.primary.withValues(alpha: 0.1),
+                                      borderRadius: BorderRadius.circular(100),
+                                      border: Border.all(
+                                        color: isAdd
+                                            ? AppColors.success.withValues(alpha: 0.3)
+                                            : AppColors.primary.withValues(alpha: 0.25),
+                                        width: 0.8,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      isAdd
+                                          ? '+${tx.quantityDelta.abs()} $unit'
+                                          : 'Đã uống ${tx.quantityDelta.abs()} $unit',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 12,
+                                        color: isAdd
+                                            ? const Color(0xFF15803D)
+                                            : AppColors.primary,
+                                      ),
                                     ),
                                   ),
                                 ],
                               ),
-                            ),
-                            Text(
-                              '${isAdd ? '+' : '-'}${tx.quantityDelta.abs()}',
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: isAdd
-                                    ? AppColors.success
-                                    : AppColors.error,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  );
-                },
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (_, __) => Center(
-                  child: Text(l10n?.errorLoadingData ?? 'Lỗi tải lịch sử'),
+
+                              // Hàng 2: Ghi chú cữ thuốc (nếu có)
+                              if (tx.notes != null && tx.notes!.trim().isNotEmpty) ...[
+                                const SizedBox(height: 8),
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: const Color(0xFFE8EEF5),
+                                      width: 0.8,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const Icon(
+                                        Icons.chat_bubble_outline_rounded,
+                                        size: 13,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Expanded(
+                                        child: Text(
+                                          tx.notes!.trim(),
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            color: Color(0xFF475569),
+                                            fontStyle: FontStyle.italic,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        );
+                      },
+                    );
+                  },
+                  loading: () => const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(16.0),
+                      child: CircularProgressIndicator(),
+                    ),
+                  ),
+                  error: (_, __) => Center(
+                    child: Text(l10n?.errorLoadingData ?? 'Lỗi tải lịch sử'),
+                  ),
                 ),
               ),
-            ),
+            ],
           ],
         ),
       ),

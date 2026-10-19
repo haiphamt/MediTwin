@@ -210,6 +210,7 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
   ];
 
   final List<CabinetItemTransaction> _mockTransactions = [
+    // ── Thuốc cá nhân: Panadol Extra (id: '1') ──
     CabinetItemTransaction(
       id: 'tx1',
       medicineId: '1',
@@ -226,18 +227,248 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
       type: 'consume',
       quantityDelta: -2,
       createdAt: DateTime.now().subtract(const Duration(days: 1)),
-      notes: 'Uống thuốc định kỳ',
+      notes: 'Uống thuốc định kỳ giảm đau',
     ),
+
+    // ── Thuốc kê đơn: Amoxicillin 500mg (id: '2' - Đơn Viêm họng cấp) ──
+    CabinetItemTransaction(
+      id: 'tx_amox_1',
+      medicineId: '2',
+      userName: 'Nguyễn Văn A',
+      type: 'consume',
+      quantityDelta: -1,
+      createdAt: DateTime.now().subtract(const Duration(hours: 3)),
+      notes: 'Đã uống 1 viên sau ăn sáng',
+    ),
+    CabinetItemTransaction(
+      id: 'tx_amox_2',
+      medicineId: '2',
+      userName: 'Nguyễn Văn A',
+      type: 'consume',
+      quantityDelta: -1,
+      createdAt: DateTime.now().subtract(const Duration(hours: 15)),
+      notes: 'Đã uống 1 viên sau ăn tối',
+    ),
+
+    // ── Thuốc kê đơn: Alpha Choay (id: '3' - Đơn Viêm họng cấp) ──
+    CabinetItemTransaction(
+      id: 'tx_alpha_1',
+      medicineId: '3',
+      userName: 'Nguyễn Văn A',
+      type: 'consume',
+      quantityDelta: -2,
+      createdAt: DateTime.now().subtract(const Duration(hours: 3)),
+      notes: 'Đã uống 2 viên sau ăn sáng',
+    ),
+    CabinetItemTransaction(
+      id: 'tx_alpha_2',
+      medicineId: '3',
+      userName: 'Nguyễn Văn A',
+      type: 'consume',
+      quantityDelta: -2,
+      createdAt: DateTime.now().subtract(const Duration(hours: 15)),
+      notes: 'Đã uống 2 viên sau ăn tối',
+    ),
+
+    // ── Thuốc tủ gia đình: Oresol (id: '5' - familyId: 'f1') ──
     CabinetItemTransaction(
       id: 'tx3',
       medicineId: '5',
-      userName: 'Trần Thị B',
+      userName: 'Mẹ (Trần Thị B)',
       type: 'add',
       quantityDelta: 10,
       createdAt: DateTime.now().subtract(const Duration(days: 5)),
-      notes: 'Bổ sung thuốc Oresol cho gia đình',
+      notes: 'Bổ sung 10 gói Oresol vào tủ thuốc gia đình',
+    ),
+    CabinetItemTransaction(
+      id: 'tx_oresol_c1',
+      medicineId: '5',
+      userName: 'Bé Na (Nguyễn Mai Anh)',
+      type: 'consume',
+      quantityDelta: -1,
+      createdAt: DateTime.now().subtract(const Duration(hours: 4)),
+      notes: 'Pha 1 gói với 200ml nước đun sôi để nguội bù nước',
+    ),
+    CabinetItemTransaction(
+      id: 'tx_oresol_c2',
+      medicineId: '5',
+      userName: 'Bố (Nguyễn Văn A)',
+      type: 'consume',
+      quantityDelta: -1,
+      createdAt: DateTime.now().subtract(const Duration(days: 2)),
+      notes: 'Uống 1 gói sau khi vận động thể thao',
+    ),
+
+    // ── Thuốc tủ gia đình: Băng gạc cá nhân (id: '6' - familyId: 'f1') ──
+    CabinetItemTransaction(
+      id: 'tx_bang_1',
+      medicineId: '6',
+      userName: 'Mẹ (Trần Thị B)',
+      type: 'add',
+      quantityDelta: 20,
+      createdAt: DateTime.now().subtract(const Duration(days: 7)),
+      notes: 'Bổ sung hộp 20 miếng băng gạc cá nhân',
+    ),
+    CabinetItemTransaction(
+      id: 'tx_bang_2',
+      medicineId: '6',
+      userName: 'Bố (Nguyễn Văn A)',
+      type: 'consume',
+      quantityDelta: -1,
+      createdAt: DateTime.now().subtract(const Duration(days: 1)),
+      notes: 'Dùng 1 miếng băng vết trầy xước ngón tay',
+    ),
+
+    // ── Đơn thuốc gia đình Rx-99999: Decolgen (id: 'f1_m1' - familyId: 'f1') ──
+    CabinetItemTransaction(
+      id: 'tx_decol_1',
+      medicineId: 'f1_m1',
+      userName: 'Bố (Nguyễn Văn A)',
+      type: 'consume',
+      quantityDelta: -1,
+      createdAt: DateTime.now().subtract(const Duration(hours: 3)),
+      notes: 'Đã uống 1 viên sau ăn sáng theo đơn BS Tuấn',
+    ),
+    CabinetItemTransaction(
+      id: 'tx_decol_2',
+      medicineId: 'f1_m1',
+      userName: 'Mẹ (Trần Thị B)',
+      type: 'consume',
+      quantityDelta: -1,
+      createdAt: DateTime.now().subtract(const Duration(hours: 14)),
+      notes: 'Đã uống 1 viên cữ tối giảm nghẹt mũi',
+    ),
+    CabinetItemTransaction(
+      id: 'tx_decol_add',
+      medicineId: 'f1_m1',
+      userName: 'Bố (Nguyễn Văn A)',
+      type: 'add',
+      quantityDelta: 10,
+      createdAt: DateTime.now().subtract(const Duration(days: 3)),
+      notes: 'Thêm 10 viên từ đơn thuốc Cảm cúm mùa',
+    ),
+
+    // ── Đơn thuốc gia đình Rx-99999: Paracetamol 500mg (id: 'f1_m2' - familyId: 'f1') ──
+    CabinetItemTransaction(
+      id: 'tx_para_1',
+      medicineId: 'f1_m2',
+      userName: 'Bố (Nguyễn Văn A)',
+      type: 'consume',
+      quantityDelta: -1,
+      createdAt: DateTime.now().subtract(const Duration(hours: 2)),
+      notes: 'Đã uống 1 viên cữ trưa hạ sốt',
+    ),
+    CabinetItemTransaction(
+      id: 'tx_para_2',
+      medicineId: 'f1_m2',
+      userName: 'Mẹ (Trần Thị B)',
+      type: 'consume',
+      quantityDelta: -1,
+      createdAt: DateTime.now().subtract(const Duration(hours: 7)),
+      notes: 'Đã uống 1 viên sau ăn sáng',
+    ),
+    CabinetItemTransaction(
+      id: 'tx_para_add',
+      medicineId: 'f1_m2',
+      userName: 'Mẹ (Trần Thị B)',
+      type: 'add',
+      quantityDelta: 20,
+      createdAt: DateTime.now().subtract(const Duration(days: 3)),
+      notes: 'Thêm 20 viên từ đơn thuốc Cảm cúm mùa',
+    ),
+
+    // ── Gia đình f2: Amlodipine 5mg (id: 'f2_m1' - Rx-56789 Tăng huyết áp) ──
+    CabinetItemTransaction(
+      id: 'tx_amlo_1',
+      medicineId: 'f2_m1',
+      userName: 'Ông ngoại (Nguyễn Văn C)',
+      type: 'consume',
+      quantityDelta: -1,
+      createdAt: DateTime.now().subtract(const Duration(hours: 4)),
+      notes: 'Đã uống 1 viên trước ăn sáng 30 phút theo đơn BS Hùng',
+    ),
+    CabinetItemTransaction(
+      id: 'tx_amlo_2',
+      medicineId: 'f2_m1',
+      userName: 'Ông ngoại (Nguyễn Văn C)',
+      type: 'consume',
+      quantityDelta: -1,
+      createdAt: DateTime.now().subtract(const Duration(days: 1)),
+      notes: 'Đã uống 1 viên trước ăn sáng',
+    ),
+    CabinetItemTransaction(
+      id: 'tx_amlo_add',
+      medicineId: 'f2_m1',
+      userName: 'Mẹ (Trần Thị B)',
+      type: 'add',
+      quantityDelta: 30,
+      createdAt: DateTime.now().subtract(const Duration(days: 5)),
+      notes: 'Thêm 30 viên theo đơn điều trị Tăng huyết áp',
+    ),
+
+    // ── Gia đình f2: Vitamin C 500mg (id: 'f2_m2') ──
+    CabinetItemTransaction(
+      id: 'tx_vitc_1',
+      medicineId: 'f2_m2',
+      userName: 'Bà ngoại (Lê Thị D)',
+      type: 'consume',
+      quantityDelta: -1,
+      createdAt: DateTime.now().subtract(const Duration(hours: 5)),
+      notes: 'Hòa tan 1 viên sủi với 150ml nước sau ăn sáng',
+    ),
+    CabinetItemTransaction(
+      id: 'tx_vitc_2',
+      medicineId: 'f2_m2',
+      userName: 'Bà ngoại (Lê Thị D)',
+      type: 'consume',
+      quantityDelta: -1,
+      createdAt: DateTime.now().subtract(const Duration(days: 1)),
+      notes: 'Uống 1 viên sủi bổ sung vitamin C',
+    ),
+
+    // ── Gia đình f3: Glucosamine 500mg (id: 'f3_m1' - Rx-11223) ──
+    CabinetItemTransaction(
+      id: 'tx_gluco_1',
+      medicineId: 'f3_m1',
+      userName: 'Bà nội (Vũ Thị E)',
+      type: 'consume',
+      quantityDelta: -1,
+      createdAt: DateTime.now().subtract(const Duration(hours: 3)),
+      notes: 'Đã uống 1 viên sau ăn sáng theo đơn khớp',
+    ),
+    CabinetItemTransaction(
+      id: 'tx_gluco_2',
+      medicineId: 'f3_m1',
+      userName: 'Bà nội (Vũ Thị E)',
+      type: 'consume',
+      quantityDelta: -1,
+      createdAt: DateTime.now().subtract(const Duration(hours: 15)),
+      notes: 'Đã uống 1 viên sau ăn tối',
+    ),
+
+    // ── Thuốc của Trần Thị B: Esomeprazole 40mg (id: 'b_m1' - Rx-B-1) ──
+    CabinetItemTransaction(
+      id: 'tx_eso_1',
+      medicineId: 'b_m1',
+      userName: 'Trần Thị B',
+      type: 'consume',
+      quantityDelta: -1,
+      createdAt: DateTime.now().subtract(const Duration(hours: 4)),
+      notes: 'Đã uống 1 viên trước ăn sáng theo chỉ định BS Khánh',
+    ),
+
+    // ── Thuốc của Trần Thị B: Phosphalugel (id: 'b_m2' - Rx-B-1) ──
+    CabinetItemTransaction(
+      id: 'tx_phos_1',
+      medicineId: 'b_m2',
+      userName: 'Trần Thị B',
+      type: 'consume',
+      quantityDelta: -1,
+      createdAt: DateTime.now().subtract(const Duration(hours: 6)),
+      notes: 'Đã uống 1 gói khi có cảm giác đau dạ dày',
     ),
   ];
+
 
   final List<PrescriptionModel> _mockPrescriptions = [
     PrescriptionModel(

@@ -266,6 +266,7 @@ class PrescriptionDetailScreen extends ConsumerWidget {
                   return _MedicineCard(
                     medicine: prescription.medicines[index],
                     l10n: l10n,
+                    isReadOnly: isReadOnly,
                   );
                 },
               ),
@@ -422,8 +423,13 @@ class _PrescriptionHeroCard extends StatelessWidget {
 class _MedicineCard extends StatelessWidget {
   final MedicineModel medicine;
   final AppLocalizations? l10n;
+  final bool isReadOnly;
 
-  const _MedicineCard({required this.medicine, required this.l10n});
+  const _MedicineCard({
+    required this.medicine,
+    required this.l10n,
+    this.isReadOnly = false,
+  });
 
   IconData _iconForShape(MedicineShape? shape) {
     switch (shape) {
@@ -526,7 +532,6 @@ class _MedicineCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(22),
@@ -539,71 +544,87 @@ class _MedicineCard extends StatelessWidget {
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ── Header: Icon thuốc (nền xanh nhạt) + Tên thuốc + Badge Tổng số lượng ──
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE3F3FC),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Icon(
-                  _iconForShape(medicine.shape),
-                  size: 26,
-                  color: const Color(0xFF0288D1),
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(22),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          onTap: () {
+            context.push(
+              '/medicine-detail/${medicine.id}',
+              extra: {'isReadOnly': isReadOnly},
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // ── Header: Icon thuốc (nền xanh nhạt) + Tên thuốc + Badge Tổng số lượng ──
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Text(
-                      medicine.name,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                        fontSize: 17.5,
-                        height: 1.25,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 6),
-                    // Badge tổng số lượng cần uống đồng bộ màn hình bên ngoài
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 3.5,
-                      ),
+                      width: 52,
+                      height: 52,
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: AppColors.primary.withValues(alpha: 0.2),
-                        ),
+                        color: const Color(0xFFE3F3FC),
+                        borderRadius: BorderRadius.circular(16),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+                      child: Icon(
+                        _iconForShape(medicine.shape),
+                        size: 26,
+                        color: const Color(0xFF0288D1),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(
-                            Icons.inventory_2_outlined,
-                            size: 13,
-                            color: AppColors.primary,
-                          ),
-                          const SizedBox(width: 4),
                           Text(
-                            'Tổng số lượng: $totalQuantityValue',
+                            medicine.name,
                             style: const TextStyle(
-                              color: AppColors.primary,
                               fontWeight: FontWeight.bold,
-                              fontSize: 12,
+                              color: AppColors.textPrimary,
+                              fontSize: 17.5,
+                              height: 1.25,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 6),
+                          // Badge tổng số lượng cần uống đồng bộ màn hình bên ngoài
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 3.5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: AppColors.primary.withValues(alpha: 0.2),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.inventory_2_outlined,
+                                  size: 13,
+                                  color: AppColors.primary,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'Tổng số lượng: $totalQuantityValue',
+                                  style: const TextStyle(
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -611,96 +632,119 @@ class _MedicineCard extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
-            ],
-          ),
 
-          const SizedBox(height: 16),
+                const SizedBox(height: 16),
 
-          // ── Inner Container: Khung chi tiết các hàng kèm icon ──
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFAFCFF),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFEDF2F7), width: 1),
-            ),
-            child: Column(
-              children: [
-                // 1. Liều dùng
-                _MedicineDetailRow(
-                  icon: Icons.local_pharmacy_outlined,
-                  label: 'Liều dùng',
-                  value: dosageValue,
-                ),
-                const Divider(
-                  height: 20,
-                  thickness: 0.8,
-                  color: Color(0xFFEDF2F7),
-                ),
-
-                // 2. Lịch uống
-                _MedicineDetailRow(
-                  icon: Icons.access_time_rounded,
-                  label: 'Lịch uống',
-                  value: reminderValue,
-                ),
-                const Divider(
-                  height: 20,
-                  thickness: 0.8,
-                  color: Color(0xFFEDF2F7),
-                ),
-
-                // 3. Thời điểm
-                _MedicineDetailRow(
-                  icon: Icons.restaurant_outlined,
-                  label: 'Thời điểm',
-                  value: mealTimingValue,
-                ),
-                const Divider(
-                  height: 20,
-                  thickness: 0.8,
-                  color: Color(0xFFEDF2F7),
-                ),
-
-                // 4. Thời gian
-                _MedicineDetailRow(
-                  icon: Icons.calendar_today_outlined,
-                  label: 'Thời gian',
-                  value: durationValue,
-                ),
-                const Divider(
-                  height: 20,
-                  thickness: 0.8,
-                  color: Color(0xFFEDF2F7),
-                ),
-
-                // 5. Tổng số lượng
-                _MedicineDetailRow(
-                  icon: Icons.inventory_2_outlined,
-                  label: 'Tổng số lượng cần uống',
-                  value: totalQuantityValue,
-                ),
-
-                // 6. Lưu ý (nếu có)
-                if (medicine.note != null &&
-                    medicine.note!.trim().isNotEmpty) ...[
-                  const Divider(
-                    height: 20,
-                    thickness: 0.8,
-                    color: Color(0xFFEDF2F7),
+                // ── Inner Container: Khung chi tiết các hàng kèm icon ──
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFAFCFF),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: const Color(0xFFEDF2F7), width: 1),
                   ),
-                  _MedicineDetailRow(
-                    icon: Icons.info_outline_rounded,
-                    label: 'Lưu ý',
-                    value: medicine.note!.trim(),
+                  child: Column(
+                    children: [
+                      // 1. Liều dùng
+                      _MedicineDetailRow(
+                        icon: Icons.local_pharmacy_outlined,
+                        label: 'Liều dùng',
+                        value: dosageValue,
+                      ),
+                      const Divider(
+                        height: 20,
+                        thickness: 0.8,
+                        color: Color(0xFFEDF2F7),
+                      ),
+
+                      // 2. Lịch uống
+                      _MedicineDetailRow(
+                        icon: Icons.access_time_rounded,
+                        label: 'Lịch uống',
+                        value: reminderValue,
+                      ),
+                      const Divider(
+                        height: 20,
+                        thickness: 0.8,
+                        color: Color(0xFFEDF2F7),
+                      ),
+
+                      // 3. Thời điểm
+                      _MedicineDetailRow(
+                        icon: Icons.restaurant_outlined,
+                        label: 'Thời điểm',
+                        value: mealTimingValue,
+                      ),
+                      const Divider(
+                        height: 20,
+                        thickness: 0.8,
+                        color: Color(0xFFEDF2F7),
+                      ),
+
+                      // 4. Thời gian
+                      _MedicineDetailRow(
+                        icon: Icons.calendar_today_outlined,
+                        label: 'Thời gian',
+                        value: durationValue,
+                      ),
+                      const Divider(
+                        height: 20,
+                        thickness: 0.8,
+                        color: Color(0xFFEDF2F7),
+                      ),
+
+                      // 5. Tổng số lượng
+                      _MedicineDetailRow(
+                        icon: Icons.inventory_2_outlined,
+                        label: 'Tổng số lượng cần uống',
+                        value: totalQuantityValue,
+                      ),
+
+                      // 6. Lưu ý (nếu có)
+                      if (medicine.note != null &&
+                          medicine.note!.trim().isNotEmpty) ...[
+                        const Divider(
+                          height: 20,
+                          thickness: 0.8,
+                          color: Color(0xFFEDF2F7),
+                        ),
+                        _MedicineDetailRow(
+                          icon: Icons.info_outline_rounded,
+                          label: 'Lưu ý',
+                          value: medicine.note!.trim(),
+                        ),
+                      ],
+                    ],
                   ),
-                ],
+                ),
+
+                const SizedBox(height: 14),
+
+                // ── Link CTA: Xem chi tiết & lịch sử dùng thuốc ──
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Text(
+                      'Xem chi tiết & lịch sử dùng thuốc',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 11,
+                      color: AppColors.primary,
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

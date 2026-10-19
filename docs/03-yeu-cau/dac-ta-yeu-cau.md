@@ -208,6 +208,23 @@
 
 ---
 
+### NFR-ACC-003: Ràng Buộc Cứng Thích Ứng Màn Hình & Co Giãn Linh Động Đa Thiết Bị (Hard Responsive Screen Adaptability & Zero-Overflow Constraint)
+* **Mô tả**:
+  - **Khả năng co giãn đa thiết bị (Multi-Device Adaptability)**: Toàn bộ các màn hình, widget, dialog, bottom sheet và danh sách trên ứng dụng di động bắt buộc phải có tính chất phản hồi co giãn (responsive), tự động thích nghi tối ưu với toàn dải kích thước màn hình vật lý phong phú của các dòng điện thoại thông minh: từ các dòng máy nhỏ có chiều rộng tối thiểu **320dp** (như iPhone SE 1st Gen, máy phổ thông giá rẻ), dải smartphone hiện đại phổ biến **360dp - 430dp** (iPhone 12/13/14/15/16 Pro Max, Samsung Galaxy S/A Series, Google Pixel, Xiaomi), các thiết bị màn hình gập (Foldables) mở rộng, cho tới máy tính bảng cỡ nhỏ và lớn **600dp - 1024dp+**.
+  - **Tương thích đa dạng tỷ lệ khung hình**: Tự động cân đối bố cục hiển thị hoàn hảo trên mọi tỷ lệ màn hình thực tế: màn hình truyền thống `16:9`, chuẩn dài hiện đại `18:9`, `19.5:9`, `20:9`, siêu dài `21:9` (Sony Xperia) cũng như màn hình vuông/gần vuông `4:3`, `1:1` trên màn hình phụ của máy gập.
+  - **Chính sách Tuyệt đối Không tràn Giao diện (Zero-Overflow Policy)**: Nghiêm cấm 100% mọi hiện tượng tràn điểm ảnh (`RenderFlex overflowed by ... pixels`) ở cả chiều ngang (Horizontal) lẫn chiều dọc (Vertical). Không được có bất kỳ cảnh báo lỗi bố cục nào trong Terminal/Console khi ứng dụng chạy ở chế độ Debug.
+  - **Bọc văn bản động trong hàng ngang (Horizontal Flex Wrapping)**: Mọi widget hiển thị văn bản động, tên thuốc dài, liều lượng hoặc chuỗi nội dung người dùng nhập trong `Row` bắt buộc phải được bọc trong `Expanded` hoặc `Flexible`, có cấu hình `maxLines` và `overflow: TextOverflow.ellipsis` nhằm tuyệt đối ngăn chặn việc văn bản dài đẩy icon, nút bấm hoặc các widget khác ra khỏi khung nhìn (viewport).
+  - **Cấm hardcode kích thước cố định (No Fixed Container Sizing)**: Nghiêm cấm gán cứng `width` hoặc `height` cố định trên các thẻ/container chứa nội dung có dung lượng biến thiên. Bắt buộc sử dụng các layout adapter linh hoạt (`Expanded`, `Flexible`, `LayoutBuilder`, `MediaQuery.sizeOf(context)` hoặc `Wrap`).
+  - **Thích ứng bàn phím ảo & Hộp thoại cuộn (Keyboard Dynamic Insets & Scrollable Modals)**: Toàn bộ Dialog, Bottom Sheet và Form nhập liệu chứa `TextField` bắt buộc phải được bọc trong bộ chứa cuộn (`SingleChildScrollView` hoặc `ListView`) kết hợp bù lề động `MediaQuery.viewInsetsOf(context).bottom` để bàn phím ảo không che khuất trường nhập liệu và không gây tràn màn hình.
+  - **Bảo toàn Vùng an toàn (SafeArea Compliance)**: 100% nội dung quan trọng và nút bấm tương tác phải nằm trọn trong `SafeArea`, không bị che khuất bởi tai thỏ (notch), Dynamic Island, camera đục lỗ (punch hole) hay thanh điều hướng cử chỉ cạnh đáy (gesture navigation bar).
+* **Chỉ số mục tiêu (Target Metric)**:
+  - **0 lỗi RenderFlex overflow** trên 100% thiết bị thử nghiệm (chiều rộng từ 320dp đến 1024dp+).
+  - Hoạt động ổn định đồng thời cùng tính năng phóng to cỡ chữ hệ thống (**Text Scaling từ 1.0x đến 2.0x**).
+  - **0 thành phần tương tác** bị che khuất khi mở bàn phím ảo hoặc thay đổi tỷ lệ hiển thị.
+* **Trạng thái**: `IMPLEMENTED & ENFORCED` in UI (Quy chuẩn bắt buộc nghiệm thu).
+
+---
+
 ## 4. Hiệu năng & Độ chính xác (Performance & Accuracy)
 
 ### NFR-PERF-001: Tốc độ Tra cứu Danh mục Thuốc (Fuzzy Drug Search Latency)

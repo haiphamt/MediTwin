@@ -61,6 +61,21 @@ class HomeReminders extends AsyncNotifier<List<ReminderModel>> {
       }
     }
   }
+
+  Future<void> addReminder(ReminderModel reminder) async {
+    try {
+      await ref.read(homeRepositoryProvider).addReminder(reminder);
+      if (state.hasValue) {
+        state = AsyncData([...state.value!, reminder]);
+      } else {
+        final list = await ref.read(homeRepositoryProvider).getTodayReminders();
+        state = AsyncData(list);
+      }
+    } catch (e) {
+      final list = await ref.read(homeRepositoryProvider).getTodayReminders();
+      state = AsyncData(list);
+    }
+  }
 }
 
 final homeRemindersProvider =

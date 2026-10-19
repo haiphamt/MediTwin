@@ -12,7 +12,8 @@ import '../../../auth/presentation/providers/user_provider.dart';
 import '../providers/home_provider.dart';
 import '../providers/notification_provider.dart';
 import '../widgets/medicine_timeline.dart';
-import '../widgets/mood_tracker_section.dart';
+import '../widgets/home_sliding_carousel.dart';
+import '../widgets/streak_pet_badge_widget.dart';
 import '../widgets/upcoming_schedule_section.dart';
 import '../widgets/ai_assistant_card.dart';
 
@@ -175,9 +176,15 @@ class HomeDashboardScreen extends ConsumerWidget {
               // Dashboard Stats - Overlapping the Header safely
               Transform.translate(
                 offset: const Offset(0, -32),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 24),
-                  child: MoodTrackerSection(),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                    children: [
+                      const HomeSlidingCarousel(),
+                      const SizedBox(height: 14),
+                      const StreakPetBadgeWidget(streakDays: 7),
+                    ],
+                  ),
                 ),
               ),
 
@@ -244,7 +251,7 @@ class HomeDashboardScreen extends ConsumerWidget {
               const UpcomingScheduleSection(),
               const SizedBox(height: 24),
               const AiAssistantCard(),
-              const SizedBox(height: 120), // Extra space for Floating Dock
+              const SizedBox(height: 100), // Extra space for Floating Dock
             ],
           ),
         ),

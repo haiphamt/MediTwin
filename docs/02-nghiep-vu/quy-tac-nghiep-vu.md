@@ -24,6 +24,7 @@ Tài liệu này chuẩn hóa toàn bộ các Quy tắc Nghiệp vụ (**Busines
   1. Khi người dùng xác nhận đã uống một cữ thuốc (`Taken` hoặc `Taken Late`): Hệ thống tự động trừ tồn kho: `Số lượng mới = Số lượng cũ - Liều lượng cữ uống`.
   2. Nếu số lượng sau khi trừ $\le 0$: Hệ thống ghi nhận số lượng về `0` và hiển thị cảnh báo: *"Tủ thuốc đã hết loại thuốc này, vui lòng bổ sung"*.
   3. Nếu người dùng hủy xác nhận uống thuốc: Hệ thống tự động cộng hoàn trả lại đúng số lượng liều đã trừ trước đó.
+  4. **Cơ chế Nhập nhanh Tồn kho qua Bộ đếm Stepper**: Khi người dùng chạm trực tiếp vào phần số lượng trên thẻ thuốc, hệ thống mở hộp thoại cho phép nhập trực tiếp số lượng tồn kho mới bằng bàn phím. Hệ thống tự động tính toán độ chênh lệch tăng hoặc giảm (`delta = new_quantity - old_quantity`), hiển thị xác nhận trực quan (ví dụ: *"Tăng thêm 5 viên"* hoặc *"Giảm 2 viên"*) và ghi nhận bản ghi thay đổi kèm `delta` phục vụ lưu vết truy vết dữ liệu (provenance / audit change log).
 * **Ngoại lệ**: Nếu người dùng không cài đặt số lượng tồn kho (chế độ không theo dõi tồn kho) thì bỏ qua bước trừ lùi.
 
 ---
@@ -51,6 +52,22 @@ Tài liệu này chuẩn hóa toàn bộ các Quy tắc Nghiệp vụ (**Busines
   2. Hệ thống hiển thị hộp thoại: *"Thuốc này đã có trong tủ thuốc. Bạn có muốn cộng dồn số lượng tồn kho mới vào thuốc cũ không?"*.
   3. Nếu chọn "Cộng dồn": Hệ thống cộng dồn số lượng tồn kho và cập nhật lại hạn sử dụng (nếu hạn mới xa hơn).
   4. Nếu chọn "Tạo bản ghi mới": Hệ thống cho phép tạo bản ghi độc lập (phục vụ trường hợp khác số lô hoặc khác hạn dùng).
+
+---
+
+### BR-MED-005: Phân loại Thuốc trong Đơn vs Thuốc Không kê đơn & Ràng buộc Thuộc tính
+* **Mục đích**: Chuẩn hóa dữ liệu dược lâm sàng, bảo đảm an toàn khi phân liều và trừ tồn kho.
+* **Tác nhân áp dụng**: Bệnh nhân, Người chăm sóc, Bác sĩ.
+* **Quy tắc phân loại**:
+  1. **Thuốc trong đơn (Prescription / Rx)**:
+     - Bắt buộc liên kết với `prescription_id`.
+     - Chỉ được thêm thông qua quét OCR hoặc tạo đơn thuốc; không thêm trực tiếp từng viên thuốc kê đơn vào tủ để tránh thiếu sót ngữ cảnh điều trị.
+  2. **Thuốc không kê đơn (OTC / Thuốc ngoài đơn)**:
+     - `prescription_id = NULL`, được thêm trực tiếp vào Tủ thuốc cá nhân (tab Sức khỏe) hoặc Tủ thuốc gia đình (tab Gia đình).
+* **Ràng buộc thuộc tính bắt buộc của bản ghi thuốc**:
+  - **Liều dùng mỗi cữ (`dosage` / `dose_amount`)**: Bắt buộc phải có giá trị $> 0$ và đi kèm **Đơn vị tính (`unit`)** (Viên, Gói, Chai, ml...). Đây là tham số bắt buộc để hệ thống tự động trừ lùi tồn kho khi người dùng xác nhận đã uống.
+  - **Mối liên hệ với bữa ăn (`meal_relation`)**: Bắt buộc phải chọn 1 trong 4 trạng thái: Trước ăn (`before`), Trong ăn (`during`), Sau ăn (`after`), hoặc Không phụ thuộc bữa ăn (`independent`).
+  - **Tần suất & Khung giờ nhắc**: Bắt buộc cấu hình ít nhất 1 khung giờ nhắc trong ngày.
 
 ---
 
@@ -84,6 +101,16 @@ Tài liệu này chuẩn hóa toàn bộ các Quy tắc Nghiệp vụ (**Busines
   - `completed` (Đã hoàn thành): Tất cả các lịch uống thuốc thuộc đơn đã kết thúc thời gian điều trị.
   - `archived` (Lưu trữ): Người dùng chủ động lưu trữ đơn thuốc cũ để tra cứu lịch sử khám bệnh.
 * **Quy tắc**: Khi người dùng chỉnh sửa hoặc xóa một Đơn thuốc, hệ thống hiển thị thông báo hỏi người dùng có muốn đồng thời cập nhật hoặc hủy các Lịch trình uống thuốc liên kết với đơn này hay không.
+
+---
+
+### BR-RX-004: Giới hạn Phạm vi Quét & Bảo toàn Nguồn gốc Dữ liệu (Data Provenance & OCR Scope)
+* **Mục đích**: Đảm bảo an toàn y tế và tính toàn vẹn dữ liệu, truy vết nguồn gốc 100%.
+* **Tác nhân áp dụng**: Bệnh nhân, Hệ thống ETL Pipeline, Quản trị viên.
+* **Quy tắc**:
+  1. **Phạm vi áp dụng OCR**: Tính năng quét OCR chỉ được kích hoạt cho luồng nhập Đơn thuốc và Kết quả xét nghiệm. Không hỗ trợ nhận diện trực tiếp vỏ thuốc ngoài đời thực để tự động thêm vào tủ thuốc tránh nhận diện nhầm loại dược phẩm nguy hiểm.
+  2. **Bảo toàn tính toàn vẹn**: Toàn bộ tệp ảnh đơn thuốc/xét nghiệm sau khi tải lên máy chủ đều được tính mã băm SHA-256 để bảo vệ tính toàn vẹn, chống giả mạo.
+  3. **Lưu vết nguồn gốc (Data Provenance)**: Mọi dữ liệu trích xuất từ đơn thuốc đều bắt buộc lưu vết metadata nguồn gốc (mã tệp ảnh, ngày giờ quét, tài khoản người duyệt) phục vụ kiểm toán và đối soát.
 
 ---
 
@@ -189,7 +216,8 @@ Tài liệu này chuẩn hóa toàn bộ các Quy tắc Nghiệp vụ (**Busines
 * **Tác nhân áp dụng**: Quản lý gia đình, Thành viên gia đình.
 * **Quy tắc**:
   1. Mọi thành viên trong nhóm gia đình đều có quyền ngang nhau: Xem, Thêm thuốc mới, Sửa thông tin, Cập nhật tồn kho và Xóa thuốc trong **Tủ thuốc chung của gia đình**.
-  2. Mọi thao tác thêm/sửa/xóa thuốc chung đều được ghi vết lịch sử rõ ràng (Ai đã sửa, vào thời gian nào, số lượng thay đổi ra sao).
+  2. Mọi thao tác thêm/sửa/xóa thuốc chung đều được ghi vết lịch sử rõ ràng (Ai đã sửa, vào thời gian nào, số lượng thay đổi +/- delta ra sao) và **hiển thị trực quan trên giao diện Tủ thuốc chung Gia đình** cho cả thuốc kê đơn và không kê đơn.
+  3. Đối với **Tủ thuốc cá nhân**, giao diện không hiển thị lịch sử thao tác để bảo đảm tính tối giản, nhưng hệ thống vẫn lưu trữ toàn bộ bản ghi biến động tồn kho và tính toán báo cáo Tuân thủ điều trị / Chuỗi ngày Streak cho cả cá nhân và gia đình.
 
 ---
 
@@ -225,6 +253,18 @@ Tài liệu này chuẩn hóa toàn bộ các Quy tắc Nghiệp vụ (**Busines
   1. Mặc định khi tham gia gia đình, hồ sơ đơn thuốc và lịch uống thuốc cá nhân của thành viên là **HOÀN TOÀN RIÊNG TƯ**.
   2. Thành viên có thể chủ động chọn chia sẻ: Bật tùy chọn *"Chia sẻ lịch uống thuốc cho gia đình theo dõi"*.
   3. Thành viên có quyền thu hồi quyền chia sẻ bất kỳ lúc nào, khi đó các thành viên khác lập tức không còn thấy dữ liệu cá nhân của người này.
+
+---
+
+### BR-FAM-005: Tham gia Nhiều Nhóm Gia đình (Multi-Family Membership) & Tách biệt Tủ thuốc
+* **Mục đích**: Hỗ trợ mô hình cấu trúc gia đình thực tế trong xã hội (người dùng vừa thuộc gia đình nhỏ, vừa thuộc gia đình bố mẹ nội, gia đình ngoại).
+* **Tác nhân áp dụng**: Toàn bộ người dùng.
+* **Quy tắc**:
+  1. **Quan hệ Nhiều - Nhiều (Multi-Family Membership)**: Một tài khoản người dùng có quyền tạo hoặc tham gia đồng thời vào **nhiều nhóm gia đình khác nhau**.
+  2. **Độc lập vai trò**: Người dùng có thể giữ vai trò Quản lý (`Family Manager`) ở gia đình này, nhưng đồng thời là Thành viên (`Member`) hoặc Người chăm sóc (`Caregiver`) ở gia đình khác.
+  3. **Tách biệt Không gian Tủ thuốc**:
+     - **Tủ thuốc cá nhân** (`cabinet_type = 'personal'`, `family_id = NULL`): Được quản lý độc lập tại **tab Sức khỏe (`Health Profile`)**. Thành viên gia đình khác không thể can thiệp trừ khi được cấp quyền chia sẻ hồ sơ (`PROFILE_SHARE`).
+     - **Tủ thuốc gia đình** (`cabinet_type = 'family'`, `family_id = ID_Gia_Dinh`): Được quản lý tại **tab Gia đình (`Family`)**. Mỗi nhóm gia đình sở hữu một tủ thuốc dùng chung riêng biệt. Khi chuyển đổi xem giữa các nhóm gia đình, tủ thuốc dùng chung tương ứng sẽ được nạp theo `family_id` của nhóm đó.
 
 ---
 
@@ -294,6 +334,7 @@ Tài liệu này chuẩn hóa toàn bộ các Quy tắc Nghiệp vụ (**Busines
   1. **Khởi tạo từ Bệnh nhân**: Bệnh nhân nhấn "Nhắn tin tư vấn" từ câu trả lời của Bác sĩ trên Diễn đàn $\rightarrow$ Cuộc hội thoại được kích hoạt ở trạng thái `active`.
   2. **Khởi tạo từ Bác sĩ**: Bác sĩ tìm kiếm bệnh nhân và gửi tin nhắn $\rightarrow$ Cuộc trò chuyện ở trạng thái `pending` (Yêu cầu tin nhắn). Bác sĩ chỉ được nhắn tiếp khi Bệnh nhân bấm "Chấp nhận".
   3. **Chia sẻ dữ liệu qua Thẻ**: Bác sĩ **KHÔNG THỂ** tự động xem hồ sơ của bệnh nhân. Bệnh nhân chỉ chia sẻ thông tin bằng cách đính kèm **Thẻ Đơn thuốc (Medical Card)** cụ thể vào khung chat. Bác sĩ chỉ có quyền xem nội dung hiển thị trên thẻ đó trong phạm vi phòng chat.
+  4. **Quản lý Danh sách Bệnh nhân Kết nối (`DoctorPatients`)**: Bác sĩ có thể xem danh sách các bệnh nhân đã từng kết nối tư vấn hoặc đang trong phác đồ theo dõi sức khỏe (`DoctorPatientsListScreen`, `DoctorPatientsDetailScreen`) kèm thông tin cơ bản (tuổi, giới tính, thời điểm tương tác) để phục vụ việc thăm hỏi, tái khám hoặc tiếp tục phiên tư vấn.
 
 ---
 
@@ -339,3 +380,43 @@ Tài liệu này chuẩn hóa toàn bộ các Quy tắc Nghiệp vụ (**Busines
      - Giữ nguyên bản ghi trên thiết bị và ghi đè lên máy chủ.
      - Đồng ý lấy bản ghi mới hơn từ máy chủ về thiết bị.
   3. **Lưu vết Lịch sử Đồng bộ**: Mọi quyết định phân giải xung đột đều được lưu nhật ký vết trong bảng `sync_change_log` để phục vụ đối soát và kiểm toán dữ liệu.
+
+---
+
+## 13. CÁC QUY TRÌNH NGHIỆP VỤ CỐT LÕI (CORE BUSINESS FLOWS)
+
+### BF-001: Quy trình Quét và Kiểm duyệt Đơn thuốc (OCR Verification Flow)
+* **Kích hoạt (Trigger)**: Người dùng nhấn chọn "Quét đơn thuốc bằng camera" trong luồng thêm đơn thuốc.
+* **Tiền điều kiện (Preconditions)**: Thiết bị di động có camera hoạt động và có mạng internet để kết nối OCR Engine.
+* **Luồng chính (Main Flow)**:
+  1. Ứng dụng mở Camera; người dùng chụp ảnh đơn thuốc rõ nét.
+  2. Ứng dụng tải ảnh lên `/api/ocr/upload` để tạo một `OCR_JOB` với trạng thái `pending`.
+  3. Backend FastAPI tiến hành tiền xử lý ảnh (OpenCV) và trích xuất text (Tesseract OCR).
+  4. Backend thực hiện Fuzzy Match (pg_trgm) đối chiếu các tên thuốc trích xuất được với `DRUG` Database quốc gia để sửa lỗi sai chính tả cơ bản.
+  5. Backend trả về dữ liệu cấu trúc (Tên bác sĩ, Chẩn đoán, Danh sách thuốc: tên, hàm lượng, số lượng, hướng dẫn).
+  6. Ứng dụng chuyển sang màn hình **Verification Screen**, điền toàn bộ dữ liệu trả về vào các trường có thể sửa đổi và hiển thị cảnh báo kiểm duyệt (tuân thủ `BR-RX-001`).
+  7. Người dùng rà soát thực tế, sửa lại các trường bị nhận diện sai (nếu có).
+  8. Người dùng nhấn "Lưu đơn thuốc".
+* **Luồng thay thế (Alternative Flow)**: Người dùng quét ảnh cũ có sẵn trong thư viện điện thoại (thay vì chụp camera trực tiếp) -> Luồng tiếp tục ở bước 2.
+* **Luồng ngoại lệ (Exception Flow)**:
+  - *Ảnh quá mờ*: OCR Engine không nhận diện được chữ -> Trả về thông báo *"Không thể nhận diện tài liệu. Vui lòng chụp lại ảnh rõ nét hơn hoặc nhập thủ công."* -> Cho phép chụp lại hoặc chuyển sang nhập tay.
+* **Hậu điều kiện (Postconditions)**: Đơn thuốc mới được lưu thành công vào SQLite cục bộ và một bản ghi đồng bộ được đẩy vào SyncQueue.
+
+---
+
+### BF-002: Quy trình Bác sĩ gửi Lời mời tư vấn (Doctor Direct Request Flow)
+* **Kích hoạt (Trigger)**: Bác sĩ muốn chủ động liên hệ bệnh nhân để tư vấn từ danh bạ/tìm kiếm.
+* **Tiền điều kiện (Preconditions)**: Bác sĩ đã được xác thực (`DOCTOR_VERIFICATION.Status = 'verified'`).
+* **Luồng chính (Main Flow)**:
+  1. Bác sĩ truy cập tab Chat, chọn "Tạo hội thoại mới".
+  2. Bác sĩ nhập số điện thoại hoặc tên bệnh nhân vào ô tìm kiếm.
+  3. Ứng dụng gọi `/api/chat/patients/search` và hiển thị kết quả (chỉ hiển thị Tên và Avatar theo nguyên tắc bảo mật thông tin y tế).
+  4. Bác sĩ chọn bệnh nhân, viết tin nhắn đầu tiên (tin nhắn chào) và nhấn gửi.
+  5. Hệ thống tạo bản ghi `CONSULTATION_CONVERSATION` với trạng thái `Status = 'pending'` và `SourceType = 'direct_request'`.
+  6. Bệnh nhân nhận được tin nhắn dưới dạng "Yêu cầu tin nhắn" (Message Request) trong tab Chat.
+  7. Bệnh nhân bấm chọn cuộc trò chuyện, nhấn "Chấp nhận" (Accept).
+  8. Trạng thái cuộc trò chuyện chuyển sang `active`. Hai bên có thể chat duplex thời gian thực.
+* **Luồng thay thế (Bệnh nhân từ chối)**: Bệnh nhân nhấn "Từ chối" (Reject) ở bước 7 -> Trạng thái chuyển sang `rejected`. Cuộc trò chuyện bị ẩn khỏi hộp thư bệnh nhân, bác sĩ bị chặn gửi thêm tin.
+* **Luồng ngoại lệ (Exception Flow)**: Bác sĩ chưa được duyệt chuyên môn cố tình gọi API tìm kiếm bệnh nhân -> Hệ thống chặn ngay tại API Gateway và báo lỗi HTTP 403.
+* **Hậu điều kiện (Postconditions)**: Cuộc trò chuyện được kích hoạt hoạt động hoặc bị chặn vĩnh viễn.
+

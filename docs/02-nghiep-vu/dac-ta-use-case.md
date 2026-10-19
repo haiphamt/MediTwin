@@ -39,22 +39,86 @@ Tài liệu này đặc tả chi tiết toàn bộ các trường hợp sử d�
 
 ---
 
+## BẢNG ÁNH XẠ TÍNH NĂNG HỆ THỐNG (FEATURE TO USE CASE MATRIX)
+
+Bảng này phân nhóm các Use Case theo các Cụm tính năng chức năng cấp cao (Features) của hệ thống, bảo đảm tính liên kết thông suốt với Ma trận Truy vết ([RTM](file:///d:/AISC26/docs/03-yeu-cau/ma-tran-truy-vet.md)):
+
+| Mã Tính năng | Tên Cụm Tính năng | Các Use Case Trực thuộc | Quy tắc Nghiệp vụ Liên quan |
+| :--- | :--- | :--- | :--- |
+| **FEAT-MED-001** | Quản lý Tủ thuốc & Tồn kho | `UC01`, `UC02`, `UC04` | `BR-MED-001`, `BR-MED-003`, `BR-MED-004` |
+| **FEAT-MED-002** | Bộ đếm Tồn kho & Tự động Trừ lùi | `UC03`, `UC13` | `BR-MED-002` |
+| **FEAT-OCR-001** | Số hóa Đơn thuốc & Màn hình Kiểm duyệt | `UC05`, `UC06`, `UC07`, `UC08` | `BR-RX-001`, `BR-RX-002`, `BR-RX-003`, `BR-RX-004` |
+| **FEAT-SCH-001** | Cấu hình Lịch trình Uống thuốc | `UC09`, `UC10`, `UC11` | `BR-SCH-001`, `BR-SCH-002` |
+| **FEAT-REM-001** | Nhắc nhở Ngoại tuyến & Báo thức Cục bộ | `UC12` | `BR-REM-001`, `BR-REM-002` |
+| **FEAT-INT-001** | Ghi nhận Nhật ký Uống thuốc & Trạng thái | `UC13`, `UC14` | `BR-INT-001`, `BR-INT-002` |
+| **FEAT-ADH-001** | Đo lường Tỷ lệ Tuân thủ & Chuỗi ngày Streak | `UC15` | `BR-ADH-001`, `BR-ADH-002` |
+| **FEAT-FAM-001** | Quản lý Nhóm Gia đình & Người phụ thuộc | `UC16`, `UC17` | `BR-FAM-001`, `BR-FAM-002`, `BR-FAM-003`, `BR-FAM-004` |
+| **FEAT-ALT-001** | Cảnh báo Khẩn cấp & Nhắc lịch Người phụ thuộc | `UC18` | `BR-ALT-001`, `BR-ALT-002`, `BR-ALT-003` |
+| **FEAT-AI-001** | Trợ lý Sức khỏe AI & Cấp quyền Phiên 24 giờ | `UC19` | `BR-AI-001`, `BR-AI-002` |
+| **FEAT-MSG-001** | Tư vấn Bác sĩ & Chia sẻ Thẻ Đơn thuốc | `UC20`, `UC21` | `BR-DOC-001`, `BR-DOC-002` |
+| **FEAT-ADM-001** | Quản trị Xét duyệt Bác sĩ & Kiểm duyệt | `UC22`, `UC23` | `BR-ADM-001`, `BR-ADM-002` |
+| **FEAT-SYNC-001**| Đồng bộ Ngoại tuyến & Phân giải Xung đột | Nền tảng toàn hệ thống | `BR-SYNC-001` |
+
+---
+
+---
+
+## 3.0. CẤU TRÚC DỮ LIỆU & BẢNG THUỘC TÍNH CHI TIẾT CỦA THUỐC (MEDICINE DATA SPECIFICATION)
+
+### 3.0.1. Phân loại Thuốc trong Hệ thống
+Hệ thống MediTwin phân chia danh mục thuốc thành **2 nhóm nghiệp vụ cốt lõi**:
+1. **Thuốc trong đơn (Prescription / Rx Medicines)**:
+   - Thuốc được chỉ định từ đợt khám bệnh của bác sĩ (`prescription_id != NULL`).
+   - Được gom nhóm và quản lý theo từng **Đơn thuốc** (`PrescriptionCard`), liên kết thông tin bác sĩ kê đơn, chẩn đoán, ngày kê đơn và liệu trình điều trị.
+   - Không nhập lẻ tẻ trực tiếp vào tủ mà được số hóa thông qua quét ảnh OCR (UC06) hoặc tạo đơn thủ công (UC07).
+2. **Thuốc không kê đơn (Over-The-Counter - OTC / Thuốc ngoài đơn)**:
+   - Các loại thuốc mua tự do tại nhà thuốc (Paracetamol, thuốc cảm cúm, siro ho, vitamin, thực phẩm chức năng, dầu xoa bóp...) không gắn với đơn thuốc (`prescription_id == NULL`).
+   - Được hiển thị trực tiếp dưới dạng các **Thẻ thuốc độc lập** (`MedicineCard`) trong phân khu Thuốc không kê đơn của tủ thuốc.
+   - Hỗ trợ thêm thuốc nhanh từ Danh mục Dược quốc gia hoặc tự nhập ngoài danh mục (`is_custom_drug = TRUE`).
+
+---
+
+### 3.0.2. Bảng Thuộc tính Chuẩn của Thực thể Thuốc (Medicine Attributes Dictionary)
+
+| Thuộc tính | Kiểu dữ liệu | Bắt buộc | Mô tả chi tiết & Ví dụ | Áp dụng cho |
+| :--- | :--- | :---: | :--- | :--- |
+| **`id`** | `UUID` / `String` | Có | Định danh duy nhất của bản ghi thuốc trong hệ thống. | Toàn bộ |
+| **`name`** | `String` | Có | Tên thương mại hoặc biệt dược (Ví dụ: *Panadol Extra, Augmentin, Amlodipine*). | Toàn bộ |
+| **`type`** | `Enum` | Có | Phân loại thuốc: `prescription` (Thuốc trong đơn) hoặc `otc` (Không kê đơn). | Toàn bộ |
+| **`strength`** | `String` | Không | Hàm lượng / Nồng độ hoạt chất (Ví dụ: *500mg, 1g, 5mg/ml, 250mg/5ml*). | Toàn bộ |
+| **`unit`** | `String` | Có | Đơn vị đóng gói / lưu kho (Ví dụ: *Viên, Vỉ, Hộp, Chai, Ống, Gói, Lọ*). | Toàn bộ |
+| **`dosage`** / **`dose_amount`** | `String` / `Double` | Có | **Liều dùng cho mỗi cữ uống** (Ví dụ: *1 viên, 2 viên, 5ml, 1 gói*). Đây là căn cứ bắt buộc để hệ thống tự động trừ lùi tồn kho khi người dùng bấm "Đã uống". | Toàn bộ |
+| **`meal_timing`** | `Enum` | Có | **Mối liên hệ với bữa ăn**: `before` (Trước ăn 30p), `during` (Trong bữa ăn), `after` (Sau ăn 15-30p), `none` (Không phụ thuộc bữa ăn). | Toàn bộ |
+| **`frequency`** | `String` | Có | Tần suất dùng thuốc (Ví dụ: *Hàng ngày 2 cữ, Cách ngày, Thứ 2-4-6*). | Toàn bộ |
+| **`reminder_times`** | `List<String>` | Có | Danh sách các khung giờ nhắc trong ngày (Ví dụ: `["08:00", "20:00"]`). | Toàn bộ |
+| **`duration`** | `Integer` | Không | Thời gian dùng thuốc (số ngày điều trị). Để trống nếu là thuốc duy trì bệnh mạn tính. | Toàn bộ |
+| **`quantity`** | `Integer` / `Double` | Không | Số lượng tồn kho hiện có trong tủ. Cho phép điều chỉnh qua bộ đếm nhanh `[-] / [+]`. | OTC & Tủ thuốc |
+| **`expires_on`** / **`endDate`** | `Date` | Không | Hạn sử dụng của hộp/lô thuốc. Hệ thống cảnh báo màu vàng khi còn dưới 30 ngày và màu đỏ khi đã quá hạn. | Toàn bộ |
+| **`open_date`** & **`open_shelf_life`** | `Date` / `Integer` | Không | Ngày mở nắp & Hạn dùng sau khi mở nắp (ngày). Áp dụng riêng cho dạng siro, hỗn dịch hoặc thuốc nhỏ mắt. | Thuốc siro / nhỏ mắt |
+| **`shape`** & **`color_hex`** | `Enum` & `String` | Không | Hình dạng (`pill`, `capsule`, `liquid`, `other`) và Mã màu nhận diện trực quan trên giao diện cho người cao tuổi. | Toàn bộ |
+| **`indication`** & **`note`** | `String` | Không | Công dụng chính (Hạ sốt, Giảm đau, Huyết áp) và Hướng dẫn đặc biệt (Uống nhiều nước, Không nhai). | Toàn bộ |
+| **`prescription_id`** | `UUID` / `String` | Điều kiện | Mã đơn thuốc liên kết. Bắt buộc có nếu `type = prescription`; `NULL` nếu là thuốc OTC tự mua. | Thuốc trong đơn |
+| **`family_id`** | `UUID` / `String` | Điều kiện | `NULL`: Thuộc **Tủ thuốc cá nhân** (quản lý ở tab Sức khỏe).<br>`Có giá trị`: Thuộc **Tủ thuốc chung Gia đình** (quản lý ở tab Gia đình tương ứng). | Toàn bộ |
+| **`is_custom_drug`** | `Boolean` | Có | `FALSE`: Thuốc đối soát thành công từ Drug DB chuẩn.<br>`TRUE`: Thuốc do người dùng tự nhập thủ công ngoài danh mục. | Toàn bộ |
+
+---
+
 ## 3.1. PHÂN HỆ QUẢN LÝ THUỐC VÀ TỦ THUỐC
 
-### 3.1.1. Quản lý Tủ thuốc
-**Bảng 3.1: Đặc tả Use - case Quản lý Tủ thuốc**
+### 3.1.1. Quản lý Tủ thuốc cá nhân (Personal Medicine Cabinet)
+**Bảng 3.1: Đặc tả Use - case Quản lý Tủ thuốc cá nhân**
 
 | Mục | Nội dung |
 | :--- | :--- |
 | **Mã Use - case** | UC01 |
-| **Tên Use - case** | Quản lý Tủ thuốc |
-| **Tác nhân** | Bệnh nhân, Thành viên gia đình, Quản lý gia đình, Người chăm sóc |
-| **Mô tả** | Cho phép người dùng theo dõi toàn diện danh mục thuốc, số lượng tồn kho hiện có, lọc theo hạn sử dụng và điều hướng các thao tác trên tủ thuốc cá nhân hoặc gia đình. |
-| **Tiền điều kiện** | - Người dùng đã đăng nhập thành công vào ứng dụng.<br>- Người dùng đang ở màn hình Tủ thuốc. |
-| **Hậu điều kiện** | - Danh sách thuốc được hiển thị đầy đủ, chính xác kèm các nhãn cảnh báo hết thuốc hoặc gần hết hạn. |
-| **Luồng sự kiện chính** | 1. Người dùng chọn mục "Tủ thuốc" trên thanh điều hướng chính.<br>2. Hệ thống hiển thị danh sách các thẻ thuốc kèm lựa chọn phạm vi "Tủ thuốc cá nhân" hoặc "Tủ thuốc gia đình".<br>3. Người dùng chọn phạm vi tủ thuốc cần theo dõi.<br>4. Hệ thống tải và hiển thị danh mục thuốc tương ứng kèm số lượng tồn kho, đơn vị tính và hạn sử dụng.<br>5. Người dùng xác định hành động muốn thực hiện:<br>- Nếu chọn "Thêm thuốc", hệ thống thực hiện UC02: Thêm thuốc mới vào tủ thuốc.<br>- Nếu chọn điều chỉnh số lượng tồn kho, hệ thống thực hiện UC03: Cập nhật thông tin và số lượng tồn kho thuốc.<br>- Nếu chọn "Xóa thuốc", hệ thống thực hiện UC04: Xóa thuốc khỏi tủ thuốc.<br>6. Kết thúc Use Case. |
-| **Luồng sự kiện phụ** | 3a. Người dùng nhập từ khóa tìm kiếm hoặc lọc theo trạng thái (Còn thuốc, Hết thuốc, Sắp hết hạn), hệ thống lọc và hiển thị danh sách phù hợp. |
-| **Luồng sự kiện lỗi hoặc ngoại lệ** | - Người dùng thoát khỏi màn hình tủ thuốc. Use Case dừng lại. |
+| **Tên Use - case** | Quản lý Tủ thuốc cá nhân (Personal Medicine Cabinet) |
+| **Tác nhân** | Bệnh nhân / Người dùng cá nhân, Người chăm sóc |
+| **Mô tả** | Cho phép người dùng theo dõi toàn diện danh mục thuốc cá nhân tại **tab Sức khỏe (Health Profile)**, phân tách mạch lạc giữa **Thuốc trong đơn (Prescriptions)** và **Thuốc không kê đơn (OTC)**, kiểm tra số lượng tồn kho, hạn dùng và điều hướng các thao tác quản lý thuốc. |
+| **Tiền điều kiện** | - Người dùng đã đăng nhập thành công vào ứng dụng di động `MediTwinUI`. |
+| **Hậu điều kiện** | - Danh sách thuốc cá nhân hiển thị trực quan theo 2 phân khu riêng biệt kèm số lượng tồn kho, cảnh báo hết thuốc hoặc gần hết hạn. |
+| **Luồng sự kiện chính** | 1. Người dùng chạm chọn tab **Sức khỏe (`Health`)** trên thanh điều hướng chính (Bottom Navigation Bar).<br>2. Hệ thống mở giao diện Quản lý Sức khỏe & Tủ thuốc cá nhân (`MedicineCabinetView` với ngữ cảnh cá nhân `familyId = null`).<br>3. Hệ thống tải và phân loại hiển thị 2 phân khu rõ rệt:<br>- **Phân khu Đơn thuốc (`Prescriptions`)**: Hiển thị danh sách các thẻ đơn thuốc (`PrescriptionCard`), mỗi thẻ thể hiện Bác sĩ kê, Ngày kê, Chẩn đoán và danh sách các thuốc kê đơn bên trong.<br>- **Phân khu Thuốc không kê đơn (`OTC Medicines`)**: Hiển thị danh sách các thẻ thuốc lẻ (`MedicineCard`) kèm bộ đếm số lượng tồn kho nhanh `[-] / [+]`, liều dùng, đơn vị tính và hạn sử dụng.<br>4. Người dùng xác định hành động muốn thực hiện:<br>- Nếu bấm nút `+` tại khu vực Đơn thuốc: Hệ thống điều hướng sang luồng Quét ảnh OCR (UC06) hoặc Tạo đơn thủ công (UC07).<br>- Nếu bấm nút `+` tại khu vực Thuốc không kê đơn: Hệ thống điều hướng thực hiện UC02 (Thêm thuốc mới vào tủ).<br>- Nếu bấm nút tăng/giảm trên bộ đếm nhanh của thẻ thuốc: Hệ thống thực hiện UC03 (Cập nhật tồn kho tức thì).<br>- Nếu bấm chọn một thẻ thuốc để xem chi tiết hoặc xóa: Hệ thống thực hiện UC04 (Xóa thuốc).<br>5. Kết thúc Use Case. |
+| **Luồng sự kiện phụ** | 3a. Người dùng nhập từ khóa tìm kiếm tên thuốc hoặc lọc theo trạng thái (Còn thuốc, Hết thuốc, Sắp hết hạn), hệ thống lọc danh sách phù hợp tức thì.<br>3b. Người dùng chuyển đổi góc nhìn qua menu thả xuống (`HealthDropdownMenu`) để xem các chỉ số sức khỏe khác (Chỉ số sinh tồn, Lịch tiêm chủng, Xét nghiệm). |
+| **Luồng sự kiện lỗi hoặc ngoại lệ** | - Lỗi kết nối CSDL cục bộ: Hệ thống hiển thị trạng thái Error kèm nút "Thử lại".<br>- Người dùng chuyển sang tab khác trên Bottom Bar: Use Case tạm dừng. |
 
 ---
 
@@ -66,12 +130,12 @@ Tài liệu này đặc tả chi tiết toàn bộ các trường hợp sử d�
 | **Mã Use - case** | UC02 |
 | **Tên Use - case** | Thêm thuốc mới vào tủ thuốc |
 | **Tác nhân** | Bệnh nhân, Thành viên gia đình, Quản lý gia đình, Người chăm sóc |
-| **Mô tả** | Cho phép người dùng bổ sung một loại thuốc mới vào tủ thuốc cá nhân hoặc gia đình thông qua tìm kiếm từ danh mục thuốc chuẩn hoặc tự nhập ngoài danh mục. |
-| **Tiền điều kiện** | - Người dùng đã đăng nhập vào hệ thống và đang ở giao diện Tủ thuốc. |
-| **Hậu điều kiện** | - Bản ghi thuốc mới được lưu thành công vào cơ sở dữ liệu và hiển thị ngay trên danh sách tủ thuốc. |
-| **Luồng sự kiện chính** | 1. Người dùng nhấn nút "+ Thêm thuốc" tại màn hình Tủ thuốc.<br>2. Hệ thống hiển thị biểu mẫu thêm thuốc kèm ô tìm kiếm tên thuốc.<br>3. Người dùng nhập tên thuốc cần tìm kiếm.<br>4. Hệ thống gợi ý danh sách các thuốc tương ứng từ cơ sở dữ liệu danh mục thuốc chuẩn.<br>5. Người dùng chọn loại thuốc phù hợp từ danh sách gợi ý.<br>6. Hệ thống tự động điền các thông tin chuẩn: Tên thuốc, Hoạt chất, Hàm lượng, Đơn vị tính.<br>7. Người dùng nhập số lượng tồn kho ban đầu, hạn sử dụng, hướng dẫn sử dụng và vị trí lưu trữ trong nhà.<br>8. Người dùng nhấn nút "Lưu thuốc".<br>9. Hệ thống kiểm tra tính hợp lệ của dữ liệu, kiểm tra trùng lặp và lưu bản ghi vào cơ sở dữ liệu.<br>10. Hệ thống hiển thị thông báo "Thêm thuốc vào tủ thành công" và quay lại danh sách Tủ thuốc.<br>11. Kết thúc Use Case. |
-| **Luồng sự kiện phụ** | 4a. Nếu không tìm thấy thuốc trong danh mục chuẩn, người dùng chọn "Thêm thuốc ngoài danh mục", hệ thống mở form cho phép người dùng tự điền đầy đủ tên thuốc, hoạt chất và đánh dấu thuốc tự nhập. |
-| **Luồng sự kiện lỗi hoặc ngoại lệ** | 9a. Nếu thông tin bắt buộc bị bỏ trống hoặc số lượng nhỏ hơn 0, hệ thống báo lỗi và yêu cầu người dùng sửa lại tại bước 7.<br>- Người dùng nhấn nút "Hủy", hệ thống đóng biểu mẫu và dừng Use Case. |
+| **Mô tả** | Cho phép người dùng bổ sung một loại thuốc mới vào Tủ thuốc cá nhân (tại tab Sức khỏe) hoặc Tủ thuốc chung Gia đình (tại tab Gia đình) với đầy đủ các thuộc tính chuẩn y tế (Liều dùng, Hàm lượng, Đơn vị, Thời điểm uống so với bữa ăn, Tồn kho ban đầu). |
+| **Tiền điều kiện** | - Người dùng đang ở màn hình Tủ thuốc cá nhân hoặc Tủ thuốc chung của một gia đình cụ thể. |
+| **Hậu điều kiện** | - Bản ghi thuốc mới được lưu thành công vào cơ sở dữ liệu và hiển thị ngay trên danh mục tủ thuốc tương ứng. |
+| **Luồng sự kiện chính** | 1. Người dùng nhấn nút "+ Thêm thuốc" tại phân khu Thuốc không kê đơn (OTC) của tủ thuốc.<br>2. Hệ thống hiển thị biểu mẫu Thêm thuốc mới kèm thanh tìm kiếm tên thuốc.<br>3. Người dùng nhập tên thuốc cần tìm kiếm (Ví dụ: *Paracetamol*).<br>4. Hệ thống thực hiện tìm kiếm đối soát (Fuzzy Search) từ Cơ sở dữ liệu Dược tham chiếu và trả về danh sách gợi ý chuẩn.<br>5. Người dùng chọn loại thuốc phù hợp từ danh sách gợi ý.<br>6. Hệ thống tự động điền các trường chuẩn hóa: Tên chuẩn, Hoạt chất, Hàm lượng (Ví dụ: *500mg*), Đơn vị tính (Ví dụ: *Viên*).<br>7. Người dùng hoàn thiện các thuộc tính cấu hình bắt buộc:<br>- **Liều dùng mỗi cữ** (Ví dụ: *1 viên* hoặc *2 viên*).<br>- **Thời điểm uống gắn với bữa ăn**: Chọn Trước ăn / Sau ăn / Trong khi ăn / Không phụ thuộc.<br>- **Số lượng tồn kho ban đầu** và Hạn sử dụng (HSD - tùy chọn).<br>- Nhập Ngày mở nắp & Hạn sau mở nắp (nếu là dạng siro hoặc thuốc nhỏ mắt).<br>- Vị trí lưu trữ thuốc trong nhà (tùy chọn).<br>8. Người dùng nhấn nút "Lưu thuốc".<br>9. Hệ thống kiểm tra trùng lặp (nếu trùng thuốc đã có trong tủ thì hiển thị hộp thoại hỏi cộng dồn tồn kho theo `BR-MED-004`).<br>10. Bản ghi được lưu thành công vào SQLite cục bộ và đồng bộ lên server. Hệ thống quay về màn hình tủ thuốc.<br>11. Kết thúc Use Case. |
+| **Luồng sự kiện phụ** | 4a. Nếu không tìm thấy thuốc trong danh mục chuẩn, người dùng bấm "Thêm thuốc ngoài danh mục": Hệ thống mở form cho phép tự gõ tên thuốc, hàm lượng, công dụng và tự động gán cờ `is_custom_drug = TRUE` theo `BR-MED-001`. |
+| **Luồng sự kiện lỗi hoặc ngoại lệ** | 7a. Nếu bỏ trống trường Tên thuốc hoặc Đơn vị tính, hệ thống báo lỗi validation và chặn lưu.<br>- Người dùng nhấn nút "Hủy", hệ thống đóng form và không lưu dữ liệu. |
 
 ---
 
@@ -83,11 +147,11 @@ Tài liệu này đặc tả chi tiết toàn bộ các trường hợp sử d�
 | **Mã Use - case** | UC03 |
 | **Tên Use - case** | Cập nhật thông tin và số lượng tồn kho thuốc |
 | **Tác nhân** | Bệnh nhân, Thành viên gia đình, Người chăm sóc |
-| **Mô tả** | Cho phép người dùng điều chỉnh nhanh số lượng viên thuốc hiện có bằng bộ tăng giảm hoặc sửa chi tiết thông tin thuốc trong tủ. |
-| **Tiền điều kiện** | - Người dùng đã đăng nhập vào hệ thống và đang ở giao diện Tủ thuốc. |
-| **Hậu điều kiện** | - Số lượng tồn kho và thông tin thuốc được cập nhật chính xác trong cơ sở dữ liệu. |
-| **Luồng sự kiện chính** | 1. Người dùng tìm thẻ thuốc cần điều chỉnh trên danh sách Tủ thuốc.<br>2. Người dùng nhấn trực tiếp vào nút tăng `[+]` hoặc giảm `[-]` số lượng trên thẻ thuốc, hoặc mở màn hình Chi tiết thuốc để chỉnh sửa.<br>3. Hệ thống cập nhật số lượng tồn kho mới ngay lập tức vào cơ sở dữ liệu.<br>4. Hệ thống cập nhật hiển thị thẻ thuốc tương ứng.<br>5. Nếu số lượng tồn kho giảm về 0, hệ thống kích hoạt hiển thị nhãn cảnh báo "Hết thuốc".<br>6. Kết thúc Use Case. |
-| **Luồng sự kiện phụ** | 2a. Người dùng mở hộp thoại "Nhập thêm thuốc nhanh" (Add Stock Bottom Sheet) và chọn các nút gợi ý (+5, +10, +20 viên), hệ thống tự động cộng dồn vào số lượng hiện tại. |
+| **Mô tả** | Cho phép người dùng điều chỉnh nhanh số lượng viên thuốc hiện có bằng bộ tăng giảm trên thẻ thuốc hoặc cập nhật chi tiết các thuộc tính liều dùng, hạn sử dụng. |
+| **Tiền điều kiện** | - Người dùng đã đăng nhập vào hệ thống và đang ở giao diện Tủ thuốc cá nhân hoặc Tủ thuốc gia đình. |
+| **Hậu điều kiện** | - Số lượng tồn kho và thuộc tính thuốc được cập nhật tức thì trong cơ sở dữ liệu cục bộ và hiển thị trên giao diện. |
+| **Luồng sự kiện chính** | 1. Người dùng tìm thẻ thuốc cần điều chỉnh trên danh sách Tủ thuốc.<br>2. Người dùng nhấn trực tiếp vào nút tăng `[+]` hoặc giảm `[-]` số lượng trên thẻ thuốc, hoặc mở màn hình Chi tiết thuốc để chỉnh sửa liều lượng/hạn dùng.<br>3. Hệ thống cập nhật số lượng tồn kho mới ngay lập tức vào SQLite cục bộ (dưới 100ms).<br>4. Thẻ thuốc cập nhật hiển thị số lượng mới ngay lập tức.<br>5. Nếu số lượng tồn kho giảm về 0, hệ thống chuyển sang nhãn cảnh báo màu đỏ "Hết thuốc".<br>6. Kết thúc Use Case. |
+| **Luồng sự kiện phụ** | 2a. Người dùng chạm trực tiếp vào phần số lượng trên thẻ thuốc để mở Hộp thoại Nhập nhanh Tồn kho (`QuickStockInputDialog`), nhập số lượng mới bằng bàn phím. Hệ thống tự động tính toán độ chênh lệch tăng hoặc giảm (`delta = new_quantity - old_quantity`), hiển thị xác nhận trực quan (ví dụ: "Tăng 5 viên" hoặc "Giảm 2 viên") và lưu nhật ký biến động tồn kho phục vụ truy vết. |
 | **Luồng sự kiện lỗi hoặc ngoại lệ** | 2b. Nếu người dùng bấm giảm khi số lượng đang bằng 0, hệ thống giữ nguyên mức 0 và hiển thị thông báo nhắc nhở.<br>- Người dùng thoát khỏi màn hình, Use Case dừng lại. |
 
 ---
@@ -304,20 +368,20 @@ Tài liệu này đặc tả chi tiết toàn bộ các trường hợp sử d�
 
 ## 3.5. PHÂN HỆ QUẢN LÝ GIA ĐÌNH VÀ CHĂM SÓC NGƯỜI PHỤ THUỘC
 
-### 3.5.1. Khởi tạo Nhóm Gia đình và Mời thành viên
-**Bảng 3.16: Đặc tả Use - case Khởi tạo Nhóm Gia đình và Mời thành viên**
+### 3.5.1. Quản lý Nhóm Gia đình & Tham gia Nhiều Gia đình (Multi-Family Membership & Shared Cabinet)
+**Bảng 3.16: Đặc tả Use - case Quản lý Nhóm Gia đình & Tham gia Nhiều Gia đình**
 
 | Mục | Nội dung |
 | :--- | :--- |
 | **Mã Use - case** | UC16 |
-| **Tên Use - case** | Khởi tạo Nhóm Gia đình và Mời thành viên |
-| **Tác nhân** | Người dùng, Quản lý gia đình, Người được mời |
-| **Mô tả** | Cho phép người dùng tạo nhóm gia đình mới, tạo tủ thuốc dùng chung và gửi mã mời thành viên tham gia nhóm. |
-| **Tiền điều kiện** | - Người dùng đã đăng nhập vào hệ thống. |
-| **Hậu điều kiện** | - Nhóm gia đình và tủ thuốc chung được khởi tạo thành công; thành viên được thêm vào nhóm khi chấp nhận lời mời. |
-| **Luồng sự kiện chính** | 1. Người dùng chọn "Tạo nhóm Gia đình mới" tại phân hệ Gia đình.<br>2. Hệ thống hiển thị biểu mẫu nhập tên nhóm gia đình.<br>3. Người dùng nhập tên nhóm và bấm "Tạo nhóm".<br>4. Hệ thống khởi tạo nhóm, gán người dùng quyền "Quản lý gia đình" (Family Manager) và tự động tạo Tủ thuốc gia đình liên kết.<br>5. Quản lý gia đình nhấn nút "+ Mời thành viên", nhập số điện thoại/email hoặc sinh mã mời 6 ký tự.<br>6. Hệ thống tạo lời mời có thời hạn hiệu lực 7 ngày.<br>7. Người được mời nhận mã, nhập mã xác nhận tham gia nhóm trên ứng dụng của họ.<br>8. Hệ thống cập nhật người được mời thành "Thành viên gia đình" (Family Member) và mở quyền truy cập tủ thuốc chung.<br>9. Kết thúc Use Case. |
-| **Luồng sự kiện phụ** | 5a. Quản lý gia đình có thể chia sẻ đường link mời trực tiếp qua Zalo, tin nhắn hoặc ứng dụng liên lạc. |
-| **Luồng sự kiện lỗi hoặc ngoại lệ** | 7a. Nếu mã mời đã quá 7 ngày hoặc bị nhập sai, hệ thống báo lỗi "Mã mời không hợp lệ hoặc đã hết hạn". |
+| **Tên Use - case** | Quản lý Nhóm Gia đình & Tham gia Nhiều Gia đình |
+| **Tác nhân** | Người dùng, Quản lý gia đình (Family Manager), Thành viên gia đình (Member), Người được mời |
+| **Mô tả** | Cho phép người dùng tham gia đồng thời vào **nhiều nhóm gia đình khác nhau** (ví dụ: Gia đình riêng, Gia đình bố mẹ nội, Gia đình bố mẹ ngoại), tạo nhóm gia đình mới, gửi/nhập mã mời thành viên và quản lý **Tủ thuốc dùng chung (Shared Medicine Cabinet)** của từng gia đình độc lập tại **tab Gia đình (Family)**. |
+| **Tiền điều kiện** | - Người dùng đã đăng nhập vào ứng dụng `MediTwinUI`. |
+| **Hậu điều kiện** | - Người dùng có thể chuyển đổi giữa các nhóm gia đình, truy cập tủ thuốc chung của gia đình được chọn và quản lý thành viên. |
+| **Luồng sự kiện chính** | 1. Người dùng chọn tab **Gia đình (`Family`)** trên thanh điều hướng chính (Bottom Navigation Bar).<br>2. Hệ thống hiển thị **Danh sách các Nhóm Gia đình (`FamilyListScreen`)** mà người dùng đang tham gia.<br>3. Người dùng chọn một hành động:<br>- **A. Chọn một Nhóm Gia đình cụ thể**: Người dùng chạm chọn một nhóm trong danh sách $\rightarrow$ Hệ thống mở màn hình **Chi tiết Gia đình (`FamilyDetailScreen`)** hiển thị danh sách thành viên, người phụ thuộc và nút mở **"Tủ thuốc chung" (`SharedMedicineCabinetScreen`)** của riêng gia đình đó.<br>- **B. Tạo Nhóm Gia đình mới**: Người dùng nhấn nút "+ Tạo gia đình", nhập tên nhóm $\rightarrow$ Hệ thống tạo gia đình mới, gán người dùng làm Quản lý gia đình (`Family Manager`) và tự động cấp 1 Tủ thuốc chung mới gắn với `family_id`.<br>- **C. Tham gia Gia đình qua Mã mời**: Người dùng nhấn "Nhập mã mời", nhập mã 6 ký tự được người thân chia sẻ $\rightarrow$ Hệ thống đối soát mã mời hợp lệ (trong vòng 7 ngày) và ghi nhận người dùng trở thành Thành viên (`Member`) của gia đình đó.<br>4. Khi người dùng truy cập vào **Tủ thuốc chung** của gia đình đã chọn:<br>- Hệ thống hiển thị danh mục thuốc dùng chung của gia đình (cũng phân tách rõ Thuốc trong đơn và Thuốc không kê đơn dùng chung).<br>- Tất cả các thành viên trong nhóm đều có quyền bình đẳng: thêm thuốc, sửa thông tin, cập nhật số lượng tồn kho `[-] / [+]` hoặc xóa thuốc khỏi tủ thuốc chung (tuân thủ `BR-FAM-001`).<br>5. Kết thúc Use Case. |
+| **Luồng sự kiện phụ** | 3a. Tại màn hình Chi tiết Gia đình, Quản lý gia đình nhấn "+ Mời thành viên": Hệ thống sinh mã mời 6 ký tự có thời hạn 7 ngày kèm liên kết chia sẻ nhanh qua Zalo, SMS, tin nhắn.<br>3b. Một người dùng có thể là Quản lý ở gia đình này nhưng đồng thời là Thành viên hoặc Người chăm sóc ở gia đình khác. |
+| **Luồng sự kiện lỗi hoặc ngoại lệ** | 3c. Nếu mã mời đã quá 7 ngày hoặc bị thu hồi, hệ thống thông báo "Mã mời không hợp lệ hoặc đã hết hạn".<br>- Thành viên rời khỏi nhóm gia đình: Quyền truy cập tủ thuốc chung của gia đình đó bị thu hồi lập tức. |
 
 ---
 

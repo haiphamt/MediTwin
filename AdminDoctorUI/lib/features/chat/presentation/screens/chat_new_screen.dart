@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/theme/colors.dart';
 import '../../../../core/widgets/app_back_button.dart';
+import '../../../../core/network/community_api.dart';
 import '../../domain/entities/chat_entities.dart';
 import '../providers/chat_provider.dart';
 
@@ -19,23 +21,32 @@ class _ChatNewScreenState extends ConsumerState<ChatNewScreen> {
   String _query = '';
   PatientSearchResult? _selectedPatient;
   bool _isSending = false;
+  Timer? _searchDebounce;
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _searchController.dispose();
     _msgController.dispose();
     super.dispose();
   }
 
   void _onSearchChanged(String value) {
-    setState(() {
-      _query = value.trim();
-      _selectedPatient = null;
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
+      if (!mounted) return;
+      setState(() {
+        _query = value.trim();
+        _selectedPatient = null;
+      });
     });
   }
 
   Future<void> _sendInvite() async {
-    if (_selectedPatient == null || _msgController.text.trim().isEmpty) return;
+    if (_isSending ||
+        _selectedPatient == null ||
+        _msgController.text.trim().isEmpty)
+      return;
 
     setState(() => _isSending = true);
     try {
@@ -51,6 +62,11 @@ class _ChatNewScreenState extends ConsumerState<ChatNewScreen> {
           '/chat/${conv.conversationID}',
         ); // Navigate to the conversation
       }
+    } catch (error) {
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
     } finally {
       if (mounted) setState(() => _isSending = false);
     }
@@ -93,7 +109,9 @@ class _ChatNewScreenState extends ConsumerState<ChatNewScreen> {
                 controller: _searchController,
                 onChanged: _onSearchChanged,
                 decoration: InputDecoration(
-                  hintText: 'Tìm theo tên hoặc số điện thoại...',
+                  hintText: CommunityConfig.useApi
+                      ? 'Tìm bệnh nhân theo tên...'
+                      : 'Tìm theo tên hoặc số điện thoại...',
                   hintStyle: const TextStyle(
                     color: AppColors.textHint,
                     fontSize: 13.5,
@@ -152,7 +170,7 @@ class _ChatNewScreenState extends ConsumerState<ChatNewScreen> {
   }
 
   Widget _buildSearchResults() {
-    if (_query.isEmpty) {
+    if (_query.isEmpty && !CommunityConfig.useApi) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -194,11 +212,11 @@ class _ChatNewScreenState extends ConsumerState<ChatNewScreen> {
           separatorBuilder: (context, index) => const SizedBox(height: 8),
           itemBuilder: (context, index) {
             final patient = results[index];
-            return Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
+            return Material(
+              color: Colors.white,
+              shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(
+                side: BorderSide(
                   color: AppColors.border.withValues(alpha: 0.6),
                 ),
               ),
@@ -231,7 +249,7 @@ class _ChatNewScreenState extends ConsumerState<ChatNewScreen> {
                   ),
                 ),
                 subtitle: Text(
-                  patient.phoneNumber ?? 'Không có số điện thoại',
+                  patient.phoneNumber ?? 'Bệnh nhân MediTwin',
                   style: const TextStyle(
                     color: AppColors.textHint,
                     fontSize: 12,
@@ -259,7 +277,8 @@ class _ChatNewScreenState extends ConsumerState<ChatNewScreen> {
   }
 
   Widget _buildComposeArea() {
-    return Column(
+    return ListView(
+      padding: EdgeInsets.zero,
       children: [
         Container(
           margin: const EdgeInsets.symmetric(horizontal: 16),
@@ -279,51 +298,59 @@ class _ChatNewScreenState extends ConsumerState<ChatNewScreen> {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CircleAvatar(
-                      radius: 12,
-                      backgroundImage: _selectedPatient!.avatarURL != null
-                          ? NetworkImage(_selectedPatient!.avatarURL!)
-                          : null,
-                      backgroundColor: AppColors.primary.withValues(alpha: 0.2),
-                      child: _selectedPatient!.avatarURL == null
-                          ? const Icon(
-                              Icons.person_rounded,
-                              size: 14,
-                              color: AppColors.primary,
-                            )
-                          : null,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      _selectedPatient!.fullName,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
-                        fontSize: 13,
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircleAvatar(
+                        radius: 12,
+                        backgroundImage: _selectedPatient!.avatarURL != null
+                            ? NetworkImage(_selectedPatient!.avatarURL!)
+                            : null,
+                        backgroundColor: AppColors.primary.withValues(
+                          alpha: 0.2,
+                        ),
+                        child: _selectedPatient!.avatarURL == null
+                            ? const Icon(
+                                Icons.person_rounded,
+                                size: 14,
+                                color: AppColors.primary,
+                              )
+                            : null,
                       ),
-                    ),
-                    const SizedBox(width: 4),
-                    GestureDetector(
-                      onTap: () => setState(() => _selectedPatient = null),
-                      child: const Icon(
-                        Icons.close_rounded,
-                        size: 16,
-                        color: AppColors.primary,
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          _selectedPatient!.fullName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primary,
+                            fontSize: 13,
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 4),
+                      GestureDetector(
+                        onTap: () => setState(() => _selectedPatient = null),
+                        child: const Icon(
+                          Icons.close_rounded,
+                          size: 16,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -359,26 +386,27 @@ class _ChatNewScreenState extends ConsumerState<ChatNewScreen> {
           ),
         ),
 
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: AppColors.border.withValues(alpha: 0.6),
-                ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: AppColors.border.withValues(alpha: 0.6),
               ),
-              child: TextField(
-                controller: _msgController,
-                maxLines: null,
-                decoration: const InputDecoration(
-                  hintText: 'Soạn lời mời trò chuyện...',
-                  hintStyle: TextStyle(color: AppColors.textHint, fontSize: 14),
-                  border: InputBorder.none,
-                ),
+            ),
+            child: TextField(
+              controller: _msgController,
+              enabled: !_isSending,
+              maxLength: 5000,
+              minLines: 5,
+              maxLines: 12,
+              decoration: const InputDecoration(
+                hintText: 'Soạn lời mời trò chuyện...',
+                hintStyle: TextStyle(color: AppColors.textHint, fontSize: 14),
+                border: InputBorder.none,
               ),
             ),
           ),

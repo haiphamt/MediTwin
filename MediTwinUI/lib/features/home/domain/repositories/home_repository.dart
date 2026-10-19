@@ -6,4 +6,7 @@ abstract class HomeRepository {
 
   /// Marks a specific reminder as taken.
   Future<void> markReminderAsTaken(String reminderId);
+
+  /// Adds a new schedule reminder.
+  Future<void> addReminder(ReminderModel reminder);
 }

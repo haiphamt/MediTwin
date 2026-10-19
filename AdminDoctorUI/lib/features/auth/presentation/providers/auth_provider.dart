@@ -1,26 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/auth/auth_session.dart';
+import '../../../../shared/enums/user_role.dart';
 import '../../../../shared/enums/verification_status.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../data/repositories/auth_repository_impl.dart';
-import '../../data/repositories/auth_repository_mock_impl.dart';
 
-// Inject either Mock or Real implementation based on the flag
-final authRepositoryProvider = Provider<AuthRepository>((ref) {
-  if (AppConstants.useMockData) {
-    return AuthRepositoryMockImpl();
-  }
-  return AuthRepositoryImpl();
-});
+final authRepositoryProvider = Provider<AuthRepository>(
+  (ref) => AuthRepositoryImpl(),
+);
 
-/// Auth state
 class AuthState {
   final bool isLoggedIn;
   final bool isLoading;
   final AuthUser? user;
   final String? error;
-
   const AuthState({
     this.isLoggedIn = false,
     this.isLoading = false,
@@ -40,27 +34,49 @@ class AuthState {
   );
 }
 
+AuthUser parseSessionUser(Map<String, dynamic> data) => AuthUser(
+  userID: data['id'] as String,
+  fullName: data['display_name'] as String,
+  email: data['email'] as String,
+  role: UserRole.values.byName(data['role'] as String),
+  status: switch (data['verification_status']) {
+    'approved' => VerificationStatus.approved,
+    'pending' => VerificationStatus.pending,
+    'rejected' => VerificationStatus.rejected,
+    _ => VerificationStatus.none,
+  },
+);
 final authProvider = NotifierProvider<AuthNotifier, AuthState>(
   AuthNotifier.new,
 );
 
 class AuthNotifier extends Notifier<AuthState> {
   @override
-  AuthState build() => const AuthState();
+  AuthState build() {
+    void changed() {
+      final user = authSession.user;
+      state = AuthState(
+        isLoggedIn: authSession.isLoggedIn,
+        user: user == null ? null : parseSessionUser(user),
+      );
+    }
+
+    authSession.addListener(changed);
+    ref.onDispose(() => authSession.removeListener(changed));
+    final user = authSession.user;
+    return AuthState(
+      isLoggedIn: authSession.isLoggedIn,
+      user: user == null ? null : parseSessionUser(user),
+    );
+  }
 
   Future<void> login(String email, String password) async {
-    state = state.copyWith(isLoading: true, error: null);
+    if (state.isLoading) return;
+    state = state.copyWith(isLoading: true);
     try {
-      final user = await ref
-          .read(authRepositoryProvider)
-          .login(email, password);
-      // Simulate saving token
-      state = AuthState(isLoggedIn: true, user: user);
-    } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString().replaceAll('Exception: ', ''),
-      );
+      await authSession.login(email, password, role: 'doctor');
+    } catch (error) {
+      state = state.copyWith(isLoading: false, error: error.toString());
     }
   }
 
@@ -71,38 +87,19 @@ class AuthNotifier extends Notifier<AuthState> {
     String password,
     String role,
   ) async {
-    state = state.copyWith(isLoading: true, error: null);
+    if (state.isLoading) return;
+    state = state.copyWith(isLoading: true);
     try {
-      final user = await ref
-          .read(authRepositoryProvider)
-          .register(fullName, email, phoneNumber, password, role);
-      // Automatically login after successful registration for better UX, or just set state
-      state = AuthState(isLoggedIn: true, user: user);
-    } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString().replaceAll('Exception: ', ''),
-      );
+      await authSession.register(fullName, email, password, role: 'doctor');
+    } catch (error) {
+      state = state.copyWith(isLoading: false, error: error.toString());
     }
   }
 
-  void logout() {
-    ref.read(authRepositoryProvider).logout();
-    state = const AuthState();
-  }
-
-  void updateUserStatus(VerificationStatus newStatus) {
-    if (state.user != null) {
-      final updatedUser = AuthUser(
-        userID: state.user!.userID,
-        fullName: state.user!.fullName,
-        email: state.user!.email,
-        phoneNumber: state.user!.phoneNumber,
-        avatarURL: state.user!.avatarURL,
-        role: state.user!.role,
-        status: newStatus,
-      );
-      state = state.copyWith(user: updatedUser);
-    }
+  Future<void> logout() => authSession.logout();
+  Future<void> refreshUser() => authSession.reloadUser();
+  // Local UI state never grants permissions: the server rechecks verification.
+  void updateUserStatus(VerificationStatus status) {
+    authSession.reloadUser();
   }
 }

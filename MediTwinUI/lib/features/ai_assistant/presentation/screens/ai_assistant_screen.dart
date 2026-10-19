@@ -17,7 +17,6 @@ import '../../data/repositories/chatbot_repository.dart';
 import '../../domain/models/chatbot_models.dart';
 import '../providers/ai_chat_provider.dart';
 import '../widgets/chat_evidence.dart';
-import '../../../../core/shared_widgets/primary_button.dart';
 import '../../../../core/shared_widgets/app_text_field.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -35,7 +34,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
   bool _isTyping = false;
 
   bool _shareMeds = false;
-  final bool _shareLabs = false;
+  bool _shareLabs = false;
 
   // ── Input bar state ─────────────────────────────────────────────────────
   /// Selected image name (null = no attachment).
@@ -134,33 +133,78 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                   const SizedBox(height: 8),
                   Text(
                     l10n?.aiDataSharingSubtitle ??
-                        'Chọn dữ liệu bạn muốn AI sử dụng để cung cấp câu trả lời cá nhân hóa chính xác hơn.',
+                        'Chọn dữ liệu y tế bạn đồng ý chia sẻ tạm thời để AI phân tích chính xác hơn trong phiên hỏi đáp này.',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: AppColors.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
+                  // 24h Expiry Notice Banner
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: const Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.schedule_rounded,
+                          size: 20,
+                          color: AppColors.primary,
+                        ),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Quyền chia sẻ dữ liệu chỉ có hiệu lực tạm thời trong 24 giờ. Sau 24 giờ, phiên làm việc sẽ tự động hết hạn và không lưu trữ vĩnh viễn.',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w500,
+                              height: 1.4,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      l10n?.aiShareMeds ?? 'Thuốc đang dùng',
-                      style: const TextStyle(
+                    title: const Text(
+                      'Tủ thuốc cá nhân',
+                      style: TextStyle(
                         fontWeight: FontWeight.w600,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    subtitle: Text(
-                      l10n?.aiShareMedsSubtitle ??
-                          'Giúp AI kiểm tra tương tác thuốc',
-                      style: const TextStyle(color: AppColors.textSecondary),
+                    subtitle: const Text(
+                      'Chia sẻ danh sách thuốc OTC và số lượng tồn kho để kiểm tra tương tác',
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
                     ),
                     value: _shareMeds,
-                    onChanged: (val) {
-                      setModalState(() => _shareMeds = val ?? false);
-                      setState(() {
-                        if (!_shareMeds) _prescriptionMode = false;
-                      });
-                    },
+                    onChanged: (val) => setModalState(() => _shareMeds = val ?? false),
+                    activeColor: AppColors.primary,
+                  ),
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text(
+                      'Đơn thuốc gần nhất',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    subtitle: const Text(
+                      'Chia sẻ chẩn đoán và thuốc do bác sĩ kê đơn gần đây',
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                    ),
+                    value: _prescriptionMode,
+                    onChanged: (val) => setModalState(() => _prescriptionMode = val ?? false),
                     activeColor: AppColors.primary,
                   ),
                   CheckboxListTile(
@@ -173,21 +217,32 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                       ),
                     ),
                     subtitle: Text(
-                      Localizations.localeOf(context).languageCode == 'en'
-                          ? 'Lab data sharing is not available yet'
-                          : 'Chưa hỗ trợ chia sẻ dữ liệu xét nghiệm',
-                      style: const TextStyle(color: AppColors.textSecondary),
+                      l10n?.aiShareLabsSubtitle ??
+                          'Giúp AI tư vấn dựa trên chỉ số xét nghiệm gần nhất',
+                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
                     ),
                     value: _shareLabs,
-                    onChanged: null,
+                    onChanged: (val) => setModalState(() => _shareLabs = val ?? false),
                     activeColor: AppColors.primary,
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 24),
                   SizedBox(
                     height: 50,
-                    child: PrimaryButton(
-                      text: l10n?.aiSavePreferences ?? 'Lưu tùy chọn',
+                    child: ElevatedButton.icon(
                       onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.check_circle_outline_rounded, size: 20),
+                      label: const Text(
+                        'Bắt đầu phiên hỏi đáp (24h)',
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(100),
+                        ),
+                      ),
                     ),
                   ),
                 ],

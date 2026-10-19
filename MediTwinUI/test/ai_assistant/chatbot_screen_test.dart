@@ -177,26 +177,25 @@ void main() {
   );
 
   testWidgets(
-    'missing Vietnamese locale never silently uses another language',
+    'missing Vietnamese locale in the device list still requests vi-VN, never English',
     (tester) async {
-      var listened = false;
+      String? requestedLocale;
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(speechChannel, (call) async {
             if (call.method == 'initialize') return true;
             if (call.method == 'locales') return ['en_US:English'];
-            if (call.method == 'listen') listened = true;
+            if (call.method == 'listen') {
+              requestedLocale = (call.arguments as Map)['localeId'] as String?;
+            }
             return null;
           });
       final container = ProviderContainer();
       addTearDown(container.dispose);
       await showScreen(tester, container);
       await tester.tap(microphoneButton);
-      await tester.pumpAndSettle();
-      expect(listened, isFalse);
-      expect(
-        find.textContaining('chưa hỗ trợ nhận dạng tiếng Việt'),
-        findsOneWidget,
-      );
+      await tester.pump();
+      expect(requestedLocale, 'vi-VN');
+      expect(find.textContaining('chưa hỗ trợ nhận dạng tiếng Việt'), findsNothing);
       await tester.pumpWidget(const SizedBox());
     },
   );
