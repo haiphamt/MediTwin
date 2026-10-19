@@ -25,6 +25,7 @@ class ChatbotRepository {
   Future<ChatbotResponse> send(ChatbotRequest request) async {
     final payload = <String, dynamic>{
       'message': request.message,
+      'language': request.language,
       'revoke_prescription_access': request.revokePrescriptionAccess,
       if (request.prescriptionContext != null)
         'prescription_context': request.prescriptionContext!
@@ -44,7 +45,7 @@ class ChatbotRepository {
             headers: const {'Content-Type': 'application/json'},
             body: jsonEncode(payload),
           )
-          .timeout(const Duration(seconds: 30));
+          .timeout(const Duration(seconds: 70));
 
       final decodedBody = utf8.decode(response.bodyBytes);
       final decoded = decodedBody.isEmpty

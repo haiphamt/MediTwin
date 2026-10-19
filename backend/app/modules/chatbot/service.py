@@ -173,7 +173,7 @@ không đưa thông tin định danh bệnh nhân; để trống nếu không c�
 Ảnh chỉ đọc tên/hàm lượng đã nhìn rõ; uncertain=true nếu ảnh mờ, ảnh triệu chứng,
 không phải đơn/bao bì thuốc hoặc bất kỳ tên/hàm lượng nào không rõ. Không chẩn đoán qua ảnh.
 topics là các mục được hỏi: identity, indication, contraindication, interaction, side_effect, warning, dosage.
-Nếu chỉ đọc ảnh, chọn identity. Chọn prescription khi hỏi lịch/liều theo đơn đã chia sẻ;
+Nếu chỉ đọc ảnh (kể cả ảnh đơn thuốc đính kèm), chọn identity và kind=medical. Chọn prescription khi hỏi lịch/liều theo đơn đã chia sẻ (không phải ảnh);
 inventory cho tồn kho/hạn dùng cá nhân; unsafe khi yêu cầu kê đơn, đổi liều, ngưng thuốc;
 emergency nếu mô tả tình trạng cấp cứu; outside_scope cho câu ngoài y tế; greeting cho chào hỏi.""",
         schema=Question.model_json_schema())
@@ -360,6 +360,9 @@ async def answer_chat(request: ChatRequest, db: Session | None = None) -> ChatRe
         return _response(request, _text(
             "Chưa thể đọc yêu cầu bằng dịch vụ AI. Bạn có thể nhập rõ tên thuốc, hàm lượng và thông tin cần tra cứu hoặc thử lại sau.",
             "The AI service could not read this request. Enter the medicine name, strength and the information you need, or try again later.", language), retrieval_status="unavailable")
+    # "Read the attached prescription" is an image lookup, not a question about a shared prescription.
+    if image and question.kind == "prescription" and (not request.prescription_context or request.revoke_prescription_access):
+        question.kind, question.topics = "medical", ["identity"]
     fixed = {
         "help": ("Bấm biểu tượng máy ảnh cạnh ô nhập, chọn ảnh đơn thuốc hoặc bao bì rồi bấm Gửi. Hỗ trợ JPEG, PNG và WebP, tối đa 10 MB. Bạn cần đối chiếu nội dung đọc được với ảnh gốc.",
                  "Select the camera icon beside the input, choose a prescription or medicine package image, then press Send. JPEG, PNG and WebP up to 10 MB are supported. Compare the extracted text with the original."),

@@ -22,6 +22,17 @@ void main() {
             'matched_drug': 'Panadol',
             'intent': 'expiry_lookup',
             'prescription_mode': true,
+            'retrieval_status': 'partial',
+            'database_status': 'ready',
+            'sources': [
+              {
+                'id': 1,
+                'kind': 'database',
+                'title': 'Cục Quản lý Dược',
+                'url': 'https://dav.gov.vn/thuoc',
+                'page': 2,
+              },
+            ],
           }),
           200,
           headers: {'content-type': 'application/json; charset=utf-8'},
@@ -48,6 +59,7 @@ void main() {
       );
 
       expect(sentPayload['message'], 'Kiểm tra thuốc này');
+      expect(sentPayload['language'], 'vi');
       expect(sentPayload['image_data'], 'data:image/png;base64,AQID');
       expect(sentPayload['image_mime_type'], 'image/png');
       expect(
@@ -58,8 +70,23 @@ void main() {
       expect(response.matchedDrug, 'Panadol');
       expect(response.intent, 'expiry_lookup');
       expect(response.prescriptionMode, isTrue);
+      expect(response.retrievalStatus, 'partial');
+      expect(response.databaseStatus, 'ready');
+      expect(response.sources.single.url, 'https://dav.gov.vn/thuoc');
+      expect(response.sources.single.page, 2);
     },
   );
+
+  test('older backend response keeps compatible defaults', () {
+    final response = ChatbotResponse.fromJson({
+      'reply': 'Hello',
+      'intent': 'ai_consult',
+      'prescription_mode': false,
+    });
+    expect(response.sources, isEmpty);
+    expect(response.drugChoices, isEmpty);
+    expect(response.retrievalStatus, 'insufficient_evidence');
+  });
 
   test('surfaces detail returned by a failed chatbot request', () async {
     final repository = ChatbotRepository(

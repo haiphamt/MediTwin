@@ -2537,19 +2537,19 @@ abstract class AppLocalizations {
   /// No description provided for @aiCapDrugConsult.
   ///
   /// In vi, this message translates to:
-  /// **'Tư vấn\nthuốc'**
+  /// **'Tra cứu thuốc\ncó nguồn'**
   String get aiCapDrugConsult;
 
   /// No description provided for @aiCapLabAnalysis.
   ///
   /// In vi, this message translates to:
-  /// **'Phân tích\nxét nghiệm'**
+  /// **'Đọc ảnh\nthuốc, đơn thuốc'**
   String get aiCapLabAnalysis;
 
   /// No description provided for @aiCapHealthReminder.
   ///
   /// In vi, this message translates to:
-  /// **'Nhắc nhở\nsức khỏe'**
+  /// **'Nhập câu hỏi\nbằng giọng nói'**
   String get aiCapHealthReminder;
 
   /// No description provided for @aiSuggestedQuestions.
@@ -2561,25 +2561,25 @@ abstract class AppLocalizations {
   /// No description provided for @aiPromptBloodTest.
   ///
   /// In vi, this message translates to:
-  /// **'Phân tích xét nghiệm máu gần nhất của tôi'**
+  /// **'Tra cứu thông tin thuốc Paracetamol'**
   String get aiPromptBloodTest;
 
   /// No description provided for @aiPromptFluMeds.
   ///
   /// In vi, this message translates to:
-  /// **'Tôi có thể uống thuốc cúm chung với thuốc huyết áp không?'**
+  /// **'Công dụng của Panadol 500mg là gì?'**
   String get aiPromptFluMeds;
 
   /// No description provided for @aiPromptDiabetesDiet.
   ///
   /// In vi, this message translates to:
-  /// **'Thực đơn ăn kiêng cho người tiểu đường'**
+  /// **'Tác dụng phụ của Metformin là gì?'**
   String get aiPromptDiabetesDiet;
 
   /// No description provided for @aiPromptHeadache.
   ///
   /// In vi, this message translates to:
-  /// **'Làm sao để giảm đau đầu hiệu quả?'**
+  /// **'Làm thế nào để gửi ảnh bao bì thuốc?'**
   String get aiPromptHeadache;
 
   /// No description provided for @aiDataSharing.
@@ -2603,7 +2603,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiShareMedsSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Giúp AI kiểm tra tương tác thuốc'**
+  /// **'Cho phép đọc lại liều và lịch uống ghi trong đơn'**
   String get aiShareMedsSubtitle;
 
   /// No description provided for @aiShareLabs.
@@ -2651,7 +2651,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiImageSupportHint.
   ///
   /// In vi, this message translates to:
-  /// **'Hỗ trợ: đơn thuốc, kết quả xét nghiệm, hình ảnh triệu chứng'**
+  /// **'Đọc tên và hàm lượng trên đơn thuốc, bao bì thuốc. JPEG/PNG/WebP, tối đa 10 MB.'**
   String get aiImageSupportHint;
 
   /// No description provided for @aiCapturedPhoto.
@@ -2693,19 +2693,19 @@ abstract class AppLocalizations {
   /// No description provided for @aiChipAnalyze.
   ///
   /// In vi, this message translates to:
-  /// **'Phân tích kết quả'**
+  /// **'Tra cứu Paracetamol'**
   String get aiChipAnalyze;
 
   /// No description provided for @aiChipFlu.
   ///
   /// In vi, this message translates to:
-  /// **'Tra cứu thuốc cúm'**
+  /// **'Công dụng của Panadol 500mg'**
   String get aiChipFlu;
 
   /// No description provided for @aiChipDiabetes.
   ///
   /// In vi, this message translates to:
-  /// **'Thực đơn tiểu đường'**
+  /// **'Tác dụng phụ của Metformin'**
   String get aiChipDiabetes;
 
   /// No description provided for @communityMessagesTab.

@@ -5,6 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:speech_to_text/speech_recognition_error.dart';
+import 'package:speech_to_text/speech_recognition_result.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../medicine/domain/models/prescription_model.dart';
@@ -13,6 +16,7 @@ import '../../../auth/presentation/providers/user_provider.dart';
 import '../../data/repositories/chatbot_repository.dart';
 import '../../domain/models/chatbot_models.dart';
 import '../providers/ai_chat_provider.dart';
+import '../widgets/chat_evidence.dart';
 import '../../../../core/shared_widgets/primary_button.dart';
 import '../../../../core/shared_widgets/app_text_field.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -31,7 +35,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
   bool _isTyping = false;
 
   bool _shareMeds = false;
-  bool _shareLabs = false;
+  final bool _shareLabs = false;
 
   // ── Input bar state ─────────────────────────────────────────────────────
   /// Selected image name (null = no attachment).
@@ -42,8 +46,13 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
   bool _prescriptionMode = false;
 
   /// Voice recording state
+  final SpeechToText _speechToText = SpeechToText();
   bool _isRecording = false;
+  bool _speechAvailable = false;
+  bool _speechInitialized = false;
   String _voiceTranscript = '';
+  String _voicePrefix = '';
+  bool _voiceCancelled = true;
   Timer? _voiceTimer;
   int _voiceSeconds = 0;
 
@@ -51,9 +60,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
   late AnimationController _waveController;
 
   bool get _canSend =>
-      _textController.text.trim().isNotEmpty ||
-      _attachedImageLabel != null ||
-      _voiceTranscript.isNotEmpty;
+      _textController.text.trim().isNotEmpty || _attachedImageLabel != null;
 
   @override
   void initState() {
@@ -74,6 +81,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
     _scrollController.dispose();
     _waveController.dispose();
     _voiceTimer?.cancel();
+    unawaited(_speechToText.cancel().catchError((_) {}));
     super.dispose();
   }
 
@@ -147,7 +155,12 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                       style: const TextStyle(color: AppColors.textSecondary),
                     ),
                     value: _shareMeds,
-                    onChanged: (val) => setModalState(() => _shareMeds = val!),
+                    onChanged: (val) {
+                      setModalState(() => _shareMeds = val ?? false);
+                      setState(() {
+                        if (!_shareMeds) _prescriptionMode = false;
+                      });
+                    },
                     activeColor: AppColors.primary,
                   ),
                   CheckboxListTile(
@@ -160,12 +173,13 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                       ),
                     ),
                     subtitle: Text(
-                      l10n?.aiShareLabsSubtitle ??
-                          'Giúp AI tư vấn dựa trên chỉ số sức khỏe',
+                      Localizations.localeOf(context).languageCode == 'en'
+                          ? 'Lab data sharing is not available yet'
+                          : 'Chưa hỗ trợ chia sẻ dữ liệu xét nghiệm',
                       style: const TextStyle(color: AppColors.textSecondary),
                     ),
                     value: _shareLabs,
-                    onChanged: (val) => setModalState(() => _shareLabs = val!),
+                    onChanged: null,
                     activeColor: AppColors.primary,
                   ),
                   const SizedBox(height: 32),
@@ -185,45 +199,55 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
     );
   }
 
-  Future<void> _sendMessage(String text) async {
+  Future<void> _sendMessage(String text, {AiMessage? retry}) async {
     final isEn = Localizations.localeOf(context).languageCode == 'en';
-    final trimmedText = text.trim();
-    final imageBytes = _attachedImageBytes;
-    final imageName = _attachedImageLabel;
-    final imageMimeType = _attachedImageMimeType;
+    if (_isTyping) return;
+    if (_isRecording) await _stopVoiceRecording();
+    if (!mounted) return;
+    final trimmedText = (retry?.text ?? text).trim();
+    final imageBytes = retry == null ? _attachedImageBytes : retry.imageBytes;
+    final imageName = retry == null ? _attachedImageLabel : retry.imageName;
+    final imageMimeType = retry == null
+        ? _attachedImageMimeType
+        : retry.imageMimeType;
+    if (trimmedText.isEmpty && imageBytes == null) {
+      return;
+    }
     final effectiveText = trimmedText.isNotEmpty
         ? trimmedText
-        : (_voiceTranscript.isNotEmpty
-              ? _voiceTranscript
-              : (isEn
-                    ? 'Please analyze this health image.'
-                    : 'Hãy phân tích hình ảnh sức khỏe này.'));
+        : (isEn
+              ? 'Please read the medicine names and strengths in this image.'
+              : 'Hãy đọc tên thuốc và hàm lượng trong ảnh này.');
 
     if (effectiveText.trim().isEmpty && imageBytes == null) return;
     if (_isTyping) return;
 
-    _textController.clear();
+    if (retry == null) _textController.clear();
     FocusScope.of(context).unfocus();
     setState(() {
-      _attachedImageLabel = null;
-      _attachedImageBytes = null;
-      _attachedImageMimeType = null;
-      _voiceTranscript = '';
+      if (retry == null) {
+        _attachedImageLabel = null;
+        _attachedImageBytes = null;
+        _attachedImageMimeType = null;
+        _voiceTranscript = '';
+      }
       _isTyping = true;
     });
 
-    ref
-        .read(aiChatProvider.notifier)
-        .addMessage(
-          AiMessage(
-            id: 'user_${DateTime.now().microsecondsSinceEpoch}',
-            text: effectiveText,
-            isMe: true,
-            time: DateTime.now(),
-            imageBytes: imageBytes,
-            imageName: imageName,
-          ),
+    final userMessage =
+        retry ??
+        AiMessage(
+          id: 'user_${DateTime.now().microsecondsSinceEpoch}',
+          text: effectiveText,
+          isMe: true,
+          time: DateTime.now(),
+          imageBytes: imageBytes,
+          imageName: imageName,
+          imageMimeType: imageMimeType,
         );
+    if (retry == null) {
+      ref.read(aiChatProvider.notifier).addMessage(userMessage);
+    }
     _scrollToBottom();
 
     List<ChatPrescriptionItem>? prescriptionContext;
@@ -253,13 +277,21 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
           .send(
             ChatbotRequest(
               message: effectiveText,
-              prescriptionContext: prescriptionContext,
+              prescriptionContext: _shareMeds ? prescriptionContext : null,
               revokePrescriptionAccess: !_shareMeds,
               imageBytes: imageBytes,
               imageMimeType: imageMimeType,
+              language: isEn ? 'en' : 'vi',
             ),
           );
       if (!mounted) return;
+      if (!_shareMeds &&
+          response.sources.any((source) => source.kind == 'prescription')) {
+        setState(() => _isTyping = false);
+        // Consent was revoked while the request was in flight: do not display its private result.
+        await _sendMessage(userMessage.text, retry: userMessage);
+        return;
+      }
       setState(() {
         _isTyping = false;
         _prescriptionMode = response.prescriptionMode;
@@ -268,6 +300,12 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
         response.reply,
         intent: response.intent,
         matchedDrug: response.matchedDrug,
+        replyTo: userMessage.id,
+        sources: response.sources,
+        drugChoices: response.drugChoices,
+        retrievalStatus: response.retrievalStatus,
+        searchSuggestionsHtml: response.searchSuggestionsHtml,
+        imageReading: response.imageReading,
       );
     } on ChatbotException catch (error) {
       if (!mounted) return;
@@ -283,178 +321,23 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
               isMe: false,
               time: DateTime.now(),
               isError: true,
+              replyTo: userMessage.id,
             ),
           );
       _scrollToBottom();
     }
   }
 
-  // Kept as reference for the original prototype response scenarios.
-  // ignore: unused_element
-  void _sendMockMessage(String text) {
-    final isEn = Localizations.localeOf(context).languageCode == 'en';
-    final hasContent =
-        text.trim().isNotEmpty ||
-        _attachedImageLabel != null ||
-        _voiceTranscript.isNotEmpty;
-    if (!hasContent) return;
-
-    // Build effective message text
-    final effectiveText = text.trim().isNotEmpty
-        ? text.trim()
-        : (_voiceTranscript.isNotEmpty
-              ? _voiceTranscript
-              : (isEn
-                    ? '[Sent photo: $_attachedImageLabel]'
-                    : '[Đã gửi ảnh: $_attachedImageLabel]'));
-
-    _textController.clear();
-    // Reset attachment & voice state
-    setState(() {
-      _attachedImageLabel = null;
-      _voiceTranscript = '';
-    });
-    FocusScope.of(context).unfocus();
-
-    // 1. Add User Message to Riverpod
-    final userMsg = AiMessage(
-      id: 'user_${DateTime.now().millisecondsSinceEpoch}',
-      text: effectiveText,
-      isMe: true,
-      time: DateTime.now(),
-    );
-    ref.read(aiChatProvider.notifier).addMessage(userMsg);
-
-    // 2. Show thinking state
-    setState(() {
-      _isTyping = true;
-    });
-
-    _scrollToBottom();
-
-    // 3. Generate response and simulate streaming
-    String aiResponseText = '';
-    final query = text.toLowerCase();
-
-    if (query.contains('xét nghiệm') ||
-        query.contains('glucose') ||
-        query.contains('máu') ||
-        query.contains('blood') ||
-        query.contains('lab')) {
-      if (!_shareLabs) {
-        aiResponseText = isEn
-            ? 'Hello, you have not shared your lab test data. To analyze lab metrics, please enable "Lab Test Results" in privacy settings.'
-            : 'Chào bạn, bạn chưa chia sẻ dữ liệu xét nghiệm của mình. Để tôi phân tích chỉ số xét nghiệm, vui lòng chọn cấp quyền truy cập "Kết quả xét nghiệm" trong bảng cài đặt riêng tư.';
-      } else {
-        aiResponseText = isEn
-            ? 'Based on your latest blood test results:\n'
-                  '* **Glucose (Fasting Blood Sugar)**: **6.4 mmol/L** (Higher than normal reference 3.9 - 5.6 mmol/L). This indicates *pre-diabetes* stage.\n'
-                  '* **Lifestyle Recommendations**:\n'
-                  '  1. Restrict refined carbohydrates (white rice, white bread) and sweetened beverages.\n'
-                  '  2. Increase fresh green vegetables, lean proteins, and fiber.\n'
-                  '  3. Engage in moderate physical exercise for at least 30 minutes daily.\n'
-                  '  4. Retest fasting blood glucose in 3 months to monitor progress.\n\n'
-                  '```\n'
-                  'Glucose: 6.4 mmol/L (Normal: 3.9 - 5.6)\n'
-                  '```'
-            : 'Dựa trên kết quả xét nghiệm máu gần nhất của bạn:\n'
-                  '* **Glucose (Đường huyết lúc đói)**: **6.4 mmol/L** (Cao hơn mức bình thường 3.9 - 5.6 mmol/L). Đây là dấu hiệu của giai đoạn *tiền tiểu đường*.\n'
-                  '* **Khuyến nghị lối sống**:\n'
-                  '  1. Hạn chế tinh bột tinh chế (cơm trắng, bánh mì), đồ uống có đường.\n'
-                  '  2. Tăng cường rau xanh, protein sạch và chất xơ.\n'
-                  '  3. Tập thể dục nhẹ nhàng ít nhất 30 phút mỗi ngày.\n'
-                  '  4. Đo lại Glucose máu sau 3 tháng để đánh giá tiến triển.\n\n'
-                  '```\n'
-                  'Glucose: 6.4 mmol/L (Normal: 3.9 - 5.6)\n'
-                  '```';
-      }
-    } else if (query.contains('thuốc cúm') ||
-        query.contains('huyết áp') ||
-        query.contains('flu') ||
-        query.contains('blood pressure') ||
-        query.contains('hypertension')) {
-      if (!_shareMeds) {
-        aiResponseText = isEn
-            ? 'Hello, you have not shared your medication data. To check drug interactions, please enable "Current Medications" in privacy settings.'
-            : 'Chào bạn, bạn chưa chia sẻ dữ liệu thuốc của mình. Để tôi kiểm tra tương tác thuốc, vui lòng chọn cấp quyền truy cập "Thuốc đang dùng" trong bảng cài đặt riêng tư.';
-      } else {
-        aiResponseText = isEn
-            ? 'Combining common cold/flu drugs with antihypertensives requires caution:\n'
-                  '* **Interaction Warning**: Multi-symptom cold medications frequently contain vasoconstrictors like **Phenylephrine** or **Pseudoephedrine**. These constrict blood vessels, causing sudden blood pressure spikes and reducing the efficacy of your hypertension medication.\n'
-                  '* **Recommendations**:\n'
-                  '  1. Use single-ingredient Paracetamol / Acetaminophen for fever and mild headache.\n'
-                  '  2. Avoid combination products labeled "Decongestant" or containing vasoconstrictors.\n'
-                  '  3. Monitor your blood pressure regularly while managing flu symptoms.\n\n'
-                  '```\n'
-                  'Phenylephrine / Pseudoephedrine + Anti-hypertensives = Risk of hypertensive crisis\n'
-                  '```'
-            : 'Việc kết hợp thuốc cảm cúm với thuốc điều trị tăng huyết áp cần đặc biệt thận trọng:\n'
-                  '* **Cảnh báo tương tác**: Các dòng thuốc cảm cúm (như Panadol cảm cúm, Decolgen) thường chứa hoạt chất co mạch **Phenylephrine** hoặc **Pseudoephedrine**. Các chất này có thể làm **co mạch máu** gây tăng huyết áp đột ngột và giảm hiệu lực của thuốc huyết áp bạn đang uống.\n'
-                  '* **Giải pháp khuyên dùng**:\n'
-                  '  1. Nên chọn Paracetamol đơn chất để hạ sốt/giảm đau đầu thông thường.\n'
-                  '  2. Tránh các chế phẩm cảm cúm phối hợp có nhãn chứa chữ "Co-congestant" hoặc "chất co mạch".\n'
-                  '  3. Kiểm tra huyết áp thường xuyên hơn trong thời gian cảm cúm.\n\n'
-                  '```\n'
-                  'Phenylephrine / Pseudoephedrine + Anti-hypertensives = Risk of hypertensive crisis\n'
-                  '```';
-      }
-    } else if (query.contains('ăn kiêng') ||
-        query.contains('tiểu đường') ||
-        query.contains('diet') ||
-        query.contains('diabetes')) {
-      if (!_shareLabs && !_shareMeds) {
-        aiResponseText = isEn
-            ? 'Hello, dietary advice for diabetes requires knowing your blood sugar and medications. Please grant access to "Current Medications" or "Lab Test Results" for the most accurate guidance.'
-            : 'Chào bạn, chế độ ăn kiêng cho bệnh tiểu đường cần dựa trên chỉ số đường huyết và các thuốc bạn đang dùng. Vui lòng cấp quyền truy cập "Thuốc đang dùng" hoặc "Kết quả xét nghiệm" để tôi tư vấn chính xác nhất.';
-      } else {
-        aiResponseText = isEn
-            ? 'Healthy dietary guidelines for diabetes / pre-diabetes:\n'
-                  '* **Core Principles**:\n'
-                  '  1. Eat meals on a consistent schedule to prevent hypoglycemia.\n'
-                  '  2. Divide your food into smaller, balanced portions throughout the day.\n'
-                  '  3. Replace simple carbs with complex, low-GI whole grains (brown rice, oats, quinoa).\n'
-                  '  4. Choose low-sugar fruits (grapefruit, guava, berries) and avoid dried fruits.\n\n'
-                  '```\n'
-                  'Balanced Nutrition = Effective Blood Glucose Management\n'
-                  '```'
-            : 'Chế độ dinh dưỡng lành mạnh cho người bệnh tiểu đường/tiền tiểu đường:\n'
-                  '* **Nguyên tắc ăn uống**:\n'
-                  '  1. Ăn đúng giờ, không bỏ bữa để tránh hạ đường huyết.\n'
-                  '  2. Chia nhỏ khẩu phần ăn thành nhiều bữa phụ trong ngày.\n'
-                  '  3. Thay thế tinh bột nhanh bằng tinh bột hấp thu chậm (gạo lứt, yến mạch).\n'
-                  '  4. Ăn trái cây ít ngọt (bưởi, ổi, táo) và tránh hoa quả sấy khô.\n\n'
-                  '```\n'
-                  'Ăn uống khoa học = Kiểm soát đường huyết hiệu quả\n'
-                  '```';
-      }
-    } else {
-      aiResponseText = isEn
-          ? 'Hello! I am your AI Health Assistant. I can support you with:\n'
-                '* **Medication Advice**: Safe administration and interaction checks.\n'
-                '* **Lab Analysis**: Explaining hematology and biochemistry metrics.\n'
-                '* **Medical Consultation**: Symptom guidance and preventive care.\n\n'
-                'What health questions can I answer for you today?'
-          : 'Chào bạn! Tôi là Trợ lý AI chăm sóc sức khỏe của bạn. Tôi có thể hỗ trợ các thông tin sau:\n'
-                '* **Nhắc nhở uống thuốc**: Hướng dẫn dùng thuốc an toàn.\n'
-                '* **Phân tích chỉ số**: Giải thích các chỉ số xét nghiệm huyết học, sinh hóa.\n'
-                '* **Chăm sóc y tế**: Tư vấn triệu chứng và hướng dẫn phòng ngừa.\n\n'
-                'Bạn cần tôi giải đáp thắc mắc nào hôm nay?';
-    }
-
-    Future.delayed(const Duration(milliseconds: 1200), () {
-      if (!mounted) return;
-      setState(() {
-        _isTyping = false;
-      });
-
-      _streamAiResponse(aiResponseText);
-    });
-  }
-
   void _streamAiResponse(
     String fullText, {
     String? intent,
     String? matchedDrug,
+    String? replyTo,
+    List<ChatSource> sources = const [],
+    List<DrugChoice> drugChoices = const [],
+    String? retrievalStatus,
+    String? searchSuggestionsHtml,
+    String? imageReading,
   }) {
     final aiMsgId = 'ai_${DateTime.now().millisecondsSinceEpoch}';
     final initialMsg = AiMessage(
@@ -465,6 +348,12 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
       isStreaming: true,
       intent: intent,
       matchedDrug: matchedDrug,
+      replyTo: replyTo,
+      sources: sources,
+      drugChoices: drugChoices,
+      retrievalStatus: retrievalStatus,
+      searchSuggestionsHtml: searchSuggestionsHtml,
+      imageReading: imageReading,
     );
     ref.read(aiChatProvider.notifier).addMessage(initialMsg);
 
@@ -493,21 +382,15 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
     });
   }
 
-  void _regenerateResponse(String aiMsgId, String userQuery) {
-    ref.read(aiChatProvider.notifier).deleteMessage(aiMsgId);
-    setState(() {
-      _isTyping = true;
-    });
-    _scrollToBottom();
-
-    // Simulate AI response delay
-    Future.delayed(const Duration(milliseconds: 1000), () {
-      if (!mounted) return;
-      setState(() {
-        _isTyping = false;
-      });
-      _sendMessage(userQuery);
-    });
+  void _regenerateResponse(AiMessage response) {
+    if (_isTyping || response.replyTo == null) return;
+    final messages = ref.read(aiChatProvider);
+    final original = messages
+        .where((message) => message.id == response.replyTo)
+        .firstOrNull;
+    if (original == null) return;
+    ref.read(aiChatProvider.notifier).deleteMessage(response.id);
+    _sendMessage(original.text, retry: original);
   }
 
   void _scrollToBottom() {
@@ -604,11 +487,11 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
         'title': l10n?.aiCapDrugConsult ?? 'Tư vấn\nthuốc',
       },
       {
-        'icon': Icons.bar_chart_rounded,
+        'icon': Icons.photo_library_outlined,
         'title': l10n?.aiCapLabAnalysis ?? 'Phân tích\nxét nghiệm',
       },
       {
-        'icon': Icons.calendar_today_outlined,
+        'icon': Icons.mic_none_rounded,
         'title': l10n?.aiCapHealthReminder ?? 'Nhắc nhở\nsức khỏe',
       },
     ];
@@ -927,7 +810,24 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                         ),
                         const SizedBox(height: 10),
                       ],
-                      _buildParsedContent(text, isMe, theme),
+                      if (!isMe && msg.sources.isNotEmpty)
+                        CitedReply(text: text, sources: msg.sources)
+                      else
+                        _buildParsedContent(text, isMe, theme),
+                      if (!isMe && !msg.isStreaming)
+                        ChatEvidence(
+                          sources: msg.sources,
+                          choices: msg.drugChoices,
+                          status: msg.retrievalStatus,
+                          searchSuggestionsHtml: msg.searchSuggestionsHtml,
+                          imageReading: msg.imageReading,
+                          onChoose: (choice) {
+                            _textController.text =
+                                '${precedingQuery.isEmpty ? msg.text : precedingQuery}\n'
+                                        'Thuốc đã xác nhận: ${choice.registrationNumber ?? '${choice.name} ${choice.strength ?? ''}'}'
+                                    .trim();
+                          },
+                        ),
                       if (!isMe &&
                           !msg.isStreaming &&
                           (msg.matchedDrug != null || msg.intent != null)) ...[
@@ -944,7 +844,19 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                             if (msg.intent != null && msg.intent != 'unknown')
                               _buildResponseTag(
                                 Icons.auto_awesome_outlined,
-                                msg.intent!,
+                                msg.intent == 'expiry'
+                                    ? (Localizations.localeOf(
+                                                context,
+                                              ).languageCode ==
+                                              'en'
+                                          ? 'Medicine cabinet'
+                                          : 'Tủ thuốc')
+                                    : (Localizations.localeOf(
+                                                context,
+                                              ).languageCode ==
+                                              'en'
+                                          ? 'Health lookup'
+                                          : 'Tra cứu sức khỏe'),
                               ),
                           ],
                         ),
@@ -975,11 +887,10 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                         padding: const EdgeInsets.all(6),
                         color: AppColors.textSecondary,
                       ),
-                      if (precedingQuery.isNotEmpty)
+                      if (msg.replyTo != null)
                         IconButton(
                           icon: const Icon(Icons.refresh_rounded, size: 16),
-                          onPressed: () =>
-                              _regenerateResponse(msg.id, precedingQuery),
+                          onPressed: () => _regenerateResponse(msg),
                           tooltip: l10n?.aiRetry ?? 'Thử lại',
                           constraints: const BoxConstraints(),
                           padding: const EdgeInsets.all(6),
@@ -1295,12 +1206,23 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
       }
 
       final extension = image.name.split('.').last.toLowerCase();
-      final mimeType = switch (extension) {
-        'png' => 'image/png',
-        'webp' => 'image/webp',
-        'gif' => 'image/gif',
-        _ => 'image/jpeg',
-      };
+      final mimeType =
+          image.mimeType ??
+          switch (extension) {
+            'png' => 'image/png',
+            'webp' => 'image/webp',
+            'jpg' || 'jpeg' => 'image/jpeg',
+            _ => '',
+          };
+      if (!{'image/jpeg', 'image/png', 'image/webp'}.contains(mimeType)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Chỉ hỗ trợ ảnh JPEG, PNG hoặc WebP.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        return;
+      }
       setState(() {
         _attachedImageLabel = image.name.isEmpty ? fallbackName : image.name;
         _attachedImageBytes = bytes;
@@ -1348,36 +1270,187 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
   }
 
   // ── Voice / STT ─────────────────────────────────────────────────────────
-  void _toggleVoiceRecording() {
-    final isEn = Localizations.localeOf(context).languageCode == 'en';
+  Future<bool> _ensureSpeechInitialized() async {
+    if (_speechInitialized) return _speechAvailable;
+    bool available;
+    try {
+      // The plugin retains initialization across navigation; refresh its listeners.
+      _speechToText.statusListener = _handleSpeechStatus;
+      _speechToText.errorListener = _handleSpeechError;
+      available = await _speechToText.initialize(
+        onStatus: _handleSpeechStatus,
+        onError: _handleSpeechError,
+      );
+    } catch (_) {
+      available = false;
+    }
+    if (!mounted) return false;
+    setState(() {
+      _speechInitialized = available;
+      _speechAvailable = available;
+    });
+    return available;
+  }
+
+  Future<void> _toggleVoiceRecording() async {
     if (_isRecording) {
-      // Stop recording → commit transcript
-      _voiceTimer?.cancel();
-      _waveController.stop();
-      final transcript = isEn
-          ? 'Analyze my latest blood test results'
-          : 'Phân tích kết quả xét nghiệm gần nhất của tôi';
+      await _stopVoiceRecording();
+      return;
+    }
+
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+    final available = await _ensureSpeechInitialized();
+    if (!mounted) return;
+    if (!available) {
+      _showSpeechMessage(
+        isEn
+            ? 'Speech recognition is unavailable or microphone permission was denied.'
+            : 'Thiết bị không hỗ trợ nhận dạng giọng nói hoặc quyền microphone đã bị từ chối.',
+      );
+      return;
+    }
+
+    final locales = await _speechToText.locales().catchError(
+      (_) => <LocaleName>[],
+    );
+    if (!mounted) return;
+    final preferredPrefix = isEn ? 'en' : 'vi';
+    String? localeId;
+    for (final locale in locales) {
+      if (locale.localeId.toLowerCase().startsWith(preferredPrefix)) {
+        localeId = locale.localeId;
+        break;
+      }
+    }
+
+    // The locale list is unreliable (web reports only the page language, some Android/Windows
+    // builds omit installed engines), so try the BCP-47 tag anyway; failures surface via _handleSpeechError.
+    localeId ??= isEn ? 'en-US' : 'vi-VN';
+
+    _voicePrefix = _textController.text.trim();
+    _voiceCancelled = false;
+    _voiceTranscript = '';
+    _voiceSeconds = 0;
+    _waveController.repeat();
+    _voiceTimer?.cancel();
+    _voiceTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted || !_isRecording) return;
+      setState(() => _voiceSeconds++);
+      if (_voiceSeconds >= 3 &&
+          !_speechToText.isListening &&
+          _voiceTranscript.isEmpty) {
+        unawaited(_stopVoiceRecording());
+        _showSpeechMessage(
+          isEn
+              ? 'Unable to start speech recognition. Please try again.'
+              : 'Không thể bắt đầu nhận dạng giọng nói. Vui lòng thử lại.',
+        );
+      }
+    });
+    setState(() => _isRecording = true);
+
+    try {
+      await _speechToText.listen(
+        onResult: _handleSpeechResult,
+        localeId: localeId,
+        listenFor: const Duration(minutes: 1),
+        pauseFor: const Duration(seconds: 5),
+        listenOptions: SpeechListenOptions(
+          listenMode: ListenMode.dictation,
+          partialResults: true,
+          cancelOnError: true,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      _finishVoiceUi();
+      _showSpeechMessage(
+        isEn
+            ? 'Unable to start the microphone. Please try again.'
+            : 'Không thể bật microphone. Vui lòng thử lại.',
+      );
+    }
+  }
+
+  void _handleSpeechResult(SpeechRecognitionResult result) {
+    if (!mounted || _voiceCancelled) return;
+    final recognized = result.recognizedWords.trim();
+    final combined = [
+      _voicePrefix,
+      recognized,
+    ].where((part) => part.isNotEmpty).join(' ');
+    setState(() {
+      _voiceTranscript = recognized;
+      _textController.text = combined;
+      _textController.selection = TextSelection.collapsed(
+        offset: combined.length,
+      );
+    });
+    if (result.finalResult) _finishVoiceUi();
+  }
+
+  void _handleSpeechStatus(String status) {
+    if (!mounted) return;
+    if (status == SpeechToText.doneStatus ||
+        status == SpeechToText.notListeningStatus) {
+      _finishVoiceUi();
+    }
+  }
+
+  void _handleSpeechError(SpeechRecognitionError error) {
+    if (!mounted) return;
+    if (error.permanent) _speechInitialized = false;
+    _finishVoiceUi();
+    _showSpeechMessage(
+      Localizations.localeOf(context).languageCode == 'en'
+          ? 'Could not recognize speech. Please try again.'
+          : 'Không thể nhận dạng giọng nói. Vui lòng thử lại.',
+    );
+  }
+
+  Future<void> _stopVoiceRecording() async {
+    try {
+      await _speechToText.stop();
+    } catch (_) {
+      if (mounted) {
+        _handleSpeechError(SpeechRecognitionError('stop_failed', false));
+      }
+    } finally {
+      if (mounted) _finishVoiceUi();
+    }
+  }
+
+  Future<void> _cancelVoiceRecording() async {
+    // End the UI session before awaiting the platform so late callbacks cannot
+    // restore a transcript the user has cancelled.
+    _voiceCancelled = true;
+    _finishVoiceUi();
+    await _speechToText.cancel().catchError((_) {});
+    if (!mounted) return;
+    _textController.text = _voicePrefix;
+    _textController.selection = TextSelection.collapsed(
+      offset: _voicePrefix.length,
+    );
+    _voiceTranscript = '';
+    _finishVoiceUi();
+  }
+
+  void _finishVoiceUi() {
+    _voiceTimer?.cancel();
+    _waveController.stop();
+    if (mounted) {
       setState(() {
         _isRecording = false;
-        _voiceTranscript = transcript;
-        _textController.text = transcript;
-        _textController.selection = TextSelection.collapsed(
-          offset: transcript.length,
-        );
         _voiceSeconds = 0;
       });
-    } else {
-      // Start recording
-      _waveController.repeat();
-      _voiceSeconds = 0;
-      _voiceTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-        if (mounted) setState(() => _voiceSeconds++);
-      });
-      setState(() {
-        _isRecording = true;
-        _voiceTranscript = '';
-      });
     }
+  }
+
+  void _showSpeechMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+    );
   }
 
   // ── Wave bar widget ─────────────────────────────────────────────────────
@@ -1461,42 +1534,65 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                     ),
                   ),
                   child: Row(
-                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
-                        Icons.image_rounded,
-                        size: 20,
-                        color: AppColors.primary,
-                      ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Text(
-                          _attachedImageLabel!,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.memory(
+                          _attachedImageBytes!,
+                          width: 52,
+                          height: 52,
+                          fit: BoxFit.cover,
+                          semanticLabel: _attachedImageLabel,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      GestureDetector(
-                        onTap: () => setState(() {
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _attachedImageLabel!,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textPrimary,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              Localizations.localeOf(context).languageCode ==
+                                      'en'
+                                  ? 'Ready for AI image analysis'
+                                  : 'Sẵn sàng để AI phân tích hình ảnh',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        tooltip:
+                            Localizations.localeOf(context).languageCode == 'en'
+                            ? 'Remove image'
+                            : 'Xóa ảnh',
+                        onPressed: () => setState(() {
                           _attachedImageLabel = null;
                           _attachedImageBytes = null;
                           _attachedImageMimeType = null;
                         }),
-                        child: Container(
-                          padding: const EdgeInsets.all(2),
+                        icon: Container(
+                          padding: const EdgeInsets.all(3),
                           decoration: const BoxDecoration(
                             color: AppColors.border,
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
                             Icons.close_rounded,
-                            size: 14,
+                            size: 15,
                             color: AppColors.textSecondary,
                           ),
                         ),
@@ -1522,26 +1618,35 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                   Row(children: List.generate(9, (i) => _buildWaveBar(i))),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      l10n?.aiRecordingWithSec(_voiceSeconds) ??
-                          'Đang ghi âm... ${_voiceSeconds}s',
-                      style: TextStyle(
-                        color: Colors.red.shade700,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n?.aiRecordingWithSec(_voiceSeconds) ??
+                              'Đang nghe... ${_voiceSeconds}s',
+                          style: TextStyle(
+                            color: Colors.red.shade700,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
+                        if (_voiceTranscript.isNotEmpty)
+                          Text(
+                            _voiceTranscript,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 12,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-                  GestureDetector(
-                    onTap: () {
-                      _voiceTimer?.cancel();
-                      _waveController.stop();
-                      setState(() {
-                        _isRecording = false;
-                        _voiceSeconds = 0;
-                      });
-                    },
-                    child: Icon(
+                  IconButton(
+                    tooltip: l10n?.cancel ?? 'Hủy nhận dạng',
+                    onPressed: _cancelVoiceRecording,
+                    icon: Icon(
                       Icons.cancel_rounded,
                       color: Colors.red.shade400,
                       size: 22,
@@ -1602,9 +1707,13 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                       size: 22,
                     ),
                     tooltip: _isRecording
-                        ? (l10n?.cancel ?? 'Dừng ghi âm')
-                        : (l10n?.aiVoiceRecognizing ?? 'Ghi âm giọng nói'),
-                    onPressed: _toggleVoiceRecording,
+                        ? (Localizations.localeOf(context).languageCode == 'en'
+                              ? 'Stop recording'
+                              : 'Dừng ghi âm')
+                        : (Localizations.localeOf(context).languageCode == 'en'
+                              ? 'Enter by voice'
+                              : 'Nhập bằng giọng nói'),
+                    onPressed: _isTyping ? null : _toggleVoiceRecording,
                     constraints: const BoxConstraints(
                       minWidth: 40,
                       minHeight: 40,
@@ -1653,7 +1762,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen>
                   onPressed: _canSend
                       ? () {
                           if (_isRecording) {
-                            _toggleVoiceRecording();
+                            _stopVoiceRecording();
                           } else {
                             _sendMessage(_textController.text);
                           }

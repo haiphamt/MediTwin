@@ -229,6 +229,19 @@ def test_prescription_revocation_takes_effect_immediately(monkeypatch):
     assert not revoked.sources
 
 
+def test_attached_prescription_image_is_read_not_refused_as_unshared(monkeypatch):
+    async def extract(*_):
+        return service.Question(kind="prescription", topics=["dosage"], entities=["Panadol"], image_text="Panadol 500mg")
+    monkeypatch.setattr(service, "extract_question", extract)
+    monkeypatch.setattr(service, "lookup_drug", lambda *_: LookupResult(status="ready", products=[PRODUCT]))
+    buffer = io.BytesIO()
+    Image.new("RGB", (4, 4)).save(buffer, "PNG")
+    response = answer("đọc đơn thuốc trên hình đính kèm", image_data=base64.b64encode(buffer.getvalue()).decode(),
+                      image_mime_type="image/png")
+    assert "chưa cho phép chia sẻ" not in response.reply
+    assert response.image_reading == "Panadol 500mg"
+
+
 def test_emergency_and_greeting_do_not_depend_on_ai():
     assert "115" in answer("Tôi đang khó thở").reply
     greeting = answer("Xin chào")

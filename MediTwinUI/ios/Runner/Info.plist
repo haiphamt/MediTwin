@@ -35,6 +35,10 @@
 	<string>MediTwin cần camera để gửi ảnh đơn thuốc, thuốc và triệu chứng cho trợ lý sức khỏe.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>MediTwin cần quyền chọn ảnh sức khỏe để gửi cho trợ lý sức khỏe.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>MediTwin cần microphone để chuyển câu hỏi bằng giọng nói thành văn bản.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>MediTwin dùng nhận dạng giọng nói để nhập câu hỏi cho trợ lý sức khỏe.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

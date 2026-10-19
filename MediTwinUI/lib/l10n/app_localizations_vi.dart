@@ -1279,29 +1279,28 @@ class AppLocalizationsVi extends AppLocalizations {
   String get aiCapabilities => 'Khả năng của AI';
 
   @override
-  String get aiCapDrugConsult => 'Tư vấn\nthuốc';
+  String get aiCapDrugConsult => 'Tra cứu thuốc\ncó nguồn';
 
   @override
-  String get aiCapLabAnalysis => 'Phân tích\nxét nghiệm';
+  String get aiCapLabAnalysis => 'Đọc ảnh\nthuốc, đơn thuốc';
 
   @override
-  String get aiCapHealthReminder => 'Nhắc nhở\nsức khỏe';
+  String get aiCapHealthReminder => 'Nhập câu hỏi\nbằng giọng nói';
 
   @override
   String get aiSuggestedQuestions => 'Gợi ý câu hỏi';
 
   @override
-  String get aiPromptBloodTest => 'Phân tích xét nghiệm máu gần nhất của tôi';
+  String get aiPromptBloodTest => 'Tra cứu thông tin thuốc Paracetamol';
 
   @override
-  String get aiPromptFluMeds =>
-      'Tôi có thể uống thuốc cúm chung với thuốc huyết áp không?';
+  String get aiPromptFluMeds => 'Công dụng của Panadol 500mg là gì?';
 
   @override
-  String get aiPromptDiabetesDiet => 'Thực đơn ăn kiêng cho người tiểu đường';
+  String get aiPromptDiabetesDiet => 'Tác dụng phụ của Metformin là gì?';
 
   @override
-  String get aiPromptHeadache => 'Làm sao để giảm đau đầu hiệu quả?';
+  String get aiPromptHeadache => 'Làm thế nào để gửi ảnh bao bì thuốc?';
 
   @override
   String get aiDataSharing => 'Chia sẻ dữ liệu y tế';
@@ -1314,7 +1313,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get aiShareMeds => 'Thuốc đang dùng';
 
   @override
-  String get aiShareMedsSubtitle => 'Giúp AI kiểm tra tương tác thuốc';
+  String get aiShareMedsSubtitle =>
+      'Cho phép đọc lại liều và lịch uống ghi trong đơn';
 
   @override
   String get aiShareLabs => 'Kết quả xét nghiệm';
@@ -1339,7 +1339,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get aiImageSupportHint =>
-      'Hỗ trợ: đơn thuốc, kết quả xét nghiệm, hình ảnh triệu chứng';
+      'Đọc tên và hàm lượng trên đơn thuốc, bao bì thuốc. JPEG/PNG/WebP, tối đa 10 MB.';
 
   @override
   String get aiCapturedPhoto => 'Ảnh vừa chụp';
@@ -1362,13 +1362,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get aiInputHint => 'Hỏi trợ lý AI sức khỏe...';
 
   @override
-  String get aiChipAnalyze => 'Phân tích kết quả';
+  String get aiChipAnalyze => 'Tra cứu Paracetamol';
 
   @override
-  String get aiChipFlu => 'Tra cứu thuốc cúm';
+  String get aiChipFlu => 'Công dụng của Panadol 500mg';
 
   @override
-  String get aiChipDiabetes => 'Thực đơn tiểu đường';
+  String get aiChipDiabetes => 'Tác dụng phụ của Metformin';
 
   @override
   String get communityMessagesTab => 'Tin nhắn';

@@ -1278,29 +1278,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiCapabilities => 'AI Capabilities';
 
   @override
-  String get aiCapDrugConsult => 'Medication\nConsultation';
+  String get aiCapDrugConsult => 'Sourced medicine\ninformation';
 
   @override
-  String get aiCapLabAnalysis => 'Lab Result\nAnalysis';
+  String get aiCapLabAnalysis => 'Read medicine\nand prescription images';
 
   @override
-  String get aiCapHealthReminder => 'Health\nReminders';
+  String get aiCapHealthReminder => 'Enter questions\nby voice';
 
   @override
   String get aiSuggestedQuestions => 'Suggested Questions';
 
   @override
-  String get aiPromptBloodTest => 'Analyze my latest blood test results';
+  String get aiPromptBloodTest => 'Look up Paracetamol medicine information';
 
   @override
-  String get aiPromptFluMeds =>
-      'Can I take flu medicine with blood pressure medicine?';
+  String get aiPromptFluMeds => 'What is Panadol 500mg used for?';
 
   @override
-  String get aiPromptDiabetesDiet => 'Dietary plan for diabetes';
+  String get aiPromptDiabetesDiet => 'What are the side effects of Metformin?';
 
   @override
-  String get aiPromptHeadache => 'How to relieve headaches effectively?';
+  String get aiPromptHeadache => 'How can I attach a medicine package image?';
 
   @override
   String get aiDataSharing => 'Medical Data Sharing';
@@ -1313,7 +1312,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiShareMeds => 'Current Medications';
 
   @override
-  String get aiShareMedsSubtitle => 'Helps AI check for drug interactions';
+  String get aiShareMedsSubtitle =>
+      'Allow reading the dose and schedule written in your prescription';
 
   @override
   String get aiShareLabs => 'Lab Test Results';
@@ -1338,7 +1338,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiImageSupportHint =>
-      'Supported: prescriptions, lab results, symptom photos';
+      'Read medicine names and strengths on prescriptions or packages. JPEG/PNG/WebP, up to 10 MB.';
 
   @override
   String get aiCapturedPhoto => 'Captured photo';
@@ -1361,13 +1361,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiInputHint => 'Ask AI Health Assistant...';
 
   @override
-  String get aiChipAnalyze => 'Analyze Results';
+  String get aiChipAnalyze => 'Look up Paracetamol';
 
   @override
-  String get aiChipFlu => 'Check Flu Meds';
+  String get aiChipFlu => 'Panadol 500mg indications';
 
   @override
-  String get aiChipDiabetes => 'Diabetes Diet';
+  String get aiChipDiabetes => 'Metformin side effects';
 
   @override
   String get communityMessagesTab => 'Messages';

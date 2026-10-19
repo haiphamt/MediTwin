@@ -54,6 +54,8 @@ Tài liệu này đặc tả và hướng dẫn phát triển phần **Giao di�
 
 ### 🤖 5. Trợ lý ảo sức khỏe AI (AI Assistant)
 * Hỏi đáp sức khỏe tự nhiên, giải thích các thuật ngữ y khoa chuyên môn trong đơn thuốc hoặc tóm tắt kết quả xét nghiệm phức tạp.
+* **Nhập liệu bằng giọng nói:** Nhận dạng tiếng Việt/Anh theo thời gian thực bằng dịch vụ speech-to-text của thiết bị; hỗ trợ dừng, hủy và chỉnh sửa transcript trước khi gửi.
+* **Phân tích hình ảnh:** Chụp hoặc chọn ảnh JPEG/PNG/WebP của đơn thuốc, kết quả xét nghiệm, bao bì thuốc hay triệu chứng; xem trước ảnh trước khi gửi đến Gemini Vision.
 * **Quyền riêng tư tuyệt đối (Explicit Permission):** Mỗi phiên làm việc yêu cầu người dùng tích chọn thủ công các nguồn dữ liệu cho phép AI đọc (Ví dụ: Đơn thuốc, Chỉ số sức khỏe).
 * Sau khi đóng phiên trò chuyện, quyền truy cập tạm thời sẽ hết hiệu lực; AI không lưu trữ dữ liệu cá nhân này và không sử dụng lại ở các phiên sau.
 
