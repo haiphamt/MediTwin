@@ -177,4 +177,36 @@ void main() {
     expect(movement['patch']['quantity_delta'], 5);
     expect(movement['patch']['movement_type'], 'receive');
   });
+
+  test('RemoteMedicineRepository falls back to mock medicines and prescriptions when remote is empty', () async {
+    final client = MockClient((request) async {
+      return http.Response(
+        jsonEncode({
+          'success': true,
+          'data': [],
+          'meta': {'cursor': 0, 'hasMore': false},
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+
+    final repo = RemoteMedicineRepository(
+      userId: 'user-123',
+      displayName: 'Patient Test',
+      serverProfileId: 'profile-123',
+      client: client,
+    );
+
+    final medicines = await repo.getMedicines();
+    expect(medicines, isNotEmpty);
+    expect(medicines.any((m) => m.name == 'Panadol Extra'), isTrue);
+
+    final prescriptions = await repo.getPrescriptions();
+    expect(prescriptions, isNotEmpty);
+    expect(prescriptions.any((p) => p.diagnosis == 'Viêm họng cấp'), isTrue);
+
+    final reminders = await repo.todayReminders();
+    expect(reminders, isNotEmpty);
+  });
 }

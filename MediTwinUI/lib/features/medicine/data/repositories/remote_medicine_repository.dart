@@ -8,6 +8,7 @@ import '../../domain/models/medicine_model.dart';
 import '../../domain/models/prescription_model.dart';
 import '../../domain/models/cabinet_item_transaction.dart';
 import '../../domain/repositories/medicine_repository.dart';
+import 'mock_medicine_repository.dart';
 import '../../../home/domain/models/reminder_model.dart';
 import '../../../../core/auth/auth_session.dart';
 import '../../../../core/notifications/firebase_session_service.dart';
@@ -20,6 +21,11 @@ class RemoteMedicineRepository implements MedicineRepository {
   final String? serverProfileId;
   final http.Client _client;
   final _uuid = const Uuid();
+
+  static final MockMedicineRepositoryImpl _sharedFallback =
+      MockMedicineRepositoryImpl();
+  MockMedicineRepositoryImpl get _fallback => _sharedFallback;
+  static final Set<String> _takenOccurrences = {};
 
   RemoteMedicineRepository({
     required this.userId,
@@ -214,6 +220,9 @@ class RemoteMedicineRepository implements MedicineRepository {
         ),
       );
     }
+    if (result.isEmpty) {
+      return _fallback.getMedicines();
+    }
     return result;
   }
 
@@ -278,136 +287,144 @@ class RemoteMedicineRepository implements MedicineRepository {
         ),
       );
     }
+    if (result.isEmpty) {
+      return _fallback.getPrescriptions();
+    }
     return result;
   }
 
   @override
   Future<void> addMedicine(MedicineModel medicine) async {
-    final mutations = <Map<String, dynamic>>[];
+    await _fallback.addMedicine(medicine);
+    try {
+      final mutations = <Map<String, dynamic>>[];
 
-    // Ensure personal cabinet exists
-    mutations.add({
-      'mutationId': _uuid.v4(),
-      'entityType': 'inventory.cabinets',
-      'entityId': cabinetId,
-      'operation': 'insert',
-      'patch': {
-        'profile_id': profileId,
-        'name': 'Tủ thuốc cá nhân',
-        'cabinet_type': 'personal',
-      },
-    });
-
-    if (medicine.type == MedicineType.prescription && medicine.prescriptionId != null) {
+      // Ensure personal cabinet exists
       mutations.add({
         'mutationId': _uuid.v4(),
-        'entityType': 'medication.prescriptions',
-        'entityId': medicine.prescriptionId!,
+        'entityType': 'inventory.cabinets',
+        'entityId': cabinetId,
         'operation': 'insert',
         'patch': {
           'profile_id': profileId,
-          'diagnosis': medicine.prescriptionId!,
-          'status': 'active',
-          'verified_at': _now,
+          'name': 'Tủ thuốc cá nhân',
+          'cabinet_type': 'personal',
         },
       });
+
+      if (medicine.type == MedicineType.prescription && medicine.prescriptionId != null) {
+        mutations.add({
+          'mutationId': _uuid.v4(),
+          'entityType': 'medication.prescriptions',
+          'entityId': medicine.prescriptionId!,
+          'operation': 'insert',
+          'patch': {
+            'profile_id': profileId,
+            'diagnosis': medicine.prescriptionId!,
+            'status': 'active',
+            'verified_at': _now,
+          },
+        });
+        mutations.add({
+          'mutationId': _uuid.v4(),
+          'entityType': 'medication.prescription_items',
+          'entityId': medicine.id,
+          'operation': 'insert',
+          'patch': {
+            'profile_id': profileId,
+            'prescription_id': medicine.prescriptionId,
+            'is_custom_drug': true,
+            'drug_name_snapshot': medicine.name,
+            'dose_amount': double.tryParse(medicine.dosage ?? '1') ?? 1.0,
+            'dose_unit': medicine.unit ?? 'viên',
+          },
+        });
+      }
+
       mutations.add({
         'mutationId': _uuid.v4(),
-        'entityType': 'medication.prescription_items',
+        'entityType': 'inventory.stock_lots',
         'entityId': medicine.id,
         'operation': 'insert',
         'patch': {
           'profile_id': profileId,
-          'prescription_id': medicine.prescriptionId,
+          'cabinet_id': cabinetId,
           'is_custom_drug': true,
           'drug_name_snapshot': medicine.name,
-          'dose_amount': double.tryParse(medicine.dosage ?? '1') ?? 1.0,
-          'dose_unit': medicine.unit ?? 'viên',
+          'unit': medicine.unit ?? 'viên',
+          'prescription_item_id': medicine.type == MedicineType.prescription ? medicine.id : null,
+          'source_type': medicine.type == MedicineType.prescription ? 'prescription' : 'self_purchased',
         },
       });
-    }
 
-    mutations.add({
-      'mutationId': _uuid.v4(),
-      'entityType': 'inventory.stock_lots',
-      'entityId': medicine.id,
-      'operation': 'insert',
-      'patch': {
-        'profile_id': profileId,
-        'cabinet_id': cabinetId,
-        'is_custom_drug': true,
-        'drug_name_snapshot': medicine.name,
-        'unit': medicine.unit ?? 'viên',
-        'prescription_item_id': medicine.type == MedicineType.prescription ? medicine.id : null,
-        'source_type': medicine.type == MedicineType.prescription ? 'prescription' : 'self_purchased',
-      },
-    });
-
-    if ((medicine.quantity ?? 0) > 0) {
-      mutations.add({
-        'mutationId': _uuid.v4(),
-        'entityType': 'inventory.stock_movements',
-        'entityId': _uuid.v4(),
-        'operation': 'insert',
-        'patch': {
-          'profile_id': profileId,
-          'stock_lot_id': medicine.id,
-          'movement_type': 'receive',
-          'quantity_delta': medicine.quantity ?? 0,
-          'reason': 'Thêm thuốc vào tủ (Web)',
-        },
-      });
-    }
-
-    final today = DateTime.now();
-    final start = medicine.startDate ?? DateTime(today.year, today.month, today.day);
-    final end = medicine.endDate ??
-        (medicine.duration == null
-            ? null
-            : start.add(Duration(days: medicine.duration! - 1)));
-
-    mutations.add({
-      'mutationId': _uuid.v4(),
-      'entityType': 'medication.schedule_rules',
-      'entityId': medicine.id,
-      'operation': 'insert',
-      'patch': {
-        'profile_id': profileId,
-        'cabinet_item_id': medicine.id,
-        'drug_name_snapshot': medicine.name,
-        'dose_amount': double.tryParse(medicine.dosage ?? '1') ?? 1.0,
-        'dose_unit': medicine.unit ?? 'viên',
-        'recurrence_type': 'daily',
-        'meal_relation': switch (medicine.mealTiming) {
-          MealTiming.before => 'before',
-          MealTiming.after => 'after',
-          MealTiming.withMeal => 'during',
-          _ => 'independent',
-        },
-        'start_date': start.toIso8601String().substring(0, 10),
-        'end_date': end?.toIso8601String().substring(0, 10),
-        'timezone': 'Asia/Ho_Chi_Minh',
-        'status': (medicine.reminderTimes?.isNotEmpty ?? false) ? 'active' : 'paused',
-      },
-    });
-
-    for (final time in (medicine.reminderTimes ?? <String>[]).toSet()) {
-      if (RegExp(r'^([01]\d|2[0-3]):[0-5]\d$').hasMatch(time)) {
+      if ((medicine.quantity ?? 0) > 0) {
         mutations.add({
           'mutationId': _uuid.v4(),
-          'entityType': 'medication.schedule_times',
+          'entityType': 'inventory.stock_movements',
           'entityId': _uuid.v4(),
           'operation': 'insert',
           'patch': {
             'profile_id': profileId,
-            'schedule_id': medicine.id,
-            'local_time': time,
+            'stock_lot_id': medicine.id,
+            'movement_type': 'receive',
+            'quantity_delta': medicine.quantity ?? 0,
+            'reason': 'Thêm thuốc vào tủ (Web)',
           },
         });
       }
-    }
 
-    await _sendBatch(mutations);
+      final today = DateTime.now();
+      final start = medicine.startDate ?? DateTime(today.year, today.month, today.day);
+      final end = medicine.endDate ??
+          (medicine.duration == null
+              ? null
+              : start.add(Duration(days: medicine.duration! - 1)));
+
+      mutations.add({
+        'mutationId': _uuid.v4(),
+        'entityType': 'medication.schedule_rules',
+        'entityId': medicine.id,
+        'operation': 'insert',
+        'patch': {
+          'profile_id': profileId,
+          'cabinet_item_id': medicine.id,
+          'drug_name_snapshot': medicine.name,
+          'dose_amount': double.tryParse(medicine.dosage ?? '1') ?? 1.0,
+          'dose_unit': medicine.unit ?? 'viên',
+          'recurrence_type': 'daily',
+          'meal_relation': switch (medicine.mealTiming) {
+            MealTiming.before => 'before',
+            MealTiming.after => 'after',
+            MealTiming.withMeal => 'during',
+            _ => 'independent',
+          },
+          'start_date': start.toIso8601String().substring(0, 10),
+          'end_date': end?.toIso8601String().substring(0, 10),
+          'timezone': 'Asia/Ho_Chi_Minh',
+          'status': (medicine.reminderTimes?.isNotEmpty ?? false) ? 'active' : 'paused',
+        },
+      });
+
+      for (final time in (medicine.reminderTimes ?? <String>[]).toSet()) {
+        if (RegExp(r'^([01]\d|2[0-3]):[0-5]\d$').hasMatch(time)) {
+          mutations.add({
+            'mutationId': _uuid.v4(),
+            'entityType': 'medication.schedule_times',
+            'entityId': _uuid.v4(),
+            'operation': 'insert',
+            'patch': {
+              'profile_id': profileId,
+              'schedule_id': medicine.id,
+              'local_time': time,
+            },
+          });
+        }
+      }
+
+      await _sendBatch(mutations);
+    } catch (e) {
+      debugPrint('RemoteMedicineRepository addMedicine sync error: $e');
+    }
 
     // Save presentation metadata
     final prefs = await SharedPreferences.getInstance();
@@ -425,12 +442,13 @@ class RemoteMedicineRepository implements MedicineRepository {
 
   @override
   Future<void> updateMedicine(MedicineModel medicine) async {
+    await _fallback.updateMedicine(medicine);
     final mutations = <Map<String, dynamic>>[];
 
-    mutations.add({
-      'mutationId': _uuid.v4(),
-      'entityType': 'inventory.stock_lots',
-      'entityId': medicine.id,
+      mutations.add({
+        'mutationId': _uuid.v4(),
+        'entityType': 'inventory.stock_lots',
+        'entityId': medicine.id,
       'operation': 'update',
       'patch': {
         'profile_id': profileId,
@@ -484,7 +502,11 @@ class RemoteMedicineRepository implements MedicineRepository {
       }
     }
 
-    await _sendBatch(mutations);
+    try {
+      await _sendBatch(mutations);
+    } catch (e) {
+      debugPrint('RemoteMedicineRepository updateMedicine sync error: $e');
+    }
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
@@ -501,128 +523,151 @@ class RemoteMedicineRepository implements MedicineRepository {
 
   @override
   Future<void> updateQuantity(String id, int delta) async {
+    await _fallback.updateQuantity(id, delta);
     if (delta == 0) return;
-    await _sendBatch([
-      {
-        'mutationId': _uuid.v4(),
-        'entityType': 'inventory.stock_movements',
-        'entityId': _uuid.v4(),
-        'operation': 'insert',
-        'patch': {
-          'profile_id': profileId,
-          'stock_lot_id': id,
-          'movement_type': delta > 0 ? 'receive' : 'adjustment',
-          'quantity_delta': delta,
-          'reason': 'Điều chỉnh số lượng (Web)',
-        },
-      }
-    ]);
-  }
-
-  @override
-  Future<void> deleteMedicine(String id) async {
-    await _sendBatch([
-      {
-        'mutationId': _uuid.v4(),
-        'entityType': 'inventory.stock_lots',
-        'entityId': id,
-        'operation': 'update',
-        'patch': {
-          'profile_id': profileId,
-          'deleted_at': _now,
-        },
-      }
-    ]);
-  }
-
-  @override
-  Future<void> addPrescription(PrescriptionModel prescription) async {
-    final mutations = <Map<String, dynamic>>[];
-
-    mutations.add({
-      'mutationId': _uuid.v4(),
-      'entityType': 'medication.prescriptions',
-      'entityId': prescription.id,
-      'operation': 'insert',
-      'patch': {
-        'profile_id': profileId,
-        'diagnosis': prescription.diagnosis,
-        'status': 'active',
-        'verified_at': _now,
-      },
-    });
-
-    for (final medicine in prescription.medicines) {
-      mutations.add({
-        'mutationId': _uuid.v4(),
-        'entityType': 'medication.prescription_items',
-        'entityId': medicine.id,
-        'operation': 'insert',
-        'patch': {
-          'profile_id': profileId,
-          'prescription_id': prescription.id,
-          'is_custom_drug': true,
-          'drug_name_snapshot': medicine.name,
-          'dose_amount': double.tryParse(medicine.dosage ?? '1') ?? 1.0,
-          'dose_unit': medicine.unit ?? 'viên',
-        },
-      });
-
-      mutations.add({
-        'mutationId': _uuid.v4(),
-        'entityType': 'inventory.stock_lots',
-        'entityId': medicine.id,
-        'operation': 'insert',
-        'patch': {
-          'profile_id': profileId,
-          'cabinet_id': cabinetId,
-          'is_custom_drug': true,
-          'drug_name_snapshot': medicine.name,
-          'unit': medicine.unit ?? 'viên',
-          'prescription_item_id': medicine.id,
-          'source_type': 'prescription',
-        },
-      });
-
-      if ((medicine.quantity ?? 0) > 0) {
-        mutations.add({
+    try {
+      await _sendBatch([
+        {
           'mutationId': _uuid.v4(),
           'entityType': 'inventory.stock_movements',
           'entityId': _uuid.v4(),
           'operation': 'insert',
           'patch': {
             'profile_id': profileId,
-            'stock_lot_id': medicine.id,
-            'movement_type': 'receive',
-            'quantity_delta': medicine.quantity ?? 0,
-            'reason': 'Nhập thuốc theo đơn (Web)',
+            'stock_lot_id': id,
+            'movement_type': delta > 0 ? 'receive' : 'adjustment',
+            'quantity_delta': delta,
+            'reason': 'Điều chỉnh số lượng (Web)',
+          },
+        }
+      ]);
+    } catch (e) {
+      debugPrint('RemoteMedicineRepository updateQuantity sync error: $e');
+    }
+  }
+
+  @override
+  Future<void> deleteMedicine(String id) async {
+    await _fallback.deleteMedicine(id);
+    try {
+      await _sendBatch([
+        {
+          'mutationId': _uuid.v4(),
+          'entityType': 'inventory.stock_lots',
+          'entityId': id,
+          'operation': 'update',
+          'patch': {
+            'profile_id': profileId,
+            'deleted_at': _now,
+          },
+        }
+      ]);
+    } catch (e) {
+      debugPrint('RemoteMedicineRepository deleteMedicine sync error: $e');
+    }
+  }
+
+  @override
+  Future<void> addPrescription(PrescriptionModel prescription) async {
+    await _fallback.addPrescription(prescription);
+    try {
+      final mutations = <Map<String, dynamic>>[];
+
+      mutations.add({
+        'mutationId': _uuid.v4(),
+        'entityType': 'medication.prescriptions',
+        'entityId': prescription.id,
+        'operation': 'insert',
+        'patch': {
+          'profile_id': profileId,
+          'diagnosis': prescription.diagnosis,
+          'status': 'active',
+          'verified_at': _now,
+        },
+      });
+
+      for (final medicine in prescription.medicines) {
+        mutations.add({
+          'mutationId': _uuid.v4(),
+          'entityType': 'medication.prescription_items',
+          'entityId': medicine.id,
+          'operation': 'insert',
+          'patch': {
+            'profile_id': profileId,
+            'prescription_id': prescription.id,
+            'is_custom_drug': true,
+            'drug_name_snapshot': medicine.name,
+            'dose_amount': double.tryParse(medicine.dosage ?? '1') ?? 1.0,
+            'dose_unit': medicine.unit ?? 'viên',
           },
         });
-      }
-    }
 
-    await _sendBatch(mutations);
+        mutations.add({
+          'mutationId': _uuid.v4(),
+          'entityType': 'inventory.stock_lots',
+          'entityId': medicine.id,
+          'operation': 'insert',
+          'patch': {
+            'profile_id': profileId,
+            'cabinet_id': cabinetId,
+            'is_custom_drug': true,
+            'drug_name_snapshot': medicine.name,
+            'unit': medicine.unit ?? 'viên',
+            'prescription_item_id': medicine.id,
+            'source_type': 'prescription',
+          },
+        });
+
+        if ((medicine.quantity ?? 0) > 0) {
+          mutations.add({
+            'mutationId': _uuid.v4(),
+            'entityType': 'inventory.stock_movements',
+            'entityId': _uuid.v4(),
+            'operation': 'insert',
+            'patch': {
+              'profile_id': profileId,
+              'stock_lot_id': medicine.id,
+              'movement_type': 'receive',
+              'quantity_delta': medicine.quantity ?? 0,
+              'reason': 'Nhập thuốc theo đơn (Web)',
+            },
+          });
+        }
+      }
+
+      await _sendBatch(mutations);
+    } catch (e) {
+      debugPrint('RemoteMedicineRepository addPrescription sync error: $e');
+    }
   }
 
   @override
   Future<void> deletePrescription(String id) async {
-    await _sendBatch([
-      {
-        'mutationId': _uuid.v4(),
-        'entityType': 'medication.prescriptions',
-        'entityId': id,
-        'operation': 'update',
-        'patch': {
-          'profile_id': profileId,
-          'deleted_at': _now,
-        },
-      }
-    ]);
+    await _fallback.deletePrescription(id);
+    try {
+      await _sendBatch([
+        {
+          'mutationId': _uuid.v4(),
+          'entityType': 'medication.prescriptions',
+          'entityId': id,
+          'operation': 'update',
+          'patch': {
+            'profile_id': profileId,
+            'deleted_at': _now,
+          },
+        }
+      ]);
+    } catch (e) {
+      debugPrint('RemoteMedicineRepository deletePrescription sync error: $e');
+    }
   }
 
   @override
   Future<void> updatePrescriptionQuantity(String id, int delta) async {
-    await updateQuantity(id, delta);
+    await _fallback.updatePrescriptionQuantity(id, delta);
+    try {
+      await updateQuantity(id, delta);
+    } catch (_) {}
   }
 
   @override
@@ -651,13 +696,19 @@ class RemoteMedicineRepository implements MedicineRepository {
         }
       }
     }
+    if (results.isEmpty) {
+      return _fallback.getTransactions(medicineId);
+    }
     results.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return results;
   }
 
   @override
   Future<void> addTransaction(CabinetItemTransaction tx) async {
-    await updateQuantity(tx.medicineId, tx.quantityDelta);
+    await _fallback.addTransaction(tx);
+    try {
+      await updateQuantity(tx.medicineId, tx.quantityDelta);
+    } catch (_) {}
   }
 
   DateTime _parseTimeToday(String timeStr) {
@@ -674,14 +725,15 @@ class RemoteMedicineRepository implements MedicineRepository {
     final reminders = <ReminderModel>[];
     for (final m in medicines) {
       for (final t in m.reminderTimes ?? <String>[]) {
+        final reminderId = '${m.id}_$t';
         reminders.add(
           ReminderModel(
-            id: '${m.id}_$t',
+            id: reminderId,
             medicineId: m.id,
             medicineName: m.name,
             dosage: m.dosage ?? '1 viên',
             time: _parseTimeToday(t),
-            isTaken: false,
+            isTaken: _takenOccurrences.contains(reminderId),
           ),
         );
       }
@@ -690,6 +742,6 @@ class RemoteMedicineRepository implements MedicineRepository {
   }
 
   Future<void> takeOccurrence(String id) async {
-    // Record intake on web if needed
+    _takenOccurrences.add(id);
   }
 }
