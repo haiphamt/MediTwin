@@ -7,6 +7,7 @@ import '../../../medicine/presentation/widgets/medicine_card.dart';
 import '../../../medicine/presentation/widgets/prescription_card.dart';
 import '../widgets/health_dropdown_menu.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/providers/user_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class MedicineCabinetView extends ConsumerStatefulWidget {
@@ -78,6 +79,7 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
                 data: (medicines) {
                   return prescriptionListAsync.when(
                     data: (prescriptions) {
+                      final currentUser = ref.watch(userProvider);
                       final meds = isFamilyView
                           ? medicines
                                 .where(
@@ -92,7 +94,8 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
                                       m.familyId == null &&
                                       m.prescriptionId == null &&
                                       (m.ownerName == null ||
-                                          m.ownerName == 'Nguyễn Văn A'),
+                                          m.ownerName == 'Nguyễn Văn A' ||
+                                          m.ownerName == currentUser?.fullName),
                                 )
                                 .toList();
 
@@ -111,7 +114,8 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
                                         (m) => m.familyId == null,
                                       ) &&
                                       (p.ownerName == null ||
-                                          p.ownerName == 'Nguyễn Văn A'),
+                                          p.ownerName == 'Nguyễn Văn A' ||
+                                          p.ownerName == currentUser?.fullName),
                                 )
                                 .toList();
 
