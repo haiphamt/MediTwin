@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/models/medicine_model.dart';
@@ -5,6 +6,7 @@ import '../../domain/models/prescription_model.dart';
 import '../../domain/models/cabinet_item_transaction.dart';
 import '../../domain/repositories/medicine_repository.dart';
 import 'local_medicine_repository.dart';
+import 'remote_medicine_repository.dart';
 import '../../../../core/providers/user_provider.dart';
 
 class MockMedicineRepositoryImpl implements MedicineRepository {
@@ -703,6 +705,16 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
 
 final medicineRepositoryProvider = Provider<MedicineRepository>((ref) {
   final user = ref.watch(userProvider);
+  if (kIsWeb) {
+    if (user != null) {
+      return RemoteMedicineRepository(
+        userId: user.id,
+        displayName: user.fullName,
+        serverProfileId: user.profileId,
+      );
+    }
+    return MockMedicineRepositoryImpl();
+  }
   if (user == null) throw StateError('Vui lòng đăng nhập để mở tủ thuốc');
   return LocalMedicineRepository(
     userId: user.id,
