@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 from sqlalchemy import Column, String, DateTime, Integer, Text, JSON
-from app.core.database import Base, table_schema_args
+from app.core.database import Base, table_schema_args, uuid_type
 
 
 def generate_uuid() -> str:
@@ -12,9 +12,9 @@ class NotificationOutbox(Base):
     __tablename__ = "outbox"
     __table_args__ = table_schema_args("notification")
 
-    id = Column(String(36), primary_key=True, default=generate_uuid)
-    recipient_user_id = Column(String(36), nullable=False)
-    profile_id = Column(String(36), nullable=True)
+    id = Column(uuid_type(), primary_key=True, default=generate_uuid)
+    recipient_user_id = Column(uuid_type(), nullable=False)
+    profile_id = Column(uuid_type(), nullable=True)
     notification_type = Column(String(50), nullable=False)
     deduplication_key = Column(String(255), nullable=False, unique=True)
     payload = Column(JSON, nullable=False)

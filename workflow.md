@@ -1,4 +1,21 @@
 # HỆ THỐNG ĐIỀU PHỐI & QUY TRÌNH THỰC THI TOÀN DIỆN MEDITWIN (WORKFLOW SSOT v3.0)
+
+> **Snapshot thực thi 15/10/2026:** [PROJECT_STATUS](PROJECT_STATUS.md) và
+> [audit](reports/system-audit-2026-10-15.md) ghi tiến độ hiện tại. Nội dung kiến trúc,
+> mục tiêu độ trễ và các bước triển khai bên dưới không đồng nghĩa đã nghiệm thu.
+
+| Task | Code thực tế / trạng thái |
+|---|---|
+| MOB-01 | LocalDatabase và 5 migration: có, test pass |
+| MOB-02/03/04 | NotificationService + LocalMedicineRepository.expandOccurrences: có trên Android; chưa đủ QA mọi nền tảng |
+| MOB-05 | notificationActionBackground và handleResponse: có; chưa chạy lại ca native trong audit |
+| MOB-06 | home_provider gọi LocalMedicineRepository.todayReminders/takeOccurrence; không có file local_home_repository.dart riêng |
+| MOB-07 | core/notifications/mobile_sync_service.dart: có batch/pull tự gọi khi reconcile; chưa listener reconnect riêng/resolve conflict/multi-device đầy đủ |
+| BE-01…12 | Core có implementation/test; các router prototype không mount khi ENABLE_LEGACY_API=false |
+| TEST-01/02 | Unit/regression chạy lại; Android/FCM/PG runtime chỉ có bằng chứng ở báo cáo push trước đó |
+
+Không tuyên bố PASS 100% toàn diện cho toàn hệ thống. Cần xử lý auth/scope AI,
+conflict resolution, family UI→grant thật và các phân hệ còn mock trước nghiệm thu.
 ## Tài Liệu Duy Nhất Quản Trị Mục Tiêu, Kiến Trúc, Tiến Độ Dự Án & Quy Trình Thực Thi Tuần Tự
 
 > [!IMPORTANT]
@@ -34,6 +51,8 @@ MediTwin là hệ sinh thái y tế số phân tán kết hợp AI và IoT di đ
 ## 2. Báo Cáo Tiến Độ Dự Án Tổng Thể (Project Status)
 
 ### 2.1. Tổng Quan Trạng Thái Phân Hệ
+
+**Cập nhật kiểm chứng ngày 15/10/2026:** luồng tủ thuốc cá nhân đã dùng SQLite thật và đồng bộ API xác thực Firebase; nhắc cục bộ, FCM Android foreground/background và quyền nhận theo liên kết canonical đã được sửa và kiểm thử. Xem [báo cáo nghiệm thu](reports/notification-verification.md) và [hướng dẫn triển khai với team](docs/08-trien-khai-push-team.md) để biết kết quả, cấu hình và giới hạn. Giao diện Gia đình/kết nối vẫn là prototype; không xem trạng thái mock trên UI là quyền backend. Các thống kê 31/31 và trạng thái mock bên dưới là mốc lịch sử, không thay thế báo cáo nghiệm thu mới.
 * **Backend Gateway (FastAPI + Dual PostgreSQL)**: **Hoàn tất 10/10 Tasks Cốt Lõi (TASK-BE-01 $\rightarrow$ TASK-BE-10)**. Đạt **100% Tests Pass (31/31 tests)**. Đã kiểm chứng toàn vẹn: Monotonic Sync Engine, Stepper Tồn kho Chống Âm Kho, Intake Stored Procedure trừ kho tự động, 3 Scheduler Workers, Outbox Consumer FCM Exponential Backoff, Drug Hydration SCD2 và Contract Tests.
 * **Frontend Mobile (MediTwinUI - Flutter)**: Hoàn thành 100% khung giao diện tĩnh/Mock UI responsive (320dp – Tablet, UTF-8 sạch). Đang tiến hành kết nối SQLite cục bộ và Native Alarm để khép kín luồng thực tế.
 * **Frontend Bác sĩ & Quản trị (AdminDoctorUI)**: Hoàn thành 100% UI Mobile bác sĩ và Web Admin Sidebar KPI.

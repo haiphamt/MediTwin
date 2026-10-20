@@ -59,8 +59,14 @@ class StreakPetBadgeWidget extends StatelessWidget {
     final icon = hasMissedDoseToday ? '😴' : pet['icon'] as String;
     final color = pet['color'] as Color;
     final nextMilestone = pet['nextMilestone'] as int;
-    final prevMilestone = level == 1 ? 0 : (level == 2 ? 4 : (level == 3 ? 8 : 15));
-    final progress = ((streakDays - prevMilestone) / (nextMilestone - prevMilestone)).clamp(0.0, 1.0);
+    final prevMilestone = level == 1
+        ? 0
+        : (level == 2 ? 4 : (level == 3 ? 8 : 15));
+    final progress =
+        ((streakDays - prevMilestone) / (nextMilestone - prevMilestone)).clamp(
+          0.0,
+          1.0,
+        );
     final daysToNext = nextMilestone - streakDays;
 
     return Container(
@@ -108,16 +114,16 @@ class StreakPetBadgeWidget extends StatelessWidget {
                   ),
                 ),
                 alignment: Alignment.center,
-                child: Text(
-                  icon,
-                  style: const TextStyle(fontSize: 24),
-                ),
+                child: Text(icon, style: const TextStyle(fontSize: 24)),
               ),
               Positioned(
                 bottom: -2,
                 right: -2,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 5,
+                    vertical: 1,
+                  ),
                   decoration: BoxDecoration(
                     color: color,
                     borderRadius: BorderRadius.circular(8),
@@ -160,18 +166,25 @@ class StreakPetBadgeWidget extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: color.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        '$streakDays ngày 🔥',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: color,
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          '$streakDays ngày 🔥',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: color,
+                          ),
                         ),
                       ),
                     ),
@@ -202,8 +215,8 @@ class StreakPetBadgeWidget extends StatelessWidget {
                         hasMissedDoseToday
                             ? 'Uống bù cữ để đánh thức bé mầm!'
                             : (daysToNext > 0
-                                ? 'Còn $daysToNext ngày để lên Lv.${level + 1}'
-                                : 'Đã đạt cấp độ tối đa!'),
+                                  ? 'Còn $daysToNext ngày để lên Lv.${level + 1}'
+                                  : 'Đã đạt cấp độ tối đa!'),
                         style: TextStyle(
                           fontSize: 10,
                           color: hasMissedDoseToday

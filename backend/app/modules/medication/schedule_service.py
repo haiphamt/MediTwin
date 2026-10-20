@@ -65,8 +65,9 @@ def expand_occurrences_for_rule(
     if not rule.times:
         db.refresh(rule)
 
+    rule_tz = ZoneInfo(rule.timezone)
     if start_from is None:
-        start_from = datetime.now(VIETNAM_TZ).date()
+        start_from = datetime.now(rule_tz).date()
 
     end_horizon = start_from + timedelta(days=days)
 
@@ -74,7 +75,7 @@ def expand_occurrences_for_rule(
     allowed_weekdays = set()
     if rule.weekdays:
         try:
-            parsed = json.loads(rule.weekdays)
+            parsed = rule.weekdays if isinstance(rule.weekdays, list) else json.loads(rule.weekdays)
             if isinstance(parsed, list):
                 allowed_weekdays = {int(x) for x in parsed}
         except Exception:
@@ -109,12 +110,14 @@ def expand_occurrences_for_rule(
 
         if matches:
             for t in rule.times:
+                if t.deleted_at:
+                    continue
                 local_t = t.local_time
-                scheduled_dt = datetime.combine(curr_date, local_t, tzinfo=VIETNAM_TZ)
+                scheduled_dt = datetime.combine(curr_date, local_t, tzinfo=rule_tz)
                 iso_dt_str = scheduled_dt.isoformat()
 
                 # Deterministic UUIDv5 based on rule.id + scheduled_for
-                det_id = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"{rule.id}:{iso_dt_str}"))
+                det_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"meditwin:dose:{rule.id}:{int(scheduled_dt.timestamp())}"))
 
                 # Check if already exists in DB
                 existing = (

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import '../../../../core/auth/auth_session.dart';
 
 import '../../domain/models/chatbot_models.dart';
 
@@ -16,11 +17,18 @@ class ChatbotException implements Exception {
 }
 
 class ChatbotRepository {
-  ChatbotRepository({required this.baseUrl, http.Client? client})
-    : _client = client ?? http.Client();
+  ChatbotRepository({
+    required String baseUrl,
+    http.Client? client,
+    this.tokenProvider,
+  }) : baseUrl = baseUrl
+           .replaceAll(RegExp(r'/+$'), '')
+           .replaceFirst(RegExp(r'/api/v1$'), ''),
+       _client = client ?? http.Client();
 
   final String baseUrl;
   final http.Client _client;
+  final Future<String?> Function()? tokenProvider;
 
   Future<ChatbotResponse> send(ChatbotRequest request) async {
     final payload = <String, dynamic>{
@@ -39,10 +47,14 @@ class ChatbotRepository {
     };
 
     try {
+      final token = await tokenProvider?.call();
       final response = await _client
           .post(
             Uri.parse('$baseUrl/api/chat'),
-            headers: const {'Content-Type': 'application/json'},
+            headers: {
+              'Content-Type': 'application/json',
+              if (token != null) 'Authorization': 'Bearer $token',
+            },
             body: jsonEncode(payload),
           )
           .timeout(const Duration(seconds: 70));
@@ -89,5 +101,8 @@ final chatbotBaseUrlProvider = Provider<String>((ref) {
 });
 
 final chatbotRepositoryProvider = Provider<ChatbotRepository>((ref) {
-  return ChatbotRepository(baseUrl: ref.watch(chatbotBaseUrlProvider));
+  return ChatbotRepository(
+    baseUrl: ref.watch(chatbotBaseUrlProvider),
+    tokenProvider: () => authSession.validAccessToken(),
+  );
 });

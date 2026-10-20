@@ -4,9 +4,11 @@ import re
 from datetime import date
 
 from sqlalchemy import or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
-from app.modules.cabinet.models import CabinetItem, FamilyMember, MedicineCabinet
+from app.modules.inventory.models import StockLot as CabinetItem, Cabinet as MedicineCabinet
+from app.modules.sharing.models import FamilyMember
+from app.modules.health.models import Profile
 from app.modules.chatbot.normalizer import find_best_drug_match, normalize
 
 EXPIRY_PHRASES = (r"han su dung|han dung|het han|con han|\bhsd\b|ton kho|con bao nhieu|"
@@ -15,14 +17,15 @@ SOON_DAYS = 30
 
 
 def _own_items(db: Session, user_id: str) -> list[CabinetItem]:
-    families = select(FamilyMember.family_id).where(FamilyMember.user_id == user_id)
+    families = select(FamilyMember.family_id).where(FamilyMember.user_id == user_id, FamilyMember.left_at.is_(None))
+    profiles = select(Profile.id).where(Profile.owner_user_id == user_id, Profile.deleted_at.is_(None))
     stmt = (
         select(CabinetItem)
         .join(MedicineCabinet, MedicineCabinet.cabinet_id == CabinetItem.cabinet_id)
-        .where(CabinetItem.is_deleted.is_(False),
-               or_(MedicineCabinet.owner_user_id == user_id,
-                   MedicineCabinet.owner_family_id.in_(families)))
-        .order_by(CabinetItem.expiry_date.asc().nulls_last())
+        .where(CabinetItem.deleted_at.is_(None), MedicineCabinet.deleted_at.is_(None),
+               or_(MedicineCabinet.profile_id.in_(profiles), MedicineCabinet.family_id.in_(families)))
+        .options(selectinload(CabinetItem.movements))
+        .order_by(CabinetItem.expires_on.asc().nulls_last())
     )
     return list(db.scalars(stmt))
 
@@ -58,8 +61,8 @@ def format_stock(items: list[CabinetItem], language: str) -> str:
     lines = [(f"Tủ thuốc của bạn — {items[0].drug_name} (hạn gần nhất trước):" if vi
               else f"Your cabinet — {items[0].drug_name} (earliest expiry first):")]
     for item in items:
-        when = item.expiry_date.strftime("%d/%m/%Y") if item.expiry_date else "—"
-        lines.append(f"- {item.quantity} {item.unit}, {'HSD' if vi else 'expiry'} {when}: {_status(item.expiry_date, language)}")
+        when = item.expires_on.strftime("%d/%m/%Y") if item.expires_on else "—"
+        lines.append(f"- {item.quantity:g} {item.unit}, {'HSD' if vi else 'expiry'} {when}: {_status(item.expires_on, language)}")
     lines.append("Hạn dùng lấy từ dữ liệu bạn đã nhập; hãy đối chiếu với bao bì thực tế." if vi
                  else "Expiry comes from what you entered; check it against the actual package.")
     return "\n".join(lines)

@@ -1,5 +1,7 @@
 # QUY TRÌNH QA VÀ TIÊU CHUẨN XUẤT XƯỞNG (QA WORKFLOW & RELEASE GATING - MEDITWIN)
 
+> **Tiến độ 15/10/2026:** đây là kiến trúc/tiêu chí mục tiêu. Kết quả chạy thực tế và phần chưa tích hợp xem [audit toàn hệ thống](../../reports/system-audit-2026-10-15.md); không suy ra nghiệm thu chỉ từ checklist thiết kế.
+
 > [!NOTE]
 > Tài liệu này chi tiết hóa toàn bộ quy trình kiểm thử chất lượng phần mềm (QA), quy trình kiểm tra thích ứng giao diện (Responsive Layout Verification) và bộ tiêu chí xuất xưởng (Release Gating Criteria) nhằm đảm bảo tiêu chuẩn chất lượng hình ảnh và tính ổn định của hệ thống **MediTwin**.
 

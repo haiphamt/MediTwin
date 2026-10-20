@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+import json
+from datetime import datetime, timezone, date, time
+from decimal import Decimal
 from typing import Any, Dict, List, Optional
 from uuid import UUID
 
@@ -48,8 +50,10 @@ def entity_to_dict(instance: Any) -> Dict[str, Any]:
     result: Dict[str, Any] = {}
     for col in instance.__table__.columns:
         val = getattr(instance, col.name)
-        if isinstance(val, datetime):
+        if isinstance(val, (datetime, date, time)):
             result[col.name] = val.isoformat()
+        elif isinstance(val, Decimal):
+            result[col.name] = float(val)
         elif isinstance(val, UUID):
             result[col.name] = str(val)
         else:
@@ -189,7 +193,7 @@ def apply_batch_mutations(
             entity_id=entity_id,
             operation=operation,
             base_version=base_version,
-            patch=patch,
+            patch=json.loads(json.dumps(patch, default=lambda v: v.isoformat() if isinstance(v, (datetime, date, time)) else float(v) if isinstance(v, Decimal) else str(v))),
             occurred_at=datetime.utcnow(),
             status="received",
         )

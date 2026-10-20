@@ -17,6 +17,8 @@ class TestTask07OutboxConsumer(unittest.TestCase):
     """Kiểm thử Notification Outbox Consumer (TASK-BE-07)."""
 
     def setUp(self):
+        self.token_patch = patch("app.workers.outbox_consumer.runtime_store.resolve_token", return_value="sample_fcm_token_12345")
+        self.token_patch.start()
         self.engine = create_engine("sqlite:///:memory:")
         Base.metadata.create_all(self.engine)
         self.Session = sessionmaker(bind=self.engine)
@@ -37,6 +39,7 @@ class TestTask07OutboxConsumer(unittest.TestCase):
         self.db.commit()
 
     def tearDown(self):
+        self.token_patch.stop()
         self.db.close()
         Base.metadata.drop_all(self.engine)
 
@@ -72,7 +75,8 @@ class TestTask07OutboxConsumer(unittest.TestCase):
         )
         self.db.commit()
 
-        count = process_outbox_batch(self.db, batch_size=10)
+        with patch.object(fcm_client, "send_push_notification", return_value={"success_count": 1, "failure_count": 0}):
+            count = process_outbox_batch(self.db, batch_size=10)
         self.assertEqual(count, 1)
 
         item = self.db.query(NotificationOutbox).first()

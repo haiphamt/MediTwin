@@ -137,29 +137,35 @@ class PrescriptionDetailScreen extends ConsumerWidget {
           title: Text(l10n?.prescriptionDetailTitle ?? 'Chi tiết đơn thuốc'),
         ),
         body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.receipt_long_outlined,
-                size: 64,
-                color: theme.colorScheme.error,
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.receipt_long_outlined,
+                    size: 64,
+                    color: theme.colorScheme.error,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    l10n?.emptyPrescriptions ??
+                        'Không tìm thấy thông tin đơn thuốc',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: () => context.pop(),
+                    child: Text(l10n?.back ?? 'Quay lại'),
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
-              Text(
-                l10n?.emptyPrescriptions ??
-                    'Không tìm thấy thông tin đơn thuốc',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: () => context.pop(),
-                child: Text(l10n?.back ?? 'Quay lại'),
-              ),
-            ],
+            ),
           ),
         ),
       );
@@ -638,11 +644,17 @@ class _MedicineCard extends StatelessWidget {
                 // ── Inner Container: Khung chi tiết các hàng kèm icon ──
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFAFCFF),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFEDF2F7), width: 1),
+                    border: Border.all(
+                      color: const Color(0xFFEDF2F7),
+                      width: 1,
+                    ),
                   ),
                   child: Column(
                     children: [

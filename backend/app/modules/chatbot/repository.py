@@ -1,5 +1,7 @@
 """Read only released drug references; never use other users' medicine cabinets."""
 
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 import hashlib
 import json
 from dataclasses import dataclass, field
@@ -139,6 +141,24 @@ def lookup_drug(entity: str, topics: list[str]) -> LookupResult:
         return LookupResult()
 
 
-def get_drug_candidates(db) -> list[dict]:
-    """Compatibility for legacy callers; private cabinet vocabulary is disabled."""
-    return []
+from app.modules.inventory.models import StockLot
+from app.modules.health.models import Profile
+
+
+def get_drug_candidates(db: Session, user_id: str) -> list[dict]:
+    """Read only medication belonging to the authenticated profile owner."""
+    rows = db.execute(
+        select(StockLot.drug_id, StockLot.drug_name_snapshot)
+        .join(Profile, StockLot.profile_id == Profile.id)
+        .where(
+            Profile.owner_user_id == user_id,
+            Profile.deleted_at.is_(None),
+            StockLot.deleted_at.is_(None),
+        )
+        .distinct()
+    ).all()
+    return [
+        {"drug_id": drug_id, "brand_name": drug_name}
+        for drug_id, drug_name in rows
+        if drug_name
+    ]
