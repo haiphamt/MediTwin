@@ -1,9 +1,9 @@
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import Column, String, DateTime, BigInteger, ForeignKey, Text, Uuid
+from sqlalchemy import Column, String, DateTime, BigInteger, ForeignKey, Text
 from sqlalchemy.orm import relationship
 
-from app.core.database import Base, table_schema_args, fk_ref
+from app.core.database import Base, table_schema_args, fk_ref, uuid_type
 
 
 def generate_uuid() -> str:
@@ -18,7 +18,7 @@ class User(Base):
     __tablename__ = "users"
     __table_args__ = table_schema_args("identity")
 
-    id = Column(String(36).with_variant(Uuid(as_uuid=False), "postgresql"), primary_key=True, default=generate_uuid)
+    id = Column(uuid_type(), primary_key=True, default=generate_uuid)
     email = Column(String(255), nullable=False, unique=True)
     display_name = Column(String(255), nullable=False)
     role = Column(String(50), nullable=False, default="patient")
@@ -36,8 +36,8 @@ class Device(Base):
     __tablename__ = "devices"
     __table_args__ = table_schema_args("identity")
 
-    id = Column(String(36).with_variant(Uuid(as_uuid=False), "postgresql"), primary_key=True, default=generate_uuid)
-    user_id = Column(String(36).with_variant(Uuid(as_uuid=False), "postgresql"), ForeignKey(fk_ref("identity.users.id")), nullable=False)
+    id = Column(uuid_type(), primary_key=True, default=generate_uuid)
+    user_id = Column(uuid_type(), ForeignKey(fk_ref("identity.users.id")), nullable=False)
     platform = Column(String(20), nullable=False)  # android, ios, web
     device_name = Column(String(100), nullable=True)
     push_token_hash = Column(Text, nullable=True)
@@ -54,9 +54,9 @@ class RefreshToken(Base):
     __tablename__ = "refresh_tokens"
     __table_args__ = table_schema_args("identity")
 
-    id = Column(String(36).with_variant(Uuid(as_uuid=False), "postgresql"), primary_key=True, default=generate_uuid)
-    user_id = Column(String(36).with_variant(Uuid(as_uuid=False), "postgresql"), ForeignKey(fk_ref("identity.users.id")), nullable=False)
-    device_id = Column(String(36).with_variant(Uuid(as_uuid=False), "postgresql"), ForeignKey(fk_ref("identity.devices.id")), nullable=False)
+    id = Column(uuid_type(), primary_key=True, default=generate_uuid)
+    user_id = Column(uuid_type(), ForeignKey(fk_ref("identity.users.id")), nullable=False)
+    device_id = Column(uuid_type(), ForeignKey(fk_ref("identity.devices.id")), nullable=False)
     token_hash = Column(String(255), nullable=False, unique=True)
     expires_at = Column(DateTime(timezone=True), nullable=False)
     created_at = Column(DateTime(timezone=True), default=now)

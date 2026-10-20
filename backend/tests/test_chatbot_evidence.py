@@ -255,7 +255,11 @@ def png():
     return base64.b64encode(buffer.getvalue()).decode()
 
 
-def test_image_content_is_checked_before_ai_configuration():
+def test_image_content_is_checked_before_ai_configuration(monkeypatch):
+    from types import SimpleNamespace
+    from app.modules.identity.firebase_auth import authenticated_user
+    monkeypatch.setitem(app.dependency_overrides, authenticated_user,
+                        lambda: SimpleNamespace(id='image-validation-user'))
     data = "data:image/png;base64," + png()
     assert service._parse_image(data, "image/png")[1] == "image/png"
     with pytest.raises(ValueError, match="khớp"):

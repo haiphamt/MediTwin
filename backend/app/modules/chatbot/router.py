@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.modules.identity.firebase_auth import authenticated_user
 from app.modules.chatbot.logger import log_interaction
 from app.modules.chatbot.schemas import ChatRequest, ChatResponse
 from app.modules.chatbot.service import answer_chat
@@ -47,7 +48,7 @@ def health_check():
 
 
 @router.post("/api/chat", response_model=ChatResponse)
-async def chat(request: ChatRequest, db: Session = Depends(get_db)):
+async def chat(request: ChatRequest, user=Depends(authenticated_user), db: Session = Depends(get_db)):
     message = request.message.strip()
     if not message and request.image_data:
         message = "Phân tích hình ảnh thuốc, đơn thuốc hoặc triệu chứng này."
@@ -56,7 +57,7 @@ async def chat(request: ChatRequest, db: Session = Depends(get_db)):
 
     try:
         async with asyncio.timeout(60):
-            response = await answer_chat(request.model_copy(update={"message": message}), db)
+            response = await answer_chat(request.model_copy(update={"message": message, "user_id": user.id}), db)
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
     except TimeoutError:

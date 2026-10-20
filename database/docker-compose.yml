@@ -1,12 +1,13 @@
 services:
   system-db:
+    restart: unless-stopped
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: meditwin_system
       POSTGRES_USER: ${POSTGRES_USER:-meditwin}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-meditwin_dev}
     ports:
-      - "55432:5432"
+      - "127.0.0.1:55432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 2s
@@ -16,13 +17,14 @@ services:
       - system-db-data:/var/lib/postgresql/data
 
   drug-db:
+    restart: unless-stopped
     image: pgvector/pgvector:pg16
     environment:
       POSTGRES_DB: meditwin_drug
       POSTGRES_USER: ${POSTGRES_USER:-meditwin}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-meditwin_dev}
     ports:
-      - "55433:5432"
+      - "127.0.0.1:55433:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 2s

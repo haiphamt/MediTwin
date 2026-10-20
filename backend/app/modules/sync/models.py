@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 from sqlalchemy import Column, String, DateTime, BigInteger, Integer, Text, JSON, ForeignKey
-from app.core.database import Base, table_schema_args
+from app.core.database import Base, table_schema_args, uuid_type
 
 
 def generate_uuid() -> str:
@@ -13,11 +13,11 @@ class ClientMutation(Base):
     __table_args__ = table_schema_args("sync")
 
     id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
-    device_id = Column(String(36), nullable=False)
-    mutation_id = Column(String(36), nullable=False)
-    actor_user_id = Column(String(36), nullable=False)
+    device_id = Column(uuid_type(), nullable=False)
+    mutation_id = Column(uuid_type(), nullable=False)
+    actor_user_id = Column(uuid_type(), nullable=False)
     entity_type = Column(String(50), nullable=False)
-    entity_id = Column(String(36), nullable=False)
+    entity_id = Column(uuid_type(), nullable=False)
     operation = Column(String(20), nullable=False)  # insert, update, delete, command
     base_version = Column(BigInteger, nullable=True)
     patch = Column(JSON, nullable=False, default=dict)
@@ -34,16 +34,16 @@ class ChangeFeed(Base):
     __table_args__ = table_schema_args("sync")
 
     server_seq = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
-    profile_id = Column(String(36), nullable=True)
-    family_id = Column(String(36), nullable=True)
+    profile_id = Column(uuid_type(), nullable=True)
+    family_id = Column(uuid_type(), nullable=True)
     entity_type = Column(String(50), nullable=False)
-    entity_id = Column(String(36), nullable=False)
+    entity_id = Column(uuid_type(), nullable=False)
     operation = Column(String(20), nullable=False)  # insert, update, delete
     row_version = Column(BigInteger, nullable=True)
     payload = Column(JSON, nullable=False)
     changed_at = Column(DateTime(timezone=True), default=datetime.utcnow)
-    actor_user_id = Column(String(36), nullable=True)
-    device_id = Column(String(36), nullable=True)
+    actor_user_id = Column(uuid_type(), nullable=True)
+    device_id = Column(uuid_type(), nullable=True)
     request_id = Column(String(100), nullable=True)
 
 
@@ -51,15 +51,15 @@ class Conflict(Base):
     __tablename__ = "conflicts"
     __table_args__ = table_schema_args("sync")
 
-    id = Column(String(36), primary_key=True, default=generate_uuid)
+    id = Column(uuid_type(), primary_key=True, default=generate_uuid)
     client_mutation_id = Column(BigInteger, nullable=False)
     entity_type = Column(String(50), nullable=False)
-    entity_id = Column(String(36), nullable=False)
+    entity_id = Column(uuid_type(), nullable=False)
     base_version = Column(BigInteger, nullable=True)
     server_version = Column(BigInteger, nullable=True)
     client_patch = Column(JSON, nullable=False)
     server_record = Column(JSON, nullable=False)
     resolution = Column(String(20), nullable=True)  # client, server, merged, rejected
-    resolved_by_user_id = Column(String(36), nullable=True)
+    resolved_by_user_id = Column(uuid_type(), nullable=True)
     created_at = Column(DateTime(timezone=True), default=datetime.utcnow)
     resolved_at = Column(DateTime(timezone=True), nullable=True)

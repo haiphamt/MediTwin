@@ -90,68 +90,75 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
       ),
       body: SafeArea(
         top: false,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: _sectionTabs(l),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: TextField(
-                controller: _search,
-                onChanged: _searchChanged,
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  hintStyle: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+        child: NestedScrollView(
+          headerSliverBuilder: (context, innerBoxIsScrolled) => [
+            SliverToBoxAdapter(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                    child: _sectionTabs(l),
                   ),
-                  hintText: _section == 0
-                      ? l.communitySearchPosts
-                      : l.communitySearchPlaceholder,
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  suffixIcon: _query.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: l.communityClearSearch,
-                          icon: const Icon(Icons.close_rounded),
-                          onPressed: () {
-                            _search.clear();
-                            _searchChanged('');
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    child: TextField(
+                      controller: _search,
+                      onChanged: _searchChanged,
+                      textInputAction: TextInputAction.search,
+                      decoration: InputDecoration(
+                        hintStyle: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                        hintText: _section == 0
+                            ? l.communitySearchPosts
+                            : l.communitySearchPlaceholder,
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        suffixIcon: _query.isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: l.communityClearSearch,
+                                icon: const Icon(Icons.close_rounded),
+                                onPressed: () {
+                                  _search.clear();
+                                  _searchChanged('');
+                                },
+                              ),
+                      ),
+                    ),
+                  ),
+                  if (_section == 0) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: FilterChip(
+                          label: const Text('Bài viết của tôi'),
+                          selected: _mine,
+                          onSelected: (value) {
+                            setState(() => _mine = value);
+                            _loadPosts();
                           },
                         ),
-                ),
-              ),
-            ),
-            if (_section == 0) ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: FilterChip(
-                    label: const Text('Bài viết của tôi'),
-                    selected: _mine,
-                    onSelected: (value) {
-                      setState(() => _mine = value);
-                      _loadPosts();
-                    },
-                  ),
-                ),
-              ),
-              _topicFilters(l),
-            ] else
-              _messageFilters(l),
-            Expanded(
-              child: RefreshIndicator(
-                onRefresh: _refresh,
-                child: _section == 0
-                    ? _posts(l)
-                    : _showDoctors
-                    ? _doctors(l)
-                    : _conversations(l),
+                      ),
+                    ),
+                    _topicFilters(l),
+                  ] else
+                    _messageFilters(l),
+                ],
               ),
             ),
           ],
+          body: RefreshIndicator(
+            onRefresh: _refresh,
+            child: _section == 0
+                ? _posts(l)
+                : _showDoctors
+                ? _doctors(l)
+                : _conversations(l),
+          ),
         ),
       ),
       floatingActionButton: _section == 0

@@ -37,6 +37,7 @@ class MedicationIntakeService:
                 db.query(StockLot)
                 .filter(
                     StockLot.prescription_item_id == schedule.prescription_item_id,
+                    StockLot.profile_id == occurrence.profile_id,
                     StockLot.source_type == "prescription",
                     StockLot.deleted_at.is_(None),
                 )
@@ -53,6 +54,7 @@ class MedicationIntakeService:
                 db.query(StockLot)
                 .filter(
                     StockLot.drug_id == schedule.drug_id,
+                    StockLot.profile_id == occurrence.profile_id,
                     StockLot.source_type == "self_purchased",
                     StockLot.deleted_at.is_(None),
                 )
@@ -69,6 +71,7 @@ class MedicationIntakeService:
             db.query(StockLot)
             .filter(
                 StockLot.drug_name_snapshot == schedule.drug_name_snapshot,
+                StockLot.profile_id == occurrence.profile_id,
                 StockLot.deleted_at.is_(None),
             )
             .first()
@@ -113,7 +116,7 @@ class MedicationIntakeService:
             db, occurrence, schedule
         )
 
-        is_sqlite = "sqlite" in settings.DATABASE_URL.lower()
+        is_sqlite = db.get_bind().dialect.name == 'sqlite'
         event_id = None
         event_type = action
 
@@ -172,16 +175,29 @@ class MedicationIntakeService:
                 event_id = existing_event.id
             else:
                 now_dt = actual_at or datetime.now(timezone.utc)
+                from app.modules.notification.policy import utc
+                if schedule.status != 'active' or occurrence.status == 'cancelled':
+                    raise IntakeError('Lịch uống đã đóng.', status_code=422)
+                if occurrence.status in {'taken', 'taken_late', 'skipped'}:
+                    raise IntakeError('Cữ thuốc đã được ghi nhận.', status_code=409)
+                if action == 'taken' and utc(now_dt) < utc(occurrence.scheduled_for) - timedelta(minutes=30):
+                    raise IntakeError('Không thể xác nhận uống thuốc sớm hơn 30 phút.', status_code=422)
+                if action == 'taken' and utc(now_dt) > utc(occurrence.scheduled_for) + timedelta(hours=48):
+                    raise IntakeError('Không thể thay đổi lịch sử sau 48 giờ.', status_code=422)
                 # Validation rules
                 if action == "skipped":
                     if not reason or not reason.strip():
                         raise IntakeError("Lý do bỏ qua cữ thuốc là bắt buộc", status_code=422)
                     event_type = "skipped"
                 elif action == "taken":
-                    event_type = "taken"
+                    event_type = 'taken_late' if utc(now_dt) > utc(occurrence.scheduled_for) + timedelta(minutes=30) else 'taken'
                 else:
                     raise IntakeError(f"Hành động không hỗ trợ: {action}", status_code=422)
 
+                if event_type in {'taken', 'taken_late'} and resolved_stock_lot_id:
+                    avail = inventory_service.get_stock_lot_current_quantity(db, resolved_stock_lot_id)
+                    if avail < Decimal(str(schedule.dose_amount)):
+                        raise IntakeError('Không đủ thuốc trong tủ.', status_code=422)
                 event = IntakeEvent(
                     profile_id=occurrence.profile_id,
                     occurrence_id=occurrence.id,

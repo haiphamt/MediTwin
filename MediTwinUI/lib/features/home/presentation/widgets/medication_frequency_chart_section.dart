@@ -24,7 +24,8 @@ class _MedicationFrequencyChartSectionState
     final theme = Theme.of(context);
     final data = _isWeekly ? _weekData : _monthData;
     final labels = _isWeekly ? _weekLabels : _monthLabels;
-    final avgCompliance = (data.reduce((a, b) => a + b) / data.length * 100).round();
+    final avgCompliance = (data.reduce((a, b) => a + b) / data.length * 100)
+        .round();
 
     return Container(
       width: double.infinity,
@@ -41,101 +42,36 @@ class _MedicationFrequencyChartSectionState
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Header Row: Tiêu đề + Toggle Tuần/Tháng (Responsive zero-overflow)
-          Row(
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.1),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.show_chart_rounded,
-                        size: 16,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Tần suất uống thuốc',
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              // Segmented Toggle
-              Container(
-                decoration: BoxDecoration(
-                  color: AppColors.background,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.border),
-                ),
-                padding: const EdgeInsets.all(2),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _buildToggleBtn('Tuần', _isWeekly, () {
-                      if (!_isWeekly) setState(() => _isWeekly = true);
-                    }),
-                    _buildToggleBtn('Tháng', !_isWeekly, () {
-                      if (_isWeekly) setState(() => _isWeekly = false);
-                    }),
-                  ],
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 8),
-
-          // Compliance metric mini row
-          Row(
-            children: [
-              Text(
-                '$avgCompliance%',
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primary,
-                  letterSpacing: -0.5,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: AppColors.success.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Header Row: Tiêu đề + Toggle Tuần/Tháng (Responsive zero-overflow)
+            Row(
+              children: [
+                Expanded(
+                  child: Row(
                     children: [
-                      Icon(Icons.check_circle_rounded, size: 12, color: AppColors.success),
-                      SizedBox(width: 4),
-                      Flexible(
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withValues(alpha: 0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.show_chart_rounded,
+                          size: 16,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
                         child: Text(
-                          'Tuân thủ đều đặn',
-                          style: TextStyle(
-                            fontSize: 10,
+                          'Tần suất uống thuốc',
+                          style: theme.textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.bold,
-                            color: AppColors.success,
+                            color: AppColors.textPrimary,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -144,31 +80,78 @@ class _MedicationFrequencyChartSectionState
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                _isWeekly ? '7 ngày qua' : 'Tháng này',
-                style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary),
-              ),
-            ],
-          ),
+                const SizedBox(width: 8),
+                // Segmented Toggle
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.background,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  padding: const EdgeInsets.all(2),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _buildToggleBtn('Tuần', _isWeekly, () {
+                        if (!_isWeekly) setState(() => _isWeekly = true);
+                      }),
+                      _buildToggleBtn('Tháng', !_isWeekly, () {
+                        if (_isWeekly) setState(() => _isWeekly = false);
+                      }),
+                    ],
+                  ),
+                ),
+              ],
+            ),
 
-          const SizedBox(height: 8),
+            const SizedBox(height: 8),
 
-          // Custom Line Chart
-          SizedBox(
-            height: 54,
-            width: double.infinity,
-            child: CustomPaint(
-              painter: _SmoothLineChartPainter(
-                data: data,
-                labels: labels,
-                lineColor: AppColors.primary,
-                gradientColor: AppColors.primary.withValues(alpha: 0.25),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  '$avgCompliance%',
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                  ),
+                ),
+                Text(
+                  '✓ Tuân thủ đều đặn',
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: AppColors.success,
+                  ),
+                ),
+                Text(
+                  _isWeekly ? '7 ngày qua' : 'Tháng này',
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+
+            // Custom Line Chart
+            SizedBox(
+              height: 54,
+              width: double.infinity,
+              child: CustomPaint(
+                painter: _SmoothLineChartPainter(
+                  data: data,
+                  labels: labels,
+                  lineColor: AppColors.primary,
+                  gradientColor: AppColors.primary.withValues(alpha: 0.25),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -246,10 +229,7 @@ class _SmoothLineChartPainter extends CustomPainter {
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [
-          gradientColor,
-          gradientColor.withValues(alpha: 0.0),
-        ],
+        colors: [gradientColor, gradientColor.withValues(alpha: 0.0)],
       ).createShader(Rect.fromLTWH(0, 0, width, chartHeight));
 
     canvas.drawPath(fillPath, fillPaint);
@@ -299,7 +279,8 @@ class _SmoothLineChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _SmoothLineChartPainter oldDelegate) {
-    return oldDelegate.data != data || oldDelegate.isWeekly != (labels.length == 7);
+    return oldDelegate.data != data ||
+        oldDelegate.isWeekly != (labels.length == 7);
   }
 
   bool get isWeekly => labels.length == 7;

@@ -6,8 +6,11 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from app.core.database import Base, get_db
-from app.main import app
+from tests.prototype_app import app
 from app.modules.identity.models import User
+from app.modules.identity.models import Device
+from app.core.fcm import fcm_client
+from unittest.mock import patch
 from app.modules.health.models import Profile
 from app.modules.medication.models import ScheduleRule, DoseOccurrence
 from app.modules.inventory.models import Cabinet, StockLot, StockMovement
@@ -152,7 +155,12 @@ def test_full_e2e_backend_lifecycle(client_with_db):
         deduplication_key=f"e2e-notif-{occ_id}",
         payload={"title": "Đến giờ uống thuốc", "body": "Amoxicillin 500mg"},
     )
-    sent_count = process_outbox_batch(session, batch_size=10)
+    session.add(Device(user_id=user_id, platform="android", push_token_hash="e2e-token-hash"))
+    session.commit()
+    with patch("app.workers.outbox_consumer.runtime_store.resolve_token", return_value="e2e-token"), patch.object(
+        fcm_client, "send_push_notification", return_value={"success_count": 1, "failure_count": 0}
+    ):
+        sent_count = process_outbox_batch(session, batch_size=10)
     assert sent_count == 1
 
     session.close()

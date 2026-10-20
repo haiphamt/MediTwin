@@ -4,6 +4,8 @@ import '../../domain/models/medicine_model.dart';
 import '../../domain/models/prescription_model.dart';
 import '../../domain/models/cabinet_item_transaction.dart';
 import '../../domain/repositories/medicine_repository.dart';
+import 'local_medicine_repository.dart';
+import '../../../../core/providers/user_provider.dart';
 
 class MockMedicineRepositoryImpl implements MedicineRepository {
   final List<MedicineModel> _mockData = [
@@ -469,7 +471,6 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
     ),
   ];
 
-
   final List<PrescriptionModel> _mockPrescriptions = [
     PrescriptionModel(
       id: 'Rx-12345',
@@ -701,5 +702,11 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
 }
 
 final medicineRepositoryProvider = Provider<MedicineRepository>((ref) {
-  return MockMedicineRepositoryImpl();
+  final user = ref.watch(userProvider);
+  if (user == null) throw StateError('Vui lòng đăng nhập để mở tủ thuốc');
+  return LocalMedicineRepository(
+    userId: user.id,
+    displayName: user.fullName,
+    serverProfileId: user.profileId,
+  );
 });

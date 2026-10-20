@@ -8,7 +8,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.core.database import Base, get_db
-from app.main import app
+from tests.prototype_app import app
 from app.modules.medication.models import ScheduleRule, ScheduleTime, DoseOccurrence
 from app.modules.medication.schedule_service import (
     create_schedule_service,

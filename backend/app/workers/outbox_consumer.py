@@ -11,6 +11,9 @@ from app.core.config import settings
 from app.core.fcm import fcm_client
 from app.modules.identity.models import Device
 from app.modules.notification.models import NotificationOutbox
+from app.modules.notification.policy import is_authorized, utc
+from app.modules.notification.runtime_store import runtime_store
+from app.modules.medication.models import DoseOccurrence, ScheduleRule
 
 logger = logging.getLogger(__name__)
 
@@ -50,7 +53,7 @@ def enqueue_notification(
 
 def process_outbox_batch(db: Session, batch_size: int = 50) -> int:
     """Quét và gửi các thông báo đang chờ trong notification.outbox với exponential backoff."""
-    is_sqlite = "sqlite" in settings.DATABASE_URL.lower()
+    is_sqlite = db.get_bind().dialect.name == "sqlite"
     now_dt = datetime.utcnow() if is_sqlite else datetime.now(timezone.utc)
 
     query = (
@@ -74,6 +77,24 @@ def process_outbox_batch(db: Session, batch_size: int = 50) -> int:
     processed_count = 0
     for item in items:
         try:
+            if not is_authorized(db, item, now_dt):
+                item.attempts = 5
+                item.last_error = "Cancelled: recipient access revoked, expired or inactive"
+                continue
+            if item.notification_type in {"dose_reminder", "secondary_reminder", "dependent_reminder"}:
+                occurrence_id = item.payload.get("data", {}).get("occurrenceId")
+                occurrence = db.query(DoseOccurrence).filter(DoseOccurrence.id == occurrence_id).first()
+                schedule = db.query(ScheduleRule).filter(ScheduleRule.id == occurrence.schedule_id).first() if occurrence else None
+                if (not occurrence or occurrence.deleted_at or occurrence.status != "scheduled"
+                        or not schedule or schedule.deleted_at or schedule.status != "active"):
+                    item.attempts = 5
+                    item.last_error = "Cancelled: dose completed or schedule inactive"
+                    continue
+                expires_at = item.payload.get("expiresAt")
+                if expires_at and utc(datetime.fromisoformat(expires_at)) <= utc(now_dt):
+                    item.attempts = 5
+                    item.last_error = "Cancelled: reminder expired"
+                    continue
             # 1. Tìm tokens của người nhận
             devices = (
                 db.query(Device)
@@ -84,21 +105,53 @@ def process_outbox_batch(db: Session, batch_size: int = 50) -> int:
                 )
                 .all()
             )
-            tokens = [d.push_token_hash for d in devices if d.push_token_hash]
+            delivered = set(item.payload.get("deliveredDeviceIds", []))
+            delivered_hashes = {d.push_token_hash for d in devices if str(d.id) in delivered}
+            distinct = {}
+            for device in devices:
+                if str(device.id) not in delivered and device.push_token_hash not in delivered_hashes:
+                    distinct.setdefault(device.push_token_hash, device)
+            devices = list(distinct.values())
+            if not devices:
+                if delivered:
+                    item.sent_at = datetime.now(timezone.utc)
+                    item.last_error = None
+                    processed_count += 1
+                    continue
+                raise RuntimeError("No active registered devices for this recipient")
 
             title = item.payload.get("title", "MediTwin Nhắc Nhở")
             body = item.payload.get("body", "Bạn có một thông báo mới về sức khỏe.")
-            data = item.payload.get("data", {})
+            data = {**item.payload.get("data", {}), "notificationId": str(item.id),
+                    "recipientUserId": str(item.recipient_user_id), "profileId": str(item.profile_id or "")}
 
             # 2. Gửi FCM
-            if tokens:
-                fcm_client.send_push_notification(
-                    device_tokens=tokens,
+            failed = 0
+            accepted = 0
+            for device in devices:
+                result = fcm_client.send_push_notification(
+                    device_tokens=[runtime_store.resolve_token(device.push_token_hash)],
                     title=title,
                     body=body,
                     data=data,
                     priority="high",
                 )
+                if result.get("success_count") == 1 and result.get("failure_count") == 0:
+                    delivered.add(str(device.id))
+                    item.payload = {**item.payload, "deliveredDeviceIds": sorted(delivered)}
+                    accepted += 1
+                elif 0 in result.get('invalid_token_indices', []):
+                    # Firebase says the installation no longer exists. Remove it
+                    # so a reinstall cannot keep retrying an obsolete token forever.
+                    device.revoked_at = now_dt
+                    device.push_token_hash = None
+                else:
+                    failed += 1
+            item.payload = {**item.payload, "deliveredDeviceIds": sorted(delivered)}
+            if failed:
+                raise RuntimeError(f"FCM rejected {failed} device(s); remaining devices will retry")
+            if not accepted and not delivered:
+                raise RuntimeError('All registered installations are unavailable')
 
             # 3. Đánh dấu thành công
             item.sent_at = datetime.now(timezone.utc)

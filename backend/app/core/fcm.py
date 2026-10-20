@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import logging
-import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -15,6 +14,8 @@ class FCMClient:
 
     def __init__(self, credentials_path: Optional[str] = None):
         self.credentials_path = credentials_path or settings.FIREBASE_CREDENTIALS_PATH
+        if not Path(self.credentials_path).is_absolute():
+            self.credentials_path = str(Path(__file__).resolve().parents[2] / self.credentials_path)
         self._initialized = False
         self._app = None
         self._init_firebase()
@@ -26,13 +27,16 @@ class FCMClient:
                 import firebase_admin
                 from firebase_admin import credentials
                 cred = credentials.Certificate(self.credentials_path)
-                self._app = firebase_admin.initialize_app(cred)
+                try:
+                    self._app = firebase_admin.get_app()
+                except ValueError:
+                    self._app = firebase_admin.initialize_app(cred)
                 self._initialized = True
                 logger.info("[FCMClient] Đã khởi tạo Firebase Admin SDK thành công.")
             except Exception as e:
-                logger.warning(f"[FCMClient] Không thể khởi tạo Firebase Admin SDK: {e}. Chuyển sang mock mode.")
+                logger.error("[FCMClient] Không thể khởi tạo Firebase Admin SDK: %s", type(e).__name__)
         else:
-            logger.info("[FCMClient] Không tìm thấy credentials file. Chạy ở chế độ FCM Mock Mode (Local/Test).")
+            logger.warning("[FCMClient] Chưa cấu hình Firebase. Thông báo sẽ giữ trạng thái chưa gửi.")
 
     def send_push_notification(
         self,
@@ -50,31 +54,33 @@ class FCMClient:
             try:
                 from firebase_admin import messaging
                 string_data = {k: str(v) for k, v in (data or {}).items()}
+                string_data.update({'title': title, 'body': body})
                 message = messaging.MulticastMessage(
                     tokens=device_tokens,
-                    notification=messaging.Notification(title=title, body=body),
+                    # Data-only lets the app verify the current recipient even
+                    # when Android wakes a background isolate after logout.
                     data=string_data,
                     android=messaging.AndroidConfig(
                         priority=priority,
-                        notification=messaging.AndroidNotification(
-                            channel_id="meditwin_reminders",
-                            priority="max",
-                            sound="default",
-                        ),
+                    ),
+                    apns=messaging.APNSConfig(
+                        headers={"apns-priority": "10"},
+                        payload=messaging.APNSPayload(messaging.Aps(content_available=True)),
                     ),
                 )
-                response = messaging.send_multicast(message)
+                response = messaging.send_each_for_multicast(message, app=self._app)
+                invalid = [i for i, result in enumerate(response.responses)
+                           if isinstance(result.exception, (messaging.UnregisteredError, messaging.SenderIdMismatchError))]
                 return {
                     "success_count": response.success_count,
                     "failure_count": response.failure_count,
+                    "invalid_token_indices": invalid,
                 }
             except Exception as e:
                 logger.error(f"[FCMClient] Lỗi khi gửi multicast message: {e}")
                 raise
 
-        # Mock Mode
-        logger.info(f"[FCMClient MOCK] Gửi Push '{title}' tới {len(device_tokens)} thiết bị: {body}")
-        return {"success_count": len(device_tokens), "failure_count": 0}
+        raise RuntimeError("Firebase is not configured; no notification was sent")
 
 
 fcm_client = FCMClient()
