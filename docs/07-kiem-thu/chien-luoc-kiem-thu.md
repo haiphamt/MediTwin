@@ -1,5 +1,7 @@
 # CHIẾN LƯỢC VÀ KẾ HOẠCH KIỂM THỬ (TEST STRATEGY & PLAN - MEDITWIN)
 
+> **Tiến độ 15/10/2026:** đây là kiến trúc/tiêu chí mục tiêu. Kết quả chạy thực tế và phần chưa tích hợp xem [audit toàn hệ thống](../../reports/system-audit-2026-10-15.md); không suy ra nghiệm thu chỉ từ checklist thiết kế.
+
 > [!NOTE]
 > Tài liệu này xác định toàn diện chiến lược kiểm thử, mô hình phân tầng, quy trình kiểm thử tự động hóa CI/CD, ma trận điểm ngắt giao diện (responsive breakpoints) và danh mục kịch bản kiểm thử trọng yếu của hệ sinh thái **MediTwin**.
 

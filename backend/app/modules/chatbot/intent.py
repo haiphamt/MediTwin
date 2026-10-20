@@ -79,7 +79,7 @@ async def _fallback_intent(message: str) -> str:
     return "unknown"
 
 
-async def recognize_intent(message: str, db: Session) -> IntentResult:
+async def recognize_intent(message: str, db: Session, user_id: str, allow_personal_data: bool = False) -> IntentResult:
     normalized = normalize(message)
     if _matches(normalized, EXPIRY_KEYWORDS):
         intent, confidence = "expiry", "rule"
@@ -89,7 +89,8 @@ async def recognize_intent(message: str, db: Session) -> IntentResult:
         intent = await _fallback_intent(message)
         confidence = "gemini" if intent != "unknown" else "low"
 
-    matched = find_best_drug_match(message, get_drug_candidates(db))
+    candidates = get_drug_candidates(db, user_id) if allow_personal_data else []
+    matched = find_best_drug_match(message, candidates)
     return IntentResult(
         intent=intent,
         matched_drug=matched["brand_name"] if matched else None,

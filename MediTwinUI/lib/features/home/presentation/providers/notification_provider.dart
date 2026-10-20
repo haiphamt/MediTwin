@@ -52,42 +52,7 @@ class AppNotification {
 class NotificationNotifier extends Notifier<List<AppNotification>> {
   @override
   List<AppNotification> build() {
-    final now = DateTime.now();
-    return [
-      AppNotification(
-        id: 'n1',
-        title: 'Đến giờ uống Panadol Extra',
-        body:
-            'Vui lòng uống Panadol Extra (1 viên) theo lịch trình sáng của bạn.',
-        time: now.subtract(const Duration(minutes: 10)),
-        icon: Icons.medication_rounded,
-        color: const Color(0xFF2196F3),
-        isRead: false,
-        routePath: '/home',
-      ),
-      AppNotification(
-        id: 'n2',
-        title: 'BS. Trần Văn A đã phản hồi',
-        body:
-            'Bác sĩ đã trả lời câu hỏi của bạn về tương tác thuốc trong phòng tư vấn.',
-        time: now.subtract(const Duration(hours: 1)),
-        icon: Icons.chat_bubble_rounded,
-        color: const Color(0xFF4CAF50),
-        isRead: false,
-        routePath: '/chat',
-        routeExtra: {'doctorId': 'doc_01', 'title': 'BS. Trần Văn A'},
-      ),
-      AppNotification(
-        id: 'n3',
-        title: 'Nhắc nhở lịch tiêm nhắc Cúm',
-        body: 'Lịch tiêm phòng viêm gan B sắp diễn ra sau 3 ngày nữa.',
-        time: now.subtract(const Duration(days: 1, hours: 2)),
-        icon: Icons.vaccines_rounded,
-        color: const Color(0xFFFF9800),
-        isRead: true,
-        routePath: '/health',
-      ),
-    ];
+    return [];
   }
 
   void markAsRead(String id) {

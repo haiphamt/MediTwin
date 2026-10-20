@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:uuid/uuid.dart';
+import '../../../../core/notifications/notification_service.dart';
 
 import '../../../../core/shared_widgets/primary_button.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -43,8 +45,22 @@ class _AddMedicineScreenState extends ConsumerState<AddMedicineScreen> {
     });
   }
 
-  void _finishSave(MedicineModel medicine) {
-    context.pop(medicine);
+  Future<void> _finishSave(MedicineModel medicine) async {
+    if (medicine.reminderTimes?.isNotEmpty ?? false) {
+      if (!await NotificationService.instance.requestPermissions()) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Chưa cấp quyền thông báo/báo thức. Tắt nhắc hoặc cấp quyền rồi lưu lại.',
+              ),
+            ),
+          );
+        }
+        return;
+      }
+    }
+    if (mounted) context.pop(medicine);
   }
 
   void _save(BuildContext context) {
@@ -61,10 +77,17 @@ class _AddMedicineScreenState extends ConsumerState<AddMedicineScreen> {
     final addedQty = int.tryParse(formNotifier.quantityController.text) ?? 1;
 
     // BR-MED-004: Duplicate check if not adding to prescription and name is known
-    if (!widget.isAddingToPrescription && !formState.isUnknownName && enteredName.isNotEmpty) {
-      final existingMedicines = ref.read(medicineListProvider).asData?.value ?? [];
+    if (!widget.isAddingToPrescription &&
+        !formState.isUnknownName &&
+        enteredName.isNotEmpty) {
+      final existingMedicines =
+          ref.read(medicineListProvider).asData?.value ?? [];
       final duplicate = existingMedicines.cast<MedicineModel?>().firstWhere(
-        (m) => m != null && m.name.trim().toLowerCase() == enteredName.toLowerCase(),
+        (m) =>
+            m != null &&
+            m.familyId == widget.familyId &&
+            m.type == formState.selectedType &&
+            m.name.trim().toLowerCase() == enteredName.toLowerCase(),
         orElse: () => null,
       );
 
@@ -85,23 +108,45 @@ class _AddMedicineScreenState extends ConsumerState<AddMedicineScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogCtx),
-                child: const Text('Hủy', style: TextStyle(color: AppColors.textSecondary)),
+                child: const Text(
+                  'Hủy',
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
               ),
               TextButton(
                 onPressed: () {
                   Navigator.pop(dialogCtx);
                   // Create separate duplicate record
-                  _commitNewMedicine(formState, formNotifier, enteredName, addedQty);
+                  _commitNewMedicine(
+                    formState,
+                    formNotifier,
+                    enteredName,
+                    addedQty,
+                  );
                 },
                 child: const Text('Tạo riêng'),
               ),
               ElevatedButton(
-                onPressed: () {
+                onPressed: () async {
                   Navigator.pop(dialogCtx);
-                  ref.read(medicineListProvider.notifier).updateQuantity(duplicate.id, addedQty);
+                  try {
+                    await ref
+                        .read(medicineListProvider.notifier)
+                        .updateQuantity(duplicate.id, addedQty);
+                  } catch (e) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Chưa cộng dồn được thuốc: $e')),
+                      );
+                    }
+                    return;
+                  }
+                  if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Đã cộng dồn $addedQty ${duplicate.unit ?? "viên"} vào thuốc "${duplicate.name}"'),
+                      content: Text(
+                        'Đã cộng dồn $addedQty ${duplicate.unit ?? "viên"} vào thuốc "${duplicate.name}"',
+                      ),
                       backgroundColor: AppColors.success,
                       behavior: SnackBarBehavior.floating,
                     ),
@@ -131,10 +176,10 @@ class _AddMedicineScreenState extends ConsumerState<AddMedicineScreen> {
     int addedQty,
   ) {
     final l10n = AppLocalizations.of(context);
-    final String prescriptionId = DateTime.now().millisecondsSinceEpoch.toString();
+    final String prescriptionId = const Uuid().v4();
 
     final medicine = MedicineModel(
-      id: '${prescriptionId}_0',
+      id: prescriptionId,
       name: formState.isUnknownName
           ? (l10n?.unknownDrugName ?? 'Thuốc không rõ tên')
           : enteredName,
@@ -176,7 +221,8 @@ class _AddMedicineScreenState extends ConsumerState<AddMedicineScreen> {
 
   Future<bool> _onWillPop() async {
     final formNotifier = ref.read(addMedicineFormProvider.notifier);
-    final hasContent = formNotifier.nameController.text.trim().isNotEmpty ||
+    final hasContent =
+        formNotifier.nameController.text.trim().isNotEmpty ||
         formNotifier.quantityController.text.trim().isNotEmpty;
 
     if (!hasContent) return true;
@@ -242,55 +288,55 @@ class _AddMedicineScreenState extends ConsumerState<AddMedicineScreen> {
             },
           ),
         ),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: Column(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20.0,
-                    vertical: 16.0,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      MedicineInfoSection(
-                        isAddingToPrescription: widget.isAddingToPrescription,
-                      ),
-                      const SizedBox(height: 24),
-                      const Divider(height: 1, color: AppColors.border),
-                      const SizedBox(height: 24),
+        body: SafeArea(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20.0,
+                      vertical: 16.0,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        MedicineInfoSection(
+                          isAddingToPrescription: widget.isAddingToPrescription,
+                        ),
+                        const SizedBox(height: 24),
+                        const Divider(height: 1, color: AppColors.border),
+                        const SizedBox(height: 24),
 
-                      const ReminderSection(),
-                      const SizedBox(height: 32),
-                    ],
+                        const ReminderSection(),
+                        const SizedBox(height: 32),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              // Sticky Bottom Save Button
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: const BoxDecoration(
-                  color: AppColors.surface,
-                  border: Border(
-                    top: BorderSide(color: AppColors.border, width: 1),
+                // Sticky Bottom Save Button
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: const BoxDecoration(
+                    color: AppColors.surface,
+                    border: Border(
+                      top: BorderSide(color: AppColors.border, width: 1),
+                    ),
+                  ),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: PrimaryButton(
+                      text: l10n?.save ?? 'Lưu thuốc',
+                      onPressed: isValid ? () => _save(context) : null,
+                    ),
                   ),
                 ),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: PrimaryButton(
-                    text: l10n?.save ?? 'Lưu thuốc',
-                    onPressed: isValid ? () => _save(context) : null,
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 }

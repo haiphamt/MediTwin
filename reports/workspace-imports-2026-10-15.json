@@ -1,0 +1,142 @@
+{
+  "MediTwinUI": {
+    "lib_files": 123,
+    "runtime_reachable": 108,
+    "runtime_and_tests_reachable": 108,
+    "not_reached_from_main_or_tests": [
+      "MediTwinUI/lib/features/medicine/presentation/widgets/add_stock_bottom_sheet.dart",
+      "MediTwinUI/lib/features/medicine/presentation/widgets/medicine_type_section.dart",
+      "MediTwinUI/lib/features/home/presentation/widgets/profile_bottom_sheet.dart",
+      "MediTwinUI/lib/features/home/presentation/widgets/reminder_card.dart",
+      "MediTwinUI/lib/features/home/presentation/widgets/statistic_card.dart",
+      "MediTwinUI/lib/features/health_profile/presentation/widgets/health_module_card.dart",
+      "MediTwinUI/lib/features/family/presentation/widgets/family_card.dart",
+      "MediTwinUI/lib/core/network/change_log_model.dart",
+      "MediTwinUI/lib/core/shared_widgets/app_action_chip.dart",
+      "MediTwinUI/lib/core/shared_widgets/app_choice_chip.dart",
+      "MediTwinUI/lib/core/shared_widgets/app_icon.dart",
+      "MediTwinUI/lib/core/shared_widgets/app_picker_field.dart",
+      "MediTwinUI/lib/core/shared_widgets/offline_banner.dart",
+      "MediTwinUI/lib/core/shared_widgets/responsive_layout.dart",
+      "MediTwinUI/lib/core/utils/responsive_util.dart"
+    ],
+    "missing_imports": []
+  },
+  "AdminDoctorUI": {
+    "lib_files": 164,
+    "runtime_reachable": 104,
+    "runtime_and_tests_reachable": 104,
+    "not_reached_from_main_or_tests": [
+      "AdminDoctorUI/lib/shared/enums/consent_status.dart",
+      "AdminDoctorUI/lib/shared/enums/notification_type.dart",
+      "AdminDoctorUI/lib/shared/models/chat_message.dart",
+      "AdminDoctorUI/lib/shared/models/doctor.dart",
+      "AdminDoctorUI/lib/shared/models/family_member.dart",
+      "AdminDoctorUI/lib/shared/models/forum_post.dart",
+      "AdminDoctorUI/lib/shared/models/forum_reply.dart",
+      "AdminDoctorUI/lib/shared/models/lab_result.dart",
+      "AdminDoctorUI/lib/shared/models/medication.dart",
+      "AdminDoctorUI/lib/shared/models/notification.dart",
+      "AdminDoctorUI/lib/shared/models/patient.dart",
+      "AdminDoctorUI/lib/shared/models/prescription.dart",
+      "AdminDoctorUI/lib/shared/models/user.dart",
+      "AdminDoctorUI/lib/shared/models/vaccination.dart",
+      "AdminDoctorUI/lib/services/ai/ai_service.dart",
+      "AdminDoctorUI/lib/services/api/api_service.dart",
+      "AdminDoctorUI/lib/services/api/endpoints.dart",
+      "AdminDoctorUI/lib/services/auth/auth_service.dart",
+      "AdminDoctorUI/lib/services/database/app_database.dart",
+      "AdminDoctorUI/lib/services/notification/notification_service.dart",
+      "AdminDoctorUI/lib/services/sync/conflict_resolver.dart",
+      "AdminDoctorUI/lib/services/sync/sync_service.dart",
+      "AdminDoctorUI/lib/services/database/dao/doctor_dao.dart",
+      "AdminDoctorUI/lib/services/database/dao/patient_dao.dart",
+      "AdminDoctorUI/lib/services/database/dao/user_dao.dart",
+      "AdminDoctorUI/lib/features/verification/domain/usecases/check_verification_status_usecase.dart",
+      "AdminDoctorUI/lib/features/verification/domain/usecases/upload_certificate_usecase.dart",
+      "AdminDoctorUI/lib/features/verification/data/datasources/verification_remote_datasource.dart",
+      "AdminDoctorUI/lib/features/profile/presentation/widgets/profile_header.dart",
+      "AdminDoctorUI/lib/features/notification/presentation/widgets/notification_item.dart",
+      "AdminDoctorUI/lib/features/home/presentation/widgets/quick_action_button.dart",
+      "AdminDoctorUI/lib/features/doctor_patients/domain/usecases/get_doctor_patients_usecase.dart",
+      "AdminDoctorUI/lib/features/doctor_patients/domain/usecases/get_doctor_patient_detail_usecase.dart",
+      "AdminDoctorUI/lib/features/auth/domain/usecases/check_auth_usecase.dart",
+      "AdminDoctorUI/lib/features/auth/domain/usecases/login_usecase.dart",
+      "AdminDoctorUI/lib/features/auth/domain/usecases/logout_usecase.dart",
+      "AdminDoctorUI/lib/features/auth/data/datasources/auth_local_datasource.dart",
+      "AdminDoctorUI/lib/features/auth/data/datasources/auth_remote_datasource.dart",
+      "AdminDoctorUI/lib/features/auth/data/models/login_request_model.dart",
+      "AdminDoctorUI/lib/features/admin_user/presentation/widgets/admin_user_filter.dart",
+      "AdminDoctorUI/lib/features/admin_user/presentation/widgets/admin_user_table.dart",
+      "AdminDoctorUI/lib/features/admin_forum/presentation/widgets/admin_forum_post_card.dart",
+      "AdminDoctorUI/lib/features/admin_forum/presentation/widgets/admin_forum_stats.dart",
+      "AdminDoctorUI/lib/features/admin_doctor/presentation/widgets/admin_doctor_filter.dart",
+      "AdminDoctorUI/lib/features/admin_doctor/presentation/widgets/admin_doctor_table.dart",
+      "AdminDoctorUI/lib/features/admin_dashboard/presentation/widgets/admin_chart_widget.dart",
+      "AdminDoctorUI/lib/features/admin_dashboard/presentation/widgets/admin_kpi_card.dart",
+      "AdminDoctorUI/lib/core/constants/api_endpoints.dart",
+      "AdminDoctorUI/lib/core/constants/storage_keys.dart",
+      "AdminDoctorUI/lib/core/errors/exceptions.dart",
+      "AdminDoctorUI/lib/core/errors/failures.dart",
+      "AdminDoctorUI/lib/core/network/dio_client.dart",
+      "AdminDoctorUI/lib/core/network/network_info.dart",
+      "AdminDoctorUI/lib/core/storage/local_storage.dart",
+      "AdminDoctorUI/lib/core/storage/secure_storage.dart",
+      "AdminDoctorUI/lib/core/utils/date_utils.dart",
+      "AdminDoctorUI/lib/core/utils/permission_utils.dart",
+      "AdminDoctorUI/lib/core/utils/validation_utils.dart",
+      "AdminDoctorUI/lib/core/widgets/app_header_capsule.dart",
+      "AdminDoctorUI/lib/core/widgets/app_input.dart"
+    ],
+    "missing_imports": []
+  },
+  "AdminDoctorUI/admin_web": {
+    "lib_files": 51,
+    "runtime_reachable": 41,
+    "runtime_and_tests_reachable": 41,
+    "not_reached_from_main_or_tests": [
+      "AdminDoctorUI/admin_web/lib/features/user_management/application/user_management_controller.dart",
+      "AdminDoctorUI/admin_web/lib/features/user_management/data/models/admin_user_model.dart",
+      "AdminDoctorUI/admin_web/lib/features/user_management/data/repositories/user_management_repository.dart",
+      "AdminDoctorUI/admin_web/lib/features/forum_moderation/application/forum_moderation_controller.dart",
+      "AdminDoctorUI/admin_web/lib/features/forum_moderation/data/models/reported_post_model.dart",
+      "AdminDoctorUI/admin_web/lib/features/forum_moderation/data/repositories/forum_moderation_repository.dart",
+      "AdminDoctorUI/admin_web/lib/features/dashboard/application/admin_dashboard_controller.dart",
+      "AdminDoctorUI/admin_web/lib/features/dashboard/data/models/admin_dashboard_model.dart",
+      "AdminDoctorUI/admin_web/lib/features/dashboard/data/repositories/admin_dashboard_repository.dart",
+      "AdminDoctorUI/admin_web/lib/core/constants/app_constants.dart"
+    ],
+    "missing_imports": [
+      {
+        "file": "AdminDoctorUI/admin_web/lib/features/user_management/data/admin_user_repository.dart",
+        "uri": "../../../../core/constants/app_constants.dart",
+        "resolved_target": "AdminDoctorUI/admin_web/core/constants/app_constants.dart"
+      },
+      {
+        "file": "AdminDoctorUI/admin_web/lib/features/settings/data/admin_settings_repository.dart",
+        "uri": "../../../../core/constants/app_constants.dart",
+        "resolved_target": "AdminDoctorUI/admin_web/core/constants/app_constants.dart"
+      },
+      {
+        "file": "AdminDoctorUI/admin_web/lib/features/doctor_verification/data/admin_doctor_repository.dart",
+        "uri": "../../../../core/constants/app_constants.dart",
+        "resolved_target": "AdminDoctorUI/admin_web/core/constants/app_constants.dart"
+      },
+      {
+        "file": "AdminDoctorUI/admin_web/lib/features/dashboard/data/admin_dashboard_repository.dart",
+        "uri": "../../../../core/constants/app_constants.dart",
+        "resolved_target": "AdminDoctorUI/admin_web/core/constants/app_constants.dart"
+      },
+      {
+        "file": "AdminDoctorUI/admin_web/lib/features/dashboard/presentation/widgets/kpi_card.dart",
+        "uri": "../../../../../core/theme/app_colors.dart",
+        "resolved_target": "AdminDoctorUI/admin_web/core/theme/app_colors.dart"
+      },
+      {
+        "file": "AdminDoctorUI/admin_web/lib/features/dashboard/presentation/widgets/kpi_card.dart",
+        "uri": "../../../../../core/theme/app_spacing.dart",
+        "resolved_target": "AdminDoctorUI/admin_web/core/theme/app_spacing.dart"
+      }
+    ]
+  }
+}

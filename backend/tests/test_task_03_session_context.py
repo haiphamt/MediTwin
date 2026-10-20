@@ -52,7 +52,7 @@ class TestTask03SessionContext(unittest.TestCase):
                 role="worker",
             )
             worker_calls = [str(c[0][0]) for c in mock_session.execute.call_args_list]
-            self.assertTrue(any("SET ROLE meditwin_system_worker" in c for c in worker_calls))
+            self.assertTrue(any("SET LOCAL ROLE meditwin_system_worker" in c for c in worker_calls))
             self.assertTrue(any("app.user_id" in c for c in worker_calls))
         finally:
             sc.settings.DATABASE_URL = original_db_url

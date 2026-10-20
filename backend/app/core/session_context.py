@@ -36,7 +36,7 @@ def set_transaction_context(
     
     if role == "worker":
         # Role dành riêng cho tác vụ ngầm hệ thống (chốt missed, outbox dispatcher)
-        session.execute(text("SET ROLE meditwin_system_worker;"))
+        session.execute(text("SET LOCAL ROLE meditwin_system_worker;"))
         if user_id:
             session.execute(
                 text("SELECT set_config('app.user_id', :uid, true);"),
@@ -52,6 +52,7 @@ def set_transaction_context(
             {"req_id": f"worker-{req_id}"},
         )
     else:
+        session.execute(text('SET LOCAL ROLE meditwin_system_app;'))
         if user_id:
             session.execute(
                 text("SELECT set_config('app.user_id', :uid, true);"),

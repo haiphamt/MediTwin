@@ -1,4 +1,6 @@
 import 'dart:async';
+import '../../data/repositories/local_medicine_repository.dart';
+import '../../../../core/notifications/notification_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/repositories/mock_medicine_repository.dart';
@@ -12,7 +14,7 @@ class MedicineListNotifier extends AsyncNotifier<List<MedicineModel>> {
 
   @override
   FutureOr<List<MedicineModel>> build() async {
-    return _repository.getMedicines();
+    return ref.watch(medicineRepositoryProvider).getMedicines();
   }
 
   Future<void> loadMedicines() async {
@@ -21,68 +23,37 @@ class MedicineListNotifier extends AsyncNotifier<List<MedicineModel>> {
     ref.read(prescriptionListProvider.notifier).loadPrescriptions();
   }
 
-  Future<void> updateQuantity(String id, int delta) async {
-    try {
-      await _repository.updateQuantity(id, delta);
-      ref.invalidate(medicineTransactionsProvider(id));
-      // Optimistic update
-      if (state.hasValue) {
-        final List<MedicineModel> currentList = List.from(state.value!);
-        final index = currentList.indexWhere((m) => m.id == id);
-        if (index != -1) {
-          final current = currentList[index];
-          final newQuantity = (current.quantity ?? 0) + delta;
-          currentList[index] = current.copyWith(
-            quantity: newQuantity < 0 ? 0 : newQuantity,
-          );
-          state = AsyncData(currentList);
-        }
-      }
-    } catch (e) {
-      loadMedicines();
+  Future<void> _refresh() async {
+    state = AsyncData(await _repository.getMedicines());
+    ref.invalidate(prescriptionListProvider);
+    final repository = _repository;
+    if (repository is LocalMedicineRepository) {
+      await NotificationService.instance.reconcile(repository);
     }
+  }
+
+  Future<void> updateQuantity(String id, int delta) async {
+    await _repository.updateQuantity(id, delta);
+    ref.invalidate(medicineTransactionsProvider(id));
+    await _refresh();
   }
 
   Future<void> addMedicine(MedicineModel medicine) async {
-    try {
-      await _repository.addMedicine(medicine);
-      ref.invalidate(medicineTransactionsProvider(medicine.id));
-      if (state.hasValue) {
-        state = AsyncData([...state.value!, medicine]);
-      }
-    } catch (e) {
-      loadMedicines();
-    }
+    await _repository.addMedicine(medicine);
+    ref.invalidate(medicineTransactionsProvider(medicine.id));
+    await _refresh();
   }
 
   Future<void> updateMedicine(MedicineModel medicine) async {
-    try {
-      await _repository.updateMedicine(medicine);
-      ref.invalidate(medicineTransactionsProvider(medicine.id));
-      if (state.hasValue) {
-        final List<MedicineModel> currentList = List.from(state.value!);
-        final index = currentList.indexWhere((m) => m.id == medicine.id);
-        if (index != -1) {
-          currentList[index] = medicine;
-          state = AsyncData(currentList);
-        }
-      }
-    } catch (e) {
-      loadMedicines();
-    }
+    await _repository.updateMedicine(medicine);
+    ref.invalidate(medicineTransactionsProvider(medicine.id));
+    await _refresh();
   }
 
   Future<void> deleteMedicine(String id) async {
-    try {
-      await _repository.deleteMedicine(id);
-      if (state.hasValue) {
-        final List<MedicineModel> currentList = List.from(state.value!);
-        currentList.removeWhere((m) => m.id == id);
-        state = AsyncData(currentList);
-      }
-    } catch (e) {
-      loadMedicines();
-    }
+    await _repository.deleteMedicine(id);
+    ref.invalidate(medicineTransactionsProvider(id));
+    await _refresh();
   }
 }
 
@@ -96,7 +67,7 @@ class PrescriptionListNotifier extends AsyncNotifier<List<PrescriptionModel>> {
 
   @override
   FutureOr<List<PrescriptionModel>> build() async {
-    return _repository.getPrescriptions();
+    return ref.watch(medicineRepositoryProvider).getPrescriptions();
   }
 
   Future<void> loadPrescriptions() async {
@@ -104,54 +75,28 @@ class PrescriptionListNotifier extends AsyncNotifier<List<PrescriptionModel>> {
     state = await AsyncValue.guard(() => _repository.getPrescriptions());
   }
 
-  Future<void> addPrescription(PrescriptionModel prescription) async {
-    try {
-      await _repository.addPrescription(prescription);
-      if (state.hasValue) {
-        state = AsyncData([...state.value!, prescription]);
-      }
-      ref.read(medicineListProvider.notifier).loadMedicines();
-    } catch (e) {
-      loadPrescriptions();
+  Future<void> _refresh() async {
+    state = AsyncData(await _repository.getPrescriptions());
+    ref.invalidate(medicineListProvider);
+    final repository = _repository;
+    if (repository is LocalMedicineRepository) {
+      await NotificationService.instance.reconcile(repository);
     }
+  }
+
+  Future<void> addPrescription(PrescriptionModel prescription) async {
+    await _repository.addPrescription(prescription);
+    await _refresh();
   }
 
   Future<void> deletePrescription(String id) async {
-    try {
-      await _repository.deletePrescription(id);
-      if (state.hasValue) {
-        final List<PrescriptionModel> currentList = List.from(state.value!);
-        currentList.removeWhere((p) => p.id == id);
-        state = AsyncData(currentList);
-      }
-      // Reload medicine list because prescription medicines were deleted
-      ref.read(medicineListProvider.notifier).loadMedicines();
-    } catch (e) {
-      loadPrescriptions();
-    }
+    await _repository.deletePrescription(id);
+    await _refresh();
   }
 
   Future<void> updatePrescriptionQuantity(String id, int delta) async {
-    try {
-      await _repository.updatePrescriptionQuantity(id, delta);
-      if (state.hasValue) {
-        final List<PrescriptionModel> currentList = List.from(state.value!);
-        final index = currentList.indexWhere((p) => p.id == id);
-        if (index != -1) {
-          final current = currentList[index];
-          currentList[index] = current.copyWith(
-            quantity: (current.quantity + delta) < 1
-                ? 1
-                : (current.quantity + delta),
-          );
-          state = AsyncData(currentList);
-        }
-      }
-      // Reload medicine list to sync child medicines stock
-      ref.read(medicineListProvider.notifier).loadMedicines();
-    } catch (e) {
-      loadPrescriptions();
-    }
+    await _repository.updatePrescriptionQuantity(id, delta);
+    await _refresh();
   }
 }
 

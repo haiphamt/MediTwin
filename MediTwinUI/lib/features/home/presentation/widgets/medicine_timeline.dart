@@ -157,7 +157,10 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
     }
   }
 
-  void _showIntakeDetailBottomSheet(BuildContext context, ReminderModel reminder) {
+  void _showIntakeDetailBottomSheet(
+    BuildContext context,
+    ReminderModel reminder,
+  ) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final timeStr =
@@ -237,9 +240,8 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                                 children: [
                                   Text(
                                     reminder.displayMedicineName,
-                                    style: theme.textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                                    style: theme.textTheme.titleMedium
+                                        ?.copyWith(fontWeight: FontWeight.bold),
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -313,7 +315,8 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                   ),
 
                   // Sub medicines for prescription
-                  if (reminder.isPrescription && reminder.subMedicines != null) ...[
+                  if (reminder.isPrescription &&
+                      reminder.subMedicines != null) ...[
                     const SizedBox(height: 16),
                     Text(
                       'Danh sách thuốc trong đơn:',
@@ -359,14 +362,30 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                       width: double.infinity,
                       height: 48,
                       child: ElevatedButton.icon(
-                        onPressed: () {
-                          ref
-                              .read(homeRemindersProvider.notifier)
-                              .markAsTaken(reminder.id);
+                        onPressed: () async {
+                          try {
+                            await ref
+                                .read(homeRemindersProvider.notifier)
+                                .markAsTaken(reminder.id);
+                          } catch (e) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Chưa ghi nhận được cữ thuốc: $e',
+                                  ),
+                                ),
+                              );
+                            }
+                            return;
+                          }
+                          if (!context.mounted) return;
                           Navigator.pop(context);
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text('Đã ghi nhận uống thuốc thành công!'),
+                              content: Text(
+                                'Đã ghi nhận uống thuốc thành công!',
+                              ),
                               backgroundColor: AppColors.success,
                               behavior: SnackBarBehavior.floating,
                             ),
@@ -607,10 +626,24 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                         SizedBox(
                           height: 32,
                           child: ElevatedButton(
-                            onPressed: () {
-                              ref
-                                  .read(homeRemindersProvider.notifier)
-                                  .markAsTaken(reminder.id);
+                            onPressed: () async {
+                              try {
+                                await ref
+                                    .read(homeRemindersProvider.notifier)
+                                    .markAsTaken(reminder.id);
+                              } catch (e) {
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        'Chưa ghi nhận được cữ thuốc: $e',
+                                      ),
+                                    ),
+                                  );
+                                }
+                                return;
+                              }
+                              if (!context.mounted) return;
                             },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,

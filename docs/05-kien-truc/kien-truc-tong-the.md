@@ -1,5 +1,7 @@
 # KIẾN TRÚC TỔNG THỂ HỆ THỐNG (SYSTEM ARCHITECTURE - MEDITWIN)
 
+> **Tiến độ 15/10/2026:** đây là kiến trúc/tiêu chí mục tiêu. Kết quả chạy thực tế và phần chưa tích hợp xem [audit toàn hệ thống](../../reports/system-audit-2026-10-15.md); không suy ra nghiệm thu chỉ từ checklist thiết kế.
+
 > [!IMPORTANT]
 > Tài liệu này đặc tả toàn bộ kiến trúc kỹ thuật của hệ sinh thái **MediTwin**, bao gồm mô hình hoạt động Ngoại tuyến (Offline-First), luồng đồng bộ dữ liệu hai chiều, đặc tả kỹ thuật các thành phần cốt lõi và các lớp bảo vệ an toàn dữ liệu y tế.
 

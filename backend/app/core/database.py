@@ -1,4 +1,5 @@
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, String
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import declarative_base, sessionmaker
 from app.core.config import settings
 
@@ -8,6 +9,8 @@ connect_args = {"check_same_thread": False, "timeout": 30} if "sqlite" in settin
 engine = create_engine(
     settings.DATABASE_URL,
     connect_args=connect_args,
+    pool_pre_ping=True,
+    pool_recycle=1800,
     echo=False
 )
 
@@ -19,6 +22,11 @@ if engine.dialect.name == "sqlite":
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 Base = declarative_base()
+
+
+def uuid_type():
+    """Match existing PostgreSQL uuid columns while preserving SQLite text IDs."""
+    return String(36).with_variant(UUID(as_uuid=False), 'postgresql')
 
 
 def table_schema_args(schema_name: str, *args, **kwargs):

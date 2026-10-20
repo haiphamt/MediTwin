@@ -1,8 +1,45 @@
 # ĐẶC TẢ GIAO DIỆN LẬP TRÌNH ỨNG DỤNG (API SPECIFICATION - MEDITWIN)
 
+> **Hiện trạng runtime 15/10/2026:** phần 1 trở đi giữ hợp đồng thiết kế mục tiêu;
+> không được hiểu mọi endpoint dưới đây đã triển khai. Contract chạy thực tế lấy
+> từ OpenAPI của `backend/app/main.py` với ENABLE_LEGACY_API=false.
+
+## API đang được mount mặc định
+
+| Method | Path đầy đủ | Hiện trạng |
+|---|---|---|
+| GET | `/` | Metadata dịch vụ |
+| GET | `/health` | Liveness, chưa kiểm tra DB/Redis/FCM |
+| POST | `/api/chat` | HTTP AI; chưa auth/consent server 24h, chưa scope user/RLS context |
+| POST | `/api/v1/auth/firebase-session` | Firebase JWT, xác minh email/revocation, provision patient/self |
+| POST | `/api/v1/devices/push-token` | JWT, thiết bị của user, encrypted token store |
+| DELETE | `/api/v1/devices/{device_id}/push-token` | JWT, revoke thiết bị thuộc user |
+| POST | `/api/v1/notifications/test` | JWT, chỉ gửi thử cho tài khoản hiện tại |
+| GET | `/api/v1/notifications/caregiver-profiles` | JWT, chỉ profile có quyền caregiver |
+| PATCH | `/api/v1/profiles/{profile_id}/notification-settings` | JWT/caregiver, opt-in nhắc định kỳ |
+| POST | `/api/v1/sync/batch` | JWT/device/owner; chỉ self profile/tủ cá nhân và entity được phép |
+| GET | `/api/v1/sync/pull?profileID=...&cursor=0&limit=100` | JWT/owner; cursor server_seq |
+
+Đăng ký/đăng nhập/reset bệnh nhân đang gọi Firebase SDK, không gọi `/auth/register`
+hoặc `/auth/login` trong thiết kế. REST cabinet/inventory/schedules và sync router
+cũ chỉ mount khi bật ENABLE_LEGACY_API; các endpoint tin caller identity này không
+được dùng cho deployment. `/sync/conflicts/{id}/resolve` chưa có trong router JWT.
+
+Batch nhận `{deviceId, mutations:[{mutationId, entityType, entityId, operation,
+baseVersion, patch}]}`; patch hiện dùng tên cột snake_case. Pull cần profileID.
+Auth/notification/sync trả success/data/meta; chatbot trả reply/matched_drug/intent/
+prescription_mode trực tiếp. HTTPException hiện dùng `{detail:...}`; error envelope
+bên dưới là mục tiêu chưa áp dụng đồng nhất. OpenAPI ở `/api/v1/openapi.json`.
+
+MEDITWIN_API_URL cho mobile dùng URL kết thúc `/api/v1`. ChatbotRepository đã chuẩn
+hóa phần này để gọi `/api/chat` trên cùng host. Các host staging/production trong
+phần thiết kế là ví dụ, chưa được audit xác nhận đã deploy.
+
+Xem [báo cáo toàn hệ thống](../../reports/system-audit-2026-10-15.md).
+
 > [!IMPORTANT]
-> Tài liệu này là Hợp đồng Kỹ thuật API (API Technical Contract) chuẩn xác và đầy đủ nhất giữa các ứng dụng Client (`MediTwinUI`, `AdminDoctorUI`, `admin_web`) và Backend Gateway (FastAPI).
-> Mọi Endpoint đều tuân thủ RESTful conventions, trả về mã trạng thái HTTP chuẩn và cấu trúc JSON đồng nhất.
+> Phần thiết kế này là hợp đồng mục tiêu giữa các ứng dụng Client (`MediTwinUI`, `AdminDoctorUI`, `admin_web`) và Backend Gateway (FastAPI).
+> Cần đối chiếu bảng runtime phía trên trước khi tích hợp; response/error envelope chưa đồng nhất toàn bộ.
 
 ---
 

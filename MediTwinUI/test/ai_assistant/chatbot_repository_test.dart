@@ -8,6 +8,44 @@ import 'package:meditwin/features/ai_assistant/data/repositories/chatbot_reposit
 import 'package:meditwin/features/ai_assistant/domain/models/chatbot_models.dart';
 
 void main() {
+  for (final baseUrl in [
+    'https://chat.example/',
+    'https://chat.example/api/v1',
+    'https://chat.example/api/v1/',
+  ]) {
+    test('uses the root chat endpoint with base URL $baseUrl', () async {
+      final repository = ChatbotRepository(
+        baseUrl: baseUrl,
+        client: MockClient((request) async {
+          expect(request.url.toString(), 'https://chat.example/api/chat');
+          return http.Response(jsonEncode({'reply': 'OK'}), 200);
+        }),
+      );
+
+      expect(
+        (await repository.send(
+          const ChatbotRequest(message: 'Xin chào'),
+        )).reply,
+        'OK',
+      );
+    });
+  }
+
+  test('sends the current Firebase token with a chat request', () async {
+    final repository = ChatbotRepository(
+      baseUrl: 'https://chat.example/api/v1',
+      tokenProvider: () async => 'qa-token',
+      client: MockClient((request) async {
+        expect(request.headers['Authorization'], 'Bearer qa-token');
+        return http.Response(jsonEncode({'reply': 'OK'}), 200);
+      }),
+    );
+    expect(
+      (await repository.send(const ChatbotRequest(message: 'Xin chào'))).reply,
+      'OK',
+    );
+  });
+
   test(
     'sends the chatbot API contract including image and prescription',
     () async {

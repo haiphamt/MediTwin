@@ -1,9 +1,9 @@
 import uuid
 from datetime import datetime, date
-from sqlalchemy import Column, String, DateTime, Date, BigInteger, ForeignKey, Text, Uuid
+from sqlalchemy import Column, String, DateTime, Date, BigInteger, ForeignKey, Text
 from sqlalchemy.orm import relationship
 
-from app.core.database import Base, table_schema_args, fk_ref
+from app.core.database import Base, table_schema_args, fk_ref, uuid_type
 
 
 def generate_uuid() -> str:
@@ -14,9 +14,9 @@ class Profile(Base):
     __tablename__ = "profiles"
     __table_args__ = table_schema_args("health")
 
-    id = Column(String(36).with_variant(Uuid(as_uuid=False), "postgresql"), primary_key=True, default=generate_uuid)
-    owner_user_id = Column(String(36).with_variant(Uuid(as_uuid=False), "postgresql"), nullable=True)
-    family_id = Column(String(36), nullable=True)
+    id = Column(uuid_type(), primary_key=True, default=generate_uuid)
+    owner_user_id = Column(uuid_type(), nullable=True)
+    family_id = Column(uuid_type(), nullable=True)
     profile_type = Column(String(20), nullable=False, default="self")  # self, dependent
     display_name = Column(String(255), nullable=False)
     date_of_birth = Column(Date, nullable=True)
@@ -32,8 +32,8 @@ class Allergy(Base):
     __tablename__ = "allergies"
     __table_args__ = table_schema_args("health")
 
-    id = Column(String(36), primary_key=True, default=generate_uuid)
-    profile_id = Column(String(36), ForeignKey(fk_ref("health.profiles.id")), nullable=False)
+    id = Column(uuid_type(), primary_key=True, default=generate_uuid)
+    profile_id = Column(uuid_type(), ForeignKey(fk_ref("health.profiles.id")), nullable=False)
     substance = Column(String(255), nullable=False)
     reaction = Column(Text, nullable=True)
     severity = Column(String(20), nullable=True)  # mild, moderate, severe, unknown
@@ -47,8 +47,8 @@ class ChronicCondition(Base):
     __tablename__ = "chronic_conditions"
     __table_args__ = table_schema_args("health")
 
-    id = Column(String(36), primary_key=True, default=generate_uuid)
-    profile_id = Column(String(36), ForeignKey(fk_ref("health.profiles.id")), nullable=False)
+    id = Column(uuid_type(), primary_key=True, default=generate_uuid)
+    profile_id = Column(uuid_type(), ForeignKey(fk_ref("health.profiles.id")), nullable=False)
     condition_name = Column(String(255), nullable=False)
     diagnosed_on = Column(Date, nullable=True)
     notes = Column(Text, nullable=True)

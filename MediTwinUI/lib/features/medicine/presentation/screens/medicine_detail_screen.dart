@@ -138,7 +138,8 @@ class MedicineDetailScreen extends ConsumerWidget {
       durationValue = 'Theo nhu cầu điều trị';
     }
 
-    final isPersonalOtc = medicine.familyId == null &&
+    final isPersonalOtc =
+        medicine.familyId == null &&
         medicine.ownerName == null &&
         medicine.prescriptionId == null &&
         medicine.type == MedicineType.otc;
@@ -191,9 +192,18 @@ class MedicineDetailScreen extends ConsumerWidget {
                       ),
                     );
                     if (confirm == true) {
-                      await ref
-                          .read(medicineListProvider.notifier)
-                          .deleteMedicine(medicine.id);
+                      try {
+                        await ref
+                            .read(medicineListProvider.notifier)
+                            .deleteMedicine(medicine.id);
+                      } catch (e) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Chưa xóa được thuốc: $e')),
+                          );
+                        }
+                        return;
+                      }
                       if (context.mounted) {
                         context.pop();
                       }
@@ -445,11 +455,14 @@ class MedicineDetailScreen extends ConsumerWidget {
                               Icon(
                                 Icons.history_toggle_off_rounded,
                                 size: 36,
-                                color: AppColors.textSecondary.withValues(alpha: 0.5),
+                                color: AppColors.textSecondary.withValues(
+                                  alpha: 0.5,
+                                ),
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                l10n?.emptyReminders ?? 'Chưa có lịch sử dùng thuốc',
+                                l10n?.emptyReminders ??
+                                    'Chưa có lịch sử dùng thuốc',
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   color: AppColors.textSecondary,
                                 ),
@@ -502,8 +515,12 @@ class MedicineDetailScreen extends ConsumerWidget {
                                     height: 34,
                                     decoration: BoxDecoration(
                                       color: isAdd
-                                          ? AppColors.success.withValues(alpha: 0.15)
-                                          : AppColors.primary.withValues(alpha: 0.12),
+                                          ? AppColors.success.withValues(
+                                              alpha: 0.15,
+                                            )
+                                          : AppColors.primary.withValues(
+                                              alpha: 0.12,
+                                            ),
                                       shape: BoxShape.circle,
                                     ),
                                     child: Icon(
@@ -520,10 +537,14 @@ class MedicineDetailScreen extends ConsumerWidget {
                                   // Tên người dùng / Người uống
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          tx.userName ?? (isAdd ? 'Thành viên gia đình' : 'Người thân'),
+                                          tx.userName ??
+                                              (isAdd
+                                                  ? 'Thành viên gia đình'
+                                                  : 'Người thân'),
                                           style: const TextStyle(
                                             fontWeight: FontWeight.bold,
                                             fontSize: 14,
@@ -551,13 +572,21 @@ class MedicineDetailScreen extends ConsumerWidget {
                                     ),
                                     decoration: BoxDecoration(
                                       color: isAdd
-                                          ? AppColors.success.withValues(alpha: 0.12)
-                                          : AppColors.primary.withValues(alpha: 0.1),
+                                          ? AppColors.success.withValues(
+                                              alpha: 0.12,
+                                            )
+                                          : AppColors.primary.withValues(
+                                              alpha: 0.1,
+                                            ),
                                       borderRadius: BorderRadius.circular(100),
                                       border: Border.all(
                                         color: isAdd
-                                            ? AppColors.success.withValues(alpha: 0.3)
-                                            : AppColors.primary.withValues(alpha: 0.25),
+                                            ? AppColors.success.withValues(
+                                                alpha: 0.3,
+                                              )
+                                            : AppColors.primary.withValues(
+                                                alpha: 0.25,
+                                              ),
                                         width: 0.8,
                                       ),
                                     ),
@@ -578,7 +607,8 @@ class MedicineDetailScreen extends ConsumerWidget {
                               ),
 
                               // Hàng 2: Ghi chú cữ thuốc (nếu có)
-                              if (tx.notes != null && tx.notes!.trim().isNotEmpty) ...[
+                              if (tx.notes != null &&
+                                  tx.notes!.trim().isNotEmpty) ...[
                                 const SizedBox(height: 8),
                                 Container(
                                   width: double.infinity,
@@ -595,7 +625,8 @@ class MedicineDetailScreen extends ConsumerWidget {
                                     ),
                                   ),
                                   child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       const Icon(
                                         Icons.chat_bubble_outline_rounded,
@@ -748,15 +779,25 @@ class MedicineDetailScreen extends ConsumerWidget {
             child: Text(l10n?.cancel ?? 'Hủy'),
           ),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
               if (formKey.currentState!.validate()) {
                 final updated = medicine.copyWith(
                   name: nameController.text.trim(),
                   dosage: dosageController.text.trim(),
                   quantity: int.tryParse(quantityController.text.trim()),
                 );
-                ref.read(medicineListProvider.notifier).updateMedicine(updated);
-                Navigator.pop(context);
+                try {
+                  await ref
+                      .read(medicineListProvider.notifier)
+                      .updateMedicine(updated);
+                  if (context.mounted) Navigator.pop(context);
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Chưa lưu được thuốc: $e')),
+                    );
+                  }
+                }
               }
             },
             child: Text(l10n?.save ?? 'Lưu'),

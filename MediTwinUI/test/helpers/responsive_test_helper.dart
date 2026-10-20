@@ -37,6 +37,7 @@ class ResponsiveTestHelper {
     List<Brightness> brightnesses = const [Brightness.light, Brightness.dark],
   }) async {
     final List<String> failures = [];
+    var activeConfiguration = '';
 
     // Capture layout rendering errors (overflow, BoxConstraints, etc.)
     final originalOnError = FlutterError.onError;
@@ -47,7 +48,9 @@ class ResponsiveTestHelper {
           message.contains('Viewport') ||
           message.contains('infinite size') ||
           message.contains('Layout')) {
-        failures.add(message);
+        failures.add('$activeConfiguration\n$message');
+      } else {
+        originalOnError?.call(details);
       }
     };
 
@@ -65,6 +68,8 @@ class ResponsiveTestHelper {
                 finalHeight = width;
               }
 
+              activeConfiguration =
+                  'Width: $width, orientation: ${orientation.name}, text scale: $scale, theme: ${brightness.name}';
               // Set surface size
               final size = Size(finalWidth, finalHeight);
               await tester.binding.setSurfaceSize(size);
@@ -108,14 +113,6 @@ class ResponsiveTestHelper {
 
               // Allow animations and micro-tasks to settle
               await tester.pumpAndSettle();
-
-              if (failures.isNotEmpty) {
-                final lastError = failures.removeLast();
-                failures.add(
-                  'Cấu hình lỗi: [Width: $width, Orientation: ${orientation.name}, Text Scale: $scale, Theme: ${brightness.name}]\n'
-                  'Lỗi cụ thể:\n$lastError\n',
-                );
-              }
             }
           }
         }

@@ -58,7 +58,10 @@ class _HomeSlidingCarouselState extends State<HomeSlidingCarousel> {
         mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox(
-            height: 168,
+            height:
+                168 +
+                64 *
+                    (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(0, 2),
             child: PageView(
               controller: _pageController,
               onPageChanged: (page) {

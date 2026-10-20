@@ -1,4 +1,7 @@
+> **Tiến độ 15/10/2026:** khoảng 50% toàn phạm vi, chưa tích hợp đầy đủ. Xem [PROJECT_STATUS](PROJECT_STATUS.md), [audit theo module](reports/system-audit-2026-10-15.md) và [API runtime](docs/05-kien-truc/dac-ta-api.md).
+
 <p align="center">
+
   <a href="https://www.uit.edu.vn/" title="Trường Đại học Công nghệ Thông tin">
     <img src="https://i.imgur.com/WmMnSRt.png" alt="Trường Đại học Công nghệ Thông tin | University of Information Technology">
   </a>
@@ -244,3 +247,7 @@ GitHub: [haiphamt](https://github.com/haiphamt) · [tienlelttt](https://github.c
 ## Đóng góp
 
 Tạo nhánh `feature/*`, `fix/*` hoặc `docs/*`, kiểm tra phần thay đổi và mở Pull Request vào nhánh tích hợp phù hợp. Commit theo Conventional Commits. Những thay đổi schema/API dùng chung cần người phụ trách phân hệ liên quan review; không push trực tiếp vào `main`. Xem [quy trình Git](docs/06-quy-trinh/quy-trinh-git.md).
+
+## Nhắc thuốc và đồng bộ Android
+
+Hướng dẫn [triển khai Firebase và push notification với team](docs/08-trien-khai-push-team.md). Luồng thuốc cá nhân dùng SQLite, đồng bộ qua `/api/v1/sync/*` và giữ hàng đợi khi offline. Các REST cabinet prototype chỉ được mount khi `ENABLE_LEGACY_API=true`.

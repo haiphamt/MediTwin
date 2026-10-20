@@ -17,6 +17,7 @@ class Settings(BaseSettings):
 
     PROJECT_NAME: str = "MediTwin Family Medicine Cabinet API"
     VERSION: str = "1.0.0"
+    ENABLE_LEGACY_API: bool = False
     API_V1_STR: str = "/api/v1"
     GEMINI_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-3.1-flash-lite"
@@ -51,6 +52,9 @@ class Settings(BaseSettings):
     )
     
     # Flags & Timers
+    PUSH_TOKEN_ENCRYPTION_KEY: str = ""
+    PUSH_TOKEN_STORE: str = "redis"
+    PUSH_TOKEN_STORE_PATH: str = str(_BACKEND_DIR / "secrets" / "push-runtime.bin")
     CAREGIVER_ALERT_COOLDOWN_SECONDS: int = 14400  # 4 hours (BR-ALT-002)
     DRUG_CACHE_TTL_SECONDS: int = 86400  # 24 hours
     SECONDARY_REMINDER_DELAY_MINUTES: int = 20  # BR-REM-002

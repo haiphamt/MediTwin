@@ -8,6 +8,13 @@
 analyzer:
   exclude:
     - admin_web/**
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
   errors:
     unused_import: ignore
     unused_local_variable: ignore

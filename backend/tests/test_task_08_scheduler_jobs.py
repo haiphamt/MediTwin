@@ -30,13 +30,17 @@ def db_session():
     yield session
     session.close()
 
-def test_job1_secondary_reminders_max_3_attempts(db_session):
+def test_job1_secondary_reminders_max_3_attempts(db_session, monkeypatch):
     # Setup test user and profile
     user_id = str(uuid.uuid4())
     prof_id = str(uuid.uuid4())
     user = User(id=user_id, email="patient1@example.com", display_name="Patient One")
     prof = Profile(id=prof_id, owner_user_id=user_id, display_name="Test Patient")
     db_session.add_all([user, prof])
+    caregiver = User(id=str(uuid.uuid4()), email="retry-cg@example.com", display_name="Caregiver")
+    db_session.add(caregiver)
+    db_session.add(CaregiverGrant(profile_id=prof_id, caregiver_user_id=caregiver.id, granted_by_user_id=user_id))
+    monkeypatch.setattr("app.workers.scheduler_jobs.runtime_store.reminders_enabled", lambda *args: True)
 
     # Schedule rule
     rule_id = str(uuid.uuid4())
@@ -51,7 +55,7 @@ def test_job1_secondary_reminders_max_3_attempts(db_session):
     )
     db_session.add(rule)
 
-    now = datetime.utcnow()
+    now = datetime(2026, 10, 14, 3, 0)
     # Dose scheduled 25 mins ago (overdue > 20m)
     occ_id = str(uuid.uuid4())
     occ = DoseOccurrence(
@@ -76,19 +80,20 @@ def test_job1_secondary_reminders_max_3_attempts(db_session):
     assert "Lần 1" in outbox1[0].payload["title"]
 
     # 2nd run
-    count2 = scan_secondary_reminders(db_session, now_dt=now)
+    assert scan_secondary_reminders(db_session, now_dt=now) == 0
+    count2 = scan_secondary_reminders(db_session, now_dt=now + timedelta(minutes=20))
     assert count2 == 1
     db_session.refresh(occ)
     assert occ.snooze_count == 2
 
     # 3rd run
-    count3 = scan_secondary_reminders(db_session, now_dt=now)
+    count3 = scan_secondary_reminders(db_session, now_dt=now + timedelta(minutes=40))
     assert count3 == 1
     db_session.refresh(occ)
     assert occ.snooze_count == 3
 
     # 4th run -> exceeds max attempts (3), should NOT send
-    count4 = scan_secondary_reminders(db_session, now_dt=now)
+    count4 = scan_secondary_reminders(db_session, now_dt=now + timedelta(minutes=60))
     assert count4 == 0
     db_session.refresh(occ)
     assert occ.snooze_count == 3

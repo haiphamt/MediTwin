@@ -1,180 +1,83 @@
-import pytest
-from datetime import date, timedelta
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-
-from sqlalchemy.pool import StaticPool
-from app.main import app
-from app.core.database import Base, get_db
-
-# Use in-memory SQLite for testing
-SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
-engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}, poolclass=StaticPool)
-TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+"""Personal cabinet regressions against the canonical authenticated sync contract.
+The removed prototype REST contract trusted caller identity and no longer ships by default.
+"""
+from datetime import datetime, timezone
+from sqlalchemy import func
+from tests.test_mobile_sync import mobile, send, mutation, uid
+from app.modules.inventory.models import Cabinet, StockLot, StockMovement
+from app.modules.medication.models import Prescription, PrescriptionItem
 
 
-def override_get_db():
-    try:
-        db = TestingSessionLocal()
-        yield db
-    finally:
-        db.close()
+def setup_lot(mobile, quantity=10):
+    profile=mobile[3]
+    cabinet,lot=uid(),uid()
+    changes=[mutation('inventory.cabinets',cabinet,profile,{'name':'QA cabinet','cabinet_type':'personal'}),
+        mutation('inventory.stock_lots',lot,profile,{'cabinet_id':cabinet,'drug_name_snapshot':'QA medicine','unit':'tablet','expires_on':'2027-01-01'}),
+        mutation('inventory.stock_movements',uid(),profile,{'stock_lot_id':lot,'movement_type':'receive','quantity_delta':quantity})]
+    result=send(mobile,changes)
+    assert result.status_code==200,result.text
+    assert all(r['status']=='applied' for r in result.json()['data'])
+    return cabinet,lot
 
 
-app.dependency_overrides[get_db] = override_get_db
-
-client = TestClient(app)
-
-
-@pytest.fixture(autouse=True)
-def setup_db():
-    Base.metadata.create_all(bind=engine)
-    yield
-    Base.metadata.drop_all(bind=engine)
+def balance(mobile,lot):
+    with mobile[1]() as db:
+        return float(db.query(func.sum(StockMovement.quantity_delta)).filter_by(stock_lot_id=lot).scalar())
 
 
-def test_create_cabinet():
-    response = client.post("/api/v1/cabinets", json={
-        "cabinet_type": "PERSONAL",
-        "cabinet_name": "Tủ thuốc Cá Nhân Tiền Lê",
-        "owner_user_id": "user-001"
-    })
-    assert response.status_code == 201
-    data = response.json()
-    assert data["cabinet_name"] == "Tủ thuốc Cá Nhân Tiền Lê"
-    assert "cabinet_id" in data
+def test_create_personal_cabinet(mobile):
+    cabinet,_=setup_lot(mobile)
+    with mobile[1]() as db:
+        record=db.get(Cabinet,cabinet)
+        assert record.profile_id==mobile[3]
+        assert record.cabinet_type=='personal'
 
 
-def test_add_and_get_cabinet_item():
-    # 1. Create Cabinet
-    cab_res = client.post("/api/v1/cabinets", json={
-        "cabinet_type": "FAMILY",
-        "cabinet_name": "Tủ thuốc Gia Đình",
-        "owner_family_id": "fam-001"
-    })
-    cab_id = cab_res.json()["cabinet_id"]
-
-    # 2. Add Item
-    item_res = client.post(f"/api/v1/cabinets/{cab_id}/items", json={
-        "drug_name": "Panadol Extra 500mg",
-        "type": "OTC",
-        "quantity": 10,
-        "unit": "viên",
-        "dosage": "500mg",
-        "shape": "pill",
-        "color_hex": "#5B8DEF",
-        "min_quantity_warning": 3,
-        "expiry_date": (date.today() + timedelta(days=60)).isoformat()
-    })
-    assert item_res.status_code == 201
-    item_data = item_res.json()
-    assert item_data["drug_name"] == "Panadol Extra 500mg"
-    assert item_data["quantity"] == 10
-
-    # 3. List items
-    list_res = client.get(f"/api/v1/cabinets/{cab_id}/items")
-    assert list_res.status_code == 200
-    assert len(list_res.json()) == 1
+def test_medicine_add_delete_preserves_stock_audit(mobile):
+    _,lot=setup_lot(mobile)
+    assert balance(mobile,lot)==10
+    result=send(mobile,[mutation('inventory.stock_lots',lot,mobile[3],{},'delete',1)])
+    assert result.json()['data'][0]['status']=='applied'
+    with mobile[1]() as db:
+        assert db.get(StockLot,lot).deleted_at
+        assert db.query(StockMovement).filter_by(stock_lot_id=lot).count()==1
 
 
-def test_stepper_quantity_adjustment():
-    # Setup cabinet & item
-    cab_res = client.post("/api/v1/cabinets", json={"cabinet_name": "Test Cabinet"})
-    cab_id = cab_res.json()["cabinet_id"]
-    item_res = client.post(f"/api/v1/cabinets/{cab_id}/items", json={
-        "drug_name": "Efferalgan 500mg",
-        "quantity": 5
-    })
-    item_id = item_res.json()["cabinet_item_id"]
-
-    # Test Stepper +1
-    plus_res = client.patch(f"/api/v1/cabinets/items/{item_id}/quantity", json={"delta": 1})
-    assert plus_res.status_code == 200
-    assert plus_res.json()["quantity"] == 6
-
-    # Test Bottom Sheet +10
-    plus10_res = client.patch(f"/api/v1/cabinets/items/{item_id}/quantity", json={"delta": 10})
-    assert plus10_res.status_code == 200
-    assert plus10_res.json()["quantity"] == 16
-
-    # Test Stepper -1
-    minus_res = client.patch(f"/api/v1/cabinets/items/{item_id}/quantity", json={"delta": -1})
-    assert minus_res.status_code == 200
-    assert minus_res.json()["quantity"] == 15
-
-    # Test error when quantity drops below 0
-    err_res = client.patch(f"/api/v1/cabinets/items/{item_id}/quantity", json={"delta": -100})
-    assert err_res.status_code == 400
+def test_stepper_adjustment_does_not_double_apply_on_retry(mobile):
+    _,lot=setup_lot(mobile,5)
+    change=mutation('inventory.stock_movements',uid(),mobile[3],{'stock_lot_id':lot,'movement_type':'adjust','quantity_delta':1})
+    assert send(mobile,[change]).status_code==200
+    assert send(mobile,[change]).status_code==200
+    assert balance(mobile,lot)==6
 
 
-def test_auto_deduct_on_intake():
-    cab_res = client.post("/api/v1/cabinets", json={"cabinet_name": "Test Cabinet"})
-    cab_id = cab_res.json()["cabinet_id"]
-    item_res = client.post(f"/api/v1/cabinets/{cab_id}/items", json={
-        "drug_name": "Vitamin C 1000mg",
-        "quantity": 20
-    })
-    item_id = item_res.json()["cabinet_item_id"]
-
-    # Deduct 2 tablets
-    deduct_res = client.post(f"/api/v1/cabinets/items/{item_id}/auto-deduct", json={
-        "dose_amount": 2,
-        "notes": "Đã uống 2 viên lúc 08:00 sáng"
-    })
-    assert deduct_res.status_code == 200
-    assert deduct_res.json()["quantity"] == 18
-
-    # Check transactions
-    tx_res = client.get(f"/api/v1/cabinets/items/{item_id}/transactions")
-    assert tx_res.status_code == 200
-    assert len(tx_res.json()) >= 2  # Creation + Deduct
+def test_negative_quantity_is_rejected_without_corrupting_stock(mobile):
+    _,lot=setup_lot(mobile,5)
+    change=mutation('inventory.stock_movements',uid(),mobile[3],{'stock_lot_id':lot,'movement_type':'adjust','quantity_delta':-6})
+    assert send(mobile,[change]).status_code==422
+    assert balance(mobile,lot)==5
 
 
-def test_import_prescription():
-    cab_res = client.post("/api/v1/cabinets", json={"cabinet_name": "Test Cabinet"})
-    cab_id = cab_res.json()["cabinet_id"]
+def test_prescription_import_uses_correct_source_link(mobile):
+    cabinet,_=setup_lot(mobile)
+    rx,item,lot=uid(),uid(),uid()
+    profile=mobile[3]
+    changes=[mutation('medication.prescriptions',rx,profile,{'diagnosis':'QA','prescribed_on':'2026-10-14'}),
+        mutation('medication.prescription_items',item,profile,{'prescription_id':rx,'drug_name_snapshot':'QA Rx','dose_amount':2,'dose_unit':'tablet'}),
+        mutation('inventory.stock_lots',lot,profile,{'cabinet_id':cabinet,'prescription_item_id':item,'source_type':'prescription','drug_name_snapshot':'QA Rx','unit':'tablet'})]
+    result=send(mobile,changes)
+    assert result.status_code==200,result.text
+    assert all(r['status']=='applied' for r in result.json()['data'])
+    with mobile[1]() as db:
+        assert db.get(StockLot,lot).prescription_item_id==item
+        assert db.get(PrescriptionItem,item).prescription_id==rx
+    invalid=mutation('inventory.stock_lots',uid(),profile,{'cabinet_id':cabinet,'source_type':'prescription','drug_name_snapshot':'Broken Rx'})
+    assert send(mobile,[invalid]).status_code==422
 
-    import_res = client.post("/api/v1/cabinets/import-prescription", json={
-        "prescription_id": "presc-999",
-        "cabinet_id": cab_id,
-        "items": [
-            {"drug_name": "Amoxicillin 500mg", "quantity": 14, "unit": "viên", "dosage": "500mg"},
-            {"drug_name": "Paracetamol 500mg", "quantity": 10, "unit": "viên", "dosage": "500mg"}
-        ]
-    })
-    assert import_res.status_code == 201
-    assert len(import_res.json()) == 2
 
-
-def test_cabinet_alerts():
-    cab_res = client.post("/api/v1/cabinets", json={"cabinet_name": "Alerts Cabinet"})
-    cab_id = cab_res.json()["cabinet_id"]
-
-    # 1. Low stock item
-    client.post(f"/api/v1/cabinets/{cab_id}/items", json={
-        "drug_name": "Low Stock Med",
-        "quantity": 2,
-        "min_quantity_warning": 5
-    })
-
-    # 2. Expired item
-    client.post(f"/api/v1/cabinets/{cab_id}/items", json={
-        "drug_name": "Expired Med",
-        "quantity": 10,
-        "expiry_date": (date.today() - timedelta(days=10)).isoformat()
-    })
-
-    # 3. Expiring soon item
-    client.post(f"/api/v1/cabinets/{cab_id}/items", json={
-        "drug_name": "Expiring Soon Med",
-        "quantity": 10,
-        "expiry_date": (date.today() + timedelta(days=10)).isoformat()
-    })
-
-    alerts_res = client.get(f"/api/v1/cabinets/{cab_id}/alerts")
-    assert alerts_res.status_code == 200
-    data = alerts_res.json()
-    assert len(data["low_stock_items"]) == 1
-    assert len(data["expired_items"]) == 1
-    assert len(data["expiring_soon_items"]) == 1
+def test_append_only_stock_events_cannot_be_edited(mobile):
+    _,lot=setup_lot(mobile)
+    with mobile[1]() as db:
+        movement=db.query(StockMovement).filter_by(stock_lot_id=lot).one().id
+    assert send(mobile,[mutation('inventory.stock_movements',movement,mobile[3],{'stock_lot_id':lot,'quantity_delta':100},'update',1)]).status_code==422
+    assert balance(mobile,lot)==10

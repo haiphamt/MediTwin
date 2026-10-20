@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:meditwin/core/auth/auth_session.dart';
+import 'package:meditwin/core/auth/auth_session.dart' show SessionException;
 
 import '../../data/prescription_ocr_repository.dart';
 
+import 'package:uuid/uuid.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:meditwin/core/shared_widgets/primary_button.dart';
@@ -205,8 +206,9 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
       );
     } on SessionException catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.message)));
       }
     } catch (_) {
       if (mounted) {
@@ -393,7 +395,7 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
     );
   }
 
-  void _save() {
+  Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
     if (!_formKey.currentState!.validate()) return;
     if (_medicines.isEmpty) {
@@ -407,7 +409,7 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
       return;
     }
 
-    final id = 'Rx-${DateTime.now().millisecondsSinceEpoch}';
+    final id = const Uuid().v4();
     final prescription = PrescriptionModel(
       id: id,
       title: _prescriptionNameController.text.trim(),
@@ -415,11 +417,26 @@ class _AddPrescriptionScreenState extends ConsumerState<AddPrescriptionScreen> {
       date: _date!,
       diagnosis: _diagnosisController.text.trim(),
       medicines: _medicines
-          .map((m) => m.copyWith(prescriptionId: id, familyId: widget.familyId))
+          .map(
+            (m) => m.copyWith(
+              id: const Uuid().v4(),
+              prescriptionId: id,
+              familyId: widget.familyId,
+            ),
+          )
           .toList(),
     );
 
-    ref.read(prescriptionListProvider.notifier).addPrescription(prescription);
+    try {
+      await ref
+          .read(prescriptionListProvider.notifier)
+          .addPrescription(prescription);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+      return;
+    }
+    if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(

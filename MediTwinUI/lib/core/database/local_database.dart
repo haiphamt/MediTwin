@@ -10,6 +10,7 @@ class LocalDatabase {
   static final LocalDatabase instance = LocalDatabase._internal();
 
   Database? _database;
+  Future<Database>? _opening;
   DatabaseFactory? _customFactory;
 
   /// Danh sách các tệp di chuyển theo thứ tự tuần tự
@@ -31,8 +32,11 @@ class LocalDatabase {
     if (_database != null && _database!.isOpen) {
       return _database!;
     }
-    _database = await _initDatabase();
-    return _database!;
+    try {
+      return _database = await (_opening ??= _initDatabase());
+    } finally {
+      _opening = null;
+    }
   }
 
   /// Khởi tạo database, hỗ trợ inMemory cho Unit Test
@@ -80,7 +84,11 @@ class LocalDatabase {
           await _runMigrations(db, fromVersion: 0, toVersion: version);
         },
         onUpgrade: (db, oldVersion, newVersion) async {
-          await _runMigrations(db, fromVersion: oldVersion, toVersion: newVersion);
+          await _runMigrations(
+            db,
+            fromVersion: oldVersion,
+            toVersion: newVersion,
+          );
         },
       ),
     );
@@ -221,16 +229,20 @@ class LocalDatabase {
       }
 
       // Nhận diện khối BEGIN / CASE ... END bên trong Trigger và biểu thức
-      final isWordBoundaryBefore = (i == 0 || !RegExp(r'[a-zA-Z0-9_]').hasMatch(sql[i - 1]));
+      final isWordBoundaryBefore =
+          (i == 0 || !RegExp(r'[a-zA-Z0-9_]').hasMatch(sql[i - 1]));
       if (isWordBoundaryBefore) {
         final upperRemaining = sql.substring(i).toUpperCase();
         if ((upperRemaining.startsWith('BEGIN') &&
-                (i + 5 >= length || !RegExp(r'[a-zA-Z0-9_]').hasMatch(sql[i + 5]))) ||
+                (i + 5 >= length ||
+                    !RegExp(r'[a-zA-Z0-9_]').hasMatch(sql[i + 5]))) ||
             (upperRemaining.startsWith('CASE') &&
-                (i + 4 >= length || !RegExp(r'[a-zA-Z0-9_]').hasMatch(sql[i + 4])))) {
+                (i + 4 >= length ||
+                    !RegExp(r'[a-zA-Z0-9_]').hasMatch(sql[i + 4])))) {
           blockDepth++;
         } else if (upperRemaining.startsWith('END') &&
-            (i + 3 >= length || !RegExp(r'[a-zA-Z0-9_]').hasMatch(sql[i + 3]))) {
+            (i + 3 >= length ||
+                !RegExp(r'[a-zA-Z0-9_]').hasMatch(sql[i + 3]))) {
           if (blockDepth > 0) blockDepth--;
         }
       }

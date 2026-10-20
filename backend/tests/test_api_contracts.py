@@ -6,7 +6,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from app.core.database import Base, get_db
-from app.main import app
+from tests.prototype_app import app
 from app.modules.inventory.models import Cabinet, StockLot
 from app.modules.sync.models import ChangeFeed
 

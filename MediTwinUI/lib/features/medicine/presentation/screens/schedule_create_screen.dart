@@ -4,8 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../home/domain/models/reminder_model.dart';
-import '../../../home/presentation/providers/home_provider.dart';
+import '../../../../core/notifications/notification_service.dart';
+import '../../data/repositories/mock_medicine_repository.dart';
+import '../../data/repositories/local_medicine_repository.dart';
 import '../../domain/models/medicine_model.dart';
 import '../../domain/models/prescription_model.dart';
 import '../providers/medicine_list_provider.dart';
@@ -27,8 +28,9 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
   MedicineModel? _selectedMedicine;
   PrescriptionModel? _selectedPrescription;
 
-  final TextEditingController _dosageController =
-      TextEditingController(text: '1');
+  final TextEditingController _dosageController = TextEditingController(
+    text: '1',
+  );
   String _unit = 'viên';
 
   // Tần suất: 0: Hàng ngày, 1: Cách ngày, 2: Ngày trong tuần
@@ -57,8 +59,7 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
     if (_doseTimes.length < 2) return null;
     final sortedTimes = List<TimeOfDay>.from(_doseTimes)
       ..sort(
-        (a, b) =>
-            (a.hour * 60 + a.minute).compareTo(b.hour * 60 + b.minute),
+        (a, b) => (a.hour * 60 + a.minute).compareTo(b.hour * 60 + b.minute),
       );
 
     for (int i = 0; i < sortedTimes.length - 1; i++) {
@@ -240,7 +241,10 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
                         },
                         decoration: const InputDecoration(
                           hintText: 'Tìm kiếm tên thuốc...',
-                          prefixIcon: Icon(Icons.search_rounded, color: AppColors.textSecondary),
+                          prefixIcon: Icon(
+                            Icons.search_rounded,
+                            color: AppColors.textSecondary,
+                          ),
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.symmetric(vertical: 12),
                         ),
@@ -263,10 +267,12 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
                               vertical: 8,
                             ),
                             itemCount: filtered.length,
-                            separatorBuilder: (_, __) => const SizedBox(height: 10),
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(height: 10),
                             itemBuilder: (context, idx) {
                               final med = filtered[idx];
-                              final isSelected = _selectedMedicine?.id == med.id;
+                              final isSelected =
+                                  _selectedMedicine?.id == med.id;
                               return InkWell(
                                 borderRadius: BorderRadius.circular(16),
                                 onTap: () {
@@ -282,7 +288,9 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
                                   padding: const EdgeInsets.all(14),
                                   decoration: BoxDecoration(
                                     color: isSelected
-                                        ? AppColors.primary.withValues(alpha: 0.08)
+                                        ? AppColors.primary.withValues(
+                                            alpha: 0.08,
+                                          )
                                         : AppColors.surface,
                                     borderRadius: BorderRadius.circular(16),
                                     border: Border.all(
@@ -299,7 +307,9 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
                                         height: 44,
                                         decoration: BoxDecoration(
                                           color: const Color(0xFFE3F3FC),
-                                          borderRadius: BorderRadius.circular(12),
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
                                         ),
                                         child: const Icon(
                                           Icons.medication_rounded,
@@ -355,7 +365,9 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
     );
   }
 
-  void _showPrescriptionPickerBottomSheet(List<PrescriptionModel> prescriptions) {
+  void _showPrescriptionPickerBottomSheet(
+    List<PrescriptionModel> prescriptions,
+  ) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -493,7 +505,7 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
     );
   }
 
-  void _saveSchedule() {
+  Future<void> _saveSchedule() async {
     if (!_formKey.currentState!.validate()) return;
     if (_sourceType == 'medicine' && _selectedMedicine == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -516,28 +528,65 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
       return;
     }
 
-    final now = DateTime.now();
-    final dosageText = '${_dosageController.text.trim()} $_unit';
-
-    for (int i = 0; i < _doseTimes.length; i++) {
-      final t = _doseTimes[i];
-      final reminderTime =
-          DateTime(now.year, now.month, now.day, t.hour, t.minute);
-
-      final newReminder = ReminderModel(
-        id: 'sch_${DateTime.now().millisecondsSinceEpoch}_$i',
-        medicineName: _sourceType == 'medicine'
-            ? _selectedMedicine!.name
-            : _selectedPrescription!.displayTitle,
-        dosage: dosageText,
-        time: reminderTime,
-        isTaken: false,
-        medicineId: _sourceType == 'medicine' ? _selectedMedicine?.id : null,
-        isPrescription: _sourceType == 'prescription',
+    if (_frequencyType == 2 && _selectedDays.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Chọn ít nhất một ngày trong tuần')),
       );
-
-      ref.read(homeRemindersProvider.notifier).addReminder(newReminder);
+      return;
     }
+    if (_enableNotification &&
+        !await NotificationService.instance.requestPermissions()) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Cần cấp quyền thông báo và báo thức để bật lịch nhắc',
+            ),
+          ),
+        );
+      }
+      return;
+    }
+    if (!mounted) return;
+    try {
+      final repository = ref.read(medicineRepositoryProvider);
+      final medicines = _sourceType == 'medicine'
+          ? [_selectedMedicine!]
+          : _selectedPrescription!.medicines;
+      for (final medicine in medicines) {
+        await repository.updateMedicine(
+          medicine.copyWith(
+            dosage: _sourceType == 'medicine'
+                ? _dosageController.text.trim()
+                : medicine.dosage,
+            unit: _sourceType == 'medicine' ? _unit : medicine.unit,
+            mealTiming: _mealTiming,
+            reminderTimes: _enableNotification
+                ? _doseTimes.map(_formatTime).toSet().toList()
+                : [],
+          ),
+        );
+        if (repository is LocalMedicineRepository) {
+          await repository.configureRecurrence(
+            medicine.id,
+            frequencyType: _frequencyType,
+            weekdays: _selectedDays,
+          );
+        }
+      }
+      if (repository is LocalMedicineRepository) {
+        await NotificationService.instance.reconcile(repository);
+      }
+      ref.invalidate(medicineListProvider);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Chưa lưu được lịch: $e')));
+      }
+      return;
+    }
+    if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -689,7 +738,8 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
                                       icon: Icons.receipt_long_outlined,
                                       onTap: () =>
                                           _showPrescriptionPickerBottomSheet(
-                                              prescriptions),
+                                            prescriptions,
+                                          ),
                                     );
                                   }
                                   return _buildSelectedMedicineTile(
@@ -698,7 +748,8 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
                                         '${_selectedPrescription!.doctorName} • ${_selectedPrescription!.medicines.length} loại thuốc',
                                     onTap: () =>
                                         _showPrescriptionPickerBottomSheet(
-                                            prescriptions),
+                                          prescriptions,
+                                        ),
                                     isPrescription: true,
                                   );
                                 },
@@ -765,20 +816,24 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
                                         icon: Icons.remove_rounded,
                                         onTap: () {
                                           final current =
-                                              double.tryParse(_dosageController.text) ?? 1.0;
+                                              double.tryParse(
+                                                _dosageController.text,
+                                              ) ??
+                                              1.0;
                                           if (current > 0.5) {
                                             final next = current - 0.5;
                                             _dosageController.text =
                                                 next == next.toInt()
-                                                    ? next.toInt().toString()
-                                                    : next.toString();
+                                                ? next.toInt().toString()
+                                                : next.toString();
                                             setState(() {});
                                           }
                                         },
                                       ),
                                       Padding(
                                         padding: const EdgeInsets.symmetric(
-                                            horizontal: 10),
+                                          horizontal: 10,
+                                        ),
                                         child: Text(
                                           _dosageController.text,
                                           style: const TextStyle(
@@ -792,12 +847,15 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
                                         icon: Icons.add_rounded,
                                         onTap: () {
                                           final current =
-                                              double.tryParse(_dosageController.text) ?? 1.0;
+                                              double.tryParse(
+                                                _dosageController.text,
+                                              ) ??
+                                              1.0;
                                           final next = current + 0.5;
                                           _dosageController.text =
                                               next == next.toInt()
-                                                  ? next.toInt().toString()
-                                                  : next.toString();
+                                              ? next.toInt().toString()
+                                              : next.toString();
                                           setState(() {});
                                         },
                                       ),
@@ -808,10 +866,12 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
                                           vertical: 3,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: AppColors.primary
-                                              .withValues(alpha: 0.1),
-                                          borderRadius:
-                                              BorderRadius.circular(10),
+                                          color: AppColors.primary.withValues(
+                                            alpha: 0.1,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
                                         ),
                                         child: Text(
                                           _unit,
@@ -919,19 +979,18 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
                                                 : const Color(0xFFCBD5E1),
                                             width: 1.2,
                                           ),
-                                          boxShadow:
-                                              _selectedDays.contains(day)
-                                                  ? [
-                                                      BoxShadow(
-                                                        color: AppColors.primary
-                                                            .withValues(
-                                                                alpha: 0.25),
-                                                        blurRadius: 6,
-                                                        offset:
-                                                            const Offset(0, 2),
-                                                      )
-                                                    ]
-                                                  : null,
+                                          boxShadow: _selectedDays.contains(day)
+                                              ? [
+                                                  BoxShadow(
+                                                    color: AppColors.primary
+                                                        .withValues(
+                                                          alpha: 0.25,
+                                                        ),
+                                                    blurRadius: 6,
+                                                    offset: const Offset(0, 2),
+                                                  ),
+                                                ]
+                                              : null,
                                         ),
                                         alignment: Alignment.center,
                                         child: Text(
@@ -980,8 +1039,9 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
                                           color: isCountActive
                                               ? AppColors.primary
                                               : const Color(0xFFF1F5F9),
-                                          borderRadius:
-                                              BorderRadius.circular(100),
+                                          borderRadius: BorderRadius.circular(
+                                            100,
+                                          ),
                                         ),
                                         child: Text(
                                           '$count cữ',
@@ -1041,8 +1101,9 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
 
                             // Time Capsules List
                             Column(
-                              children:
-                                  List.generate(_doseTimes.length, (index) {
+                              children: List.generate(_doseTimes.length, (
+                                index,
+                              ) {
                                 final time = _doseTimes[index];
                                 final periodLabel = _getTimePeriodLabel(time);
                                 final periodIcon = _getTimePeriodIcon(time);
@@ -1057,15 +1118,17 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
                                     color: const Color(0xFFF8FAFC),
                                     borderRadius: BorderRadius.circular(16),
                                     border: Border.all(
-                                        color: const Color(0xFFE2E8F0)),
+                                      color: const Color(0xFFE2E8F0),
+                                    ),
                                   ),
                                   child: Row(
                                     children: [
                                       Container(
                                         padding: const EdgeInsets.all(8),
                                         decoration: BoxDecoration(
-                                          color: AppColors.primary
-                                              .withValues(alpha: 0.1),
+                                          color: AppColors.primary.withValues(
+                                            alpha: 0.1,
+                                          ),
                                           shape: BoxShape.circle,
                                         ),
                                         child: Icon(
@@ -1123,8 +1186,9 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
                                             vertical: 6,
                                           ),
                                           shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(10),
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -1185,7 +1249,8 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
                                     icon: Icons.done_all_rounded,
                                     isSelected: _mealTiming == MealTiming.after,
                                     onTap: () => setState(
-                                        () => _mealTiming = MealTiming.after),
+                                      () => _mealTiming = MealTiming.after,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -1197,7 +1262,8 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
                                     isSelected:
                                         _mealTiming == MealTiming.before,
                                     onTap: () => setState(
-                                        () => _mealTiming = MealTiming.before),
+                                      () => _mealTiming = MealTiming.before,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -1212,8 +1278,9 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
                                     icon: Icons.flatware_rounded,
                                     isSelected:
                                         _mealTiming == MealTiming.withMeal,
-                                    onTap: () => setState(() =>
-                                        _mealTiming = MealTiming.withMeal),
+                                    onTap: () => setState(
+                                      () => _mealTiming = MealTiming.withMeal,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -1224,7 +1291,8 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
                                     icon: Icons.restaurant_menu_rounded,
                                     isSelected: _mealTiming == MealTiming.none,
                                     onTap: () => setState(
-                                        () => _mealTiming = MealTiming.none),
+                                      () => _mealTiming = MealTiming.none,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -1250,7 +1318,8 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
                                 color: const Color(0xFFF8FAFC),
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(
-                                    color: const Color(0xFFE2E8F0)),
+                                  color: const Color(0xFFE2E8F0),
+                                ),
                               ),
                               child: SwitchListTile(
                                 contentPadding: EdgeInsets.zero,
@@ -1294,12 +1363,14 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(16),
                                   borderSide: const BorderSide(
-                                      color: Color(0xFFE2E8F0)),
+                                    color: Color(0xFFE2E8F0),
+                                  ),
                                 ),
                                 enabledBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(16),
                                   borderSide: const BorderSide(
-                                      color: Color(0xFFE2E8F0)),
+                                    color: Color(0xFFE2E8F0),
+                                  ),
                                 ),
                                 prefixIcon: const Icon(
                                   Icons.note_alt_outlined,
@@ -1418,7 +1489,7 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
                     color: Colors.black.withValues(alpha: 0.06),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
-                  )
+                  ),
                 ]
               : null,
         ),
@@ -1436,8 +1507,7 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
                 label,
                 style: TextStyle(
                   fontSize: 13,
-                  fontWeight:
-                      isSelected ? FontWeight.bold : FontWeight.w500,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                   color: isSelected
                       ? AppColors.primary
                       : AppColors.textSecondary,
@@ -1528,10 +1598,7 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFFF0FDF4),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFBBF7D0),
-          width: 1.2,
-        ),
+        border: Border.all(color: const Color(0xFFBBF7D0), width: 1.2),
       ),
       child: Row(
         children: [
@@ -1635,9 +1702,7 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
               : const Color(0xFFF8FAFC),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isSelected
-                ? AppColors.primary
-                : const Color(0xFFE2E8F0),
+            color: isSelected ? AppColors.primary : const Color(0xFFE2E8F0),
             width: isSelected ? 1.5 : 1,
           ),
         ),
@@ -1688,9 +1753,7 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
               : const Color(0xFFF8FAFC),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isSelected
-                ? AppColors.primary
-                : const Color(0xFFE2E8F0),
+            color: isSelected ? AppColors.primary : const Color(0xFFE2E8F0),
             width: isSelected ? 1.5 : 1,
           ),
         ),
@@ -1711,8 +1774,9 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color:
-                          isSelected ? AppColors.primary : AppColors.textPrimary,
+                      color: isSelected
+                          ? AppColors.primary
+                          : AppColors.textPrimary,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

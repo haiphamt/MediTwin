@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/providers/user_provider.dart';
+import '../../../../core/notifications/notification_service.dart';
 import '../../../../core/providers/app_settings_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../health_profile/presentation/providers/health_profile_provider.dart';
@@ -66,9 +67,25 @@ class ProfileScreen extends ConsumerWidget {
         title: Text(l10n?.profileTitle ?? 'Hồ sơ cá nhân'),
         actions: [
           IconButton(
+            icon: const Icon(Icons.notifications_active_outlined),
+            tooltip: 'Thông báo và nhắc thuốc',
+            onPressed: () => context.push('/notification-settings'),
+          ),
+          IconButton(
             icon: const Icon(Icons.logout_rounded, color: AppColors.error),
             tooltip: l10n?.logout ?? 'Đăng xuất',
-            onPressed: () {
+            onPressed: () async {
+              try {
+                await NotificationService.instance.logout();
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text('$e')));
+                }
+                return;
+              }
+              if (!context.mounted) return;
               ref.read(userProvider.notifier).state = null;
               context.go('/login');
             },

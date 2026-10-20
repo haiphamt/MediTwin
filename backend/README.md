@@ -16,6 +16,18 @@ Kiểm thử phân hệ từ `backend`:
 `python -m pytest tests/test_auth.py tests/test_forum_product.py tests/test_community.py tests/test_community_realtime.py -q`.
 
 Dịch vụ Backend được phát triển bằng **Python FastAPI**, đáp ứng đầy đủ và chính xác các nghiệp vụ cho phần **Tủ thuốc gia đình (MediTwinUI)** và chuẩn Cơ sở dữ liệu (`AdminDoctorUI/CSDL.md`).
+> **Audit lịch sử 15/10/2026 (trước tích hợp):** bảng API cabinet bên dưới là thiết kế/prototype, mặc định
+> không mount. API runtime chính là Firebase session, devices/notification và sync
+> cá nhân; xem [contract hiện hành](../docs/05-kien-truc/dac-ta-api.md). Chatbot đã gọi
+> được qua HTTP nhưng chưa có auth/scope user/consent 24h hoàn chỉnh.
+> Hướng dẫn kiểm thử cũ `tests/run_tests.py` không đại diện cho suite hiện tại;
+> dùng pytest với SQLite tách `.env` theo [audit](../reports/system-audit-2026-10-15.md).
+
+> Luồng Android hiện dùng Firebase JWT và `/api/v1/sync/*` cho tủ cá nhân.
+> Xem [hướng dẫn triển khai push cho team](../docs/08-trien-khai-push-team.md).
+> Các REST cabinet prototype mô tả phía dưới mặc định bị tắt (`ENABLE_LEGACY_API=false`).
+
+Dịch vụ Backend được phát triển bằng **Python FastAPI**, đang hoàn thiện luồng thuốc cá nhân và nền tảng cho các phân hệ khác. Bảng runtime phía trên xác định phần đã tích hợp; gia đình còn thiếu API/UI thật.
 
 ---
 
@@ -83,7 +95,7 @@ python tests/run_tests.py
 
 ---
 
-## 📌 Danh sách các API đã triển khai (Summary of Endpoints)
+## 📌 Danh sách API prototype (mặc định không mount)
 
 | Method | Endpoint | Chức năng nghiệp vụ |
 | :--- | :--- | :--- |
@@ -154,3 +166,10 @@ Kiểm thử từ thư mục backend:
 Hướng dẫn nhập DAV và điều kiện dữ liệu ở [database/README.md](../database/README.md).
 Kết quả triển khai và các bước nghiệm thu còn cần môi trường thật ở
 [báo cáo chatbot](../docs/chatbot-upgrade-validation.md).
+
+## Phiên dùng chung sau tích hợp 20/10/2026
+
+- Tài khoản MediTwin dùng JWT cho cộng đồng, OCR, sync và notification. `POST /api/v1/auth/mobile-profile` mở hồ sơ cá nhân, idempotent theo tài khoản.
+- Tài khoản Firebase đã xác minh vẫn dùng được: `/api/v1/auth/firebase-session` trả thông tin hồ sơ cùng JWT/refresh token để truy cập cộng đồng và OCR. Cần cấu hình JWT_SECRET/AUTH_DATABASE_URL như luồng JWT; token không được lưu vào preferences của client.
+- Chatbot lấy chủ tài khoản từ token đã xác minh; trường user_id trong request không cấp quyền truy cập tủ của người khác. Tồn kho/hạn dùng lấy từ profile/cabinet/stock_lots và ledger chuẩn.
+- Các kiểm thử không được gửi FCM thật mặc định. Test PostgreSQL/FCM cần môi trường QA riêng.

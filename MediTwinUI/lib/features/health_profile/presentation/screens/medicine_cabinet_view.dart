@@ -51,7 +51,11 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'create_schedule_fab',
         onPressed: () => context.push('/create-schedule'),
-        icon: const Icon(Icons.alarm_add_rounded, color: Colors.white, size: 20),
+        icon: const Icon(
+          Icons.alarm_add_rounded,
+          color: Colors.white,
+          size: 20,
+        ),
         label: Text(
           l10n?.createScheduleAction ?? 'Tạo lịch uống thuốc',
           style: const TextStyle(
@@ -297,7 +301,17 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
                   },
                 );
                 if (newMed != null) {
-                  ref.read(medicineListProvider.notifier).addMedicine(newMed);
+                  try {
+                    await ref
+                        .read(medicineListProvider.notifier)
+                        .addMedicine(newMed);
+                  } catch (e) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Chưa thêm được thuốc: $e')),
+                      );
+                    }
+                  }
                 }
               },
               padding: EdgeInsets.zero,
