@@ -36,7 +36,8 @@ class RemoteMedicineRepository implements MedicineRepository {
   String get _now => DateTime.now().toUtc().toIso8601String();
 
   Future<String?> _getToken() async {
-    return await FirebaseSessionService.accessToken() ?? authSession.accessToken;
+    return await authSession.validAccessToken() ??
+        await FirebaseSessionService.accessToken();
   }
 
   String _getDeviceId(String? token) {
@@ -58,7 +59,10 @@ class RemoteMedicineRepository implements MedicineRepository {
 
   Future<List<Map<String, dynamic>>> _fetchPullRecords() async {
     final token = await _getToken();
-    if (token == null) return [];
+    if (token == null) {
+      authSession.clear();
+      return [];
+    }
     try {
       final uri = Uri.parse(
         '${FirebaseSessionService.apiUrl}/sync/pull?profileID=$profileId&cursor=0&limit=100',
@@ -68,6 +72,10 @@ class RemoteMedicineRepository implements MedicineRepository {
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 10));
 
+      if (response.statusCode == 401) {
+        authSession.clear();
+        return [];
+      }
       if (response.statusCode != 200) {
         return [];
       }
@@ -85,7 +93,8 @@ class RemoteMedicineRepository implements MedicineRepository {
     if (mutations.isEmpty) return;
     final token = await _getToken();
     if (token == null) {
-      throw StateError('Chưa có phiên đăng nhập hợp lệ để đồng bộ');
+      authSession.clear();
+      throw StateError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
     }
     final deviceId = _getDeviceId(token);
     final uri = Uri.parse('${FirebaseSessionService.apiUrl}/sync/batch');
@@ -101,6 +110,10 @@ class RemoteMedicineRepository implements MedicineRepository {
       }),
     ).timeout(const Duration(seconds: 15));
 
+    if (response.statusCode == 401) {
+      authSession.clear();
+      throw StateError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+    }
     if (response.statusCode != 200) {
       throw StateError(
         'Lỗi gửi cập nhật đến máy chủ: (${response.statusCode}) ${response.body}',
