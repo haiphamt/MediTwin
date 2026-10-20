@@ -40,6 +40,61 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
         centerTitle: true,
         automaticallyImplyLeading: isFamilyView,
         actions: [
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.add_rounded, size: 28),
+            tooltip: 'Thêm thuốc hoặc đơn thuốc',
+            onSelected: (value) async {
+              if (value == 'medicine') {
+                final newMed = await context.push<MedicineModel>(
+                  '/add-medicine',
+                  extra: {
+                    'isForPrescription': false,
+                    'familyId': widget.familyId,
+                  },
+                );
+                if (newMed != null) {
+                  try {
+                    await ref
+                        .read(medicineListProvider.notifier)
+                        .addMedicine(newMed);
+                  } catch (e) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Chưa thêm được thuốc: $e')),
+                      );
+                    }
+                  }
+                }
+              } else if (value == 'prescription') {
+                context.push(
+                  '/add-prescription',
+                  extra: isFamilyView ? {'familyId': widget.familyId} : null,
+                );
+              }
+            },
+            itemBuilder: (context) => [
+              const PopupMenuItem(
+                value: 'medicine',
+                child: Row(
+                  children: [
+                    Icon(Icons.medication_rounded, size: 20, color: AppColors.primary),
+                    SizedBox(width: 12),
+                    Text('Thêm thuốc mới'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'prescription',
+                child: Row(
+                  children: [
+                    Icon(Icons.receipt_long_rounded, size: 20, color: AppColors.primary),
+                    SizedBox(width: 12),
+                    Text('Thêm đơn thuốc'),
+                  ],
+                ),
+              ),
+            ],
+          ),
           if (widget.onSwitchView != null) ...[
             HealthDropdownMenu(
               currentView: HealthViewType.medicine,
@@ -175,10 +230,6 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
     final l10n = AppLocalizations.of(context);
     final isFamily = widget.familyId != null;
 
-    if (personalMeds.isEmpty && prescriptions.isEmpty) {
-      return _buildEmptyState(context);
-    }
-
     return ListView(
       padding: const EdgeInsets.all(16).copyWith(bottom: 120),
       children: [
@@ -233,12 +284,46 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
         if (prescriptions.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8.0),
-            child: Center(
-              child: Text(
-                l10n?.emptyPrescriptions ?? 'Chưa có đơn thuốc nào',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: theme.colorScheme.outlineVariant.withValues(alpha: 0.4),
                 ),
+              ),
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.receipt_long_outlined,
+                    size: 36,
+                    color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n?.emptyPrescriptions ?? 'Chưa có đơn thuốc nào',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: () => context.push(
+                      '/add-prescription',
+                      extra: isFamily ? {'familyId': widget.familyId} : null,
+                    ),
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: const Text('Thêm đơn thuốc'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(color: AppColors.primary),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           )
@@ -254,7 +339,7 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
               ),
             ),
           ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 24),
 
         // ── OTC Section Header ──
         Row(
@@ -327,12 +412,64 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
         if (personalMeds.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8.0),
-            child: Center(
-              child: Text(
-                l10n?.emptyCabinetDesc ?? 'Chưa có thuốc không kê đơn nào',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: theme.colorScheme.outlineVariant.withValues(alpha: 0.4),
                 ),
+              ),
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.medication_outlined,
+                    size: 36,
+                    color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n?.emptyCabinetDesc ?? 'Chưa có thuốc không kê đơn nào',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      final newMed = await context.push<MedicineModel>(
+                        '/add-medicine',
+                        extra: {
+                          'isForPrescription': false,
+                          'familyId': widget.familyId,
+                        },
+                      );
+                      if (newMed != null) {
+                        try {
+                          await ref
+                              .read(medicineListProvider.notifier)
+                              .addMedicine(newMed);
+                        } catch (e) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Chưa thêm được thuốc: $e')),
+                            );
+                          }
+                        }
+                      }
+                    },
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: const Text('Thêm thuốc mới'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(color: AppColors.primary),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           )
@@ -348,37 +485,6 @@ class _MedicineCabinetViewState extends ConsumerState<MedicineCabinetView> {
             ),
           ),
       ],
-    );
-  }
-
-  Widget _buildEmptyState(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.medication_rounded,
-            size: 80,
-            color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            l10n?.emptyCabinetTitle ?? 'Tủ thuốc trống',
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: theme.colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            l10n?.emptyCabinetDesc ?? 'Chưa có loại thuốc nào được thêm vào.',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
