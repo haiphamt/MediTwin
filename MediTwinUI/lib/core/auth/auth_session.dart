@@ -5,7 +5,11 @@ import 'package:http/http.dart' as http;
 
 String get apiBaseUrl {
   const configured = String.fromEnvironment('MEDITWIN_API_URL');
-  if (configured.isNotEmpty) return configured.replaceAll(RegExp(r'/+$'), '');
+  if (configured.isNotEmpty) {
+    return configured
+        .replaceAll(RegExp(r'/+$'), '')
+        .replaceFirst(RegExp(r'/api/v1$'), '');
+  }
   return !kIsWeb && defaultTargetPlatform == TargetPlatform.android
       ? 'http://10.0.2.2:8000'
       : 'http://localhost:8000';
@@ -24,7 +28,9 @@ class SessionException implements Exception {
 class AuthSession extends ChangeNotifier {
   AuthSession({http.Client? client, String? baseUrl})
     : _client = client ?? http.Client(),
-      baseUrl = (baseUrl ?? apiBaseUrl).replaceAll(RegExp(r'/+$'), '');
+      baseUrl = (baseUrl ?? apiBaseUrl)
+          .replaceAll(RegExp(r'/+$'), '')
+          .replaceFirst(RegExp(r'/api/v1$'), '');
   final http.Client _client;
   final String baseUrl;
   Map<String, dynamic>? user;
@@ -32,6 +38,7 @@ class AuthSession extends ChangeNotifier {
   String? _refreshToken;
   Future<bool>? _refreshing;
   int _generation = 0;
+  int get revision => _generation;
   bool get isLoggedIn => user != null && accessToken != null;
 
   Future<void> login(String email, String password, {String? role}) async {
@@ -99,10 +106,43 @@ class AuthSession extends ChangeNotifier {
             : 'Vui lòng dùng tài khoản bệnh nhân.',
       );
     }
+    if (user?['id'] == next['id'] && user?['profile_id'] != null) {
+      next['profile_id'] = user!['profile_id'];
+    }
     user = next;
     accessToken = data['access_token'] as String;
     _refreshToken = data['refresh_token'] as String;
     notifyListeners();
+  }
+
+  void attachProfile(String profileId) {
+    if (user == null) return;
+    user!['profile_id'] = profileId;
+    notifyListeners();
+  }
+
+  Future<void> acceptExternalSession(Map<String, dynamic> data) =>
+      _accept(data, 'patient', ++_generation);
+
+  Future<String?> validAccessToken() async {
+    final token = accessToken;
+    if (token == null) return null;
+    try {
+      final claims =
+          jsonDecode(
+                utf8.decode(
+                  base64Url.decode(base64Url.normalize(token.split('.')[1])),
+                ),
+              )
+              as Map;
+      if ((claims['exp'] as num) * 1000 <=
+          DateTime.now().millisecondsSinceEpoch + 30000) {
+        if (!await refresh()) return null;
+      }
+    } catch (_) {
+      // Test/custom transports may supply opaque tokens; the server validates them.
+    }
+    return accessToken;
   }
 
   Future<void> reloadUser() async {

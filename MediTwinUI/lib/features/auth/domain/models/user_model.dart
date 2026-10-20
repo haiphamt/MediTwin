@@ -6,6 +6,7 @@ class UserModel {
   final String phone;
   final String email;
   final String gender;
+  final String? profileId;
 
   const UserModel({
     required this.id,
@@ -15,6 +16,7 @@ class UserModel {
     this.phone = '',
     this.email = '',
     this.gender = '',
+    this.profileId,
   });
 
   String get name => fullName;
@@ -27,6 +29,7 @@ class UserModel {
     String? phone,
     String? email,
     String? gender,
+    String? profileId,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -36,6 +39,7 @@ class UserModel {
       phone: phone ?? this.phone,
       email: email ?? this.email,
       gender: gender ?? this.gender,
+      profileId: profileId ?? this.profileId,
     );
   }
 }

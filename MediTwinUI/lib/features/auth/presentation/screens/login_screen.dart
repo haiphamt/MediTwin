@@ -1,207 +1,794 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/auth/auth_session.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class LoginScreen extends StatelessWidget {
+import '../../../../core/shared_widgets/app_text_field.dart';
+import '../../../../core/shared_widgets/language_switcher.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/app_validators.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../providers/user_provider.dart';
+import '../../../../core/notifications/firebase_session_service.dart';
+import '../../../../core/notifications/notification_service.dart';
+
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
+
   @override
-  Widget build(BuildContext context) => const SessionForm(register: false);
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class SessionForm extends StatefulWidget {
-  const SessionForm({super.key, required this.register});
-  final bool register;
-  @override
-  State<SessionForm> createState() => _SessionFormState();
-}
+class _LoginScreenState extends ConsumerState<LoginScreen>
+    with SingleTickerProviderStateMixin {
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  final _emailFocus = FocusNode();
+  final _passwordFocus = FocusNode();
 
-class _SessionFormState extends State<SessionForm> {
-  final _form = GlobalKey<FormState>();
-  final _email = TextEditingController();
-  final _password = TextEditingController();
-  final _name = TextEditingController();
-  bool _busy = false;
-  bool _obscure = true;
-  String? _error;
+  bool _isLoading = false;
+  bool _useFirebase = false;
+  bool _obscurePassword = true;
+  bool _hasAttemptedSubmit = false;
+  bool _rememberMe = true;
+
+  late final AnimationController _animController;
+  late final Animation<double> _fadeAnim;
+  late final Animation<Offset> _slideAnim;
+
+  bool get _isFormValid {
+    return AppValidators.email(_emailController.text) == null &&
+        AppValidators.required(_passwordController.text) == null;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _animController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 650),
+    );
+    _fadeAnim = CurvedAnimation(parent: _animController, curve: Curves.easeOut);
+    _slideAnim = Tween<Offset>(begin: const Offset(0, 0.1), end: Offset.zero)
+        .animate(
+          CurvedAnimation(parent: _animController, curve: Curves.easeOutCubic),
+        );
+    _animController.forward();
+  }
+
   @override
   void dispose() {
-    _email.dispose();
-    _password.dispose();
-    _name.dispose();
+    _animController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    _emailFocus.dispose();
+    _passwordFocus.dispose();
     super.dispose();
   }
 
-  Future<void> _submit() async {
-    if (_busy || !_form.currentState!.validate()) return;
+  void _handleLogin() async {
+    if (_isLoading) return;
     setState(() {
-      _busy = true;
-      _error = null;
+      _hasAttemptedSubmit = true;
     });
-    try {
-      if (widget.register) {
-        await authSession.register(
-          _name.text,
-          _email.text,
-          _password.text,
-          role: 'patient',
-        );
+
+    if (!_formKey.currentState!.validate()) {
+      if (AppValidators.email(_emailController.text, context) != null) {
+        _emailFocus.requestFocus();
       } else {
-        await authSession.login(_email.text, _password.text, role: 'patient');
+        _passwordFocus.requestFocus();
       }
-      _password.clear();
-      if (mounted) context.go('/community');
-    } catch (error) {
-      if (mounted) setState(() => _error = error.toString());
-    } finally {
-      if (mounted) setState(() => _busy = false);
+      return;
     }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final user = await FirebaseSessionService.signIn(
+        _emailController.text,
+        _passwordController.text,
+        firebase: _useFirebase,
+      );
+      if (!mounted) return;
+      ref.read(userProvider.notifier).state = user;
+      try {
+        await NotificationService.instance.registerToken();
+      } catch (_) {}
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).clearSnackBars();
+      context.go('/home');
+    } catch (e) {
+      if (mounted) _showErrorMessage('Chưa đăng nhập được: $e');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  void _showErrorMessage(String message) {
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const Icon(Icons.error_outline_rounded, color: AppColors.surface),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                message,
+                style: const TextStyle(color: AppColors.surface),
+              ),
+            ),
+          ],
+        ),
+        backgroundColor: AppColors.error,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        margin: const EdgeInsets.all(16),
+        duration: const Duration(seconds: 4),
+        action: SnackBarAction(
+          label: l10n?.close ?? 'Đóng',
+          textColor: AppColors.surface,
+          onPressed: () {
+            if (mounted) {
+              ScaffoldMessenger.of(context).hideCurrentSnackBar();
+            }
+          },
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final topPadding = MediaQuery.of(context).padding.top;
     return Scaffold(
-      appBar: AppBar(title: const Text('MediTwin')),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
-            child: AutofillGroup(
-              child: Form(
-                key: _form,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Icon(
-                      Icons.groups_outlined,
-                      color: theme.colorScheme.primary,
-                      size: 48,
-                    ),
-                    const SizedBox(height: 24),
-                    Text(
-                      widget.register
-                          ? 'Tham gia cộng đồng'
-                          : 'Đăng nhập cộng đồng',
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+      backgroundColor: AppColors.background,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Column(
+                children: [
+                  // ── Gradient Header ──────────────────────────────────────────
+                  Container(
+                    width: double.infinity,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [Color(0xFF4A7EF7), Color(0xFF5B8DEF)],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
+                      borderRadius: BorderRadius.only(
+                        bottomLeft: Radius.circular(36),
+                        bottomRight: Radius.circular(36),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Chia sẻ kinh nghiệm và kết nối với bác sĩ đã được xác minh.',
-                    ),
-                    const SizedBox(height: 28),
-                    if (widget.register) ...[
-                      TextFormField(
-                        controller: _name,
-                        enabled: !_busy,
-                        maxLength: 100,
-                        autofillHints: const [AutofillHints.name],
-                        decoration: const InputDecoration(
-                          labelText: 'Họ và tên',
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        // Decorative soft circles
+                        Positioned(
+                          top: -20,
+                          right: -30,
+                          child: Container(
+                            width: 160,
+                            height: 160,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white.withValues(alpha: 0.08),
+                            ),
+                          ),
                         ),
-                        validator: (value) => (value?.trim().length ?? 0) < 2
-                            ? 'Nhập họ tên từ 2 ký tự.'
-                            : null,
-                      ),
-                      const SizedBox(height: 16),
-                    ],
-                    TextFormField(
-                      controller: _email,
-                      enabled: !_busy,
-                      keyboardType: TextInputType.emailAddress,
-                      autofillHints: const [AutofillHints.email],
-                      decoration: const InputDecoration(
-                        labelText: 'Email',
-                        prefixIcon: Icon(Icons.email_outlined),
-                      ),
-                      validator: (value) =>
-                          !RegExp(
-                            r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
-                          ).hasMatch(value?.trim() ?? '')
-                          ? 'Nhập email hợp lệ.'
-                          : null,
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _password,
-                      enabled: !_busy,
-                      obscureText: _obscure,
-                      autofillHints: [
-                        widget.register
-                            ? AutofillHints.newPassword
-                            : AutofillHints.password,
+                        Positioned(
+                          bottom: 30,
+                          left: -50,
+                          child: Container(
+                            width: 120,
+                            height: 120,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white.withValues(alpha: 0.06),
+                            ),
+                          ),
+                        ),
+                        // Language Switcher - top left
+                        Positioned(
+                          top: topPadding + 12,
+                          left: 16,
+                          child: const LanguageSwitcher(),
+                        ),
+                        // Help button - top right
+                        Positioned(
+                          top: topPadding + 12,
+                          right: 16,
+                          child: TextButton.icon(
+                            onPressed: _showHelpDialog,
+                            icon: const Icon(
+                              Icons.help_outline_rounded,
+                              size: 16,
+                              color: Colors.white,
+                            ),
+                            label: Text(
+                              l10n?.helpBtn ?? 'Trợ giúp',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                            ),
+                          ),
+                        ),
+                        // Logo + Title — centered
+                        SizedBox(
+                          width: double.infinity,
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              20,
+                              topPadding + 80,
+                              20,
+                              68,
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                // Logo circle with white glow
+                                Container(
+                                  width: 76,
+                                  height: 76,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: Colors.white.withValues(alpha: 0.2),
+                                    border: Border.all(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.5,
+                                      ),
+                                      width: 1.5,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.25,
+                                        ),
+                                        blurRadius: 20,
+                                        spreadRadius: 1,
+                                      ),
+                                    ],
+                                  ),
+                                  child: const Icon(
+                                    Icons.health_and_safety_rounded,
+                                    size: 36,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                const SizedBox(height: 14),
+                                Text(
+                                  l10n?.loginTitle ?? 'Đăng nhập',
+                                  style: AppTypography.textTheme.displayLarge
+                                      ?.copyWith(
+                                        fontSize: 32,
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                        letterSpacing: -0.5,
+                                      ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  l10n?.loginSubtitleHeader ??
+                                      'Chào mừng bạn trở lại với MediTwin',
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.82),
+                                    fontSize: 15,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ],
-                      onFieldSubmitted: (_) => _submit(),
-                      decoration: InputDecoration(
-                        labelText: 'Mật khẩu',
-                        prefixIcon: const Icon(Icons.lock_outline),
-                        suffixIcon: IconButton(
-                          tooltip: _obscure ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
-                          onPressed: () => setState(() => _obscure = !_obscure),
-                          icon: Icon(
-                            _obscure
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
+                    ),
+                  ),
+
+                  // ── Animated Login Card — overlaps header ────────────────────
+                  Transform.translate(
+                    offset: const Offset(0, -36),
+                    child: FadeTransition(
+                      opacity: _fadeAnim,
+                      child: SlideTransition(
+                        position: _slideAnim,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(24),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(
+                                    0xFF4A7EF7,
+                                  ).withValues(alpha: 0.12),
+                                  blurRadius: 28,
+                                  offset: const Offset(0, 10),
+                                ),
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.05),
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            padding: const EdgeInsets.all(24),
+                            child: Form(
+                              key: _formKey,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Material(
+                                    type: MaterialType.transparency,
+                                    child: SwitchListTile.adaptive(
+                                      contentPadding: EdgeInsets.zero,
+                                      title: const Text(
+                                        'Dùng tài khoản Firebase đã có',
+                                      ),
+                                      value: _useFirebase,
+                                      onChanged: _isLoading
+                                          ? null
+                                          : (value) => setState(
+                                              () => _useFirebase = value,
+                                            ),
+                                    ),
+                                  ),
+                                  // Email input
+                                  AppTextField(
+                                    enabled: !_isLoading,
+                                    controller: _emailController,
+                                    focusNode: _emailFocus,
+                                    label: 'Email',
+                                    hintText: 'Nhập địa chỉ email',
+                                    keyboardType: TextInputType.emailAddress,
+                                    autovalidateMode: _hasAttemptedSubmit
+                                        ? AutovalidateMode.always
+                                        : AutovalidateMode.onUserInteraction,
+                                    validator: (val) =>
+                                        AppValidators.email(val, context),
+                                    onChanged: (_) => setState(() {}),
+                                    onEditingComplete: () =>
+                                        _passwordFocus.requestFocus(),
+                                  ),
+                                  const SizedBox(height: 20),
+                                  // Password input
+                                  AppTextField(
+                                    enabled: !_isLoading,
+                                    controller: _passwordController,
+                                    focusNode: _passwordFocus,
+                                    label: l10n?.password ?? 'Mật khẩu',
+                                    hintText:
+                                        l10n?.passwordHint ?? 'Nhập mật khẩu',
+                                    obscureText: _obscurePassword,
+                                    autovalidateMode: _hasAttemptedSubmit
+                                        ? AutovalidateMode.always
+                                        : AutovalidateMode.onUserInteraction,
+                                    validator: (val) => AppValidators.required(
+                                      val,
+                                      context: context,
+                                    ),
+                                    onChanged: (_) => setState(() {}),
+                                    onEditingComplete: () => _handleLogin(),
+                                    suffixIcon: IconButton(
+                                      tooltip: _obscurePassword
+                                          ? (l10n?.showPassword ??
+                                                'Hiện mật khẩu')
+                                          : (l10n?.hidePassword ??
+                                                'Ẩn mật khẩu'),
+                                      icon: Icon(
+                                        _obscurePassword
+                                            ? Icons.visibility_off_rounded
+                                            : Icons.visibility_rounded,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                      onPressed: () => setState(
+                                        () => _obscurePassword =
+                                            !_obscurePassword,
+                                      ),
+                                    ),
+                                  ),
+
+                                  const SizedBox(height: 16),
+
+                                  // Remember & Forgot
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Flexible(
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            SizedBox(
+                                              width: 22,
+                                              height: 22,
+                                              child: Checkbox(
+                                                value: _rememberMe,
+                                                onChanged: (val) => setState(
+                                                  () => _rememberMe =
+                                                      val ?? false,
+                                                ),
+                                                activeColor: AppColors.primary,
+                                                shape: RoundedRectangleBorder(
+                                                  borderRadius:
+                                                      BorderRadius.circular(6),
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Flexible(
+                                              child: Text(
+                                                l10n?.rememberMeShort ??
+                                                    'Ghi nhớ',
+                                                style: AppTypography
+                                                    .textTheme
+                                                    .bodyMedium
+                                                    ?.copyWith(
+                                                      color: AppColors
+                                                          .textSecondary,
+                                                      fontSize: 13,
+                                                    ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Flexible(
+                                        child: TextButton(
+                                          onPressed: () =>
+                                              context.push('/forgot-password'),
+                                          style: TextButton.styleFrom(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 4,
+                                              vertical: 4,
+                                            ),
+                                            minimumSize: Size.zero,
+                                            tapTargetSize: MaterialTapTargetSize
+                                                .shrinkWrap,
+                                          ),
+                                          child: Text(
+                                            l10n?.forgotPassword ??
+                                                'Quên mật khẩu?',
+                                            style: AppTypography
+                                                .textTheme
+                                                .labelLarge
+                                                ?.copyWith(
+                                                  color: AppColors.primary,
+                                                  fontSize: 13,
+                                                ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+
+                                  const SizedBox(height: 24),
+
+                                  // Gradient CTA
+                                  _buildLoginButton(l10n),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                      validator: (value) =>
-                          (value?.length ?? 0) < (widget.register ? 8 : 1)
-                          ? widget.register
-                                ? 'Mật khẩu cần ít nhất 8 ký tự.'
-                                : 'Nhập mật khẩu.'
-                          : null,
                     ),
-                    if (_error != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 16),
-                        child: Text(
-                          _error!,
-                          style: TextStyle(color: theme.colorScheme.error),
+                  ),
+
+                  // ── Bottom Section (Register + Badges) ───────────────────────
+                  Transform.translate(
+                    offset: const Offset(0, -20),
+                    child: FadeTransition(
+                      opacity: _fadeAnim,
+                      child: Column(
+                        children: [
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                l10n?.dontHaveAccount ?? 'Chưa có tài khoản?',
+                                style: AppTypography.textTheme.bodyMedium,
+                              ),
+                              TextButton(
+                                onPressed: () => context.push('/register'),
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                  minimumSize: Size.zero,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                child: Text(
+                                  l10n?.registerNow ?? 'Đăng ký ngay',
+                                  style: AppTypography.textTheme.labelLarge
+                                      ?.copyWith(
+                                        color: AppColors.primary,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: 12,
+                            runSpacing: 8,
+                            children: [
+                              _buildSecurityBadge(
+                                Icons.verified_user_outlined,
+                                l10n?.securityBadgeMedical ?? 'Bảo mật Y tế',
+                              ),
+                              _buildSecurityBadge(
+                                Icons.lock_outline_rounded,
+                                l10n?.securityBadgeEncryption ??
+                                    'Mã hóa 256-bit',
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  FadeTransition(
+                    opacity: _fadeAnim,
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 24),
+                      child: Text(
+                        l10n?.copyrightYear ?? '© 2026 MediTwin Vietnam',
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
                         ),
                       ),
-                    const SizedBox(height: 24),
-                    FilledButton(
-                      onPressed: _busy ? null : _submit,
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: _busy
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : Text(
-                                widget.register
-                                    ? 'Tạo tài khoản bệnh nhân'
-                                    : 'Đăng nhập',
-                              ),
-                      ),
                     ),
-                    const SizedBox(height: 12),
-                    TextButton(
-                      onPressed: _busy
-                          ? null
-                          : () => context.go(
-                              widget.register ? '/login' : '/register',
-                            ),
-                      child: Text(
-                        widget.register
-                            ? 'Đã có tài khoản? Đăng nhập'
-                            : 'Chưa có tài khoản? Đăng ký',
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildLoginButton(AppLocalizations? l10n) {
+    final isEnabled = _isFormValid && !_isLoading;
+    return SizedBox(
+      width: double.infinity,
+      height: 54,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        decoration: BoxDecoration(
+          gradient: isEnabled
+              ? const LinearGradient(
+                  colors: [Color(0xFF3A72E8), Color(0xFF5B8DEF)],
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                )
+              : LinearGradient(colors: [AppColors.border, AppColors.border]),
+          borderRadius: BorderRadius.circular(27),
+          boxShadow: isEnabled
+              ? [
+                  BoxShadow(
+                    color: const Color(0xFF3A72E8).withValues(alpha: 0.35),
+                    blurRadius: 18,
+                    offset: const Offset(0, 6),
+                  ),
+                ]
+              : [],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(27),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(27),
+            onTap: isEnabled ? _handleLogin : null,
+            child: Center(
+              child: _isLoading
+                  ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: Colors.white,
+                      ),
+                    )
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 20,
+                            color: isEnabled
+                                ? Colors.white
+                                : AppColors.textSecondary,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            l10n?.loginButton ?? 'Đăng nhập',
+                            style: TextStyle(
+                              color: isEnabled
+                                  ? Colors.white
+                                  : AppColors.textSecondary,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 15,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildSecurityBadge(IconData icon, String text) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border.withValues(alpha: 0.8)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: AppColors.primary, size: 15),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: 11.5,
+                color: AppColors.textSecondary,
+                fontWeight: FontWeight.w500,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showHelpDialog() {
+    final l10n = AppLocalizations.of(context);
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: Row(
+            children: [
+              const Icon(Icons.help_outline_rounded, color: AppColors.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n?.helpAndFaq ?? 'Hỗ trợ & FAQ',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n?.helpFaqQ1 ?? '1. MediTwin là gì?',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n?.helpFaqA1 ??
+                      'MediTwin là ứng dụng chăm sóc sức khỏe thông minh giúp bạn quản lý tủ thuốc cá nhân, lịch tiêm chủng, kết quả xét nghiệm và kết nối với bác sĩ chuyên khoa.',
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  l10n?.helpFaqQ2 ?? '2. Làm sao để đăng nhập tài khoản?',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n?.helpFaqA2 ??
+                      'Nhập số điện thoại hợp lệ (độ dài 10 chữ số) và mật khẩu của bạn để đăng nhập hệ thống.',
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  l10n?.helpFaqQ3 ?? '3. Bảo mật thông tin như thế nào?',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n?.helpFaqA3 ??
+                      'Thông tin sức khỏe cá nhân của bạn được lưu trữ an toàn. Trợ lý AI và bác sĩ chỉ có thể truy cập khi bạn chủ động cấp quyền.',
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(
+                l10n?.close ?? 'Đóng',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primary,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

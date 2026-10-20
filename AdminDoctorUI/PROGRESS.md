@@ -1,9 +1,11 @@
 # PROGRESS.md — Nhật ký tiến độ MediTwin (Bác sĩ + Admin)
 
+> **Đối soát 15/10/2026:** các mục hoàn thành dưới đây chủ yếu là UI/mock. Bác sĩ và admin vẫn useMockData=true, chưa nối đầy đủ backend. Xem [tiến độ hiện tại](../PROJECT_STATUS.md) và [audit](../reports/system-audit-2026-10-15.md).
+
 ## Quy tắc cho AI
 - ĐỌC file này TRƯỚC khi bắt đầu bất kỳ task nào trong phiên mới.
 - SAU khi hoàn thành 1 task, CẬP NHẬT file này ngay (không đợi tôi nhắc).
-- Nếu phát hiện hoặc đề xuất thay đổi quyết định kỹ thuật đã chốt, PHẢI hỏi tôi 
+- Nếu phát hiện hoặc đề xuất thay đổi quyết định kỹ thuật đã chốt, PHẢI hỏi tôi
   trước, không tự ý đổi rồi mới ghi vào đây.
 
 ## Đã hoàn thành
@@ -141,4 +143,11 @@
 - **PUT /api/profile/verification**: Request `{ licenseNumber, specialty, workplace, evidenceFileURL }`. Response: `{ data: DoctorProfile }`.
 - **GET /api/profile/notifications**: Request `(auth token)`. Response: `{ data: NotificationSettings }`.
 - **PUT /api/profile/notifications**: Request `NotificationSettings`. Response: `{ data: NotificationSettings }`.
-
+
+
+## Rà soát file 15/10/2026
+
+- Phát hiện 60 file lib bác sĩ và 10 file lib admin web chưa reachable từ
+  main/test theo đồ thị import; đây là ứng viên rà soát, chưa xóa.
+- Có 6 import admin web đang đi ra ngoài lib/core; cần sửa/compile lại.
+- Chi tiết: [báo cáo file](../reports/workspace-files-2026-10-15.md).
