@@ -5,6 +5,7 @@ import '../../data/repositories/mock_home_repository.dart';
 import '../../../medicine/presentation/providers/medicine_list_provider.dart';
 import '../../../medicine/data/repositories/mock_medicine_repository.dart';
 import '../../../medicine/data/repositories/local_medicine_repository.dart';
+import '../../../medicine/data/repositories/remote_medicine_repository.dart';
 import '../../../../core/notifications/notification_service.dart';
 import '../../../../core/notifications/mobile_sync_service.dart';
 import 'dart:async';
@@ -21,6 +22,9 @@ class HomeReminders extends AsyncNotifier<List<ReminderModel>> {
     if (repository is LocalMedicineRepository) {
       return repository.todayReminders();
     }
+    if (repository is RemoteMedicineRepository) {
+      return repository.todayReminders();
+    }
     return ref.watch(homeRepositoryProvider).getTodayReminders();
   }
 
@@ -30,6 +34,12 @@ class HomeReminders extends AsyncNotifier<List<ReminderModel>> {
       await repository.takeOccurrence(id);
       await NotificationService.instance.cancelOccurrence(id);
       unawaited(MobileSyncService.flush());
+      ref.invalidate(medicineListProvider);
+      state = AsyncData(await repository.todayReminders());
+      return;
+    }
+    if (repository is RemoteMedicineRepository) {
+      await repository.takeOccurrence(id);
       ref.invalidate(medicineListProvider);
       state = AsyncData(await repository.todayReminders());
       return;
