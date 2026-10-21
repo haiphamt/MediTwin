@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     GEMINI_WEB_SEARCH_ENABLED: bool = True
     GEMINI_AI_FALLBACK_ENABLED: bool = True
     DRUG_RELEASE_ID: str = ""
+    # DrugDB (PostgreSQL, chỉ đọc): nguồn tên/thành phần/công dụng/liều dùng cho chatbot.
+    DRUGDB_URL: str = "postgresql+psycopg://postgres:postgres@localhost:5432/DrugDB"
     CHAT_LOG_PATH: str = str(_BACKEND_DIR / "chat_log.jsonl")
     COMMUNITY_ALLOW_DEV_IDENTITY: bool = False
     COMMUNITY_EVIDENCE_DIR: str = str(_BACKEND_DIR / ".runtime" / "verifications")

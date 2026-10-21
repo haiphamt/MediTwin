@@ -112,14 +112,14 @@ class ChatEvidence extends StatelessWidget {
     final labels = isEn
         ? {
             'answered': 'Answered',
-            'partial': 'Partially supported',
+            'partial': '',
             'insufficient_evidence': 'Insufficient evidence',
             'needs_confirmation': 'Confirmation needed',
             'unavailable': 'Lookup unavailable',
           }
         : {
             'answered': 'Đã trả lời',
-            'partial': 'Có bằng chứng một phần',
+            'partial': '',
             'insufficient_evidence': 'Chưa đủ bằng chứng',
             'needs_confirmation': 'Cần xác nhận',
             'unavailable': 'Tra cứu chưa khả dụng',
@@ -134,7 +134,7 @@ class ChatEvidence extends StatelessWidget {
               '${isEn ? 'Read from the image; compare with the original, not a verified prescription' : 'Nội dung đọc từ ảnh; hãy đối chiếu ảnh gốc, chưa phải đơn thuốc đã xác minh'}:\n$imageReading',
             ),
           ),
-        if (status != null)
+        if (labels[status]?.isNotEmpty == true)
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
