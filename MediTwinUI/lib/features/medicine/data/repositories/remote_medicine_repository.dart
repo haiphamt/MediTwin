@@ -168,7 +168,10 @@ class RemoteMedicineRepository implements MedicineRepository {
         final schedId = payload['schedule_id'] as String?;
         final time = payload['local_time'] as String?;
         if (schedId != null && time != null && payload['deleted_at'] == null) {
-          (scheduleTimes[schedId] ??= []).add(time);
+          final list = scheduleTimes[schedId] ??= [];
+          if (!list.contains(time)) {
+            list.add(time);
+          }
         }
       } else if (type == 'medication.prescription_items') {
         prescriptionItems[id] = payload;
@@ -723,15 +726,34 @@ class RemoteMedicineRepository implements MedicineRepository {
   Future<List<ReminderModel>> todayReminders() async {
     final medicines = await getMedicines();
     final reminders = <ReminderModel>[];
+    final today = DateTime.now();
+    final todayDate = DateTime(today.year, today.month, today.day);
+
     for (final m in medicines) {
-      for (final t in m.reminderTimes ?? <String>[]) {
+      if (m.startDate != null) {
+        final start = DateTime(m.startDate!.year, m.startDate!.month, m.startDate!.day);
+        if (todayDate.isBefore(start)) continue;
+      }
+      if (m.endDate != null) {
+        final end = DateTime(m.endDate!.year, m.endDate!.month, m.endDate!.day);
+        if (todayDate.isAfter(end)) continue;
+      }
+
+      for (final t in (m.reminderTimes ?? <String>[]).toSet()) {
         final reminderId = '${m.id}_$t';
+        final rawDosage = m.dosage?.trim() ?? '';
+        final formattedDosage = rawDosage.isEmpty
+            ? '1 ${m.unit ?? "viên"}'
+            : (RegExp(r'^\d+(\.\d+)?$').hasMatch(rawDosage)
+                ? '$rawDosage ${m.unit ?? "viên"}'
+                : rawDosage);
+
         reminders.add(
           ReminderModel(
             id: reminderId,
             medicineId: m.id,
             medicineName: m.name,
-            dosage: m.dosage ?? '1 viên',
+            dosage: formattedDosage,
             time: _parseTimeToday(t),
             isTaken: _takenOccurrences.contains(reminderId),
           ),
