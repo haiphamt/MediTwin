@@ -176,7 +176,12 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
       builder: (context) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            padding: EdgeInsets.fromLTRB(
+              24,
+              20,
+              24,
+              24 + MediaQuery.of(context).viewInsets.bottom,
+            ),
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -247,7 +252,7 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    'Liều dùng: ${reminder.dosage}',
+                                    'Liều dùng: ${reminder.dosage.trim().isEmpty ? "1 viên" : (RegExp(r'^\d+(\.\d+)?$').hasMatch(reminder.dosage.trim()) ? "${reminder.dosage.trim()} viên" : reminder.dosage)}',
                                     style: theme.textTheme.bodyMedium?.copyWith(
                                       color: AppColors.textSecondary,
                                     ),
@@ -360,7 +365,7 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                   if (!reminder.isTaken) ...[
                     SizedBox(
                       width: double.infinity,
-                      height: 48,
+                      height: 52,
                       child: ElevatedButton.icon(
                         onPressed: () async {
                           try {
@@ -391,22 +396,33 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                             ),
                           );
                         },
-                        icon: const Icon(Icons.check_rounded),
+                        icon: const Icon(Icons.check_rounded, size: 20),
                         label: Text(l10n?.takeNow ?? 'Xác nhận uống ngay'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 12,
+                          ),
+                          minimumSize: const Size(double.infinity, 50),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(100),
+                          ),
+                          textStyle: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            height: 1.2,
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                   ],
                   SizedBox(
                     width: double.infinity,
-                    height: 48,
+                    height: 52,
                     child: OutlinedButton.icon(
                       onPressed: () {
                         Navigator.pop(context);
@@ -423,8 +439,23 @@ class _TimelineItemCardState extends ConsumerState<_TimelineItemCard> {
                       label: const Text('Báo tác dụng phụ / Bỏ qua cữ'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.textSecondary,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 12,
+                        ),
+                        minimumSize: const Size(double.infinity, 50),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        side: const BorderSide(
+                          color: Color(0xFFCBD5E1),
+                          width: 1.2,
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(100),
+                        ),
+                        textStyle: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          height: 1.2,
                         ),
                       ),
                     ),

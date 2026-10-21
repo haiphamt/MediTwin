@@ -240,26 +240,13 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
                             ),
                             const SizedBox(width: 12),
                             Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    l10n?.statusScheduled ??
-                                        'Đặt làm lịch hẹn trong tương lai',
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    l10n?.reminders ??
-                                        'Đánh dấu nếu đây là mũi tiêm bạn chuẩn bị thực hiện',
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: AppColors.textSecondary,
-                                    ),
-                                  ),
-                                ],
+                              child: Text(
+                                l10n?.statusScheduled ??
+                                    'Đặt làm lịch hẹn trong tương lai',
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textPrimary,
+                                ),
                               ),
                             ),
                             Switch(

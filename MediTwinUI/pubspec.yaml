@@ -96,6 +96,9 @@ flutter:
   # https://flutter.dev/to/asset-from-package
 
   fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
     - family: Manrope
       fonts:
         - asset: assets/fonts/Manrope-Regular.ttf

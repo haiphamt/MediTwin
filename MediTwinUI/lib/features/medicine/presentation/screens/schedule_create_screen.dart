@@ -10,7 +10,10 @@ import '../../data/repositories/local_medicine_repository.dart';
 import '../../domain/models/medicine_model.dart';
 import '../../domain/models/prescription_model.dart';
 import '../providers/medicine_list_provider.dart';
+import '../../../home/presentation/providers/home_provider.dart';
 import '../../../../core/shared_widgets/primary_button.dart';
+import '../../../../core/shared_widgets/app_quantity_stepper.dart';
+import '../../../../core/shared_widgets/app_text_field.dart';
 
 class ScheduleCreateScreen extends ConsumerStatefulWidget {
   const ScheduleCreateScreen({super.key});
@@ -80,53 +83,33 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
     return '$h:$m';
   }
 
-  String _getTimePeriodLabel(TimeOfDay t) {
-    final hour = t.hour;
-    if (hour < 11) return 'Cữ Sáng';
-    if (hour < 14) return 'Cữ Trưa';
-    if (hour < 18) return 'Cữ Chiều';
-    return 'Cữ Tối';
-  }
-
-  IconData _getTimePeriodIcon(TimeOfDay t) {
-    final hour = t.hour;
-    if (hour < 11) return Icons.wb_sunny_outlined;
-    if (hour < 14) return Icons.wb_sunny_rounded;
-    if (hour < 18) return Icons.wb_twilight_rounded;
-    return Icons.nightlight_round;
-  }
-
-  void _setDoseCountPreset(int count) {
+  void _setDoseCount(int count) {
+    if (count < 1) return;
     setState(() {
-      _doseTimes.clear();
-      switch (count) {
-        case 1:
+      final List<TimeOfDay> defaultPresets = [
+        const TimeOfDay(hour: 8, minute: 0),
+        const TimeOfDay(hour: 20, minute: 0),
+        const TimeOfDay(hour: 12, minute: 30),
+        const TimeOfDay(hour: 17, minute: 30),
+        const TimeOfDay(hour: 10, minute: 0),
+        const TimeOfDay(hour: 15, minute: 30),
+        const TimeOfDay(hour: 7, minute: 0),
+        const TimeOfDay(hour: 22, minute: 0),
+      ];
+      while (_doseTimes.length < count) {
+        final idx = _doseTimes.length;
+        if (idx < defaultPresets.length) {
+          _doseTimes.add(defaultPresets[idx]);
+        } else {
           _doseTimes.add(const TimeOfDay(hour: 8, minute: 0));
-          break;
-        case 2:
-          _doseTimes.addAll([
-            const TimeOfDay(hour: 8, minute: 0),
-            const TimeOfDay(hour: 20, minute: 0),
-          ]);
-          break;
-        case 3:
-          _doseTimes.addAll([
-            const TimeOfDay(hour: 8, minute: 0),
-            const TimeOfDay(hour: 12, minute: 30),
-            const TimeOfDay(hour: 20, minute: 0),
-          ]);
-          break;
-        case 4:
-          _doseTimes.addAll([
-            const TimeOfDay(hour: 7, minute: 0),
-            const TimeOfDay(hour: 11, minute: 30),
-            const TimeOfDay(hour: 17, minute: 30),
-            const TimeOfDay(hour: 21, minute: 0),
-          ]);
-          break;
-        default:
-          _doseTimes.add(const TimeOfDay(hour: 8, minute: 0));
+        }
       }
+      while (_doseTimes.length > count) {
+        _doseTimes.removeLast();
+      }
+      _doseTimes.sort(
+        (a, b) => (a.hour * 60 + a.minute).compareTo(b.hour * 60 + b.minute),
+      );
     });
   }
 
@@ -134,6 +117,7 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
     final picked = await showTimePicker(
       context: context,
       initialTime: _doseTimes[index],
+      initialEntryMode: TimePickerEntryMode.input,
       builder: (context, child) {
         return MediaQuery(
           data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
@@ -144,30 +128,38 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
     if (picked != null) {
       setState(() {
         _doseTimes[index] = picked;
+        _doseTimes.sort(
+          (a, b) => (a.hour * 60 + a.minute).compareTo(b.hour * 60 + b.minute),
+        );
       });
     }
   }
 
-  void _addDoseTime() {
-    if (_doseTimes.length >= 6) return;
-    TimeOfDay nextTime = const TimeOfDay(hour: 12, minute: 0);
-    if (_doseTimes.length == 1) {
-      nextTime = const TimeOfDay(hour: 20, minute: 0);
-    } else if (_doseTimes.length == 2) {
-      nextTime = const TimeOfDay(hour: 12, minute: 0);
-    } else if (_doseTimes.length == 3) {
-      nextTime = const TimeOfDay(hour: 16, minute: 0);
+  String _getMealTimingName(BuildContext context, MealTiming timing) {
+    final l10n = AppLocalizations.of(context);
+    switch (timing) {
+      case MealTiming.before:
+        return l10n?.mealTimingBefore ?? 'Trước ăn';
+      case MealTiming.after:
+        return l10n?.mealTimingAfter ?? 'Sau ăn';
+      case MealTiming.withMeal:
+        return l10n?.mealTimingWithMeal ?? 'Trong bữa ăn';
+      case MealTiming.none:
+        return l10n?.mealTimingNone ?? 'Không quan trọng';
     }
-    setState(() {
-      _doseTimes.add(nextTime);
-    });
   }
 
-  void _removeDoseTime(int index) {
-    if (_doseTimes.length <= 1) return;
-    setState(() {
-      _doseTimes.removeAt(index);
-    });
+  IconData _getMealTimingIcon(MealTiming timing) {
+    switch (timing) {
+      case MealTiming.before:
+        return Icons.alarm_rounded;
+      case MealTiming.after:
+        return Icons.done_all_rounded;
+      case MealTiming.withMeal:
+        return Icons.flatware_rounded;
+      case MealTiming.none:
+        return Icons.restaurant_menu_rounded;
+    }
   }
 
   void _showMedicinePickerBottomSheet(List<MedicineModel> medicines) {
@@ -561,6 +553,9 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
                 : medicine.dosage,
             unit: _sourceType == 'medicine' ? _unit : medicine.unit,
             mealTiming: _mealTiming,
+            note: _notesController.text.trim().isNotEmpty
+                ? _notesController.text.trim()
+                : medicine.note,
             reminderTimes: _enableNotification
                 ? _doseTimes.map(_formatTime).toSet().toList()
                 : [],
@@ -578,6 +573,7 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
         await NotificationService.instance.reconcile(repository);
       }
       ref.invalidate(medicineListProvider);
+      ref.invalidate(homeRemindersProvider);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -890,493 +886,478 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
                           ],
                         ),
                       ),
-
-                      const SizedBox(height: 18),
-
-                      // ── Section 2: Lịch trình & Giờ uống ──
-                      _buildSectionCard(
-                        title: 'Lịch trình & Giờ uống thuốc',
-                        icon: Icons.alarm_rounded,
+                      const SizedBox(height: 16),
+                      // ── Section 2: Lịch nhắc uống thuốc (Chuẩn hóa đồng bộ theo mẫu chung) ──
+                      Container(
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: AppColors.border, width: 1),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.02),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        clipBehavior: Clip.antiAlias,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Tần suất lặp lại',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.textPrimary,
+                            // ── Switch Header Card (Giống mẫu bên trái 100%) ──
+                            InkWell(
+                              onTap: () => setState(
+                                () =>
+                                    _enableNotification = !_enableNotification,
                               ),
-                            ),
-                            const SizedBox(height: 10),
-
-                            // Frequency cards
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _buildFrequencyCard(
-                                    label: 'Hàng ngày',
-                                    sub: 'Mỗi ngày',
-                                    isSelected: _frequencyType == 0,
-                                    onTap: () =>
-                                        setState(() => _frequencyType = 0),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: _buildFrequencyCard(
-                                    label: 'Cách ngày',
-                                    sub: '2 ngày / lần',
-                                    isSelected: _frequencyType == 1,
-                                    onTap: () =>
-                                        setState(() => _frequencyType = 1),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: _buildFrequencyCard(
-                                    label: 'Tùy chọn thứ',
-                                    sub: 'Theo tuần',
-                                    isSelected: _frequencyType == 2,
-                                    onTap: () =>
-                                        setState(() => _frequencyType = 2),
-                                  ),
-                                ),
-                              ],
-                            ),
-
-                            // Day selector if frequency == 2
-                            if (_frequencyType == 2) ...[
-                              const SizedBox(height: 14),
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  for (int day = 1; day <= 7; day++)
-                                    GestureDetector(
-                                      onTap: () {
-                                        setState(() {
-                                          if (_selectedDays.contains(day)) {
-                                            if (_selectedDays.length > 1) {
-                                              _selectedDays.remove(day);
-                                            }
-                                          } else {
-                                            _selectedDays.add(day);
-                                          }
-                                        });
-                                      },
-                                      child: Container(
-                                        width: 38,
-                                        height: 38,
-                                        decoration: BoxDecoration(
-                                          color: _selectedDays.contains(day)
-                                              ? AppColors.primary
-                                              : AppColors.surface,
-                                          shape: BoxShape.circle,
-                                          border: Border.all(
-                                            color: _selectedDays.contains(day)
-                                                ? AppColors.primary
-                                                : const Color(0xFFCBD5E1),
-                                            width: 1.2,
-                                          ),
-                                          boxShadow: _selectedDays.contains(day)
-                                              ? [
-                                                  BoxShadow(
-                                                    color: AppColors.primary
-                                                        .withValues(
-                                                          alpha: 0.25,
-                                                        ),
-                                                    blurRadius: 6,
-                                                    offset: const Offset(0, 2),
-                                                  ),
-                                                ]
-                                              : null,
-                                        ),
-                                        alignment: Alignment.center,
-                                        child: Text(
-                                          day == 7 ? 'CN' : 'T${day + 1}',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.bold,
-                                            color: _selectedDays.contains(day)
-                                                ? Colors.white
-                                                : AppColors.textSecondary,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ],
-
-                            const SizedBox(height: 20),
-
-                            // Cữ uống presets: 1 cữ, 2 cữ, 3 cữ, 4 cữ
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                const Text(
-                                  'Số cữ mỗi ngày',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                                Row(
-                                  children: [1, 2, 3, 4].map((count) {
-                                    final isCountActive =
-                                        _doseTimes.length == count;
-                                    return GestureDetector(
-                                      onTap: () => _setDoseCountPreset(count),
-                                      child: Container(
-                                        margin: const EdgeInsets.only(left: 6),
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 5,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: isCountActive
-                                              ? AppColors.primary
-                                              : const Color(0xFFF1F5F9),
-                                          borderRadius: BorderRadius.circular(
-                                            100,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          '$count cữ',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.bold,
-                                            color: isCountActive
-                                                ? Colors.white
-                                                : AppColors.textSecondary,
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  }).toList(),
-                                ),
-                              ],
-                            ),
-
-                            const SizedBox(height: 12),
-
-                            // Warning banner if interval < 4 hours
-                            if (intervalWarning != null)
-                              Container(
-                                margin: const EdgeInsets.only(bottom: 12),
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFFFFBEB),
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                    color: const Color(0xFFFDE68A),
-                                    width: 1.2,
-                                  ),
-                                ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(16.0),
                                 child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Icon(
-                                      Icons.warning_amber_rounded,
-                                      color: Color(0xFFD97706),
-                                      size: 20,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text(
-                                        intervalWarning,
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          color: Color(0xFF92400E),
-                                          fontWeight: FontWeight.w600,
-                                          height: 1.35,
-                                        ),
+                                    Container(
+                                      padding: const EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        color: _enableNotification
+                                            ? AppColors.primary.withValues(
+                                                alpha: 0.12,
+                                              )
+                                            : AppColors.offlineIndicator
+                                                  .withValues(alpha: 0.1),
+                                        shape: BoxShape.circle,
                                       ),
+                                      child: Icon(
+                                        Icons.alarm_on_rounded,
+                                        color: _enableNotification
+                                            ? AppColors.primary
+                                            : AppColors.textSecondary,
+                                        size: 20,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 14),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            l10n?.reminders ??
+                                                'Lịch nhắc uống thuốc',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleMedium
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w600,
+                                                  color: AppColors.textPrimary,
+                                                  fontSize: 15,
+                                                ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            _enableNotification
+                                                ? (l10n?.remindersEnabled ??
+                                                      'Đang bật lịch nhắc nhở')
+                                                : (l10n?.remindersDisabled ??
+                                                      'Bật để nhận thông báo uống thuốc'),
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall
+                                                ?.copyWith(
+                                                  color:
+                                                      AppColors.textSecondary,
+                                                  fontSize: 12,
+                                                ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Switch(
+                                      value: _enableNotification,
+                                      activeColor: AppColors.primary,
+                                      activeTrackColor: AppColors.primary
+                                          .withValues(alpha: 0.3),
+                                      onChanged: (val) {
+                                        setState(
+                                          () => _enableNotification = val,
+                                        );
+                                      },
                                     ),
                                   ],
                                 ),
                               ),
+                            ),
 
-                            // Time Capsules List
-                            Column(
-                              children: List.generate(_doseTimes.length, (
-                                index,
-                              ) {
-                                final time = _doseTimes[index];
-                                final periodLabel = _getTimePeriodLabel(time);
-                                final periodIcon = _getTimePeriodIcon(time);
-
-                                return Container(
-                                  margin: const EdgeInsets.only(bottom: 8),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 10,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFF8FAFC),
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(
-                                      color: const Color(0xFFE2E8F0),
+                            AnimatedCrossFade(
+                              firstChild: const SizedBox.shrink(),
+                              secondChild: Container(
+                                decoration: const BoxDecoration(
+                                  border: Border(
+                                    top: BorderSide(
+                                      color: AppColors.border,
+                                      width: 1,
                                     ),
                                   ),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.all(8),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.primary.withValues(
-                                            alpha: 0.1,
+                                ),
+                                padding: const EdgeInsets.all(16.0),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  children: [
+                                    // 1. Tần suất lặp lại
+                                    Text(
+                                      'Tần suất lặp lại',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.textPrimary,
                                           ),
-                                          shape: BoxShape.circle,
+                                    ),
+                                    const SizedBox(height: 10),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: _buildFrequencyCard(
+                                            label: 'Hàng ngày',
+                                            sub: 'Mỗi ngày',
+                                            isSelected: _frequencyType == 0,
+                                            onTap: () => setState(
+                                              () => _frequencyType = 0,
+                                            ),
+                                          ),
                                         ),
-                                        child: Icon(
-                                          periodIcon,
-                                          color: AppColors.primary,
-                                          size: 18,
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: _buildFrequencyCard(
+                                            label: 'Cách ngày',
+                                            sub: '2 ngày / lần',
+                                            isSelected: _frequencyType == 1,
+                                            onTap: () => setState(
+                                              () => _frequencyType = 1,
+                                            ),
+                                          ),
                                         ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Column(
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: _buildFrequencyCard(
+                                            label: 'Tùy chọn thứ',
+                                            sub: 'Theo tuần',
+                                            isSelected: _frequencyType == 2,
+                                            onTap: () => setState(
+                                              () => _frequencyType = 2,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    if (_frequencyType == 2) ...[
+                                      const SizedBox(height: 12),
+                                      _buildWeekdaySelector(),
+                                    ],
+                                    const SizedBox(height: 20),
+
+                                    // 2. Số lần uống mỗi ngày (AppQuantityStepper)
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                l10n?.timesPerDay ??
+                                                    'Số lần uống mỗi ngày',
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodyMedium
+                                                    ?.copyWith(
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      color:
+                                                          AppColors.textPrimary,
+                                                    ),
+                                              ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                l10n?.timesPerDaySubtitle ??
+                                                    'Số cữ thuốc trong một ngày',
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodySmall
+                                                    ?.copyWith(
+                                                      color: AppColors
+                                                          .textSecondary,
+                                                    ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        AppQuantityStepper(
+                                          value: _doseTimes.length,
+                                          min: 1,
+                                          max: 12,
+                                          onChanged: (val) =>
+                                              _setDoseCount(val),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 20),
+
+                                    // 3. Các khung giờ (Chạm để sửa)
+                                    Text(
+                                      l10n?.tapToEditTime ??
+                                          'Các khung giờ (Chạm để sửa)',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.textPrimary,
+                                          ),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    Wrap(
+                                      spacing: 8,
+                                      runSpacing: 8,
+                                      children: _doseTimes
+                                          .asMap()
+                                          .entries
+                                          .map((entry) {
+                                            final idx = entry.key;
+                                            final time = entry.value;
+                                            return InkWell(
+                                              onTap: () => _pickTime(idx),
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 14,
+                                                      vertical: 8,
+                                                    ),
+                                                decoration: BoxDecoration(
+                                                  color: AppColors.primary
+                                                      .withValues(alpha: 0.08),
+                                                  borderRadius:
+                                                      BorderRadius.circular(12),
+                                                  border: Border.all(
+                                                    color: AppColors.primary
+                                                        .withValues(alpha: 0.2),
+                                                  ),
+                                                ),
+                                                child: Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    const Icon(
+                                                      Icons.access_time_rounded,
+                                                      size: 14,
+                                                      color: AppColors.primary,
+                                                    ),
+                                                    const SizedBox(width: 6),
+                                                    Text(
+                                                      _formatTime(time),
+                                                      style: Theme.of(context)
+                                                          .textTheme
+                                                          .labelMedium
+                                                          ?.copyWith(
+                                                            color: AppColors
+                                                                .primary,
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                          ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            );
+                                          })
+                                          .toList(),
+                                    ),
+
+                                    // Warning banner if interval < 4 hours
+                                    if (intervalWarning != null) ...[
+                                      const SizedBox(height: 12),
+                                      Container(
+                                        padding: const EdgeInsets.all(12),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFFFFBEB),
+                                          borderRadius:
+                                              BorderRadius.circular(14),
+                                          border: Border.all(
+                                            color: const Color(0xFFFDE68A),
+                                            width: 1.2,
+                                          ),
+                                        ),
+                                        child: Row(
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
-                                            Text(
-                                              'Cữ ${index + 1} ($periodLabel)',
-                                              style: const TextStyle(
-                                                fontSize: 12,
-                                                color: AppColors.textSecondary,
-                                              ),
+                                            const Icon(
+                                              Icons.warning_amber_rounded,
+                                              color: Color(0xFFD97706),
+                                              size: 20,
                                             ),
-                                            Text(
-                                              _formatTime(time),
-                                              style: const TextStyle(
-                                                fontSize: 18,
-                                                fontWeight: FontWeight.bold,
-                                                color: AppColors.textPrimary,
-                                                letterSpacing: 0.5,
+                                            const SizedBox(width: 8),
+                                            Expanded(
+                                              child: Text(
+                                                intervalWarning,
+                                                style: const TextStyle(
+                                                  fontSize: 12,
+                                                  color: Color(0xFF92400E),
+                                                  fontWeight: FontWeight.w600,
+                                                  height: 1.35,
+                                                ),
                                               ),
                                             ),
                                           ],
                                         ),
                                       ),
-                                      // Edit time button
-                                      TextButton.icon(
-                                        onPressed: () => _pickTime(index),
-                                        icon: const Icon(
-                                          Icons.access_time_rounded,
-                                          size: 16,
-                                          color: AppColors.primary,
-                                        ),
-                                        label: const Text(
-                                          'Đổi giờ',
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 13,
-                                            color: AppColors.primary,
-                                          ),
-                                        ),
-                                        style: TextButton.styleFrom(
-                                          backgroundColor: AppColors.primary
-                                              .withValues(alpha: 0.08),
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 6,
-                                          ),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              10,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      if (_doseTimes.length > 1) ...[
-                                        const SizedBox(width: 4),
-                                        IconButton(
-                                          icon: const Icon(
-                                            Icons.delete_outline_rounded,
-                                            color: AppColors.error,
-                                            size: 20,
-                                          ),
-                                          tooltip: 'Xóa cữ',
-                                          onPressed: () =>
-                                              _removeDoseTime(index),
-                                        ),
-                                      ],
                                     ],
-                                  ),
-                                );
-                              }),
-                            ),
+                                    const SizedBox(height: 20),
 
-                            if (_doseTimes.length < 6) ...[
-                              const SizedBox(height: 6),
-                              Center(
-                                child: TextButton.icon(
-                                  onPressed: _addDoseTime,
-                                  icon: const Icon(Icons.add_rounded, size: 18),
-                                  label: const Text(
-                                    'Thêm cữ uống riêng',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 13,
+                                    // 4. Thời điểm dùng thuốc (Meal Timing)
+                                    Text(
+                                      l10n?.mealRelation ??
+                                          'Thời điểm dùng thuốc',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.textPrimary,
+                                          ),
                                     ),
-                                  ),
-                                ),
-                              ),
-                            ],
+                                    const SizedBox(height: 10),
+                                    SingleChildScrollView(
+                                      scrollDirection: Axis.horizontal,
+                                      child: Row(
+                                        children: [
+                                          MealTiming.before,
+                                          MealTiming.after,
+                                          MealTiming.withMeal,
+                                          MealTiming.none,
+                                        ].map((timing) {
+                                          final isSelected =
+                                              _mealTiming == timing;
+                                          return Padding(
+                                            padding: const EdgeInsets.only(
+                                              right: 8.0,
+                                            ),
+                                            child: InkWell(
+                                              onTap: () => setState(
+                                                () => _mealTiming = timing,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(24),
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 16,
+                                                      vertical: 10,
+                                                    ),
+                                                decoration: BoxDecoration(
+                                                  color: isSelected
+                                                      ? AppColors.primary
+                                                      : Theme.of(context)
+                                                            .colorScheme
+                                                            .onSurface
+                                                            .withValues(
+                                                              alpha: 0.04,
+                                                            ),
+                                                  borderRadius:
+                                                      BorderRadius.circular(24),
+                                                  border: Border.all(
+                                                    color: isSelected
+                                                        ? AppColors.primary
+                                                        : Colors.transparent,
+                                                  ),
+                                                ),
+                                                child: Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    Icon(
+                                                      _getMealTimingIcon(
+                                                        timing,
+                                                      ),
+                                                      size: 15,
+                                                      color: isSelected
+                                                          ? Colors.white
+                                                          : AppColors
+                                                                .textSecondary,
+                                                    ),
+                                                    const SizedBox(width: 6),
+                                                    Text(
+                                                      _getMealTimingName(
+                                                        context,
+                                                        timing,
+                                                      ),
+                                                      style: Theme.of(context)
+                                                          .textTheme
+                                                          .labelMedium
+                                                          ?.copyWith(
+                                                            color: isSelected
+                                                                ? Colors.white
+                                                                : AppColors
+                                                                      .textPrimary,
+                                                            fontWeight:
+                                                                isSelected
+                                                                    ? FontWeight
+                                                                          .w600
+                                                                    : FontWeight
+                                                                          .normal,
+                                                          ),
+                                                    ),
+                                                    if (isSelected) ...[
+                                                      const SizedBox(width: 6),
+                                                      const Icon(
+                                                        Icons.check_rounded,
+                                                        size: 14,
+                                                        color: Colors.white,
+                                                      ),
+                                                    ],
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          );
+                                        }).toList(),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 20),
 
-                            const SizedBox(height: 18),
-
-                            // Thời điểm dùng thuốc (Meal Timing)
-                            const Text(
-                              'Thời điểm dùng thuốc',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _buildMealOption(
-                                    label: 'Sau ăn',
-                                    sub: 'Phổ biến nhất',
-                                    icon: Icons.done_all_rounded,
-                                    isSelected: _mealTiming == MealTiming.after,
-                                    onTap: () => setState(
-                                      () => _mealTiming = MealTiming.after,
+                                    // 5. Ghi chú
+                                    Text(
+                                      l10n?.notes ?? 'Ghi chú',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.textPrimary,
+                                          ),
                                     ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: _buildMealOption(
-                                    label: 'Trước ăn',
-                                    sub: '30 phút',
-                                    icon: Icons.alarm_rounded,
-                                    isSelected:
-                                        _mealTiming == MealTiming.before,
-                                    onTap: () => setState(
-                                      () => _mealTiming = MealTiming.before,
+                                    const SizedBox(height: 10),
+                                    AppTextField(
+                                      controller: _notesController,
+                                      hintText:
+                                          'Lời dặn, nhắc nhở uống thuốc...',
+                                      isExpandable: true,
+                                      minHeight: 76,
+                                      maxHeight: 140,
                                     ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _buildMealOption(
-                                    label: 'Trong bữa',
-                                    sub: 'Cùng thức ăn',
-                                    icon: Icons.flatware_rounded,
-                                    isSelected:
-                                        _mealTiming == MealTiming.withMeal,
-                                    onTap: () => setState(
-                                      () => _mealTiming = MealTiming.withMeal,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: _buildMealOption(
-                                    label: 'Bất kỳ',
-                                    sub: 'Không quan trọng',
-                                    icon: Icons.restaurant_menu_rounded,
-                                    isSelected: _mealTiming == MealTiming.none,
-                                    onTap: () => setState(
-                                      () => _mealTiming = MealTiming.none,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      const SizedBox(height: 18),
-
-                      // ── Section 3: Báo thức & Dặn dò ──
-                      _buildSectionCard(
-                        title: 'Tùy chọn thông báo & Dặn dò',
-                        icon: Icons.tune_rounded,
-                        child: Column(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF8FAFC),
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: const Color(0xFFE2E8F0),
+                                  ],
                                 ),
                               ),
-                              child: SwitchListTile(
-                                contentPadding: EdgeInsets.zero,
-                                activeColor: AppColors.primary,
-                                title: const Text(
-                                  'Bật chuông báo thức',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 14,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                                subtitle: const Text(
-                                  'Đổ chuông nhắc ngay cả khi tắt màn hình',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: AppColors.textSecondary,
-                                  ),
-                                ),
-                                value: _enableNotification,
-                                onChanged: (val) {
-                                  setState(() {
-                                    _enableNotification = val;
-                                  });
-                                },
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            TextFormField(
-                              controller: _notesController,
-                              maxLines: 2,
-                              decoration: InputDecoration(
-                                hintText:
-                                    'Ghi chú thêm (uống cùng 1 ly nước ấm, bảo quản ngăn mát...)',
-                                hintStyle: const TextStyle(
-                                  fontSize: 12.5,
-                                  color: AppColors.textSecondary,
-                                ),
-                                filled: true,
-                                fillColor: const Color(0xFFF8FAFC),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                  borderSide: const BorderSide(
-                                    color: Color(0xFFE2E8F0),
-                                  ),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                  borderSide: const BorderSide(
-                                    color: Color(0xFFE2E8F0),
-                                  ),
-                                ),
-                                prefixIcon: const Icon(
-                                  Icons.note_alt_outlined,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
+                              crossFadeState: _enableNotification
+                                  ? CrossFadeState.showSecond
+                                  : CrossFadeState.showFirst,
+                              duration: const Duration(milliseconds: 250),
                             ),
                           ],
                         ),
@@ -1736,68 +1717,61 @@ class _ScheduleCreateScreenState extends ConsumerState<ScheduleCreateScreen> {
     );
   }
 
-  Widget _buildMealOption({
-    required String label,
-    required String sub,
-    required IconData icon,
-    required bool isSelected,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.primary.withValues(alpha: 0.08)
-              : const Color(0xFFF8FAFC),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isSelected ? AppColors.primary : const Color(0xFFE2E8F0),
-            width: isSelected ? 1.5 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              size: 18,
-              color: isSelected ? AppColors.primary : AppColors.textSecondary,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                      color: isSelected
-                          ? AppColors.primary
-                          : AppColors.textPrimary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    sub,
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      color: isSelected
-                          ? AppColors.primary.withValues(alpha: 0.8)
-                          : AppColors.textSecondary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+  Widget _buildWeekdaySelector() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        for (int day = 1; day <= 7; day++)
+          GestureDetector(
+            onTap: () {
+              setState(() {
+                if (_selectedDays.contains(day)) {
+                  if (_selectedDays.length > 1) {
+                    _selectedDays.remove(day);
+                  }
+                } else {
+                  _selectedDays.add(day);
+                }
+              });
+            },
+            child: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: _selectedDays.contains(day)
+                    ? AppColors.primary
+                    : AppColors.surface,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: _selectedDays.contains(day)
+                      ? AppColors.primary
+                      : const Color(0xFFCBD5E1),
+                  width: 1.2,
+                ),
+                boxShadow: _selectedDays.contains(day)
+                    ? [
+                        BoxShadow(
+                          color: AppColors.primary.withValues(alpha: 0.25),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ]
+                    : null,
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                day == 7 ? 'CN' : 'T${day + 1}',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: _selectedDays.contains(day)
+                      ? Colors.white
+                      : AppColors.textSecondary,
+                ),
               ),
             ),
-          ],
-        ),
-      ),
+          ),
+      ],
     );
   }
 }
