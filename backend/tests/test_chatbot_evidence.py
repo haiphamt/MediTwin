@@ -233,13 +233,15 @@ def test_attached_prescription_image_is_read_not_refused_as_unshared(monkeypatch
     async def extract(*_):
         return service.Question(kind="prescription", topics=["dosage"], entities=["Panadol"], image_text="Panadol 500mg")
     monkeypatch.setattr(service, "extract_question", extract)
-    monkeypatch.setattr(service, "lookup_drug", lambda *_: LookupResult(status="ready", products=[PRODUCT]))
+    async def reader(*_):
+        return "1. Panadol 500mg"
+    monkeypatch.setattr(service, "read_image_list", reader)
     buffer = io.BytesIO()
     Image.new("RGB", (4, 4)).save(buffer, "PNG")
     response = answer("đọc đơn thuốc trên hình đính kèm", image_data=base64.b64encode(buffer.getvalue()).decode(),
                       image_mime_type="image/png")
     assert "chưa cho phép chia sẻ" not in response.reply
-    assert response.image_reading == "Panadol 500mg"
+    assert "Panadol 500mg" in response.reply
 
 
 def test_emergency_and_greeting_do_not_depend_on_ai():
@@ -276,35 +278,47 @@ def test_image_size_and_disallowed_format(monkeypatch):
         service._parse_image(png(), "image/png")
 
 
-def test_clear_image_uses_ai_only_not_database(monkeypatch):
+def test_image_is_read_by_ai_into_a_list_without_database(monkeypatch):
     async def extract(request, image):
         assert image[1] == "image/png"
         return service.Question(entities=["Panadol"], topics=["identity"], image_text="Panadol 500mg")
-    async def no_web(*_):
-        return [], None
-    async def ai(*_):
-        return "Thông tin chung từ AI."
+    seen = {}
+    async def reader(image, language):
+        seen["image"] = image
+        return "1. Panadol 500mg - Hướng dẫn: chưa đọc rõ"
     def forbidden(*_):
         pytest.fail("Ảnh không được tra database")
     monkeypatch.setattr(service, "extract_question", extract)
-    monkeypatch.setattr(service, "search_web", no_web)
-    monkeypatch.setattr(service, "ai_fallback", ai)
+    monkeypatch.setattr(service, "read_image_list", reader)
     monkeypatch.setattr(service, "lookup_drug", forbidden)
     monkeypatch.setattr(service, "lookup_drugdb", forbidden)
     response = answer("", image_data="data:image/png;base64," + png(), image_mime_type="image/png")
-    assert "Thông tin chung từ AI." in response.reply
-    assert not [source for source in response.sources if source.kind == "database"]
-    assert "Tên thuốc:" not in response.reply
-    assert response.image_reading == "Panadol 500mg"
+    assert response.reply.startswith("1. Panadol 500mg") and "chưa đọc rõ" in response.reply
+    assert "đối chiếu với ảnh gốc" in response.reply
+    assert response.retrieval_status == "answered" and not response.sources
+    assert response.image_reading is None and seen["image"][1] == "image/png"
 
 
-def test_unclear_image_never_becomes_medical_advice(monkeypatch):
+def test_unclear_image_is_still_listed_with_unreadable_marked(monkeypatch):
     async def extract(*_):
         return service.Question(entities=["Guess"], uncertain=True)
+    async def reader(*_):
+        return "Chưa đọc rõ"
     monkeypatch.setattr(service, "extract_question", extract)
+    monkeypatch.setattr(service, "read_image_list", reader)
     response = answer("", image_data="data:image/png;base64," + png())
-    assert response.retrieval_status == "needs_confirmation"
-    assert not response.sources
+    assert response.reply.startswith("Chưa đọc rõ") and not response.sources
+
+
+def test_image_reader_failure_is_reported_not_guessed(monkeypatch):
+    async def extract(*_):
+        return service.Question(entities=["Panadol"])
+    async def reader(*_):
+        raise httpx.ConnectError("down")
+    monkeypatch.setattr(service, "extract_question", extract)
+    monkeypatch.setattr(service, "read_image_list", reader)
+    response = answer("", image_data="data:image/png;base64," + png())
+    assert response.retrieval_status == "unavailable" and "Panadol" not in response.reply
 
 
 def test_search_outage_preserves_existing_database_evidence(monkeypatch):
