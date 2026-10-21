@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.modules.chatbot.drugdb import format_drugdb, lookup_drugdb
 from app.modules.chatbot.cabinet_stock import find_stock, format_stock
 from app.modules.chatbot.normalizer import normalize
 from app.modules.chatbot.reference import find_reference
@@ -416,6 +417,21 @@ async def answer_chat(request: ChatRequest, db: Session | None = None) -> ChatRe
     reference_used = False
     matched: list[str] = []
     for entity in question.entities:
+        if image:
+            # Ảnh: chỉ tra cứu bằng AI (dữ liệu thuốc chưa đầy đủ), không dùng database.
+            missing.update(question.topics)
+            continue
+        # DrugDB là nguồn chính: tên, thành phần, công dụng, liều dùng; thiếu mới xuống các nguồn khác.
+        info = await asyncio.to_thread(lookup_drugdb, entity)
+        if info:
+            content, found = format_drugdb(info, question.topics)
+            sources.append(ChatSource(id=len(sources) + 1, kind="database",
+                title=_text("Cơ sở dữ liệu thuốc DrugDB", "DrugDB drug database", language), excerpt=content))
+            lines.append(f"{content} [{sources[-1].id}]")
+            matched.append(info["name"])
+            db_status = "ready"
+            missing.update(set(question.topics) - found)
+            continue
         result = await asyncio.to_thread(lookup_drug, entity, question.topics)
         db_status = result.status
         if len(result.products) > 1:

@@ -276,16 +276,25 @@ def test_image_size_and_disallowed_format(monkeypatch):
         service._parse_image(png(), "image/png")
 
 
-def test_clear_image_goes_through_database_lookup(monkeypatch):
+def test_clear_image_uses_ai_only_not_database(monkeypatch):
     async def extract(request, image):
         assert image[1] == "image/png"
         return service.Question(entities=["Panadol"], topics=["identity"], image_text="Panadol 500mg")
+    async def no_web(*_):
+        return [], None
+    async def ai(*_):
+        return "Thông tin chung từ AI."
+    def forbidden(*_):
+        pytest.fail("Ảnh không được tra database")
     monkeypatch.setattr(service, "extract_question", extract)
-    monkeypatch.setattr(service, "lookup_drug", lambda *_: LookupResult(status="ready", products=[PRODUCT]))
+    monkeypatch.setattr(service, "search_web", no_web)
+    monkeypatch.setattr(service, "ai_fallback", ai)
+    monkeypatch.setattr(service, "lookup_drug", forbidden)
+    monkeypatch.setattr(service, "lookup_drugdb", forbidden)
     response = answer("", image_data="data:image/png;base64," + png(), image_mime_type="image/png")
-    assert response.retrieval_status == "answered"
-    assert response.sources[0].kind == "database"
-
+    assert "Thông tin chung từ AI." in response.reply
+    assert not [source for source in response.sources if source.kind == "database"]
+    assert "Tên thuốc:" not in response.reply
     assert response.image_reading == "Panadol 500mg"
 
 

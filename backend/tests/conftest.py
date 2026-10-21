@@ -11,6 +11,8 @@ if os.getenv("RUN_NOTIFICATION_PG_TESTS") != "1":
     os.environ["DATABASE_URL"] = "sqlite://"
     os.environ["AUTH_DATABASE_URL"] = "sqlite://"
     os.environ["GEMINI_API_KEY"] = ""
+    # Unit tests must not depend on a local DrugDB; tests that need it stub lookup_drugdb.
+    os.environ["DRUGDB_URL"] = "postgresql+psycopg://x:x@127.0.0.1:1/x"
     # Unit tests must never load live Firebase credentials or the developer's
     # encrypted push-token store from .env.
     _runtime = tempfile.TemporaryDirectory(prefix="meditwin-unit-")
