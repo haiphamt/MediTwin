@@ -1,5 +1,21 @@
 # ĐẶC TẢ GIAO DIỆN LẬP TRÌNH ỨNG DỤNG (API SPECIFICATION - MEDITWIN)
 
+> **Cập nhật 03/11/2026:** hai endpoint authenticated luôn mount khi legacy tắt:
+> `GET /api/v1/medications/adherence?profileID=...&timezone=Asia/Ho_Chi_Minh` và
+> `GET /api/v1/medications/today?profileID=...&timezone=Asia/Ho_Chi_Minh`.
+> Dùng JWT **MediTwin** và kiểm tra owner/self-profile. Phần Firebase Auth trong
+> snapshot 15/10 bên dưới là lịch sử; phiên hiện hành dùng `/auth/login` và
+> `/auth/mobile-profile`. [Contract adherence và giới hạn kiểm chứng](../../reports/completion-audit-2026-11-03.md).
+>
+> Adherence trả `success/data` với `profileID`, `timezone`, `asOf`, `currentStreak`,
+> `longestStreak`, `hasMissedDoseToday`, `days` (30 ngày). Mỗi ngày gồm `date`,
+> `scheduledCount`, `dueCount`, `takenCount`, `missedCount`, `completed`,
+> `adherenceRate` (0–1 hoặc null nếu không có cữ đến giờ). Today trả occurrence
+> `id`, `medicineId`, `medicineName`, `dosage`, `time` (ISO UTC), `isTaken`.
+> Ghi uống bằng `/sync/batch`, `entityType=medication.record_intake`, UUID occurrence
+> thật, `patch={profile_id, occurrence_id, action:"taken"}`. HTTP 200 của batch cần
+> kiểm tra từng kết quả `status=applied`; rejected/conflict không phải ghi thành công.
+
 > **Hiện trạng runtime 15/10/2026:** phần 1 trở đi giữ hợp đồng thiết kế mục tiêu;
 > không được hiểu mọi endpoint dưới đây đã triển khai. Contract chạy thực tế lấy
 > từ OpenAPI của `backend/app/main.py` với ENABLE_LEGACY_API=false.

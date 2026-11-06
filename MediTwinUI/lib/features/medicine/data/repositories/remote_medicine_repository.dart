@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
@@ -8,7 +7,6 @@ import '../../domain/models/medicine_model.dart';
 import '../../domain/models/prescription_model.dart';
 import '../../domain/models/cabinet_item_transaction.dart';
 import '../../domain/repositories/medicine_repository.dart';
-import 'mock_medicine_repository.dart';
 import '../../../home/domain/models/reminder_model.dart';
 import '../../../../core/auth/auth_session.dart';
 import '../../../../core/notifications/firebase_session_service.dart';
@@ -21,11 +19,6 @@ class RemoteMedicineRepository implements MedicineRepository {
   final String? serverProfileId;
   final http.Client _client;
   final _uuid = const Uuid();
-
-  static final MockMedicineRepositoryImpl _sharedFallback =
-      MockMedicineRepositoryImpl();
-  MockMedicineRepositoryImpl get _fallback => _sharedFallback;
-  static final Set<String> _takenOccurrences = {};
 
   RemoteMedicineRepository({
     required this.userId,
@@ -52,8 +45,9 @@ class RemoteMedicineRepository implements MedicineRepository {
         final parts = token.split('.');
         if (parts.length == 3) {
           final normalized = base64Url.normalize(parts[1]);
-          final payload = jsonDecode(utf8.decode(base64Url.decode(normalized)))
-              as Map<String, dynamic>;
+          final payload =
+              jsonDecode(utf8.decode(base64Url.decode(normalized)))
+                  as Map<String, dynamic>;
           if (payload['sid'] != null) {
             return payload['sid'] as String;
           }
@@ -66,32 +60,39 @@ class RemoteMedicineRepository implements MedicineRepository {
   Future<List<Map<String, dynamic>>> _fetchPullRecords() async {
     final token = await _getToken();
     if (token == null) {
-      authSession.clear();
-      return [];
+      throw StateError('Vui lòng đăng nhập lại.');
     }
-    try {
+    final records = <String, Map<String, dynamic>>{};
+    var cursor = 0;
+    while (true) {
       final uri = Uri.parse(
-        '${FirebaseSessionService.apiUrl}/sync/pull?profileID=$profileId&cursor=0&limit=100',
+        '${FirebaseSessionService.apiUrl}/sync/pull?profileID=$profileId&cursor=$cursor&limit=100',
       );
-      final response = await _client.get(
-        uri,
-        headers: {'Authorization': 'Bearer $token'},
-      ).timeout(const Duration(seconds: 10));
+      final response = await _client
+          .get(uri, headers: {'Authorization': 'Bearer $token'})
+          .timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 401) {
         authSession.clear();
-        return [];
+        throw StateError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
       }
       if (response.statusCode != 200) {
-        return [];
+        throw StateError(
+          'Không tải được dữ liệu thuốc (${response.statusCode}).',
+        );
       }
-      final data = jsonDecode(response.body) as Map<String, dynamic>;
-      return (data['data'] as List? ?? [])
-          .map((e) => Map<String, dynamic>.from(e as Map))
-          .toList();
-    } catch (e) {
-      debugPrint('RemoteMedicineRepository pull error: $e');
-      return [];
+      final data =
+          jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+      for (final value in data['data'] as List? ?? []) {
+        final record = Map<String, dynamic>.from(value as Map);
+        records['${record['entityType']}:${record['entityId']}'] = record;
+      }
+      if ((data['meta'] as Map?)?['hasMore'] != true) {
+        return records.values.toList();
+      }
+      final next = (data['meta'] as Map)['cursor'] as int;
+      if (next <= cursor) throw StateError('Con trỏ đồng bộ không hợp lệ.');
+      cursor = next;
     }
   }
 
@@ -104,17 +105,16 @@ class RemoteMedicineRepository implements MedicineRepository {
     }
     final deviceId = _getDeviceId(token);
     final uri = Uri.parse('${FirebaseSessionService.apiUrl}/sync/batch');
-    final response = await _client.post(
-      uri,
-      headers: {
-        'Authorization': 'Bearer $token',
-        'Content-Type': 'application/json',
-      },
-      body: jsonEncode({
-        'deviceId': deviceId,
-        'mutations': mutations,
-      }),
-    ).timeout(const Duration(seconds: 15));
+    final response = await _client
+        .post(
+          uri,
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+          body: jsonEncode({'deviceId': deviceId, 'mutations': mutations}),
+        )
+        .timeout(const Duration(seconds: 15));
 
     if (response.statusCode == 401) {
       authSession.clear();
@@ -122,7 +122,15 @@ class RemoteMedicineRepository implements MedicineRepository {
     }
     if (response.statusCode != 200) {
       throw StateError(
-        'Lỗi gửi cập nhật đến máy chủ: (${response.statusCode}) ${response.body}',
+        'Lỗi gửi cập nhật đến máy chủ (${response.statusCode}).',
+      );
+    }
+    final results =
+        (jsonDecode(utf8.decode(response.bodyBytes)) as Map)['data'] as List;
+    if (results.isEmpty ||
+        results.any((r) => (r as Map)['status'] != 'applied')) {
+      throw StateError(
+        'Thay đổi chưa được lưu. Vui lòng tải lại và kiểm tra đồng bộ.',
       );
     }
   }
@@ -223,9 +231,6 @@ class RemoteMedicineRepository implements MedicineRepository {
         ),
       );
     }
-    if (result.isEmpty) {
-      return _fallback.getMedicines();
-    }
     return result;
   }
 
@@ -290,15 +295,11 @@ class RemoteMedicineRepository implements MedicineRepository {
         ),
       );
     }
-    if (result.isEmpty) {
-      return _fallback.getPrescriptions();
-    }
     return result;
   }
 
   @override
   Future<void> addMedicine(MedicineModel medicine) async {
-    await _fallback.addMedicine(medicine);
     try {
       final mutations = <Map<String, dynamic>>[];
 
@@ -315,7 +316,8 @@ class RemoteMedicineRepository implements MedicineRepository {
         },
       });
 
-      if (medicine.type == MedicineType.prescription && medicine.prescriptionId != null) {
+      if (medicine.type == MedicineType.prescription &&
+          medicine.prescriptionId != null) {
         mutations.add({
           'mutationId': _uuid.v4(),
           'entityType': 'medication.prescriptions',
@@ -355,8 +357,12 @@ class RemoteMedicineRepository implements MedicineRepository {
           'is_custom_drug': true,
           'drug_name_snapshot': medicine.name,
           'unit': medicine.unit ?? 'viên',
-          'prescription_item_id': medicine.type == MedicineType.prescription ? medicine.id : null,
-          'source_type': medicine.type == MedicineType.prescription ? 'prescription' : 'self_purchased',
+          'prescription_item_id': medicine.type == MedicineType.prescription
+              ? medicine.id
+              : null,
+          'source_type': medicine.type == MedicineType.prescription
+              ? 'prescription'
+              : 'self_purchased',
         },
       });
 
@@ -377,8 +383,10 @@ class RemoteMedicineRepository implements MedicineRepository {
       }
 
       final today = DateTime.now();
-      final start = medicine.startDate ?? DateTime(today.year, today.month, today.day);
-      final end = medicine.endDate ??
+      final start =
+          medicine.startDate ?? DateTime(today.year, today.month, today.day);
+      final end =
+          medicine.endDate ??
           (medicine.duration == null
               ? null
               : start.add(Duration(days: medicine.duration! - 1)));
@@ -404,7 +412,9 @@ class RemoteMedicineRepository implements MedicineRepository {
           'start_date': start.toIso8601String().substring(0, 10),
           'end_date': end?.toIso8601String().substring(0, 10),
           'timezone': 'Asia/Ho_Chi_Minh',
-          'status': (medicine.reminderTimes?.isNotEmpty ?? false) ? 'active' : 'paused',
+          'status': (medicine.reminderTimes?.isNotEmpty ?? false)
+              ? 'active'
+              : 'paused',
         },
       });
 
@@ -425,8 +435,8 @@ class RemoteMedicineRepository implements MedicineRepository {
       }
 
       await _sendBatch(mutations);
-    } catch (e) {
-      debugPrint('RemoteMedicineRepository addMedicine sync error: $e');
+    } catch (_) {
+      rethrow;
     }
 
     // Save presentation metadata
@@ -445,13 +455,12 @@ class RemoteMedicineRepository implements MedicineRepository {
 
   @override
   Future<void> updateMedicine(MedicineModel medicine) async {
-    await _fallback.updateMedicine(medicine);
     final mutations = <Map<String, dynamic>>[];
 
-      mutations.add({
-        'mutationId': _uuid.v4(),
-        'entityType': 'inventory.stock_lots',
-        'entityId': medicine.id,
+    mutations.add({
+      'mutationId': _uuid.v4(),
+      'entityType': 'inventory.stock_lots',
+      'entityId': medicine.id,
       'operation': 'update',
       'patch': {
         'profile_id': profileId,
@@ -461,8 +470,10 @@ class RemoteMedicineRepository implements MedicineRepository {
     });
 
     final today = DateTime.now();
-    final start = medicine.startDate ?? DateTime(today.year, today.month, today.day);
-    final end = medicine.endDate ??
+    final start =
+        medicine.startDate ?? DateTime(today.year, today.month, today.day);
+    final end =
+        medicine.endDate ??
         (medicine.duration == null
             ? null
             : start.add(Duration(days: medicine.duration! - 1)));
@@ -485,7 +496,9 @@ class RemoteMedicineRepository implements MedicineRepository {
         },
         'start_date': start.toIso8601String().substring(0, 10),
         'end_date': end?.toIso8601String().substring(0, 10),
-        'status': (medicine.reminderTimes?.isNotEmpty ?? false) ? 'active' : 'paused',
+        'status': (medicine.reminderTimes?.isNotEmpty ?? false)
+            ? 'active'
+            : 'paused',
       },
     });
 
@@ -507,8 +520,8 @@ class RemoteMedicineRepository implements MedicineRepository {
 
     try {
       await _sendBatch(mutations);
-    } catch (e) {
-      debugPrint('RemoteMedicineRepository updateMedicine sync error: $e');
+    } catch (_) {
+      rethrow;
     }
 
     final prefs = await SharedPreferences.getInstance();
@@ -526,7 +539,6 @@ class RemoteMedicineRepository implements MedicineRepository {
 
   @override
   Future<void> updateQuantity(String id, int delta) async {
-    await _fallback.updateQuantity(id, delta);
     if (delta == 0) return;
     try {
       await _sendBatch([
@@ -542,16 +554,15 @@ class RemoteMedicineRepository implements MedicineRepository {
             'quantity_delta': delta,
             'reason': 'Điều chỉnh số lượng (Web)',
           },
-        }
+        },
       ]);
-    } catch (e) {
-      debugPrint('RemoteMedicineRepository updateQuantity sync error: $e');
+    } catch (_) {
+      rethrow;
     }
   }
 
   @override
   Future<void> deleteMedicine(String id) async {
-    await _fallback.deleteMedicine(id);
     try {
       await _sendBatch([
         {
@@ -559,20 +570,16 @@ class RemoteMedicineRepository implements MedicineRepository {
           'entityType': 'inventory.stock_lots',
           'entityId': id,
           'operation': 'update',
-          'patch': {
-            'profile_id': profileId,
-            'deleted_at': _now,
-          },
-        }
+          'patch': {'profile_id': profileId, 'deleted_at': _now},
+        },
       ]);
-    } catch (e) {
-      debugPrint('RemoteMedicineRepository deleteMedicine sync error: $e');
+    } catch (_) {
+      rethrow;
     }
   }
 
   @override
   Future<void> addPrescription(PrescriptionModel prescription) async {
-    await _fallback.addPrescription(prescription);
     try {
       final mutations = <Map<String, dynamic>>[];
 
@@ -639,14 +646,13 @@ class RemoteMedicineRepository implements MedicineRepository {
       }
 
       await _sendBatch(mutations);
-    } catch (e) {
-      debugPrint('RemoteMedicineRepository addPrescription sync error: $e');
+    } catch (_) {
+      rethrow;
     }
   }
 
   @override
   Future<void> deletePrescription(String id) async {
-    await _fallback.deletePrescription(id);
     try {
       await _sendBatch([
         {
@@ -654,27 +660,27 @@ class RemoteMedicineRepository implements MedicineRepository {
           'entityType': 'medication.prescriptions',
           'entityId': id,
           'operation': 'update',
-          'patch': {
-            'profile_id': profileId,
-            'deleted_at': _now,
-          },
-        }
+          'patch': {'profile_id': profileId, 'deleted_at': _now},
+        },
       ]);
-    } catch (e) {
-      debugPrint('RemoteMedicineRepository deletePrescription sync error: $e');
+    } catch (_) {
+      rethrow;
     }
   }
 
   @override
   Future<void> updatePrescriptionQuantity(String id, int delta) async {
-    await _fallback.updatePrescriptionQuantity(id, delta);
     try {
       await updateQuantity(id, delta);
-    } catch (_) {}
+    } catch (_) {
+      rethrow;
+    }
   }
 
   @override
-  Future<List<CabinetItemTransaction>> getTransactions(String medicineId) async {
+  Future<List<CabinetItemTransaction>> getTransactions(
+    String medicineId,
+  ) async {
     final records = await _fetchPullRecords();
     final results = <CabinetItemTransaction>[];
     for (final record in records) {
@@ -686,21 +692,21 @@ class RemoteMedicineRepository implements MedicineRepository {
           final delta = (payload['quantity_delta'] as num?)?.toInt() ?? 0;
           results.add(
             CabinetItemTransaction(
-              id: (record['entityId'] ?? payload['id']) as String? ?? _uuid.v4(),
+              id:
+                  (record['entityId'] ?? payload['id']) as String? ??
+                  _uuid.v4(),
               medicineId: medicineId,
               quantityDelta: delta,
               type: delta >= 0 ? 'add' : 'consume',
               notes: payload['reason'] as String?,
               createdAt: payload['created_at'] != null
-                  ? DateTime.tryParse(payload['created_at'] as String) ?? DateTime.now()
+                  ? DateTime.tryParse(payload['created_at'] as String) ??
+                        DateTime.now()
                   : DateTime.now(),
             ),
           );
         }
       }
-    }
-    if (results.isEmpty) {
-      return _fallback.getTransactions(medicineId);
     }
     results.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return results;
@@ -708,62 +714,64 @@ class RemoteMedicineRepository implements MedicineRepository {
 
   @override
   Future<void> addTransaction(CabinetItemTransaction tx) async {
-    await _fallback.addTransaction(tx);
     try {
       await updateQuantity(tx.medicineId, tx.quantityDelta);
-    } catch (_) {}
-  }
-
-  DateTime _parseTimeToday(String timeStr) {
-    final now = DateTime.now();
-    final parts = timeStr.split(':');
-    final hour = int.tryParse(parts[0]) ?? 8;
-    final minute = parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0;
-    return DateTime(now.year, now.month, now.day, hour, minute);
-  }
-
-  /// Helper for HomeReminders on Web
-  Future<List<ReminderModel>> todayReminders() async {
-    final medicines = await getMedicines();
-    final reminders = <ReminderModel>[];
-    final today = DateTime.now();
-    final todayDate = DateTime(today.year, today.month, today.day);
-
-    for (final m in medicines) {
-      if (m.startDate != null) {
-        final start = DateTime(m.startDate!.year, m.startDate!.month, m.startDate!.day);
-        if (todayDate.isBefore(start)) continue;
-      }
-      if (m.endDate != null) {
-        final end = DateTime(m.endDate!.year, m.endDate!.month, m.endDate!.day);
-        if (todayDate.isAfter(end)) continue;
-      }
-
-      for (final t in (m.reminderTimes ?? <String>[]).toSet()) {
-        final reminderId = '${m.id}_$t';
-        final rawDosage = m.dosage?.trim() ?? '';
-        final formattedDosage = rawDosage.isEmpty
-            ? '1 ${m.unit ?? "viên"}'
-            : (RegExp(r'^\d+(\.\d+)?$').hasMatch(rawDosage)
-                ? '$rawDosage ${m.unit ?? "viên"}'
-                : rawDosage);
-
-        reminders.add(
-          ReminderModel(
-            id: reminderId,
-            medicineId: m.id,
-            medicineName: m.name,
-            dosage: formattedDosage,
-            time: _parseTimeToday(t),
-            isTaken: _takenOccurrences.contains(reminderId),
-          ),
-        );
-      }
+    } catch (_) {
+      rethrow;
     }
-    return reminders;
+  }
+
+  Future<List<ReminderModel>> todayReminders() async {
+    final token = await _getToken();
+    if (token == null) throw StateError('Vui lòng đăng nhập lại.');
+    final response = await _client
+        .get(
+          Uri.parse(
+            '${FirebaseSessionService.apiUrl}/medications/today',
+          ).replace(
+            queryParameters: {
+              'profileID': profileId,
+              'timezone': 'Asia/Ho_Chi_Minh',
+            },
+          ),
+          headers: {'Authorization': 'Bearer $token'},
+        )
+        .timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw StateError(
+        'Không tải được lịch uống thuốc (${response.statusCode}).',
+      );
+    }
+    final rows =
+        (jsonDecode(utf8.decode(response.bodyBytes)) as Map)['data'] as List;
+    return rows
+        .map(
+          (r) => ReminderModel(
+            id: r['id'] as String,
+            medicineId: r['medicineId'] as String,
+            medicineName: r['medicineName'] as String,
+            dosage: r['dosage'] as String,
+            time: DateTime.parse(r['time'] as String).toLocal(),
+            isTaken: r['isTaken'] as bool,
+          ),
+        )
+        .toList();
   }
 
   Future<void> takeOccurrence(String id) async {
-    _takenOccurrences.add(id);
+    await _sendBatch([
+      {
+        'mutationId': _uuid.v4(),
+        'entityType': 'medication.record_intake',
+        'entityId': id,
+        'operation': 'command',
+        'baseVersion': 0,
+        'patch': {
+          'profile_id': profileId,
+          'occurrence_id': id,
+          'action': 'taken',
+        },
+      },
+    ]);
   }
 }

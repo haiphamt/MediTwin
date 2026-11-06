@@ -15,6 +15,7 @@ from app.modules.identity.models import User, Device
 from app.modules.identity.firebase_auth import authenticated_user
 from app.modules.inventory.models import Cabinet, StockLot
 from app.modules.medication.models import ScheduleRule
+from app.modules.notification.models import NotificationOutbox
 from app.modules.notification.runtime_store import NotificationRuntimeStore
 from app.core.config import settings
 
@@ -122,7 +123,6 @@ def test_no_auth_cannot_register_or_sync(mobile):
 
 
 def test_push_connection_test_can_only_target_current_account(mobile):
-    from app.modules.notification.models import NotificationOutbox
     client, factory, user, profile, _ = mobile
     result = client.post('/api/v1/notifications/test', json={'delaySeconds': 15, 'recipientUserId': uid()})
     assert result.status_code == 200 and result.json()['data']['queued']
