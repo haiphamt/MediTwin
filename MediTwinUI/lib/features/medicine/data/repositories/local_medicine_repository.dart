@@ -10,6 +10,7 @@ import '../../domain/models/medicine_model.dart';
 import '../../domain/models/prescription_model.dart';
 import '../../domain/repositories/medicine_repository.dart';
 import '../../../home/domain/models/reminder_model.dart';
+import '../../../home/domain/models/adherence_summary.dart';
 
 /// Personal cabinet: canonical inventory, schedules and mutation outbox in SQLite.
 /// Presentation metadata (colour/photo) stays in preferences, without schema changes.
@@ -745,6 +746,35 @@ class LocalMedicineRepository implements MedicineRepository {
           ),
         )
         .toList();
+  }
+
+  Future<AdherenceSummary> adherenceSummary({DateTime? clock}) async {
+    await expandOccurrences(clock: clock);
+    final db = await _db;
+    return db.transaction((tx) async {
+      final occurrences = await tx.query(
+        'dose_occurrences',
+        where: 'profile_id = ? AND deleted_at IS NULL',
+        whereArgs: [profileId],
+      );
+      final events = await tx.query(
+        'intake_events',
+        where: 'profile_id = ?',
+        whereArgs: [profileId],
+      );
+      final pending = await tx.rawQuery(
+        '''SELECT 1 FROM mutation_queue
+        WHERE status <> 'applied' AND (json_extract(payload, '\$.profile_id') = ?
+        OR (entity_type = 'health.profiles' AND entity_id = ?)) LIMIT 1''',
+        [profileId, profileId],
+      );
+      return AdherenceSummary.fromLocal(
+        occurrences: occurrences,
+        events: events,
+        clock: clock,
+        hasPendingChanges: pending.isNotEmpty,
+      );
+    });
   }
 
   Future<void> takeOccurrence(String occurrenceId, {DateTime? clock}) async {

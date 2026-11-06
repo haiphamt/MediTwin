@@ -1,0 +1,7 @@
+Running Encoding Check in: D:\Projects\AISC26\latest
+
+--- Scan Completed ---
+Scanned files: 681
+Files with issues: 0
+
+[SUCCESS] All files are properly encoded in UTF-8 and clean.

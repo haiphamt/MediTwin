@@ -207,6 +207,14 @@ Tài liệu này chuẩn hóa toàn bộ các Quy tắc Nghiệp vụ (**Busines
   3. **Quy tắc Reset**: Nếu sau 23:59 cùng ngày có **bất kỳ 1 cữ thuốc nào chưa được uống (rơi vào trạng thái `Missed`)** $\rightarrow$ Chuỗi `Streak` bị reset về `0`.
   4. Hệ thống ghi nhận kỷ lục `Longest Streak` (Chuỗi ngày dài nhất) để người dùng theo dõi tiến bộ.
 
+**Làm rõ triển khai 03/11/2026 (BR-ADH-001/002):** báo cáo thời gian thực chỉ lấy
+các cữ đã đến giờ và các cữ được xác nhận sớm hợp lệ vào mẫu số; cữ hủy/xóa được
+loại. Không có cữ thì tỷ lệ là chưa có dữ liệu, không mặc định 100%. Một ngày
+không có lịch không cộng và không ngắt chuỗi. Ngày hiện tại đang chờ hoàn tất giữ
+chuỗi trước đó; sự kiện intake cuối cùng (`taken`/`taken_late`, hoặc `void`/`skipped`
+ghi đè) là bằng chứng xác nhận. Lịch sử còn thiếu occurrence không được tự xem là
+đã uống. [Chi tiết quy tắc và giới hạn nghiệm thu](../../reports/completion-audit-2026-11-03.md).
+
 ---
 
 ## 7. PHÂN HỆ QUẢN LÝ GIA ĐÌNH & TỦ THUỐC CHUNG

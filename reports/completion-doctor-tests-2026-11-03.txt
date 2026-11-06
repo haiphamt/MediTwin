@@ -1,0 +1,19 @@
+00:00 +0: loading D:/Projects/AISC26/latest/AdminDoctorUI/test/auth_session_test.dart
+00:00 +0: D:/Projects/AISC26/latest/AdminDoctorUI/test/auth_session_test.dart: sign-in accepts real response; simultaneous expiry refreshes once and retries bearer
+00:00 +1: D:/Projects/AISC26/latest/AdminDoctorUI/test/auth_session_test.dart: anonymous requests never send network; rejected refresh clears authenticated state
+00:00 +2: D:/Projects/AISC26/latest/AdminDoctorUI/test/auth_session_test.dart: logout prevents late refresh from restoring credentials
+00:00 +3: D:/Projects/AISC26/latest/AdminDoctorUI/test/auth_session_test.dart: wrong application role revokes returned session and never signs in
+00:00 +4: D:/Projects/AISC26/latest/AdminDoctorUI/test/auth_session_test.dart: content policy errors keep actual server explanation
+00:00 +5: D:/Projects/AISC26/latest/AdminDoctorUI/test/community_api_test.dart: forum sends bearer and pagination, preserves Vietnamese and verified nested comments
+00:00 +6: D:/Projects/AISC26/latest/AdminDoctorUI/test/community_api_test.dart: chat maps patient initiated conversation and read receipts; posts real invite payload
+00:00 +7: D:/Projects/AISC26/latest/AdminDoctorUI/test/community_api_test.dart: missing signed session stops before network and server errors are actionable
+00:00 +8: D:/Projects/AISC26/latest/AdminDoctorUI/test/community_widgets_test.dart: (setUpAll)
+00:00 +8: D:/Projects/AISC26/latest/AdminDoctorUI/test/community_widgets_test.dart: forum 320dp retains draft on failed send without overflow
+00:02 +9: D:/Projects/AISC26/latest/AdminDoctorUI/test/widget_test.dart: Doctor startup and registration at 320.0dp
+00:02 +10: D:/Projects/AISC26/latest/AdminDoctorUI/test/widget_test.dart: Doctor startup and registration at 320.0dp
+00:02 +11: D:/Projects/AISC26/latest/AdminDoctorUI/test/community_widgets_test.dart: forum 768dp retains draft on failed send without overflow
+00:02 +12: D:/Projects/AISC26/latest/AdminDoctorUI/test/widget_test.dart: Doctor startup and registration at 414.0dp
+00:03 +13: D:/Projects/AISC26/latest/AdminDoctorUI/test/community_widgets_test.dart: chat 768dp retains draft on failed send without overflow
+00:03 +14: D:/Projects/AISC26/latest/AdminDoctorUI/test/community_widgets_test.dart: new chat composes at 320dp with long patient name and visible keyboard
+00:03 +15: D:/Projects/AISC26/latest/AdminDoctorUI/test/community_widgets_test.dart: (tearDownAll)
+00:03 +15: All tests passed!

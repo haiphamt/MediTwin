@@ -1,0 +1,99 @@
+00:00 +0: loading D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart
+00:00 +0: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: empty data is zero with no fabricated compliance
+00:00 +1: D:/Projects/AISC26/latest/MediTwinUI/test/ai_assistant/chatbot_repository_test.dart: uses the root chat endpoint with base URL https://chat.example/
+00:00 +2: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: all doses required; pending today keeps previous chain and future doses excluded from rate
+00:00 +3: D:/Projects/AISC26/latest/MediTwinUI/test/ai_assistant/chatbot_repository_test.dart: uses the root chat endpoint with base URL https://chat.example/api/v1
+00:00 +4: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: a missed day breaks the chain; no-schedule days are neutral
+00:00 +5: D:/Projects/AISC26/latest/MediTwinUI/test/ai_assistant/chatbot_repository_test.dart: uses the root chat endpoint with base URL https://chat.example/api/v1/
+00:00 +6: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: cancelled, deleted, future and status-only taken never earn credit
+00:00 +7: D:/Projects/AISC26/latest/MediTwinUI/test/ai_assistant/chatbot_repository_test.dart: sends the current Firebase token with a chat request
+00:00 +8: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: latest void overrides credit and explicit skip breaks today
+00:00 +9: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: UTC midnight boundary is grouped by Vietnam day
+00:00 +10: D:/Projects/AISC26/latest/MediTwinUI/test/ai_assistant/chatbot_repository_test.dart: sends the chatbot API contract including image and prescription
+00:00 +11: D:/Projects/AISC26/latest/MediTwinUI/test/ai_assistant/chatbot_repository_test.dart: sends the chatbot API contract including image and prescription
+00:00 +12: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: backend request carries auth and authorized profile
+00:00 +13: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: backend request carries auth and authorized profile
+00:00 +14: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: backend request carries auth and authorized profile
+00:00 +15: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: web intake uses persistent command and reports rejection
+00:00 +16: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: real streak and chart fit 320dp at large text scale
+00:00 +17: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: real streak and chart fit 320dp at large text scale
+00:00 +18: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: real streak and chart fit 320dp at large text scale
+00:00 +19: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: real streak and chart fit 320dp at large text scale
+00:00 +20: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: real streak and chart fit 320dp at large text scale
+00:00 +21: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: real streak and chart fit 320dp at large text scale
+00:01 +22: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: real streak and chart fit 320dp at large text scale
+00:01 +23: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: real streak and chart fit 320dp at large text scale
+00:01 +24: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: real streak and chart fit 320dp at large text scale
+00:01 +25: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: real streak and chart fit 320dp at large text scale
+00:01 +26: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: real streak and chart fit 320dp at large text scale
+00:01 +27: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: real streak and chart fit 320dp at large text scale
+00:01 +28: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: real streak and chart fit 320dp at large text scale
+00:01 +29: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: real streak and chart fit 320dp at large text scale
+00:01 +30: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: real streak and chart fit 320dp at large text scale
+00:01 +31: D:/Projects/AISC26/latest/MediTwinUI/test/ai_assistant/chatbot_screen_test.dart: retry sends original image and current revoked consent through real repository
+00:02 +32: D:/Projects/AISC26/latest/MediTwinUI/test/ai_assistant/chatbot_screen_test.dart: retry sends original image and current revoked consent through real repository
+00:02 +33: D:/Projects/AISC26/latest/MediTwinUI/test/ai_assistant/chatbot_screen_test.dart: retry sends original image and current revoked consent through real repository
+00:02 +34: D:/Projects/AISC26/latest/MediTwinUI/test/ai_assistant/chatbot_screen_test.dart: retry sends original image and current revoked consent through real repository
+00:02 +35: D:/Projects/AISC26/latest/MediTwinUI/test/ai_assistant/chatbot_screen_test.dart: retry sends original image and current revoked consent through real repository
+00:02 +36: D:/Projects/AISC26/latest/MediTwinUI/test/ai_assistant/chatbot_screen_test.dart: retry sends original image and current revoked consent through real repository
+00:02 +37: D:/Projects/AISC26/latest/MediTwinUI/test/ai_assistant/chatbot_screen_test.dart: retry sends original image and current revoked consent through real repository
+00:02 +38: D:/Projects/AISC26/latest/MediTwinUI/test/ai_assistant/chatbot_screen_test.dart: retry sends original image and current revoked consent through real repository
+00:02 +39: D:/Projects/AISC26/latest/MediTwinUI/test/ai_assistant/chatbot_screen_test.dart: retry sends original image and current revoked consent through real repository
+00:02 +40: D:/Projects/AISC26/latest/MediTwinUI/test/ai_assistant/chatbot_screen_test.dart: retry sends original image and current revoked consent through real repository
+00:02 +41: D:/Projects/AISC26/latest/MediTwinUI/test/ai_assistant/chatbot_screen_test.dart: retry sends original image and current revoked consent through real repository
+00:02 +42: D:/Projects/AISC26/latest/MediTwinUI/test/ai_assistant/chatbot_screen_test.dart: retry sends original image and current revoked consent through real repository
+00:03 +43: D:/Projects/AISC26/latest/MediTwinUI/test/ai_assistant/chatbot_screen_test.dart: retry sends original image and current revoked consent through real repository
+00:03 +44: D:/Projects/AISC26/latest/MediTwinUI/test/community_screens_test.dart: Forum loads, delegates search and topic to server, and shows empty result
+00:03 +45: D:/Projects/AISC26/latest/MediTwinUI/test/community_screens_test.dart: Forum loads, delegates search and topic to server, and shows empty result
+00:03 +46: D:/Projects/AISC26/latest/MediTwinUI/test/community_screens_test.dart: Forum loads, delegates search and topic to server, and shows empty result
+00:03 +47: D:/Projects/AISC26/latest/MediTwinUI/test/community_screens_test.dart: Forum loads, delegates search and topic to server, and shows empty result
+00:03 +48: D:/Projects/AISC26/latest/MediTwinUI/test/community_screens_test.dart: Forum loads, delegates search and topic to server, and shows empty result
+00:03 +49: D:/Projects/AISC26/latest/MediTwinUI/test/community_screens_test.dart: Forum loads, delegates search and topic to server, and shows empty result
+00:03 +50: D:/Projects/AISC26/latest/MediTwinUI/test/community_screens_test.dart: Forum loads, delegates search and topic to server, and shows empty result
+00:03 +51: D:/Projects/AISC26/latest/MediTwinUI/test/community_screens_test.dart: Forum loads, delegates search and topic to server, and shows empty result
+00:03 +52: D:/Projects/AISC26/latest/MediTwinUI/test/community_screens_test.dart: Forum loads, delegates search and topic to server, and shows empty result
+00:03 +53: D:/Projects/AISC26/latest/MediTwinUI/test/community_screens_test.dart: Forum loads, delegates search and topic to server, and shows empty result
+00:03 +54: D:/Projects/AISC26/latest/MediTwinUI/test/community_screens_test.dart: Forum loads, delegates search and topic to server, and shows empty result
+00:03 +55: D:/Projects/AISC26/latest/MediTwinUI/test/community_screens_test.dart: Forum loads, delegates search and topic to server, and shows empty result
+00:04 +56: D:/Projects/AISC26/latest/MediTwinUI/test/community_screens_test.dart: Forum loads, delegates search and topic to server, and shows empty result
+00:04 +57: D:/Projects/AISC26/latest/MediTwinUI/test/medicine/prescription_ocr_test.dart: direct prescription route requires login and retains family context
+00:04 +58: D:/Projects/AISC26/latest/MediTwinUI/test/medicine/prescription_ocr_test.dart: direct prescription route requires login and retains family context
+00:04 +59: D:/Projects/AISC26/latest/MediTwinUI/test/medicine/prescription_ocr_test.dart: direct prescription route requires login and retains family context
+00:04 +60: D:/Projects/AISC26/latest/MediTwinUI/test/medicine/prescription_ocr_test.dart: direct prescription route requires login and retains family context
+00:04 +61: D:/Projects/AISC26/latest/MediTwinUI/test/medicine/prescription_ocr_test.dart: direct prescription route requires login and retains family context
+00:05 +62: D:/Projects/AISC26/latest/MediTwinUI/test/medicine/prescription_ocr_test.dart: direct prescription route requires login and retains family context
+00:05 +63: D:/Projects/AISC26/latest/MediTwinUI/test/medicine/prescription_ocr_test.dart: direct prescription route requires login and retains family context
+00:05 +64: D:/Projects/AISC26/latest/MediTwinUI/test/medicine/prescription_ocr_test.dart: direct prescription route requires login and retains family context
+00:05 +65: D:/Projects/AISC26/latest/MediTwinUI/test/medicine/prescription_ocr_test.dart: direct prescription route requires login and retains family context
+00:06 +66: D:/Projects/AISC26/latest/MediTwinUI/test/medicine/prescription_ocr_test.dart: direct prescription route requires login and retains family context
+00:06 +67: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep OnboardingScreen - responsive sweep
+00:06 +68: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep OnboardingScreen - responsive sweep
+00:06 +69: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep OnboardingScreen - responsive sweep
+00:06 +70: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep OnboardingScreen - responsive sweep
+00:07 +71: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep OnboardingScreen - responsive sweep
+00:07 +72: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep OnboardingScreen - responsive sweep
+00:08 +73: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep OnboardingScreen - responsive sweep
+00:08 +73: D:/Projects/AISC26/latest/MediTwinUI/test/widget_test.dart: App renders while notification startup is unavailable
+Notification startup unavailable: StateError
+00:08 +74: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep OnboardingScreen - responsive sweep
+00:09 +75: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep OnboardingScreen - responsive sweep
+00:09 +76: D:/Projects/AISC26/latest/MediTwinUI/test/community_screens_test.dart: Older history uses timestamp cursor and retains latest messages
+00:10 +77: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep LoginScreen - responsive sweep
+00:11 +78: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep LoginScreen - responsive sweep
+00:11 +79: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep LoginScreen - responsive sweep
+00:19 +80: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep RegisterScreen - responsive sweep
+00:25 +81: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep HomeDashboardScreen - responsive sweep
+00:30 +82: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep HealthScreen - responsive sweep
+00:34 +83: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep DoctorCenterView - responsive sweep
+00:41 +84: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep VaccinesScreen - responsive sweep
+00:45 +85: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep LabResultsScreen - responsive sweep
+00:49 +86: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep MedicineCabinetView - responsive sweep
+00:52 +87: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep AddMedicineScreen - responsive sweep
+01:01 +88: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep AddPrescriptionScreen - responsive sweep
+01:07 +89: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep PrescriptionDetailScreen - responsive sweep
+01:09 +90: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep FamilyListScreen - responsive sweep
+01:11 +91: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep CommunityScreen - responsive sweep
+01:19 +92: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep AiAssistantScreen - responsive sweep
+01:28 +93: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: Responsive Layout Testing - Full MediTwinUI Screen Sweep ProfileScreen - responsive sweep
+01:32 +94: D:/Projects/AISC26/latest/MediTwinUI/test/responsive_layout_test.dart: (tearDownAll)
+01:32 +94: All tests passed!
