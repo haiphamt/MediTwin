@@ -53,7 +53,7 @@
 * **Quy tắc liên quan**: [BR-ADH-001](file:///d:/AISC26/docs/02-nghiep-vu/quy-tac-nghiep-vu.md#br-adh-001-cong-thuc-tinh-ty-le-tuan-thu), [BR-ADH-002](file:///d:/AISC26/docs/02-nghiep-vu/quy-tac-nghiep-vu.md#br-adh-002-thuat-toan-chuoi-ngay-tuan-thu-adherence-streak--reset-rule)
 * **Tiền điều kiện**: Tồn tại dữ liệu trong nhật ký uống thuốc `intake_logs`.
 * **Tiêu chí kiểm thử (Testable Criteria)**: Bấm xác nhận uống hết 100% các cữ trong ngày $\rightarrow$ Streak tăng thêm 1 ngày. Bỏ lỡ 1 cữ $\rightarrow$ Streak reset về 0.
-* **Trạng thái**: MOCK_UI — chart dùng dữ liệu cố định; chưa aggregation/streak và test UC15 đầy đủ.
+* **Trạng thái 03/11/2026**: Đã nối API JWT/owner + SQLite với intake events thật; chart 7/30 ngày, current/longest streak, empty/error/offline states và tests UC15. PARTIAL nghiệm thu: PostgreSQL/thiết bị thật, khoảng trống lịch sử và chỉnh lịch còn cần kiểm chứng. Xem [audit hiện tại](../../reports/completion-audit-2026-11-03.md).
 
 ---
 

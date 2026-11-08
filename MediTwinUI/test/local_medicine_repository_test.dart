@@ -138,6 +138,18 @@ void main() {
       );
       expect((await repository.getMedicines()).single.quantity, 8);
       expect(await db.query('intake_events'), hasLength(1));
+      final adherence = await repository.adherenceSummary(
+        clock: due.add(const Duration(minutes: 2)),
+      );
+      expect(adherence.days.fold(0, (sum, day) => sum + day.taken), 1);
+      expect(adherence.hasPendingChanges, isTrue);
+      final other = LocalMedicineRepository(
+        userId: 'other-user',
+        displayName: 'Other',
+      );
+      final otherAdherence = await other.adherenceSummary();
+      expect(otherAdherence.currentStreak, 0);
+      expect(otherAdherence.days.every((day) => day.taken == 0), isTrue);
       expect(
         (await db.query(
           'mutation_queue',
