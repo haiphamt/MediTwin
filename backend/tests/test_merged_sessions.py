@@ -87,28 +87,10 @@ def test_jwt_chat_binds_identity_and_logout_revokes_mobile_access(merged_client,
     assert client.post('/api/chat', headers=headers, json={'message': 'Xin chào'}).status_code == 401
 
 
-def test_firebase_exchange_returns_jwt_usable_by_ocr_and_mobile(merged_client, monkeypatch):
-    from firebase_admin import auth
-    from app.core.fcm import fcm_client
-    client, factory = merged_client
-    monkeypatch.setattr(fcm_client, '_initialized', True)
-    monkeypatch.setattr(fcm_client, '_app', None)
-    monkeypatch.setattr(auth, 'verify_id_token', lambda *a, **kw: {
-        'email': 'verified-merge@example.invalid', 'email_verified': True, 'name': 'Firebase QA',
-    })
+def test_firebase_exchange_is_not_a_login_option(merged_client):
+    client, _ = merged_client
     response = client.post('/api/v1/auth/firebase-session', headers={'Authorization': 'Bearer firebase-test-token'})
-    assert response.status_code == 200, response.text
-    session = response.json()['data']
-    headers = {'Authorization': 'Bearer ' + session['access_token']}
-    assert session['user']['id'] == session['userID']
-    assert client.get('/api/v1/auth/me', headers=headers).status_code == 200
-    assert client.post('/api/v1/auth/mobile-profile', headers=headers).json()['data']['profileID'] == session['profileID']
-    # An invalid image reaches input validation, proving the JWT passed OCR auth.
-    result = client.post('/api/v1/assistant/prescription-ocr', headers=headers,
-                         json={'image_data': 'not-an-image', 'image_mime_type': 'image/png'})
-    assert result.status_code in {400, 422}, result.text
-    with factory() as db:
-        assert db.get(User, session['userID']).role == 'patient'
+    assert response.status_code == 404
 
 
 @pytest.mark.parametrize('header', ['', 'Bearer invalid', 'Basic invalid'])

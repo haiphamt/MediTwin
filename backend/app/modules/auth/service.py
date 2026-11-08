@@ -79,6 +79,8 @@ def decode_access_token(token):
 def active_user(user):
     if not user or user.status != "active" or user.deleted_at is not None:
         raise unauthorized("Tài khoản không hoạt động hoặc đã bị khóa.")
+    if user.role == 'admin' and not settings.ADMIN_API_ENABLED:
+        raise HTTPException(403, 'Administrator access is disabled pending MFA review.')
     return user
 
 
@@ -166,7 +168,7 @@ def _refresh_record(db, raw):
 
 def _revoke_device(db, device_id):
     revoked = now()
-    db.execute(update(Device).where(Device.id == device_id).values(revoked_at=revoked))
+    db.execute(update(Device).where(Device.id == device_id).values(revoked_at=revoked, push_token_hash=None))
     db.execute(update(RefreshToken).where(RefreshToken.device_id == device_id,
                                          RefreshToken.revoked_at.is_(None)).values(revoked_at=revoked))
     db.commit()

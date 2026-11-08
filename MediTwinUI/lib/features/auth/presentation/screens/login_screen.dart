@@ -28,7 +28,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   final _passwordFocus = FocusNode();
 
   bool _isLoading = false;
-  bool _useFirebase = false;
   bool _obscurePassword = true;
   bool _hasAttemptedSubmit = false;
   bool _rememberMe = true;
@@ -90,7 +89,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       final user = await FirebaseSessionService.signIn(
         _emailController.text,
         _passwordController.text,
-        firebase: _useFirebase,
       );
       if (!mounted) return;
       ref.read(userProvider.notifier).state = user;
@@ -336,21 +334,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Material(
-                                    type: MaterialType.transparency,
-                                    child: SwitchListTile.adaptive(
-                                      contentPadding: EdgeInsets.zero,
-                                      title: const Text(
-                                        'Dùng tài khoản Firebase đã có',
-                                      ),
-                                      value: _useFirebase,
-                                      onChanged: _isLoading
-                                          ? null
-                                          : (value) => setState(
-                                              () => _useFirebase = value,
-                                            ),
-                                    ),
-                                  ),
                                   // Email input
                                   AppTextField(
                                     enabled: !_isLoading,

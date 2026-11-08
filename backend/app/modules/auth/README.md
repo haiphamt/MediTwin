@@ -1,3 +1,17 @@
+Security update 2026-10-27: MediTwin accounts are the only user identity provider.
+The Firebase session exchange has been removed; Firebase is FCM only. Existing
+register/login/refresh/logout/me payload contracts remain. Push deviceId is the
+current JWT sid; stable offline sync deviceId remains separate. Revoked sessions
+cannot be reactivated through push registration. DELETE push-token disables push;
+logout revokes the session and clears its push hash.
+
+Staging/production require explicit JWT_SECRET (at least 48 random bytes), separate
+TLS PostgreSQL credentials and authenticated TLS Redis with shared quotas and a
+persistent Fernet key. Administrator access is disabled pending MFA review; external
+AI is disabled pending server consent/vendor controls. See the repository security
+audit and deployment runbook for unresolved blockers. The 32-byte local minimum
+and older local commands below do not establish deployment readiness.
+
 Authentication stores scrypt password hashes in `identity.auth_credentials` and
 only SHA-256 hashes of random refresh tokens. Access JWTs use PyJWT with a fixed
 HS256 algorithm, required expiry/issuer/type/subject/session claims, and live
