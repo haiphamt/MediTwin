@@ -79,7 +79,7 @@ def decode_access_token(token):
 def active_user(user):
     if not user or user.status != "active" or user.deleted_at is not None:
         raise unauthorized("Tài khoản không hoạt động hoặc đã bị khóa.")
-    if user.role == 'admin' and not settings.ADMIN_API_ENABLED:
+    if user.role == 'admin' and not getattr(settings, 'ADMIN_API_ENABLED', True):
         raise HTTPException(403, 'Administrator access is disabled pending MFA review.')
     return user
 
