@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:meditwin/core/auth/auth_session.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:http/http.dart' as http;
 import 'package:uuid/uuid.dart';
@@ -100,20 +100,16 @@ void main() {
     await service.initialize();
     expect(service.firebaseReady, isTrue);
     await tester.runAsync(() async {
-      const customToken = String.fromEnvironment('MEDITWIN_QA_AUTH_TOKEN');
-      expect(customToken, isNotEmpty);
-      debugPrint('QA_FCM_AUTH_READY');
-      await Future<void>.delayed(const Duration(seconds: 4));
-      for (var attempt = 0; ; attempt++) {
-        try {
-          await FirebaseAuth.instance.signInWithCustomToken(customToken);
-          break;
-        } on FirebaseAuthException catch (e) {
-          if (e.code != 'network-request-failed' || attempt >= 2) rethrow;
-          await Future<void>.delayed(const Duration(seconds: 3));
-        }
-      }
-      final account = await FirebaseSessionService.refresh();
+      // Credentials are synthetic and injected by an isolated QA runner. Never
+      // compile a real password/token into an APK via dart-define.
+      final qaSession = await http.post(
+        Uri.parse('$qaServer/qa/meditwin-session'),
+      );
+      expect(qaSession.statusCode, 200);
+      await authSession.acceptExternalSession(
+        Map<String, dynamic>.from(jsonDecode(qaSession.body) as Map),
+      );
+      final account = await FirebaseSessionService.attachBackendSession();
       await service.registerToken();
       final repository = LocalMedicineRepository(
         userId: account.id,
@@ -191,7 +187,7 @@ void main() {
         ),
       );
       expect(await service.plugin.getActiveNotifications(), isEmpty);
-      expect(FirebaseAuth.instance.currentUser, isNull);
+      expect(authSession.isLoggedIn, isFalse);
     });
   }, skip: qaServer.isEmpty);
 }

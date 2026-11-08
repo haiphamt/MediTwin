@@ -705,6 +705,9 @@ class MockMedicineRepositoryImpl implements MedicineRepository {
 
 final medicineRepositoryProvider = Provider<MedicineRepository>((ref) {
   final user = ref.watch(userProvider);
+  if (user == null && kReleaseMode) {
+    throw StateError('Vui lòng đăng nhập để mở tủ thuốc');
+  }
   if (kIsWeb) {
     if (user != null) {
       return RemoteMedicineRepository(

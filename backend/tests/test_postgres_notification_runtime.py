@@ -1,6 +1,5 @@
 """Run separately with RUN_NOTIFICATION_PG_TESTS=1 and SYSTEM_DATABASE_URL for a disposable DB."""
 import os
-from pathlib import Path
 from uuid import uuid4
 from datetime import datetime, timedelta, timezone, date
 
@@ -24,11 +23,21 @@ from app.workers.scheduler_jobs import scan_caregiver_alerts
 
 @pytest.fixture
 def account():
-    token = Path(__file__).resolve().parents[1].joinpath('secrets/qa-id-token.txt').read_text()
+    from sqlalchemy.engine import make_url
+    url = make_url(os.environ['SYSTEM_DATABASE_URL'])
+    if not (url.database or '').endswith('_security_test'):
+        raise RuntimeError('Only disposable *_security_test databases are allowed')
     client = TestClient(app)
-    response = client.post('/api/v1/auth/firebase-session', headers={'Authorization': 'Bearer ' + token})
+    response = client.post('/api/v1/auth/register', json={
+        'email': f'{uuid4()}@example.invalid', 'password': 'Synthetic-QA-password-123!',
+        'display_name': 'QA synthetic', 'platform': 'android', 'role': 'patient'})
+    assert response.status_code == 201
+    token = response.json()['data']['access_token']
+    headers = {'Authorization': 'Bearer ' + token}
+    response = client.post('/api/v1/auth/mobile-profile', headers=headers)
     assert response.status_code == 200
-    return client, {'Authorization': 'Bearer ' + token}, response.json()['data']
+    return client, headers, response.json()['data']
+
 
 
 def test_app_rls_and_api_both_deny_other_profiles(account):

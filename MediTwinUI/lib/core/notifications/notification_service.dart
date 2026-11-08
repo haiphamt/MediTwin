@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -15,7 +14,7 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:uuid/uuid.dart';
 
 import '../../features/medicine/data/repositories/local_medicine_repository.dart';
-import '../database/local_database.dart';
+import '../auth/auth_session.dart';
 import 'firebase_session_service.dart';
 import 'mobile_sync_service.dart';
 
@@ -203,18 +202,12 @@ class NotificationService {
           'userId': repository.userId,
           'profileId': repository.profileId,
         });
-        final meal = switch (dose['meal_relation']) {
-          'before' => 'trước ăn',
-          'after' => 'sau ăn',
-          'during' => 'trong bữa ăn',
-          _ => '',
-        };
         await plugin.zonedSchedule(
           notificationId('$id:$attempt'),
           attempt == 0
-              ? 'Đến giờ uống ${dose['drug_name_snapshot']}'
-              : 'Nhắc lại uống thuốc (lần $attempt)',
-          '${dose['drug_name_snapshot']}: ${dose['dose_amount']} ${dose['dose_unit']} $meal',
+              ? 'MediTwin — đến giờ nhắc thuốc'
+              : 'MediTwin — nhắc lại ($attempt)',
+          'Mở ứng dụng để xem lịch và xác nhận.',
           tz.TZDateTime.from(time, tz.local),
           const NotificationDetails(
             android: AndroidNotificationDetails(
@@ -277,7 +270,7 @@ class NotificationService {
         await plugin.show(
           notificationId('intake-error'),
           'Chưa thể xác nhận đã uống',
-          '$e',
+          'Mở ứng dụng để kiểm tra và thử lại.',
           const NotificationDetails(
             android: AndroidNotificationDetails(
               channelId,
@@ -334,28 +327,25 @@ class NotificationService {
     if (access == null) return;
     final account = FirebaseSessionService.current;
     if (account == null) return;
+    final revision = authSession.revision;
     final prefs = await SharedPreferences.getInstance();
-    final database = await LocalDatabase.instance.database;
-    final identity = await database.query('app_identity');
-    var deviceId = prefs.getString('push-device-id:${account.id}');
-    if (deviceId == null &&
-        identity.isNotEmpty &&
-        identity.single['user_id'] == account.id) {
-      deviceId = identity.single['device_id'] as String;
-    }
-    deviceId ??= const Uuid().v4();
+    final claims =
+        jsonDecode(
+              utf8.decode(
+                base64Url.decode(base64Url.normalize(access.split('.')[1])),
+              ),
+            )
+            as Map;
+    final deviceId = claims['sid'] as String;
+    // Backend validates this sid against the current signed session.
     await prefs.setString('push-device-id', deviceId);
     await prefs.setString('push-device-id:${account.id}', deviceId);
-    if (identity.isNotEmpty) {
-      await database.update('app_identity', {
-        'user_id': account.id,
-        'device_id': deviceId,
-      }, where: 'singleton_id = 1');
-    }
+    // Do not change app_identity.device_id: queued offline mutations keep their
+    // stable deduplication identity across login/refresh and push token rotation.
     final token = await FirebaseMessaging.instance.getToken().timeout(
       const Duration(seconds: 10),
     );
-    if (token == null) return;
+    if (token == null || revision != authSession.revision) return;
     final result = await http
         .post(
           Uri.parse('$apiUrl/devices/push-token'),
@@ -374,6 +364,10 @@ class NotificationService {
       throw StateError(
         'Không đăng ký được thiết bị nhận push (${result.statusCode})',
       );
+    }
+    if (revision != authSession.revision ||
+        FirebaseSessionService.current?.id != account.id) {
+      return;
     }
     final json = jsonDecode(result.body) as Map<String, dynamic>;
     await prefs.setString(
@@ -421,7 +415,6 @@ class NotificationService {
       } catch (_) {
         /* SDK token rotation is retried on the next registration. */
       }
-      await FirebaseAuth.instance.signOut();
     }
     if (_initialized) await plugin.cancelAll();
     await prefs.remove('notification-user');

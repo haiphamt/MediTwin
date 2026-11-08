@@ -46,21 +46,20 @@ class RegisterDevice(BaseModel):
 
 
 @router.post("/devices/push-token")
-def register_device(body: RegisterDevice, user=Depends(authenticated_user), db=Depends(get_db)):
-    device = db.query(Device).filter(Device.id == str(body.deviceId)).first()
-    if device and device.user_id != user.id and not device.revoked_at:
-        raise HTTPException(403, "Device belongs to another account")
-    if device and device.revoked_at:
-        device.user_id = user.id
+def register_device(body: RegisterDevice, request: Request, user=Depends(authenticated_user), db=Depends(get_db)):
+    # The session's server-created device is also the push registration identity.
+    # Never create/reassign/revive a caller-selected device (JWT sid uses this row).
+    if str(body.deviceId) != request.state.device_id:
+        raise HTTPException(403, "Current MediTwin session device required")
+    device = db.query(Device).filter(Device.id == str(body.deviceId), Device.user_id == user.id,
+                                    Device.revoked_at.is_(None)).first()
+    if not device:
+        raise HTTPException(403, "Active session device required")
     try:
         digest = runtime_store.save_token(body.token)
     except Exception:
         raise HTTPException(503, "Encrypted push token store unavailable")
-    if not device:
-        device = Device(id=str(body.deviceId), user_id=user.id, platform=body.platform)
-        db.add(device)
     device.push_token_hash = digest
-    device.revoked_at = None
     device.last_seen_at = datetime.now(timezone.utc)
     data = {"deviceId": device.id, "userId": user.id}
     db.commit()
@@ -72,7 +71,6 @@ def revoke_device(device_id: UUID, user=Depends(authenticated_user), db=Depends(
     device = db.query(Device).filter(Device.id == str(device_id), Device.user_id == user.id).first()
     if not device:
         raise HTTPException(404, "Device not found")
-    device.revoked_at = datetime.now(timezone.utc)
     device.push_token_hash = None
     db.commit()
     return api_success()

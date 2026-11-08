@@ -32,7 +32,12 @@ def check_and_set_cooldown(redis_client: Any, key: str, ttl_seconds: int = 14400
             acquired = redis_client.set(key, "active", ex=ttl_seconds, nx=True)
             return bool(acquired)
         except Exception as e:
-            logger.warning(f"[Scheduler] Lỗi Redis ({e}). Dùng fallback in-memory cooldown.")
+            logger.warning('Scheduler cooldown store unavailable error_type=%s', type(e).__name__)
+            if settings.APP_ENV in {'production', 'staging'}:
+                return False
+
+    if settings.APP_ENV in {'production', 'staging'}:
+        return False
 
     # Fallback in-memory
     import time

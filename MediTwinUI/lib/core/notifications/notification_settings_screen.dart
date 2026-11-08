@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
 import 'firebase_session_service.dart';
 import 'mobile_sync_service.dart';
@@ -32,15 +31,15 @@ class _NotificationSettingsScreenState
     await service.initialize();
     final allowed = await service.notificationsAllowed();
     final exact = await service.exactAlarmsAllowed();
-    final user = FirebaseAuth.instance.currentUser;
-    if (user != null && user.emailVerified) {
+    final access = await FirebaseSessionService.accessToken();
+    if (access != null) {
       try {
         final response = await http
             .get(
               Uri.parse(
                 '${FirebaseSessionService.apiUrl}/notifications/caregiver-profiles',
               ),
-              headers: {'Authorization': 'Bearer ${await user.getIdToken()}'},
+              headers: {'Authorization': 'Bearer $access'},
             )
             .timeout(const Duration(seconds: 10));
         if (response.statusCode == 200) {
@@ -171,8 +170,8 @@ class _NotificationSettingsScreenState
           onPressed: _busy
               ? null
               : () => _run(() async {
-                  final user = FirebaseAuth.instance.currentUser;
-                  if (user == null) throw StateError('Vui lòng đăng nhập');
+                  final access = await FirebaseSessionService.accessToken();
+                  if (access == null) throw StateError('Vui lòng đăng nhập');
                   await service.registerToken();
                   final response = await http
                       .post(
@@ -180,7 +179,7 @@ class _NotificationSettingsScreenState
                           '${FirebaseSessionService.apiUrl}/notifications/test',
                         ),
                         headers: {
-                          'Authorization': 'Bearer ${await user.getIdToken()}',
+                          'Authorization': 'Bearer $access',
                           'Content-Type': 'application/json',
                         },
                         body: jsonEncode({'delaySeconds': 15}),
@@ -217,16 +216,15 @@ class _NotificationSettingsScreenState
             onChanged: _busy
                 ? null
                 : (enabled) => _run(() async {
-                    final user = FirebaseAuth.instance.currentUser;
-                    if (user == null) throw StateError('Vui lòng đăng nhập');
+                    final access = await FirebaseSessionService.accessToken();
+                    if (access == null) throw StateError('Vui lòng đăng nhập');
                     final response = await http
                         .patch(
                           Uri.parse(
                             '${FirebaseSessionService.apiUrl}/profiles/${profile['profileId']}/notification-settings',
                           ),
                           headers: {
-                            'Authorization':
-                                'Bearer ${await user.getIdToken()}',
+                            'Authorization': 'Bearer $access',
                             'Content-Type': 'application/json',
                           },
                           body: jsonEncode({'enabled': enabled}),
