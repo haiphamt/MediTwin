@@ -9,6 +9,7 @@ import '../../../medicine/data/repositories/remote_medicine_repository.dart';
 import '../../../../core/notifications/notification_service.dart';
 import '../../../../core/notifications/mobile_sync_service.dart';
 import 'dart:async';
+import 'adherence_provider.dart';
 
 final homeRepositoryProvider = Provider<HomeRepository>((ref) {
   return MockHomeRepositoryImpl();
@@ -32,6 +33,7 @@ class HomeReminders extends AsyncNotifier<List<ReminderModel>> {
     final repository = ref.read(medicineRepositoryProvider);
     if (repository is LocalMedicineRepository) {
       await repository.takeOccurrence(id);
+      ref.invalidate(adherenceProvider);
       await NotificationService.instance.cancelOccurrence(id);
       unawaited(MobileSyncService.flush());
       ref.invalidate(medicineListProvider);
@@ -40,6 +42,7 @@ class HomeReminders extends AsyncNotifier<List<ReminderModel>> {
     }
     if (repository is RemoteMedicineRepository) {
       await repository.takeOccurrence(id);
+      ref.invalidate(adherenceProvider);
       ref.invalidate(medicineListProvider);
       state = AsyncData(await repository.todayReminders());
       return;

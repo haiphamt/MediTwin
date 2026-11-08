@@ -194,8 +194,8 @@ def confirm_intake_spec(payload: IntakeConfirmRequest, db: Session = Depends(get
             "logID": event.id,
             "status": "taken",
             "cabinetStockDeducted": float(event.dose_quantity),
-            "remainingStock": 15,
-            "currentStreak": 7,
+            "remainingStock": event.remaining_stock,
+            "currentStreak": event.current_streak,
         })
     except OccurrenceNotFoundError:
         raise HTTPException(status_code=404, detail="Dose occurrence not found")

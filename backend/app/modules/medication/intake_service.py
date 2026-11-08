@@ -245,12 +245,13 @@ class MedicationIntakeService:
             )
             deducted = float(schedule.dose_amount) if action == "taken" else 0.0
 
+        from app.modules.medication.adherence import adherence_summary
         return {
             "logId": event_id,
             "status": action,
             "cabinetStockDeducted": deducted,
             "remainingStock": remaining_stock,
-            "currentStreak": 1,
+            "currentStreak": adherence_summary(db, occurrence.profile_id)["currentStreak"],
         }
 
 
@@ -264,6 +265,8 @@ class IntakeResultObj:
         self.dose_quantity = d.get("cabinetStockDeducted", 1.0)
         self.stock_lot_id = d.get("stockLotId")
         self.status = d.get("status", "taken")
+        self.remaining_stock = d.get("remainingStock", 0)
+        self.current_streak = d.get("currentStreak", 0)
 
 def record_intake_facade(
     db: Session,

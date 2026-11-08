@@ -7,6 +7,7 @@ from app.modules.cabinet.router import router as cabinet_router
 from app.modules.chatbot.router import router as chatbot_router
 from app.modules.inventory.router import router as inventory_router
 from app.modules.medication.router import router as medication_router
+from app.modules.medication.mobile_router import router as mobile_medication_router
 from app.modules.community.router import router as community_router
 from app.modules.community.admin_router import router as community_admin_router
 from app.modules.auth.router import router as auth_router
@@ -47,6 +48,7 @@ if settings.ENABLE_LEGACY_API:
     app.include_router(medication_router, prefix=settings.API_V1_STR)
     app.include_router(cabinet_router, prefix=settings.API_V1_STR)
 app.include_router(sync_router, prefix=settings.API_V1_STR)
+app.include_router(mobile_medication_router, prefix=settings.API_V1_STR)
 app.include_router(notification_router, prefix=settings.API_V1_STR)
 app.include_router(identity_router, prefix=settings.API_V1_STR)
 app.include_router(chatbot_router)

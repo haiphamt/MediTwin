@@ -17,6 +17,8 @@ import 'features/medicine/data/repositories/local_medicine_repository.dart';
 import 'features/medicine/presentation/providers/medicine_list_provider.dart';
 import 'core/notifications/firebase_session_service.dart';
 import 'core/notifications/mobile_sync_service.dart';
+import 'features/home/presentation/providers/adherence_provider.dart';
+import 'features/home/presentation/providers/home_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -76,6 +78,8 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
     if (!mounted || ref.read(userProvider) == null) return;
     final repository = ref.read(medicineRepositoryProvider);
     if (repository is LocalMedicineRepository) {
+      await repository.expandOccurrences();
+      unawaited(MobileSyncService.flush());
       await NotificationService.instance.reconcile(repository);
       ref.invalidate(medicineListProvider);
     }
@@ -83,7 +87,11 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _refreshAlarms();
+    if (state == AppLifecycleState.resumed) {
+      _refreshAlarms();
+      ref.invalidate(adherenceProvider);
+      ref.invalidate(homeRemindersProvider);
+    }
   }
 
   @override

@@ -1,3 +1,16 @@
+# Cập nhật 03/11/2026 — streak và kiểm tra hoàn thiện
+
+Đã nối streak/current-longest và biểu đồ tuân thủ 7/30 ngày với intake events thật,
+thêm API JWT/owner cho adherence/today, sửa web xác nhận uống qua backend và bỏ
+fallback thuốc mẫu. Native dùng SQLite có nhãn chờ đồng bộ, retry dữ liệu độc lập
+với Firebase push. Backend **196 passed, 1 skipped**; patient **94 passed**, analyze
+sạch; doctor **15 passed**; admin **13 passed**; database **6 passed, 13 skipped**.
+
+**Chưa hoàn thiện toàn ứng dụng/chưa đủ bằng chứng release:** family/health và lịch
+tiêm trang chủ còn mock; PostgreSQL/role separation/FCM/thiết bị thật và các gate
+bảo mật còn thiếu. [Audit, quy tắc streak, giới hạn và log hiện tại](reports/completion-audit-2026-11-03.md).
+Các phần dưới là mốc lịch sử, không phải kết quả của lần kiểm tra này.
+
 # Tích hợp 20/10/2026
 
 Đã cập nhật main lên `94e2eca` và ghép thay đổi local: thuốc cá nhân/SQLite/sync, nhắc thuốc, cộng đồng/JWT, chatbot có nguồn, giọng nói và OCR. Firebase có thể đổi sang phiên MediTwin để dùng chung cộng đồng/OCR; JWT cũng dùng được sync/notification. Kiểm chứng sau tích hợp được ghi trong `reports/merge-validation-2026-10-20.md`.

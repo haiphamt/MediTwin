@@ -1,0 +1,17 @@
+00:00 +0: loading D:/Projects/AISC26/latest/AdminDoctorUI/admin_web/test/admin_flows_test.dart
+00:00 +0: D:/Projects/AISC26/latest/AdminDoctorUI/admin_web/test/admin_flows_test.dart: (setUpAll)
+00:00 +0: D:/Projects/AISC26/latest/AdminDoctorUI/admin_web/test/admin_flows_test.dart: existing admin sections load without runtime exceptions
+00:00 +1: D:/Projects/AISC26/latest/AdminDoctorUI/admin_web/test/admin_flows_test.dart: existing admin sections load without runtime exceptions
+00:00 +2: D:/Projects/AISC26/latest/AdminDoctorUI/admin_web/test/admin_flows_test.dart: existing admin sections load without runtime exceptions
+00:00 +3: D:/Projects/AISC26/latest/AdminDoctorUI/admin_web/test/admin_flows_test.dart: existing admin sections load without runtime exceptions
+00:00 +4: D:/Projects/AISC26/latest/AdminDoctorUI/admin_web/test/admin_flows_test.dart: existing admin sections load without runtime exceptions
+00:01 +5: D:/Projects/AISC26/latest/AdminDoctorUI/admin_web/test/admin_flows_test.dart: existing admin sections load without runtime exceptions
+00:02 +6: D:/Projects/AISC26/latest/AdminDoctorUI/admin_web/test/admin_flow_test.dart: doctor approval sends viewed revision and reloads stale applications
+00:03 +7: D:/Projects/AISC26/latest/AdminDoctorUI/admin_web/test/admin_flows_test.dart: doctor rejection requires a reason and updates the mock workflow
+00:03 +8: D:/Projects/AISC26/latest/AdminDoctorUI/admin_web/test/admin_flows_test.dart: doctor rejection requires a reason and updates the mock workflow
+00:04 +9: D:/Projects/AISC26/latest/AdminDoctorUI/admin_web/test/admin_flow_test.dart: moderation loads a reported comment and sends recorded hide reason
+00:04 +10: D:/Projects/AISC26/latest/AdminDoctorUI/admin_web/test/admin_flows_test.dart: user locking requires confirmation and changes the mock state
+00:05 +11: D:/Projects/AISC26/latest/AdminDoctorUI/admin_web/test/admin_flows_test.dart: user locking requires confirmation and changes the mock state
+00:06 +12: D:/Projects/AISC26/latest/AdminDoctorUI/admin_web/test/admin_flows_test.dart: user locking requires confirmation and changes the mock state
+00:06 +13: D:/Projects/AISC26/latest/AdminDoctorUI/admin_web/test/admin_flows_test.dart: (tearDownAll)
+00:06 +13: All tests passed!

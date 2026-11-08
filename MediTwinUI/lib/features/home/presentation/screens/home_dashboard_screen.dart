@@ -6,14 +6,16 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/providers/app_settings_provider.dart';
+import '../../../../core/notifications/mobile_sync_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/user_provider.dart';
 import '../providers/home_provider.dart';
+import '../providers/adherence_provider.dart';
 import '../providers/notification_provider.dart';
 import '../widgets/medicine_timeline.dart';
 import '../widgets/home_sliding_carousel.dart';
-import '../widgets/streak_pet_badge_widget.dart';
+import '../widgets/adherence_streak_card.dart';
 import '../widgets/upcoming_schedule_section.dart';
 import '../widgets/ai_assistant_card.dart';
 
@@ -35,8 +37,17 @@ class HomeDashboardScreen extends ConsumerWidget {
     return Scaffold(
       body: RefreshIndicator(
         onRefresh: () async {
-          // ignore: unused_result
-          ref.refresh(homeRemindersProvider);
+          if (!kIsWeb) await MobileSyncService.flush();
+          ref.invalidate(adherenceProvider);
+          ref.invalidate(homeRemindersProvider);
+          try {
+            await Future.wait([
+              ref.read(homeRemindersProvider.future),
+              ref.read(adherenceProvider.future),
+            ]);
+          } catch (_) {
+            // Each section renders its provider error and retry action.
+          }
         },
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -182,7 +193,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                     children: [
                       const HomeSlidingCarousel(),
                       const SizedBox(height: 14),
-                      const StreakPetBadgeWidget(streakDays: 7),
+                      const AdherenceStreakCard(),
                     ],
                   ),
                 ),

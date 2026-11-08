@@ -7,7 +7,7 @@ class StreakPetBadgeWidget extends StatelessWidget {
 
   const StreakPetBadgeWidget({
     super.key,
-    this.streakDays = 7,
+    required this.streakDays,
     this.hasMissedDoseToday = false,
   });
 
@@ -62,12 +62,11 @@ class StreakPetBadgeWidget extends StatelessWidget {
     final prevMilestone = level == 1
         ? 0
         : (level == 2 ? 4 : (level == 3 ? 8 : 15));
-    final progress =
-        ((streakDays - prevMilestone) / (nextMilestone - prevMilestone)).clamp(
-          0.0,
-          1.0,
-        );
-    final daysToNext = nextMilestone - streakDays;
+    final progress = level == 4
+        ? 1.0
+        : ((streakDays - prevMilestone) / (nextMilestone - prevMilestone))
+              .clamp(0.0, 1.0);
+    final daysToNext = level == 4 ? 0 : nextMilestone - streakDays;
 
     return Container(
       width: double.infinity,
@@ -213,7 +212,7 @@ class StreakPetBadgeWidget extends StatelessWidget {
                     Expanded(
                       child: Text(
                         hasMissedDoseToday
-                            ? 'Uống bù cữ để đánh thức bé mầm!'
+                            ? 'Bắt đầu lại chuỗi ở ngày đủ cữ tiếp theo'
                             : (daysToNext > 0
                                   ? 'Còn $daysToNext ngày để lên Lv.${level + 1}'
                                   : 'Đã đạt cấp độ tối đa!'),

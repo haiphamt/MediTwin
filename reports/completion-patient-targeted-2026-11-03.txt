@@ -1,0 +1,21 @@
+00:00 +0: loading D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart
+00:00 +0: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: empty data is zero with no fabricated compliance
+00:00 +1: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: all doses required; pending today keeps previous chain and future doses excluded from rate
+00:00 +2: D:/Projects/AISC26/latest/MediTwinUI/test/medicine/remote_medicine_repository_test.dart: RemoteMedicineRepository fetches and parses medicines from sync pull
+00:00 +3: D:/Projects/AISC26/latest/MediTwinUI/test/medicine/remote_medicine_repository_test.dart: RemoteMedicineRepository fetches and parses medicines from sync pull
+00:00 +4: D:/Projects/AISC26/latest/MediTwinUI/test/medicine/remote_medicine_repository_test.dart: RemoteMedicineRepository fetches and parses medicines from sync pull
+00:00 +5: D:/Projects/AISC26/latest/MediTwinUI/test/medicine/remote_medicine_repository_test.dart: RemoteMedicineRepository fetches and parses medicines from sync pull
+00:00 +6: D:/Projects/AISC26/latest/MediTwinUI/test/medicine/remote_medicine_repository_test.dart: RemoteMedicineRepository fetches and parses medicines from sync pull
+00:00 +7: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: backend request carries auth and authorized profile
+00:00 +8: D:/Projects/AISC26/latest/MediTwinUI/test/medicine/remote_medicine_repository_test.dart: RemoteMedicineRepository sends batch mutations when adding medicine
+00:00 +9: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: web intake uses persistent command and reports rejection
+00:00 +10: D:/Projects/AISC26/latest/MediTwinUI/test/medicine/remote_medicine_repository_test.dart: RemoteMedicineRepository updates quantity via stock movement mutation
+00:00 +11: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: real streak and chart fit 320dp at large text scale
+00:00 +12: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: real streak and chart fit 320dp at large text scale
+00:01 +13: D:/Projects/AISC26/latest/MediTwinUI/test/adherence_test.dart: real streak and chart fit 320dp at large text scale
+00:01 +14: D:/Projects/AISC26/latest/MediTwinUI/test/local_medicine_repository_test.dart: inventory survives closing and reopening the actual file
+00:01 +15: D:/Projects/AISC26/latest/MediTwinUI/test/local_medicine_repository_test.dart: another account cannot see, delete or change the owner inventory
+00:02 +16: D:/Projects/AISC26/latest/MediTwinUI/test/local_medicine_repository_test.dart: negative stock is rejected atomically without false stock movement
+00:02 +17: D:/Projects/AISC26/latest/MediTwinUI/test/local_medicine_repository_test.dart: taken action consumes the prescribed dose once and stops pending reminders
+00:02 +18: D:/Projects/AISC26/latest/MediTwinUI/test/local_medicine_repository_test.dart: retry plan is exactly 0,20,40,60 minutes and does not cross day close
+00:02 +19: All tests passed!

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import uuid
-from datetime import datetime, date, time, timedelta
+from datetime import datetime, date, time, timedelta, timezone
 from typing import Any, Dict, List, Optional, Union
 from zoneinfo import ZoneInfo
 from sqlalchemy import func
@@ -114,6 +114,7 @@ def expand_occurrences_for_rule(
                     continue
                 local_t = t.local_time
                 scheduled_dt = datetime.combine(curr_date, local_t, tzinfo=rule_tz)
+                scheduled_utc = scheduled_dt.astimezone(timezone.utc)
                 iso_dt_str = scheduled_dt.isoformat()
 
                 # Deterministic UUIDv5 based on rule.id + scheduled_for
@@ -124,7 +125,7 @@ def expand_occurrences_for_rule(
                     db.query(DoseOccurrence)
                     .filter(
                         DoseOccurrence.schedule_id == rule.id,
-                        DoseOccurrence.scheduled_for == scheduled_dt,
+                        DoseOccurrence.scheduled_for == scheduled_utc,
                         DoseOccurrence.deleted_at.is_(None)
                     )
                     .first()
@@ -135,7 +136,7 @@ def expand_occurrences_for_rule(
                         id=det_id,
                         profile_id=rule.profile_id,
                         schedule_id=rule.id,
-                        scheduled_for=scheduled_dt,
+                        scheduled_for=scheduled_utc,
                         status="scheduled",
                         snooze_count=0
                     )
@@ -265,8 +266,8 @@ def get_today_schedule_service(
     if query_date is None:
         query_date = datetime.now(VIETNAM_TZ).date()
 
-    start_dt = datetime.combine(query_date, time(0, 0, 0), tzinfo=VIETNAM_TZ)
-    end_dt = datetime.combine(query_date, time(23, 59, 59, 999999), tzinfo=VIETNAM_TZ)
+    start_dt = datetime.combine(query_date, time(0, 0, 0), tzinfo=VIETNAM_TZ).astimezone(timezone.utc)
+    end_dt = datetime.combine(query_date, time(23, 59, 59, 999999), tzinfo=VIETNAM_TZ).astimezone(timezone.utc)
 
     occurrences = (
         db.query(DoseOccurrence)
@@ -284,7 +285,9 @@ def get_today_schedule_service(
     results = []
     for occ in occurrences:
         rule = occ.schedule
-        local_time_str = occ.scheduled_for.astimezone(VIETNAM_TZ).strftime("%H:%M")
+        scheduled_utc = (occ.scheduled_for.replace(tzinfo=timezone.utc)
+                         if occ.scheduled_for.tzinfo is None else occ.scheduled_for)
+        local_time_str = scheduled_utc.astimezone(VIETNAM_TZ).strftime("%H:%M")
 
         # Find latest intake event if taken
         latest_intake = (
@@ -304,7 +307,7 @@ def get_today_schedule_service(
             "drugName": rule.drug_name_snapshot if rule else "Thuốc",
             "dosage": f"{int(rule.dose_amount) if float(rule.dose_amount).is_integer() else float(rule.dose_amount)} {rule.dose_unit}" if rule else "",
             "scheduledTime": local_time_str,
-            "scheduledFor": occ.scheduled_for.isoformat(),
+            "scheduledFor": scheduled_utc.isoformat(),
             "mealRelation": rule.meal_relation if rule else "independent",
             "status": occ.status,
             "snoozeCount": occ.snooze_count,

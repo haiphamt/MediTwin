@@ -125,6 +125,7 @@ def batch(body: Batch, user=Depends(authenticated_user), db=Depends(get_db)):
         raise HTTPException(403, 'Active device owned by this account required')
     device_id = str(body.deviceId)
     results = []
+    touched_schedules = set()
     for mutation in body.mutations:
         try:
             # Re-establish transaction-scoped RLS after each committed mutation.
@@ -168,12 +169,34 @@ def batch(body: Batch, user=Depends(authenticated_user), db=Depends(get_db)):
                 'operation': op, 'baseVersion': existing.row_version if mutation['entityType'] == 'health.profiles' and existing else mutation.get('baseVersion'),
                 'patch': serial_patch}
             results.extend(apply_batch_mutations(db, [typed], user.id, device_id))
+            if results[-1]['status'] == 'applied':
+                if mutation['entityType'] == 'medication.schedule_rules':
+                    touched_schedules.add(eid)
+                elif mutation['entityType'] == 'medication.schedule_times':
+                    touched_schedules.add(patch.get('schedule_id') or existing.schedule_id)
         except HTTPException:
             db.rollback()
             raise
         except (ValueError, KeyError, TypeError, IntakeError) as exc:
             db.rollback()
             results.append({'mutationId': mutation.get('mutationId'), 'status': 'rejected', 'errorCode': type(exc).__name__})
+    if touched_schedules:
+        from zoneinfo import ZoneInfo
+        from app.modules.medication.schedule_service import expand_occurrences_for_rule
+        set_transaction_context(db, user_id=user.id, device_id=device_id)
+        for schedule_id in touched_schedules:
+            rule = db.get(ScheduleRule, schedule_id)
+            if rule and rule.status == 'active' and rule.deleted_at is None:
+                expand_occurrences_for_rule(db, rule,
+                    start_from=datetime.now(ZoneInfo(rule.timezone)).date(), days=6)
+            elif rule:
+                db.query(DoseOccurrence).filter(
+                    DoseOccurrence.schedule_id == rule.id,
+                    DoseOccurrence.profile_id == rule.profile_id,
+                    DoseOccurrence.status == 'scheduled',
+                    DoseOccurrence.scheduled_for > datetime.now(timezone.utc),
+                ).update({'status': 'cancelled'}, synchronize_session=False)
+        db.commit()
     return api_success(results)
 
 

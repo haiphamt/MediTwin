@@ -1,0 +1,24 @@
+test_admin_moderation_verification_and_privilege_boundaries (test_community_contract.CommunityPostgreSQLContract.test_admin_moderation_verification_and_privilege_boundaries) ... skipped 'Requires upgraded PostgreSQL system database'
+test_participant_privacy_pending_flow_and_soft_delete (test_community_contract.CommunityPostgreSQLContract.test_participant_privacy_pending_flow_and_soft_delete) ... skipped 'Requires upgraded PostgreSQL system database'
+test_schema_rls_and_mutation_guards_are_installed (test_community_contract.CommunityPostgreSQLContract.test_schema_rls_and_mutation_guards_are_installed) ... skipped 'Requires upgraded PostgreSQL system database'
+test_chatbot_role_can_read_reference_provenance_without_raw_ingest (test_postgres_contract.PostgreSQLContractTests.test_chatbot_role_can_read_reference_provenance_without_raw_ingest) ... skipped 'Set RUN_POSTGRES_TESTS=1 after starting and migrating both PostgreSQL databases'
+test_drug_scd2_normalization_search_and_evidence_constraint (test_postgres_contract.PostgreSQLContractTests.test_drug_scd2_normalization_search_and_evidence_constraint) ... skipped 'Set RUN_POSTGRES_TESTS=1 after starting and migrating both PostgreSQL databases'
+test_drug_schema_has_one_canonical_product_model (test_postgres_contract.PostgreSQLContractTests.test_drug_schema_has_one_canonical_product_model) ... skipped 'Set RUN_POSTGRES_TESTS=1 after starting and migrating both PostgreSQL databases'
+test_system_intake_command_is_idempotent_and_updates_stock_atomically (test_postgres_contract.PostgreSQLContractTests.test_system_intake_command_is_idempotent_and_updates_stock_atomically) ... skipped 'Set RUN_POSTGRES_TESTS=1 after starting and migrating both PostgreSQL databases'
+test_system_rls_hides_another_users_identity_and_profile (test_postgres_contract.PostgreSQLContractTests.test_system_rls_hides_another_users_identity_and_profile) ... skipped 'Set RUN_POSTGRES_TESTS=1 after starting and migrating both PostgreSQL databases'
+test_system_schema_has_rls_audit_sync_and_append_only_triggers (test_postgres_contract.PostgreSQLContractTests.test_system_schema_has_rls_audit_sync_and_append_only_triggers) ... skipped 'Set RUN_POSTGRES_TESTS=1 after starting and migrating both PostgreSQL databases'
+test_system_stock_source_separates_prescription_and_self_purchased_lots (test_postgres_contract.PostgreSQLContractTests.test_system_stock_source_separates_prescription_and_self_purchased_lots) ... skipped 'Set RUN_POSTGRES_TESTS=1 after starting and migrating both PostgreSQL databases'
+test_app_login_cannot_elevate_to_worker (test_security_runtime.PostgreSQLSecurityRuntime.test_app_login_cannot_elevate_to_worker) ... skipped 'Requires disposable PostgreSQL with distinct app/worker logins'
+test_pool_reuse_commit_rollback_and_empty_actor (test_security_runtime.PostgreSQLSecurityRuntime.test_pool_reuse_commit_rollback_and_empty_actor) ... skipped 'Requires disposable PostgreSQL with distinct app/worker logins'
+test_scheduler_leader_lock_serializes_independent_connections (test_security_runtime.PostgreSQLSecurityRuntime.test_scheduler_leader_lock_serializes_independent_connections) ... skipped 'Requires disposable PostgreSQL with distinct app/worker logins'
+test_constraints_reject_invalid_medication_data (test_sqlite_schema.SQLiteSchemaTests.test_constraints_reject_invalid_medication_data) ... ok
+test_intake_and_stock_are_append_only_and_intake_is_a_command (test_sqlite_schema.SQLiteSchemaTests.test_intake_and_stock_are_append_only_and_intake_is_a_command) ... ok
+test_local_insert_update_and_soft_delete_create_versioned_mutations (test_sqlite_schema.SQLiteSchemaTests.test_local_insert_update_and_soft_delete_create_versioned_mutations) ... ok
+test_remote_apply_does_not_echo_or_bump_server_version (test_sqlite_schema.SQLiteSchemaTests.test_remote_apply_does_not_echo_or_bump_server_version) ... ok
+test_stock_source_keeps_prescription_and_self_purchased_quantities_separate (test_sqlite_schema.SQLiteSchemaTests.test_stock_source_keeps_prescription_and_self_purchased_quantities_separate) ... ok
+test_stock_source_migration_backfills_legacy_lots (test_sqlite_schema.SQLiteSchemaTests.test_stock_source_migration_backfills_legacy_lots) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.189s
+
+OK (skipped=13)
