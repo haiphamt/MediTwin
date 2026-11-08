@@ -6,6 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy import Boolean, Date, DateTime, Time
+from sqlalchemy.exc import IntegrityError
 
 from app.core.database import get_db
 from app.core.schemas import api_success
@@ -121,6 +122,16 @@ def validate_mutation(db, user, mutation):
 @router.post('/batch')
 def batch(body: Batch, user=Depends(authenticated_user), db=Depends(get_db)):
     device = db.get(Device, str(body.deviceId))
+    if not device:
+        # Stable offline mutation identity is separate from the short-lived JWT
+        # session sid. Bind a new UUID to the authenticated owner, never revive it.
+        device = Device(id=str(body.deviceId), user_id=user.id, platform='android')
+        db.add(device)
+        try:
+            db.flush()
+        except IntegrityError:
+            db.rollback()
+            raise HTTPException(403, 'Device identity unavailable') from None
     if not device or device.user_id != user.id or device.revoked_at:
         raise HTTPException(403, 'Active device owned by this account required')
     device_id = str(body.deviceId)
