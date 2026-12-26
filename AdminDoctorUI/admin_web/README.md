@@ -7,7 +7,7 @@
 - Chuyên mục: thêm, sửa, sắp thứ tự, lưu trữ và mở lại; lưu trữ giữ nguyên lịch sử.
 - Xác minh bác sĩ: xem giấy phép bằng yêu cầu có xác thực, duyệt, từ chối, đình chỉ; phải xem giấy phép trước khi duyệt.
 
-Danh sách trống hiển thị trạng thái trống. Các module quản trị cũ chưa có API thật không xuất hiện trên điều hướng của cổng này.
+Danh sách trống hiển thị trạng thái trống. Cổng này chưa có quản lý người dùng, hồ sơ và cài đặt thông báo của admin, hay biểu đồ đăng ký mới, vì backend chưa có API tương ứng.
 
 ## Chạy
 

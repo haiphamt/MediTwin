@@ -1,69 +1,15 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:admin_web/main.dart';
 import 'package:admin_web/core/network/admin_api.dart';
-import 'package:admin_web/features/user_management/presentation/screens/user_management_screen.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:admin_web/features/user_management/presentation/providers/user_list_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-
-// Avatar transport is outside these widget tests; return a valid local image.
-class _Images extends HttpOverrides {
-  @override
-  HttpClient createHttpClient(SecurityContext? context) => _ImageClient();
-}
-
-class _ImageClient implements HttpClient {
-  @override
-  bool autoUncompress = true;
-  @override
-  Future<HttpClientRequest> getUrl(Uri url) async => _ImageRequest();
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-  @override
-  void close({bool force = false}) {}
-}
-
-class _ImageRequest implements HttpClientRequest {
-  @override
-  Future<HttpClientResponse> close() async => _ImageResponse();
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _ImageResponse extends Stream<List<int>> implements HttpClientResponse {
-  final bytes = base64Decode(
-    'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
-  );
-  @override
-  int get statusCode => 200;
-  @override
-  int get contentLength => bytes.length;
-  @override
-  HttpClientResponseCompressionState get compressionState =>
-      HttpClientResponseCompressionState.notCompressed;
-  @override
-  StreamSubscription<List<int>> listen(
-    void Function(List<int>)? onData, {
-    Function? onError,
-    void Function()? onDone,
-    bool? cancelOnError,
-  }) => Stream.value(bytes).listen(
-    onData,
-    onError: onError,
-    onDone: onDone,
-    cancelOnError: cancelOnError,
-  );
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
 
 void main() {
   setUpAll(() async {
@@ -123,16 +69,12 @@ void main() {
   Future<ProviderContainer> openApp(
     WidgetTester tester, {
     AdminApi? api,
-    bool legacyUsers = false,
   }) async {
     tester.view.physicalSize = const Size(1600, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     api ??= await sessionApi();
-    final previous = HttpOverrides.current;
-    HttpOverrides.global = _Images();
-    addTearDown(() => HttpOverrides.global = previous);
     final container = ProviderContainer(
       overrides: [adminApiProvider.overrideWith((_) => api!)],
     );
@@ -140,9 +82,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: legacyUsers
-            ? const MaterialApp(home: UserManagementScreen())
-            : const AdminWebApp(),
+        child: const AdminWebApp(),
       ),
     );
     await tester.pumpAndSettle();
@@ -152,20 +92,6 @@ void main() {
   Future<void> navigate(WidgetTester tester, String title) async {
     await tester.tap(find.byTooltip(title));
     await tester.pumpAndSettle();
-  }
-
-  Future<void> finishAction(
-    WidgetTester tester,
-    bool Function() processing,
-  ) async {
-    for (var i = 0; i < 100; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-      if (!processing()) {
-        await tester.pumpAndSettle();
-        return;
-      }
-    }
-    fail('The admin action did not complete');
   }
 
   testWidgets('existing admin sections load without runtime exceptions', (
@@ -240,31 +166,4 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
-
-  testWidgets('user locking requires confirmation and changes the mock state', (
-    tester,
-  ) async {
-    final container = await openApp(tester, legacyUsers: true);
-    final user = container
-        .read(userListProvider)
-        .users
-        .firstWhere((user) => user.status == 'active');
-    await tester.tap(find.byTooltip('Khóa tài khoản').first);
-    await tester.pumpAndSettle();
-    expect(find.text('Khóa tài khoản người dùng'), findsOneWidget);
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Khóa ngay'));
-    await finishAction(
-      tester,
-      () => container.read(userListProvider).isProcessing,
-    );
-    expect(
-      container
-          .read(userListProvider)
-          .users
-          .firstWhere((entry) => entry.userId == user.userId)
-          .status,
-      'disabled',
-    );
-    expect(tester.takeException(), isNull);
-  });
 }
