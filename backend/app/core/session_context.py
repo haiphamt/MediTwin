@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import uuid
 from contextlib import contextmanager
+from functools import lru_cache
 from typing import Generator, Optional
 from uuid import UUID
 
 from fastapi import Request
-from sqlalchemy import text
-from sqlalchemy.orm import Session
+from sqlalchemy import create_engine, text
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import settings
 from app.core.database import SessionLocal
@@ -23,7 +24,7 @@ def set_transaction_context(
     """Thiết lập Session/Transaction Context (RLS + Audit context).
     
     Trên PostgreSQL:
-    - Nếu role='worker': chuyển role sang meditwin_system_worker.
+    - Nếu role='worker': chuyển role sang meditwin_notification_worker.
     - Thiết lập app.user_id, app.device_id, app.request_id qua set_config (local scope).
     Trên SQLite:
     - Bỏ qua an toàn mà không sinh lỗi.
@@ -36,7 +37,7 @@ def set_transaction_context(
     
     if role == "worker":
         # Role dành riêng cho tác vụ ngầm hệ thống (chốt missed, outbox dispatcher)
-        session.execute(text("SET LOCAL ROLE meditwin_system_worker;"))
+        session.execute(text("SET LOCAL ROLE meditwin_notification_worker;"))
         if user_id:
             session.execute(
                 text("SELECT set_config('app.user_id', :uid, true);"),
@@ -69,6 +70,19 @@ def set_transaction_context(
         )
 
 
+@lru_cache(maxsize=1)
+def _dedicated_worker_factory(url: str):
+    return sessionmaker(bind=create_engine(url, pool_pre_ping=True, hide_parameters=True), autoflush=False)
+
+
+def worker_session_factory():
+    if settings.WORKER_DATABASE_URL:
+        return _dedicated_worker_factory(settings.WORKER_DATABASE_URL)
+    if settings.APP_ENV in {'production', 'staging'}:
+        raise RuntimeError('WORKER_DATABASE_URL is required for the notification worker')
+    return SessionLocal
+
+
 @contextmanager
 def system_session_scope(
     actor_user_id: Optional[str | UUID] = None,
@@ -77,7 +91,8 @@ def system_session_scope(
     role: str = "app",
 ) -> Generator[Session, None, None]:
     """Context Manager cho background workers, scripts hoặc CLI tasks."""
-    session: Session = SessionLocal()
+    factory = worker_session_factory() if role == 'worker' else SessionLocal
+    session: Session = factory()
     try:
         set_transaction_context(
             session=session,

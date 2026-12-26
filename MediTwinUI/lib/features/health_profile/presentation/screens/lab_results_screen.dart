@@ -90,8 +90,7 @@ class _LabResultsScreenState extends ConsumerState<LabResultsScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          l10n?.emptyLabResultsDesc ??
-                              'Nhấn vào biểu tượng "+" để thêm kết quả hoặc quét tài liệu.',
+                          'Nhấn vào biểu tượng "+" để thêm kết quả xét nghiệm.',
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
@@ -119,6 +118,8 @@ class _LabResultsScreenState extends ConsumerState<LabResultsScreen> {
                   date: formattedDate,
                   summary: item.summary,
                   status: item.status,
+                  doctorName: item.doctorName,
+                  labCenter: item.labCenter,
                   onDelete: () => _confirmDelete(context, item.id),
                 );
               },
@@ -146,9 +147,19 @@ class _LabResultsScreenState extends ConsumerState<LabResultsScreen> {
               style: TextButton.styleFrom(foregroundColor: AppColors.error),
               onPressed: () async {
                 Navigator.pop(context);
-                await ref.read(labResultsProvider.notifier).deleteLabResult(id);
+                try {
+                  await ref
+                      .read(labResultsProvider.notifier)
+                      .deleteLabResult(id);
+                } catch (error) {
+                  if (!mounted) return;
+                  ScaffoldMessenger.of(
+                    this.context,
+                  ).showSnackBar(SnackBar(content: Text(error.toString())));
+                  return;
+                }
                 if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
+                  ScaffoldMessenger.of(this.context).showSnackBar(
                     SnackBar(
                       content: Text(
                         l10n?.success ??

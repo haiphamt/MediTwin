@@ -109,19 +109,21 @@ class VitalsSummaryCard extends ConsumerWidget {
               _buildVitalItem(
                 context,
                 l10n?.weight ?? 'Cân nặng',
-                profile.weight.toStringAsFixed(1),
+                profile.weight > 0 ? profile.weight.toStringAsFixed(1) : '—',
                 'kg',
               ),
               _buildVitalItem(
                 context,
                 l10n?.height ?? 'Chiều cao',
-                profile.height.toStringAsFixed(0),
+                profile.height > 0 ? profile.height.toStringAsFixed(1) : '—',
                 'cm',
               ),
               _buildVitalItem(
                 context,
                 l10n?.bloodType ?? 'Nhóm máu',
-                profile.bloodType,
+                profile.bloodType.isEmpty || profile.bloodType == 'unknown'
+                    ? '—'
+                    : profile.bloodType,
                 '',
               ),
               _buildVitalItem(
@@ -183,16 +185,37 @@ class _EditSheetState extends State<_EditSheet> {
   late final TextEditingController _h;
   late final TextEditingController _w;
   late final TextEditingController _allergy;
+  late final TextEditingController _conditions;
+  bool _saving = false;
+  static const _bloodTypes = [
+    'unknown',
+    'A+',
+    'A-',
+    'B+',
+    'B-',
+    'AB+',
+    'AB-',
+    'O+',
+    'O-',
+  ];
   late String _blood;
 
   @override
   void initState() {
     super.initState();
-    _h = TextEditingController(text: widget.profile.height.toStringAsFixed(0));
-    _w = TextEditingController(text: widget.profile.weight.toStringAsFixed(1));
+    _h = TextEditingController(
+      text: widget.profile.height > 0 ? widget.profile.height.toString() : '',
+    );
+    _w = TextEditingController(
+      text: widget.profile.weight > 0 ? widget.profile.weight.toString() : '',
+    );
     _allergy = TextEditingController(text: widget.profile.allergies.join(', '));
-    _blood = widget.profile.bloodType.toUpperCase().trim();
-    if (_blood.isEmpty) _blood = 'O';
+    _conditions = TextEditingController(
+      text: widget.profile.conditions.join(', '),
+    );
+    _blood = _bloodTypes.contains(widget.profile.bloodType)
+        ? widget.profile.bloodType
+        : 'unknown';
   }
 
   @override
@@ -200,6 +223,7 @@ class _EditSheetState extends State<_EditSheet> {
     _h.dispose();
     _w.dispose();
     _allergy.dispose();
+    _conditions.dispose();
     super.dispose();
   }
 
@@ -266,40 +290,59 @@ class _EditSheetState extends State<_EditSheet> {
     return (0.75 + ((b - 30) / 10) * 0.25).clamp(0.0, 1.0);
   }
 
-  void _save() {
+  Future<void> _save() async {
+    if (_saving) return;
     final l10n = AppLocalizations.of(context);
-    final hh = double.tryParse(_h.text) ?? widget.profile.height;
-    final ww = double.tryParse(_w.text) ?? widget.profile.weight;
-    final str = _allergy.text.trim();
-    final al = str.isEmpty
-        ? <String>[]
-        : str
-              .split(',')
-              .map((s) => s.trim())
-              .where((s) => s.isNotEmpty)
-              .toList();
+    double? parse(TextEditingController controller) {
+      final input = controller.text.trim().replaceAll(',', '.');
+      if (input.isEmpty) return 0;
+      final value = double.tryParse(input);
+      return value != null && value.isFinite && value > 0 ? value : null;
+    }
 
-    widget.ref
-        .read(healthProfileProvider.notifier)
-        .updateProfile(
-          widget.profile.copyWith(
-            height: hh,
-            weight: ww,
-            bloodType: _blood,
-            allergies: al,
-            lastUpdated: DateTime.now(),
-          ),
-        );
-    if (mounted) {
-      Navigator.pop(context);
+    List<String> names(TextEditingController controller) => controller.text
+        .split(',')
+        .map((value) => value.trim())
+        .where((value) => value.isNotEmpty)
+        .toList();
+
+    final height = parse(_h);
+    final weight = parse(_w);
+    if (height == null || weight == null || height > 300 || weight > 700) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n?.success ?? 'Đã cập nhật chỉ số cơ thể!'),
-          backgroundColor: AppColors.success,
-          behavior: SnackBarBehavior.floating,
+        const SnackBar(
+          content: Text('Vui lòng nhập chiều cao và cân nặng hợp lệ.'),
         ),
       );
+      return;
     }
+
+    setState(() => _saving = true);
+    try {
+      await widget.ref
+          .read(healthProfileProvider.notifier)
+          .updateProfile(
+            widget.profile.copyWith(
+              height: height,
+              weight: weight,
+              bloodType: _blood,
+              allergies: names(_allergy),
+              conditions: names(_conditions),
+            ),
+          );
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error.toString())));
+      return;
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n?.success ?? 'Đã cập nhật chỉ số cơ thể!')),
+    );
+    Navigator.pop(context);
   }
 
   @override
@@ -432,63 +475,23 @@ class _EditSheetState extends State<_EditSheet> {
                     title: l10n?.bloodType ?? 'Nhóm máu',
                     icon: Icons.bloodtype_outlined,
                     color: const Color(0xFFEE5E5E),
-                    child: Row(
-                      children: ['A', 'B', 'AB', 'O'].asMap().entries.map((e) {
-                        final t = e.value;
-                        final sel = _blood == t;
-                        return Expanded(
-                          child: Padding(
-                            padding: EdgeInsets.only(right: e.key < 3 ? 8 : 0),
-                            child: GestureDetector(
-                              onTap: () => setState(() => _blood = t),
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 180),
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 14,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: sel
-                                      ? AppColors.primary
-                                      : AppColors.background,
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                    color: sel
-                                        ? AppColors.primary
-                                        : AppColors.border,
-                                    width: sel ? 2 : 1,
-                                  ),
-                                ),
-                                child: Column(
-                                  children: [
-                                    Text(
-                                      t,
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16,
-                                        color: sel
-                                            ? Colors.white
-                                            : AppColors.textPrimary,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 3),
-                                    Text(
-                                      '${l10n?.bloodType ?? "Nhóm"} $t',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontSize: 9,
-                                        color: sel
-                                            ? Colors.white70
-                                            : AppColors.textSecondary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        for (final type in _bloodTypes)
+                          ChoiceChip(
+                            label: Text(
+                              type == 'unknown'
+                                  ? (isEn ? 'Unknown' : 'Chưa rõ')
+                                  : type,
                             ),
+                            selected: _blood == type,
+                            onSelected: _saving
+                                ? null
+                                : (_) => setState(() => _blood = type),
                           ),
-                        );
-                      }).toList(),
+                      ],
                     ),
                   ),
 
@@ -731,37 +734,13 @@ class _EditSheetState extends State<_EditSheet> {
                           hint: 'VD: Penicillin, Seafood...',
                           onChange: null,
                         ),
-                        const SizedBox(height: 10),
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: AppColors.error.withAlpha(14),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: AppColors.error.withAlpha(45),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.info_outline_rounded,
-                                size: 14,
-                                color: AppColors.error.withAlpha(180),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  isEn
-                                      ? 'This is highlighted on your profile for doctors to review during care.'
-                                      : 'Thông tin này hiển thị nổi bật trên hồ sơ để bác sĩ nhận biết khi điều trị.',
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    color: AppColors.textSecondary,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                        const SizedBox(height: 12),
+                        _Field(
+                          ctrl: _conditions,
+                          label: isEn
+                              ? 'Conditions (comma-separated)'
+                              : 'Bệnh nền (cách nhau dấu phẩy)',
+                          icon: Icons.health_and_safety_outlined,
                         ),
                       ],
                     ),
@@ -807,7 +786,7 @@ class _EditSheetState extends State<_EditSheet> {
                   Expanded(
                     flex: 2,
                     child: ElevatedButton(
-                      onPressed: _save,
+                      onPressed: _saving ? null : _save,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         elevation: 0,
@@ -822,12 +801,18 @@ class _EditSheetState extends State<_EditSheet> {
                             size: 18,
                           ),
                           const SizedBox(width: 6),
-                          Text(
-                            l10n?.saveChanges ?? 'Lưu thay đổi',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 15,
+                          Flexible(
+                            child: Text(
+                              _saving
+                                  ? 'Đang lưu…'
+                                  : (l10n?.saveChanges ?? 'Lưu thay đổi'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
                             ),
                           ),
                         ],

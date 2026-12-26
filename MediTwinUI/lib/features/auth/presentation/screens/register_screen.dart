@@ -23,7 +23,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _confirmPasswordController = TextEditingController();
 
   bool _isLoading = false;
-  bool _useFirebase = false;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _hasAttemptedSubmit = false;
@@ -54,16 +53,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _nameController.text,
         _emailController.text,
         _passwordController.text,
-        firebase: _useFirebase,
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            _useFirebase
-                ? 'Đã tạo tài khoản. Mở email để xác minh trước khi đăng nhập.'
-                : 'Đã tạo tài khoản. Bạn có thể đăng nhập.',
-          ),
+          content: Text('Đã tạo tài khoản MediTwin. Bạn có thể đăng nhập.'),
         ),
       );
       context.pop();
@@ -102,18 +96,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Material(
-                  type: MaterialType.transparency,
-                  child: SwitchListTile.adaptive(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Đăng ký tài khoản Firebase'),
-                    value: _useFirebase,
-                    onChanged: _isLoading
-                        ? null
-                        : (value) => setState(() => _useFirebase = value),
-                  ),
-                ),
-                const SizedBox(height: 16),
                 AppTextField(
                   enabled: !_isLoading,
                   controller: _nameController,

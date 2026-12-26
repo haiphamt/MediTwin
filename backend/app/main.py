@@ -15,6 +15,8 @@ from app.modules.community.errors import install_community_errors
 from app.modules.sync.mobile_router import router as sync_router
 from app.modules.notification.router import router as notification_router
 from app.modules.identity.router import router as identity_router
+from app.modules.health.router import router as health_router
+from app.modules.sharing.router import router as family_router
 
 # Keep the legacy SQLite prototype convenient, but never let SQLAlchemy silently
 # create a second schema in PostgreSQL. PostgreSQL is managed by database/Alembic.
@@ -51,6 +53,8 @@ app.include_router(sync_router, prefix=settings.API_V1_STR)
 app.include_router(mobile_medication_router, prefix=settings.API_V1_STR)
 app.include_router(notification_router, prefix=settings.API_V1_STR)
 app.include_router(identity_router, prefix=settings.API_V1_STR)
+app.include_router(health_router, prefix=settings.API_V1_STR)
+app.include_router(family_router, prefix=settings.API_V1_STR)
 app.include_router(chatbot_router)
 app.include_router(community_router, prefix=settings.API_V1_STR)
 app.include_router(community_admin_router, prefix=settings.API_V1_STR)

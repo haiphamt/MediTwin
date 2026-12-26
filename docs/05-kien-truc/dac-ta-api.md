@@ -393,6 +393,18 @@ Xem [báo cáo toàn hệ thống](../../reports/system-audit-2026-10-15.md).
 * **Request**: `{ "inviteeEmail": "son@meditwin.vn" }`
 * **Response (201 Created)**: Returns `invitationCode` (hết hạn sau 7 ngày).
 
+Mã mời gắn với email của người nhận. Quản lý sao chép mã từ app để chia sẻ.
+Người nhận đã đăng nhập gọi `POST /family/invitations/accept` với `invitationCode`.
+`GET /family` trả các nhóm đang tham gia. `GET /family/{familyID}/members`
+trả danh sách thành viên. Quản lý dùng `DELETE /family/{familyID}/members/{memberID}`
+để xóa thành viên. Chủ nhóm có thể giải tán nhóm qua `DELETE /family/{familyID}`.
+Thành viên dùng `DELETE /family/{familyID}/membership` để rời nhóm.
+
+Các tuyến `GET` và `POST /family/{familyID}/cabinet/items` dùng để đọc và thêm thuốc
+vào tủ chung. `PATCH` và `DELETE` trên `.../items/{itemID}` sửa tên/đơn vị hoặc xóa thuốc.
+`PATCH .../items/{itemID}/stock` nhận `delta` có dấu. `GET .../items/{itemID}/history`
+trả người ghi nhận, thời điểm và số lượng thay đổi.
+
 ### 8.3. Yêu cầu Kết nối Chăm sóc (Caregiver Connection Request)
 * **Method**: `POST` | **Path**: `/caregivers/requests`
 * **Request**:
@@ -423,6 +435,19 @@ Xem [báo cáo toàn hệ thống](../../reports/system-audit-2026-10-15.md).
     }
   }
   ```
+
+---
+
+## Hồ sơ sức khỏe cá nhân
+
+`GET /health/profile` trả hồ sơ của tài khoản đã đăng nhập. `PATCH /health/profile`
+nhận `heightCm`, `weightKg`, `bloodType`, `allergies` và `conditions`. Các trường
+vắng trong yêu cầu được giữ nguyên. Số đo và nhóm máu hỗ trợ `null`.
+
+`GET` và `POST /health/vaccinations` đọc và lưu mũi tiêm hoặc lịch tiêm.
+`GET` và `POST /health/lab-results` đọc và lưu tóm tắt xét nghiệm nhập tay.
+`DELETE /health/vaccinations/{id}` và `DELETE /health/lab-results/{id}` xóa mềm theo chủ sở hữu.
+Các tuyến này dùng JWT, áp dụng migration `system_0007` và truy cập PostgreSQL qua API.
 
 ---
 

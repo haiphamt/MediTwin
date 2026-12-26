@@ -208,6 +208,7 @@ class AuthSession extends ChangeNotifier {
     bool authenticated = true,
     bool retry = true,
   }) async {
+    final generation = _generation;
     if (authenticated && accessToken == null) {
       throw const SessionException(
         'Vui lòng đăng nhập để tiếp tục.',
@@ -226,11 +227,23 @@ class AuthSession extends ChangeNotifier {
       final response = await http.Response.fromStream(
         await _client.send(req).timeout(const Duration(seconds: 20)),
       ).timeout(const Duration(seconds: 20));
+      if (authenticated && generation != _generation) {
+        throw const SessionException(
+          'Phiên đăng nhập đã thay đổi.',
+          statusCode: 401,
+        );
+      }
       final data = response.bodyBytes.isEmpty
           ? null
           : jsonDecode(utf8.decode(response.bodyBytes));
       if (response.statusCode == 401 && authenticated) {
         if (retry && (sentToken != accessToken || await refresh())) {
+          if (generation != _generation) {
+            throw const SessionException(
+              'Phiên đăng nhập đã thay đổi.',
+              statusCode: 401,
+            );
+          }
           return await request(
             method,
             path,
@@ -239,7 +252,7 @@ class AuthSession extends ChangeNotifier {
             retry: false,
           );
         }
-        clear();
+        if (generation == _generation) clear();
       }
       if (response.statusCode < 200 ||
           response.statusCode >= 300 ||
