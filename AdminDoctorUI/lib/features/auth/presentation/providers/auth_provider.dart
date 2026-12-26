@@ -40,9 +40,9 @@ AuthUser parseSessionUser(Map<String, dynamic> data) => AuthUser(
   email: data['email'] as String,
   role: UserRole.values.byName(data['role'] as String),
   status: switch (data['verification_status']) {
-    'approved' => VerificationStatus.approved,
+    'verified' => VerificationStatus.approved,
     'pending' => VerificationStatus.pending,
-    'rejected' => VerificationStatus.rejected,
+    'rejected' || 'suspended' => VerificationStatus.rejected,
     _ => VerificationStatus.none,
   },
 );

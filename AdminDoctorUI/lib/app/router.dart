@@ -22,7 +22,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       final path = state.uri.path;
       final auth = path == '/login' || path == '/register';
       if (!authSession.isLoggedIn) return auth ? null : '/login';
-      final verified = authSession.user?['verification_status'] == 'approved';
+      final verified = authSession.user?['verification_status'] == 'verified';
       if (!verified && path != '/verification' && path != '/profile')
         return '/verification';
       if (auth || path == '/' || path == '/home') return '/forum';
