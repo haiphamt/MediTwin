@@ -7,16 +7,19 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import Field, StringConstraints
-from sqlalchemy import func, text
+from sqlalchemy import func, or_, text
 from sqlalchemy.exc import IntegrityError, ProgrammingError
 
 from app.core.database import get_db
 from app.core.schemas import CoreApiSchema, api_success
+from app.modules.health.models import Profile
 from app.modules.identity.firebase_auth import authenticated_user
 from app.modules.identity.models import User
+from app.modules.identity.router import self_profile
 from app.modules.inventory.models import Cabinet, StockLot, StockMovement
 from app.modules.notification.policy import utc
-from app.modules.sharing.models import Family, FamilyInvitation, FamilyMember, ProfileShare
+from app.modules.sharing.models import (CaregiverGrant, Family, FamilyInvitation, FamilyMember,
+                                        ProfileShare)
 
 router = APIRouter(prefix='/family', tags=['Family and shared cabinet'])
 FamilyName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
@@ -91,6 +94,26 @@ def member_names(db, family_id):
                 .filter(FamilyMember.family_id == family_id, User.status == 'active').all())
 
 
+def my_caregivers(db, user_id):
+    rows = db.query(CaregiverGrant.caregiver_user_id).join(Profile, Profile.id == CaregiverGrant.profile_id).filter(
+        Profile.owner_user_id == user_id, Profile.profile_type == 'self', Profile.deleted_at.is_(None),
+        CaregiverGrant.revoked_at.is_(None))
+    return {row.caregiver_user_id for row in rows}
+
+
+def revoke_orphaned_care(db, user_ids):
+    """SQLite counterpart of the system_0008 trigger."""
+    db.flush()
+    rows = db.query(CaregiverGrant, Profile.owner_user_id).join(Profile, Profile.id == CaregiverGrant.profile_id).filter(
+        CaregiverGrant.revoked_at.is_(None),
+        or_(CaregiverGrant.caregiver_user_id.in_(user_ids), Profile.owner_user_id.in_(user_ids))).all()
+    for grant, owner_id in rows:
+        owner_families = db.query(FamilyMember.family_id).filter_by(user_id=owner_id, left_at=None)
+        if not db.query(FamilyMember.id).filter(FamilyMember.user_id == grant.caregiver_user_id,
+                FamilyMember.left_at.is_(None), FamilyMember.family_id.in_(owner_families)).first():
+            grant.revoked_at = datetime.now(timezone.utc)
+
+
 def family_data(family, member, total):
     return {'id': family.id, 'name': family.name, 'memberCount': total,
             'role': member.member_role, 'canDisband': family.created_by_user_id == member.user_id}
@@ -131,9 +154,48 @@ def list_members(family_id: UUID, user=Depends(authenticated_user), db=Depends(g
     family, _ = membership(db, family_id, user.id)
     names = member_names(db, family.id)
     members = active_members(db, family.id).order_by(FamilyMember.joined_at, FamilyMember.id).all()
+    caregivers = my_caregivers(db, user.id)
     return api_success([{'id': m.id, 'name': names.get(m.id, 'Thành viên'),
                          'role': m.member_role, 'isMe': m.user_id == user.id,
-                         'isCreator': m.user_id == family.created_by_user_id} for m in members])
+                         'isCreator': m.user_id == family.created_by_user_id,
+                         'isMyCaregiver': m.user_id in caregivers} for m in members])
+
+
+def set_caregiver(db, family_id, member_id, user, enabled):
+    """Only the person being cared for decides, and only about their own profile."""
+    family, _ = membership(db, family_id, user.id)
+    member = active_members(db, family.id).filter_by(id=str(member_id)).first()
+    if member is None:
+        raise HTTPException(404, 'Không tìm thấy thành viên.')
+    if member.user_id == user.id:
+        raise HTTPException(422, 'Hãy chọn một người thân khác trong gia đình.')
+    profile = self_profile(db, user)
+    if is_postgres(db):
+        changed = db.execute(
+            text('SELECT sharing.set_family_caregiver(CAST(:family AS uuid), CAST(:member AS uuid), :enabled)'),
+            {'family': family.id, 'member': member.id, 'enabled': enabled}).scalar()
+        if not changed:
+            raise HTTPException(404, 'Không tìm thấy thành viên.')
+    else:
+        grant = db.query(CaregiverGrant).filter_by(
+            profile_id=profile.id, caregiver_user_id=member.user_id, revoked_at=None).first()
+        if enabled and grant is None:
+            db.add(CaregiverGrant(profile_id=profile.id, caregiver_user_id=member.user_id,
+                                  can_manage=False, granted_by_user_id=user.id))
+        elif not enabled and grant is not None:
+            grant.revoked_at = datetime.now(timezone.utc)
+    db.commit()
+    return api_success()
+
+
+@router.put('/{family_id}/members/{member_id}/caregiver')
+def grant_caregiver(family_id: UUID, member_id: UUID, user=Depends(authenticated_user), db=Depends(get_db)):
+    return set_caregiver(db, family_id, member_id, user, True)
+
+
+@router.delete('/{family_id}/members/{member_id}/caregiver')
+def revoke_caregiver(family_id: UUID, member_id: UUID, user=Depends(authenticated_user), db=Depends(get_db)):
+    return set_caregiver(db, family_id, member_id, user, False)
 
 
 @router.post('/{family_id}/invitations', status_code=201)
@@ -193,6 +255,8 @@ def remove_member(family_id: UUID, member_id: UUID, user=Depends(authenticated_u
     if member.user_id in {user.id, family.created_by_user_id}:
         raise HTTPException(403, 'Không thể xóa thành viên này.')
     member.left_at = datetime.now(timezone.utc)
+    if not is_postgres(db):
+        revoke_orphaned_care(db, [member.user_id])
     db.commit()
     return api_success()
 
@@ -208,6 +272,7 @@ def exit_family(db, family_id, user, disband):
             raise HTTPException(404, 'Không tìm thấy nhóm gia đình.')
     else:
         now = datetime.now(timezone.utc)
+        leaving = [m.user_id for m in active_members(db, family.id)] if disband else [user.id]
         if disband:
             family.deleted_at = now
             active_members(db, family.id).update({'left_at': now})
@@ -215,6 +280,7 @@ def exit_family(db, family_id, user, disband):
             db.query(ProfileShare).filter_by(grantee_family_id=family.id, revoked_at=None).update({'revoked_at': now})
         else:
             member.left_at = now
+        revoke_orphaned_care(db, leaving)
     db.commit()
     return api_success()
 
