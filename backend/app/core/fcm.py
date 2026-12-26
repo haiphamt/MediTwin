@@ -77,7 +77,7 @@ class FCMClient:
                     "invalid_token_indices": invalid,
                 }
             except Exception as e:
-                logger.error(f"[FCMClient] Lỗi khi gửi multicast message: {e}")
+                logger.error("FCM multicast failed: %s", type(e).__name__)
                 raise
 
         raise RuntimeError("Firebase is not configured; no notification was sent")

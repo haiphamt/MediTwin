@@ -105,6 +105,13 @@ def process_outbox_batch(db: Session, batch_size: int = 50) -> int:
                 )
                 .all()
             )
+            # A token simultaneously associated with another account is ambiguous:
+            # suppress until registration rotates or the stale session is revoked.
+            hashes = {d.push_token_hash for d in devices}
+            ambiguous = {row[0] for row in db.query(Device.push_token_hash).filter(
+                Device.push_token_hash.in_(hashes), Device.user_id != item.recipient_user_id,
+                Device.revoked_at.is_(None)).all()} if hashes else set()
+            devices = [d for d in devices if d.push_token_hash not in ambiguous]
             delivered = set(item.payload.get("deliveredDeviceIds", []))
             delivered_hashes = {d.push_token_hash for d in devices if str(d.id) in delivered}
             distinct = {}
@@ -120,15 +127,24 @@ def process_outbox_batch(db: Session, batch_size: int = 50) -> int:
                     continue
                 raise RuntimeError("No active registered devices for this recipient")
 
-            title = item.payload.get("title", "MediTwin Nhắc Nhở")
-            body = item.payload.get("body", "Bạn có một thông báo mới về sức khỏe.")
-            data = {**item.payload.get("data", {}), "notificationId": str(item.id),
-                    "recipientUserId": str(item.recipient_user_id), "profileId": str(item.profile_id or "")}
+            title = 'MediTwin'
+            body = 'Bạn có thông báo mới. Mở ứng dụng để xem chi tiết.'
+            data = {'notificationId': str(item.id),
+                    'recipientUserId': str(item.recipient_user_id), 'type': 'notification'}
 
             # 2. Gửi FCM
             failed = 0
             accepted = 0
             for device in devices:
+                if not is_authorized(db, item, datetime.now(timezone.utc)):
+                    item.attempts = 5
+                    item.last_error = 'Cancelled: recipient access changed during delivery'
+                    break
+                still_active = db.query(Device.id).filter(
+                    Device.id == device.id, Device.user_id == item.recipient_user_id,
+                    Device.revoked_at.is_(None), Device.push_token_hash == device.push_token_hash).first()
+                if not still_active:
+                    continue
                 result = fcm_client.send_push_notification(
                     device_tokens=[runtime_store.resolve_token(device.push_token_hash)],
                     title=title,
@@ -147,6 +163,8 @@ def process_outbox_batch(db: Session, batch_size: int = 50) -> int:
                     device.push_token_hash = None
                 else:
                     failed += 1
+            if item.attempts >= 5:
+                continue
             item.payload = {**item.payload, "deliveredDeviceIds": sorted(delivered)}
             if failed:
                 raise RuntimeError(f"FCM rejected {failed} device(s); remaining devices will retry")
@@ -159,9 +177,10 @@ def process_outbox_batch(db: Session, batch_size: int = 50) -> int:
             item.last_error = None
             processed_count += 1
         except Exception as exc:
-            logger.error(f"[OutboxConsumer] Lỗi gửi thông báo {item.id}: {exc}")
+            logger.error("Outbox delivery failed id=%s error_type=%s", item.id, type(exc).__name__)
             item.attempts += 1
-            item.last_error = str(exc)
+            item.last_error = ('FCM rejected delivery; retry pending' if isinstance(exc, RuntimeError)
+                               else 'Delivery failed; retry pending')
             # Exponential backoff: (2 ^ attempts) * 10 seconds
             backoff_seconds = (2 ** item.attempts) * 10
             base_time = datetime.utcnow() if is_sqlite else datetime.now(timezone.utc)

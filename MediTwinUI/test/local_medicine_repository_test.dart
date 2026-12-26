@@ -81,6 +81,48 @@ void main() {
   });
 
   test(
+    'editing a schedule keeps valid dose IDs and uses its stored zone',
+    () async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('device-timezone', 'Asia/Tokyo');
+      final tomorrow = DateTime.now().toUtc().add(
+        const Duration(hours: 9, days: 1),
+      );
+      final day = DateTime.utc(tomorrow.year, tomorrow.month, tomorrow.day);
+      final original = medicine().copyWith(startDate: day);
+      await repository.addMedicine(original);
+      await repository.expandOccurrences();
+      final db = await storage.database;
+      final morningBefore = (await db.query(
+        'dose_occurrences',
+        orderBy: 'scheduled_for',
+      )).first;
+      final morning = day.subtract(const Duration(hours: 1));
+      expect(DateTime.parse(morningBefore['scheduled_for'] as String), morning);
+
+      await prefs.setString('device-timezone', 'UTC');
+      await repository.updateMedicine(
+        original.copyWith(reminderTimes: ['08:00', '21:00']),
+      );
+      final rows = await db.query('dose_occurrences', orderBy: 'scheduled_for');
+      expect(rows.first['id'], morningBefore['id']);
+      expect(rows.take(3).map((row) => row['status']), [
+        'scheduled',
+        'cancelled',
+        'scheduled',
+      ]);
+      expect(
+        DateTime.parse(rows[2]['scheduled_for'] as String),
+        day.add(const Duration(hours: 12)),
+      );
+      expect(
+        (await db.query('schedule_rules')).single['timezone'],
+        'Asia/Tokyo',
+      );
+    },
+  );
+
+  test(
     'another account cannot see, delete or change the owner inventory',
     () async {
       await repository.addMedicine(medicine());

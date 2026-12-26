@@ -1,6 +1,7 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
+from zoneinfo import ZoneInfo
 
 import pytest
 from fastapi.testclient import TestClient
@@ -14,7 +15,7 @@ from app.modules.health.models import Profile
 from app.modules.identity.models import User, Device
 from app.modules.identity.firebase_auth import authenticated_user
 from app.modules.inventory.models import Cabinet, StockLot
-from app.modules.medication.models import ScheduleRule
+from app.modules.medication.models import DoseOccurrence, ScheduleRule
 from app.modules.notification.models import NotificationOutbox
 from app.modules.notification.runtime_store import NotificationRuntimeStore
 from app.core.config import settings
@@ -75,7 +76,53 @@ def test_personal_medicine_add_schedule_delete_and_replay(mobile):
         assert db.get(ScheduleRule, medicine).deleted_at
     pull = client.get(f'/api/v1/sync/pull?profileID={profile}')
     assert pull.status_code == 200
-    assert len(pull.json()['data']) == 6
+    assert sum(row['entityType'] != 'medication.dose_occurrences' for row in pull.json()['data']) == 6
+
+
+def test_schedule_time_replacement_reconciles_doses_and_publishes_changes(mobile):
+    client, factory, _, profile, _ = mobile
+    rule, morning, evening = uid(), uid(), uid()
+    tomorrow = datetime.now(ZoneInfo('Asia/Ho_Chi_Minh')).date() + timedelta(days=1)
+    send(mobile, [
+        mutation('medication.schedule_rules', rule, profile, {
+            'drug_name_snapshot': 'QA vitamin', 'dose_amount': 1, 'dose_unit': 'pill',
+            'recurrence_type': 'daily', 'start_date': tomorrow.isoformat(), 'timezone': 'Asia/Ho_Chi_Minh',
+        }),
+        mutation('medication.schedule_times', morning, profile, {'schedule_id': rule, 'local_time': '08:00'}),
+        mutation('medication.schedule_times', evening, profile, {'schedule_id': rule, 'local_time': '20:00'}),
+    ]).raise_for_status()
+    with factory() as db:
+        morning_dose = db.query(DoseOccurrence).filter_by(schedule_id=rule).order_by(DoseOccurrence.scheduled_for).first()
+        morning_id, due = morning_dose.id, morning_dose.scheduled_for.replace(tzinfo=timezone.utc)
+
+    offline_copy = mutation('medication.dose_occurrences', morning_id, profile, {
+        'schedule_id': rule, 'scheduled_for': due.astimezone(ZoneInfo('Asia/Ho_Chi_Minh')).isoformat(), 'status': 'scheduled',
+    })
+    changes = [offline_copy, mutation('medication.schedule_times', evening, profile, {
+        'schedule_id': rule, 'local_time': '21:00',
+    }, 'update', 1)]
+    for _ in range(2):
+        reply = send(mobile, changes)
+        assert reply.status_code == 200, reply.text
+        assert [row['status'] for row in reply.json()['data']] == ['applied', 'applied']
+
+    pull = client.get('/api/v1/sync/pull', params={'profileID': profile}).json()['data']
+    doses = {row['entityId']: row['payload'] for row in pull if row['entityType'] == 'medication.dose_occurrences'}
+    assert doses[morning_id]['status'] == 'scheduled'
+    assert all(datetime.fromisoformat(dose['scheduled_for']).tzinfo is not None for dose in doses.values())
+    on_first_day = {datetime.fromisoformat(row['scheduled_for']).hour: row['status'] for row in doses.values()
+                    if datetime.fromisoformat(row['scheduled_for']).date() == tomorrow}
+    assert on_first_day == {1: 'scheduled', 13: 'cancelled', 14: 'scheduled'}
+
+    reply = send(mobile, [mutation('medication.schedule_times', evening, profile, {
+        'schedule_id': rule, 'local_time': '20:00',
+    }, 'update', 2)])
+    assert reply.json()['data'][0]['status'] == 'applied'
+    with factory() as db:
+        evening_doses = db.query(DoseOccurrence).filter_by(schedule_id=rule).order_by(DoseOccurrence.scheduled_for).limit(3).all()
+        assert [(row.scheduled_for.hour, row.status) for row in evening_doses] == [
+            (1, 'scheduled'), (13, 'scheduled'), (14, 'cancelled'),
+        ]
 
 
 def test_profile_ownership_cannot_be_forged(mobile):

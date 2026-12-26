@@ -5,11 +5,13 @@ import uuid
 from datetime import datetime, date, time, timedelta, timezone
 from typing import Any, Dict, List, Optional, Union
 from zoneinfo import ZoneInfo
-from sqlalchemy import func
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.modules.medication.models import ScheduleRule, ScheduleTime, DoseOccurrence, IntakeEvent
 from app.modules.inventory.models import StockLot
+from app.modules.notification.policy import utc
+from app.modules.sync.service import entity_to_dict, record_change_feed_if_sqlite
 
 
 VIETNAM_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
@@ -55,97 +57,105 @@ def expand_occurrences_for_rule(
     db: Session,
     rule: ScheduleRule,
     start_from: Optional[date] = None,
-    days: int = 7
+    days: int = 7,
+    *,
+    reconcile_from: Optional[datetime] = None,
+    actor_user_id: Optional[str] = None,
+    device_id: Optional[str] = None,
 ) -> List[DoseOccurrence]:
-    """
-    Sinh các cữ thuốc trong khoảng [start_from, start_from + days].
-    Áp dụng ID sinh bằng UUIDv5(namespace, schedule_id:scheduled_for) đảm bảo tính tất định (Deterministic ID),
-    giúp đồng bộ Mobile <-> Backend hoàn toàn không bao giờ bị lệch ID hoặc trùng lặp.
-    """
-    if not rule.times:
-        db.refresh(rule)
-
+    """Expand the inclusive horizon and reconcile future doses after a schedule edit."""
     rule_tz = ZoneInfo(rule.timezone)
     if start_from is None:
         start_from = datetime.now(rule_tz).date()
 
-    end_horizon = start_from + timedelta(days=days)
-
-    # Parse weekdays if present
     allowed_weekdays = set()
     if rule.weekdays:
         try:
             parsed = rule.weekdays if isinstance(rule.weekdays, list) else json.loads(rule.weekdays)
             if isinstance(parsed, list):
                 allowed_weekdays = {int(x) for x in parsed}
-        except Exception:
+        except (ValueError, TypeError):
             for part in str(rule.weekdays).split(","):
                 if part.strip().isdigit():
                     allowed_weekdays.add(int(part.strip()))
 
-    created_occurrences: List[DoseOccurrence] = []
+    def matches(day: date) -> bool:
+        if day < rule.start_date or (rule.end_date and day > rule.end_date):
+            return False
+        if rule.recurrence_type == 'daily':
+            return True
+        if rule.recurrence_type == 'interval_days':
+            return (day - rule.start_date).days % (rule.interval_days or 1) == 0
+        return rule.recurrence_type == 'weekdays' and day.isoweekday() in allowed_weekdays
 
-    curr_date = start_from
-    while curr_date <= end_horizon:
-        # Check rule date boundaries
-        if curr_date < rule.start_date:
-            curr_date += timedelta(days=1)
-            continue
-        if rule.end_date and curr_date > rule.end_date:
-            break
+    slots = set()
+    if rule.status == 'active' and rule.deleted_at is None:
+        slots = {slot.local_time for slot in rule.times if slot.deleted_at is None}
 
-        # Check recurrence type
-        matches = False
-        if rule.recurrence_type == "daily":
-            matches = True
-        elif rule.recurrence_type == "interval_days":
-            interval = rule.interval_days or 1
-            diff = (curr_date - rule.start_date).days
-            if diff >= 0 and diff % interval == 0:
-                matches = True
-        elif rule.recurrence_type == "weekdays":
-            # Monday is 1, Sunday is 7
-            if curr_date.isoweekday() in allowed_weekdays:
-                matches = True
+    def instants(day: date) -> set[datetime]:
+        if not matches(day):
+            return set()
+        return {utc(datetime.combine(day, slot, rule_tz)) for slot in slots}
 
-        if matches:
-            for t in rule.times:
-                if t.deleted_at:
-                    continue
-                local_t = t.local_time
-                scheduled_dt = datetime.combine(curr_date, local_t, tzinfo=rule_tz)
-                scheduled_utc = scheduled_dt.astimezone(timezone.utc)
-                iso_dt_str = scheduled_dt.isoformat()
+    horizon_start = utc(datetime.combine(start_from, time.min, rule_tz))
+    horizon_end = utc(datetime.combine(start_from + timedelta(days=days + 1), time.min, rule_tz))
+    query = db.query(DoseOccurrence).filter(
+        DoseOccurrence.schedule_id == rule.id,
+        DoseOccurrence.profile_id == rule.profile_id,
+        DoseOccurrence.scheduled_for >= horizon_start,
+    )
+    if reconcile_from is None:
+        query = query.filter(DoseOccurrence.scheduled_for < horizon_end)
+    else:
+        query = query.order_by(DoseOccurrence.id).with_for_update()
+    rows = query.all()
+    # Keep retired IDs reserved as well. Old records may have a non-deterministic
+    # ID, so match a live occurrence by instant before creating a deterministic ID.
+    by_instant = {utc(row.scheduled_for): row for row in rows if row.deleted_at is None}
+    reserved_ids = {row.id for row in rows}
+    changed = []
+    sqlite = db.get_bind().dialect.name == 'sqlite'
+    if reconcile_from is not None:
+        instants_by_day = {}
+        for due, row in by_instant.items():
+            if due <= reconcile_from or row.status not in {'scheduled', 'cancelled'}:
+                continue
+            local_day = due.astimezone(rule_tz).date()
+            if local_day not in instants_by_day:
+                instants_by_day[local_day] = instants(local_day)
+            status = 'scheduled' if due in instants_by_day[local_day] else 'cancelled'
+            if status != row.status:
+                row.status = status
+                if sqlite:
+                    row.row_version += 1
+                changed.append(row)
 
-                # Deterministic UUIDv5 based on rule.id + scheduled_for
-                det_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"meditwin:dose:{rule.id}:{int(scheduled_dt.timestamp())}"))
+    pending = []
+    for offset in range(days + 1):
+        for due in sorted(instants(start_from + timedelta(days=offset))):
+            if due in by_instant:
+                continue
+            occurrence_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f'meditwin:dose:{rule.id}:{int(due.timestamp())}'))
+            if occurrence_id in reserved_ids:
+                continue
+            pending.append(dict(id=occurrence_id, profile_id=rule.profile_id, schedule_id=rule.id,
+                                scheduled_for=due, status='scheduled', snooze_count=0))
+            reserved_ids.add(occurrence_id)
 
-                # Check if already exists in DB
-                existing = (
-                    db.query(DoseOccurrence)
-                    .filter(
-                        DoseOccurrence.schedule_id == rule.id,
-                        DoseOccurrence.scheduled_for == scheduled_utc,
-                        DoseOccurrence.deleted_at.is_(None)
-                    )
-                    .first()
-                )
-
-                if not existing:
-                    new_occ = DoseOccurrence(
-                        id=det_id,
-                        profile_id=rule.profile_id,
-                        schedule_id=rule.id,
-                        scheduled_for=scheduled_utc,
-                        status="scheduled",
-                        snooze_count=0
-                    )
-                    db.add(new_occ)
-                    created_occurrences.append(new_occ)
-
-        curr_date += timedelta(days=1)
-
+    if not sqlite and pending:
+        statement = insert(DoseOccurrence).values(pending).on_conflict_do_nothing().returning(DoseOccurrence)
+        created_occurrences = list(db.scalars(statement))
+    else:
+        created_occurrences = [DoseOccurrence(**values) for values in pending]
+        db.add_all(created_occurrences)
     db.flush()
+    if sqlite:
+        for operation, occurrences in (('insert', created_occurrences), ('update', changed)):
+            for occurrence in occurrences:
+                record_change_feed_if_sqlite(db, 'medication.dose_occurrences', occurrence.id,
+                                             operation, occurrence.row_version, entity_to_dict(occurrence),
+                                             actor_user_id=actor_user_id, device_id=device_id,
+                                             profile_id=occurrence.profile_id)
     return created_occurrences
 
 

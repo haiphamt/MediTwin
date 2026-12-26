@@ -241,4 +241,82 @@ void main() {
     final reminders = await repo.todayReminders();
     expect(reminders, isEmpty);
   });
+
+  test(
+    'web edits only replaced slots and removes reminders with the medicine',
+    () async {
+      final submitted = <List<dynamic>>[];
+      final client = MockClient((request) async {
+        if (request.method == 'GET') {
+          return http.Response(
+            jsonEncode({
+              'data': [
+                {
+                  'entityType': 'medication.schedule_rules',
+                  'entityId': 'lot-1',
+                  'rowVersion': 3,
+                  'payload': {'id': 'lot-1'},
+                },
+                for (final slot in {
+                  'kept': '08:00:00',
+                  'removed': '20:00:00',
+                }.entries)
+                  {
+                    'entityType': 'medication.schedule_times',
+                    'entityId': slot.key,
+                    'rowVersion': 2,
+                    'payload': {
+                      'schedule_id': 'lot-1',
+                      'local_time': slot.value,
+                    },
+                  },
+              ],
+              'meta': {'hasMore': false},
+            }),
+            200,
+          );
+        }
+        final mutations =
+            (jsonDecode(request.body) as Map)['mutations'] as List;
+        submitted.add(mutations);
+        return http.Response(
+          jsonEncode({
+            'data': [
+              for (final mutation in mutations)
+                {'mutationId': mutation['mutationId'], 'status': 'applied'},
+            ],
+          }),
+          200,
+        );
+      });
+      final repo = RemoteMedicineRepository(
+        userId: 'user-123',
+        displayName: 'QA',
+        client: client,
+      );
+      await repo.updateMedicine(
+        MedicineModel(
+          id: 'lot-1',
+          name: 'QA',
+          type: MedicineType.otc,
+          reminderTimes: ['08:00', '21:00'],
+        ),
+      );
+      final slots = submitted.single
+          .where((m) => m['entityType'] == 'medication.schedule_times')
+          .toList();
+      expect(slots.map((m) => m['operation']), ['delete', 'insert']);
+      expect(slots.first['entityId'], 'removed');
+      expect(slots.first['baseVersion'], 2);
+      expect(slots.last['patch']['local_time'], '21:00');
+
+      await repo.deleteMedicine('lot-1');
+      expect(submitted.last.map((m) => m['entityType']), [
+        'inventory.stock_lots',
+        'medication.schedule_rules',
+      ]);
+      expect(submitted.last.map((m) => m['operation']), ['delete', 'delete']);
+      expect(submitted.last.last['baseVersion'], 3);
+    },
+  );
 }

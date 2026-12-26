@@ -102,6 +102,7 @@ class TestTask07OutboxConsumer(unittest.TestCase):
         item = self.db.query(NotificationOutbox).first()
         self.assertIsNone(item.sent_at)
         self.assertEqual(item.attempts, 1)
-        self.assertIn("FCM Connection Refused", item.last_error)
+        self.assertEqual("FCM rejected delivery; retry pending", item.last_error)
+        self.assertNotIn("FCM Connection Refused", item.last_error)
         # Backoff: 2^1 * 10 = 20s
         self.assertGreater(item.available_at, datetime.utcnow() + timedelta(seconds=15))

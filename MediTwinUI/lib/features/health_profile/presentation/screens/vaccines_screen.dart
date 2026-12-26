@@ -322,9 +322,17 @@ class _VaccinesScreenState extends ConsumerState<VaccinesScreen> {
               onPressed: () async {
                 Navigator.pop(context); // Close dialog
                 Navigator.pop(context); // Close bottom sheet
-                await ref.read(vaccinesProvider.notifier).deleteVaccine(id);
+                try {
+                  await ref.read(vaccinesProvider.notifier).deleteVaccine(id);
+                } catch (error) {
+                  if (!mounted) return;
+                  ScaffoldMessenger.of(
+                    this.context,
+                  ).showSnackBar(SnackBar(content: Text(error.toString())));
+                  return;
+                }
                 if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
+                  ScaffoldMessenger.of(this.context).showSnackBar(
                     SnackBar(
                       content: Text(
                         l10n?.success ?? 'Đã xóa thông tin tiêm chủng.',

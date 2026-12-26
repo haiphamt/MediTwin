@@ -46,7 +46,10 @@ storage and must not enter SQLite backups.
 ## Least-privilege roles
 
 - API login inherits `meditwin_system_app`; it does not own schemas.
-- background worker login inherits `meditwin_system_worker`.
+- The notification worker uses a dedicated login granted `meditwin_notification_worker`
+  after `system_0006`. Set `WORKER_DATABASE_URL` and `SERVICE_ROLE=worker` in that
+  process. Keep the worker login and its role grants separate from the API login.
+- The authentication login inherits `meditwin_system_auth` and uses `AUTH_DATABASE_URL`.
 - Drug read API inherits `meditwin_drug_reader`.
 - ETL login inherits `meditwin_drug_etl`.
 - release automation inherits `meditwin_drug_publisher` only during a reviewed
@@ -55,12 +58,43 @@ storage and must not enter SQLite backups.
 
 Rotate credentials after demonstrations that used shared development secrets.
 
+### Notification worker smoke test
+
+Use a migrated disposable PostgreSQL database with a name ending in
+`_security_test`. Set `SYSTEM_DATABASE_URL` for database fixture setup,
+`AUTH_DATABASE_URL` for the authentication login, `SCHEDULE_TEST_APP_URL` for
+an application-only login, and `WORKER_DATABASE_URL` for the dedicated worker
+login. Use a synthetic JWT secret and point `FIREBASE_CREDENTIALS_PATH` to a
+nonexistent file for this test. From `backend/`, run:
+
+```powershell
+$env:RUN_NOTIFICATION_PG_TESTS = '1'
+python -m pytest -q tests/test_postgres_notification_runtime.py
+python -m app.workers.run_notifications --once
+```
+
+### Family and personal health checks
+
+Apply System DB revision `system_0007` and start a local FastAPI instance with
+separate application and authentication logins. Use a disposable database and
+test credentials. From `MediTwinUI/`, run the Flutter checks against that API:
+
+```powershell
+flutter test --dart-define=AISC26_E2E_API=http://127.0.0.1:8000 test/e2e/family_health_live_test.dart
+```
+
+The checks register synthetic users and write family, stock and health records.
+Take a backup before rolling back `system_0007`. Its downgrade removes the two
+health record tables and measurements added to `health.profiles`.
+
 ## Health and reconciliation queries
 
 ```sql
 -- System DB: sync lag and failed notifications
 SELECT max(server_seq) AS latest_server_seq FROM sync.change_feed;
-SELECT status, count(*) FROM notification.outbox GROUP BY status;
+SELECT count(*) FILTER (WHERE sent_at IS NULL AND attempts < 5) AS pending,
+       count(*) FILTER (WHERE sent_at IS NULL AND attempts >= 5) AS exhausted
+FROM notification.outbox;
 SELECT count(*) AS unresolved_conflicts FROM sync.conflicts WHERE resolved_at IS NULL;
 
 -- Drug DB: ingest quality and evidence gate

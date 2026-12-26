@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/shared_widgets/primary_button.dart';
@@ -27,9 +28,11 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
   final _batchController = TextEditingController();
   final _doctorController = TextEditingController();
   final _reactionsController = TextEditingController();
+  final _id = const Uuid().v4();
 
   DateTime? _selectedDate;
   bool _isScheduled = false;
+  bool _saving = false;
 
   @override
   void dispose() {
@@ -48,7 +51,7 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
       context: context,
       initialDate: _selectedDate ?? DateTime.now(),
       firstDate: DateTime(2000),
-      lastDate: DateTime(2030),
+      lastDate: DateTime(DateTime.now().year + 10, 12, 31),
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
@@ -60,7 +63,7 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
         );
       },
     );
-    if (picked != null) {
+    if (picked != null && mounted) {
       setState(() {
         _selectedDate = picked;
         _dateController.text = DateFormat('dd/MM/yyyy').format(picked);
@@ -68,9 +71,9 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
     }
   }
 
-  void _saveVaccine() async {
+  Future<void> _saveVaccine() async {
     final l10n = AppLocalizations.of(context);
-    if (!_formKey.currentState!.validate()) return;
+    if (_saving || !_formKey.currentState!.validate()) return;
     if (_selectedDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -81,7 +84,7 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
     }
 
     final vaccine = VaccineModel(
-      id: 'v_${DateTime.now().millisecondsSinceEpoch}',
+      id: _id,
       name: _nameController.text.trim(),
       date: _selectedDate!,
       dose: _doseController.text.trim(),
@@ -100,8 +103,17 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
       isScheduled: _isScheduled,
     );
 
-    // Save using provider
-    await ref.read(vaccinesProvider.notifier).addVaccine(vaccine);
+    setState(() => _saving = true);
+    try {
+      await ref.read(vaccinesProvider.notifier).addVaccine(vaccine);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error.toString())));
+      return;
+    }
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -281,7 +293,7 @@ class _AddVaccineScreenState extends ConsumerState<AddVaccineScreen> {
                   width: double.infinity,
                   child: PrimaryButton(
                     text: l10n?.save ?? 'Lưu thông tin',
-                    onPressed: _saveVaccine,
+                    onPressed: _saving ? null : _saveVaccine,
                   ),
                 ),
               ),

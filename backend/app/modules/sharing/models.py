@@ -42,6 +42,24 @@ class FamilyMember(Base):
     family = relationship("Family", back_populates="members")
 
 
+class FamilyInvitation(Base):
+    __tablename__ = 'family_invitations'
+    __table_args__ = table_schema_args('sharing')
+
+    id = Column(uuid_type(), primary_key=True, default=generate_uuid)
+    family_id = Column(uuid_type(), ForeignKey(fk_ref('sharing.families.id')), nullable=False)
+    invited_by_user_id = Column(uuid_type(), nullable=False)
+    invitee_email = Column(String(254), nullable=False)
+    invite_code_hash = Column(String(64), unique=True, nullable=False)
+    status = Column(String(20), nullable=False, default='pending')
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    accepted_by_user_id = Column(uuid_type())
+    accepted_at = Column(DateTime(timezone=True))
+    created_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+    row_version = Column(BigInteger, nullable=False, default=1)
+
+
 class CaregiverGrant(Base):
     __tablename__ = "caregiver_grants"
     __table_args__ = table_schema_args("sharing")

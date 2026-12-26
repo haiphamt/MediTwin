@@ -4,12 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/models/vaccine_model.dart';
 import '../../domain/models/lab_result_model.dart';
 import '../../domain/repositories/health_records_repository.dart';
-import '../../data/repositories/mock_health_records_repository.dart';
+import '../../data/repositories/remote_health_repository.dart';
+import '../../../../core/providers/user_provider.dart';
 
 final healthRecordsRepositoryProvider = Provider<HealthRecordsRepository>((
   ref,
 ) {
-  return MockHealthRecordsRepositoryImpl();
+  ref.watch(userProvider.select((user) => user?.id));
+  return RemoteHealthRepository();
 });
 
 class VaccinesNotifier extends AsyncNotifier<List<VaccineModel>> {
@@ -18,7 +20,7 @@ class VaccinesNotifier extends AsyncNotifier<List<VaccineModel>> {
 
   @override
   FutureOr<List<VaccineModel>> build() async {
-    return _repository.getVaccines();
+    return ref.watch(healthRecordsRepositoryProvider).getVaccines();
   }
 
   Future<void> loadVaccines() async {
@@ -27,26 +29,18 @@ class VaccinesNotifier extends AsyncNotifier<List<VaccineModel>> {
   }
 
   Future<void> addVaccine(VaccineModel vaccine) async {
-    try {
-      await _repository.addVaccine(vaccine);
-      if (state.hasValue) {
-        state = AsyncData([...state.value!, vaccine]);
-      }
-    } catch (e) {
-      loadVaccines();
+    final repository = _repository;
+    await repository.addVaccine(vaccine);
+    if (ref.mounted && identical(repository, _repository)) {
+      ref.invalidateSelf();
     }
   }
 
   Future<void> deleteVaccine(String id) async {
-    try {
-      await _repository.deleteVaccine(id);
-      if (state.hasValue) {
-        final current = List<VaccineModel>.from(state.value!);
-        current.removeWhere((v) => v.id == id);
-        state = AsyncData(current);
-      }
-    } catch (e) {
-      loadVaccines();
+    final repository = _repository;
+    await repository.deleteVaccine(id);
+    if (ref.mounted && identical(repository, _repository)) {
+      ref.invalidateSelf();
     }
   }
 }
@@ -62,7 +56,7 @@ class LabResultsNotifier extends AsyncNotifier<List<LabResultModel>> {
 
   @override
   FutureOr<List<LabResultModel>> build() async {
-    return _repository.getLabResults();
+    return ref.watch(healthRecordsRepositoryProvider).getLabResults();
   }
 
   Future<void> loadLabResults() async {
@@ -71,26 +65,18 @@ class LabResultsNotifier extends AsyncNotifier<List<LabResultModel>> {
   }
 
   Future<void> addLabResult(LabResultModel result) async {
-    try {
-      await _repository.addLabResult(result);
-      if (state.hasValue) {
-        state = AsyncData([result, ...state.value!]);
-      }
-    } catch (e) {
-      loadLabResults();
+    final repository = _repository;
+    await repository.addLabResult(result);
+    if (ref.mounted && identical(repository, _repository)) {
+      ref.invalidateSelf();
     }
   }
 
   Future<void> deleteLabResult(String id) async {
-    try {
-      await _repository.deleteLabResult(id);
-      if (state.hasValue) {
-        final current = List<LabResultModel>.from(state.value!);
-        current.removeWhere((lr) => lr.id == id);
-        state = AsyncData(current);
-      }
-    } catch (e) {
-      loadLabResults();
+    final repository = _repository;
+    await repository.deleteLabResult(id);
+    if (ref.mounted && identical(repository, _repository)) {
+      ref.invalidateSelf();
     }
   }
 }

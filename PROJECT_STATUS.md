@@ -1,3 +1,20 @@
+# Cập nhật 26/12/2026 — API gia đình và hồ sơ sức khỏe
+
+- App bệnh nhân dùng phiên MediTwin JWT để tạo nhóm, mời qua mã gắn với email, tham gia, rời và quản lý thành viên. Tủ thuốc chung cho phép thành viên cập nhật danh mục và tồn kho. Lịch sử biến động hiển thị người thực hiện và số lượng thay đổi.
+- Hồ sơ cá nhân lưu chiều cao, cân nặng, nhóm máu, dị ứng, bệnh nền, lịch tiêm và kết quả xét nghiệm nhập tay. Trang chủ lấy lịch tiêm sắp tới từ API. Màn hình xét nghiệm chỉ hiển thị dữ liệu đã lưu.
+- Migration `system_0007` cung cấp dữ liệu và quyền truy cập cho hai luồng. QA dùng PostgreSQL riêng, JWT và tài khoản ứng dụng giới hạn quyền. Mã mời hết hạn, mã sai email và quyền đọc/xóa chéo tài khoản đã được kiểm tra.
+- Hai bài Flutter qua HTTP thật đạt. Một bài chạy thao tác tạo nhóm, thêm thuốc và mở kết quả xét nghiệm ở 320dp. Bài còn lại kiểm tra vòng đời lời mời, quyền thành viên, tồn kho và hồ sơ cá nhân với hai tài khoản. Phân tích tĩnh ứng dụng bệnh nhân không báo lỗi.
+- Các luồng mới truy cập API trực tuyến. Yêu cầu chăm sóc người phụ thuộc, chia sẻ hồ sơ có đồng thuận, đồng bộ offline và OCR phiếu xét nghiệm vẫn là các hạng mục riêng trong ma trận yêu cầu. [Cách chạy kiểm thử](database/OPERATIONS.md#family-and-personal-health-checks).
+
+# Cập nhật 26/12/2026 — lịch thuốc, đồng bộ và worker thông báo
+
+- Sửa luồng đổi và xóa giờ uống trên web và SQLite. Cữ còn hợp lệ giữ ID, cữ tương lai bị thay thế được hủy và lịch sử xác nhận được giữ lại. SQLite sinh cữ theo múi giờ lưu trên lịch.
+- Với lịch 3 giờ mỗi ngày trong 7 ngày, phép đo cục bộ ghi nhận số truy vấn `SELECT` vào bảng cữ thuốc giảm từ 21 xuống 1. Kết quả vẫn có 21 cữ.
+- Migration `system_0006` cấp quyền riêng cho worker thông báo. API dùng quyền ứng dụng để ghi biến động tồn kho cá nhân và xếp thông báo thử. Đã kiểm tra chạy worker một vòng, nâng cấp và hoàn tác migration trên PostgreSQL thử nghiệm. [Hướng dẫn vận hành](database/OPERATIONS.md).
+- Kết quả kiểm tra gồm 167 bài backend đạt và 1 module PostgreSQL được chạy riêng với 3 bài đạt. Cơ sở dữ liệu đạt 16 bài. Flutter đạt 96 bài cho ứng dụng bệnh nhân, 15 cho bác sĩ và 13 cho quản trị. Phân tích tĩnh ứng dụng bệnh nhân không báo lỗi.
+
+Tại mốc này còn phần gia đình, hồ sơ sức khỏe, xung đột trên nhiều thiết bị, FCM, báo thức trên thiết bị thật và diễn tập triển khai cùng khôi phục dữ liệu. Các kết quả PostgreSQL ở trên dùng dữ liệu tổng hợp trong môi trường thử nghiệm.
+
 # Cập nhật 03/11/2026 — streak và kiểm tra hoàn thiện
 
 Đã nối streak/current-longest và biểu đồ tuân thủ 7/30 ngày với intake events thật,

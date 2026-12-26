@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/app_settings_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../health_profile/presentation/providers/health_records_provider.dart';
 
 class UpcomingScheduleSection extends ConsumerWidget {
   const UpcomingScheduleSection({super.key});
@@ -13,20 +14,20 @@ class UpcomingScheduleSection extends ConsumerWidget {
     final locale = ref.watch(appLocaleProvider);
     final isVi = locale.languageCode == 'vi';
 
-    // Mock data for vaccination in the next 3 days
     final now = DateTime.now();
-    final mockVaccines = [
-      {
-        'date': now.add(const Duration(days: 1)),
-        'title': isVi ? 'Tiêm nhắc lại cúm mùa' : 'Seasonal Flu Booster',
-        'location': isVi ? 'BV Đa khoa Tâm Anh' : 'Tam Anh General Hospital',
-      },
-      {
-        'date': now.add(const Duration(days: 3)),
-        'title': isVi ? 'Tiêm phòng viêm gan B' : 'Hepatitis B Vaccination',
-        'location': isVi ? 'TT Tiêm chủng VNVC' : 'VNVC Vaccination Center',
-      },
-    ];
+    final firstDay = DateTime(now.year, now.month, now.day);
+    final lastDay = DateTime(now.year, now.month, now.day + 3);
+    final records = ref.watch(vaccinesProvider);
+    final upcoming = records.value
+        ?.where(
+          (vaccine) =>
+              vaccine.isScheduled &&
+              !vaccine.date.isBefore(firstDay) &&
+              !vaccine.date.isAfter(lastDay),
+        )
+        .toList();
+    if (upcoming == null || upcoming.isEmpty) return const SizedBox.shrink();
+    upcoming.sort((a, b) => a.date.compareTo(b.date));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -47,7 +48,7 @@ class UpcomingScheduleSection extends ConsumerWidget {
                 ),
               ),
               Text(
-                '(${mockVaccines.length})',
+                '(${upcoming.length})',
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   color: AppColors.primary,
@@ -58,18 +59,20 @@ class UpcomingScheduleSection extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 16),
-        ...mockVaccines.map((vaccine) {
-          final date = vaccine['date'] as DateTime;
-          final title = vaccine['title'] as String;
-          final location = vaccine['location'] as String;
-
+        ...upcoming.map((vaccine) {
           return Padding(
             padding: const EdgeInsets.only(
               left: 24.0,
               right: 24.0,
               bottom: 12.0,
             ),
-            child: _buildVaccineCard(context, date, title, location, isVi),
+            child: _buildVaccineCard(
+              context,
+              vaccine.date,
+              vaccine.name,
+              vaccine.location,
+              isVi,
+            ),
           );
         }),
       ],
@@ -80,7 +83,7 @@ class UpcomingScheduleSection extends ConsumerWidget {
     BuildContext context,
     DateTime date,
     String title,
-    String location,
+    String? location,
     bool isVi,
   ) {
     final dayOfWeek = _getDayOfWeek(date.weekday, isVi);
@@ -172,27 +175,28 @@ class UpcomingScheduleSection extends ConsumerWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.location_on_rounded,
-                      size: 16,
-                      color: AppColors.textSecondary.withAlpha(150),
-                    ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        location,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                if (location != null && location.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.location_on_rounded,
+                        size: 16,
+                        color: AppColors.textSecondary.withAlpha(150),
                       ),
-                    ),
-                  ],
-                ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          location,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: AppColors.textSecondary),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
