@@ -1,0 +1,672 @@
+' Sơ đồ tuần tự mức Boundary - Control - Entity cho 30 Use Case của MediTwin.
+' Tên đối tượng trùng lớp/tệp trong mã nguồn. UC17 và UC23 là thiết kế mục tiêu.
+
+@startuml 04_sd_uc01
+!include _sd.iuml
+mainframe **sd** Quản lý tủ thuốc
+actor ": Bệnh nhân" as U
+boundary ": MedicineCabinetView" as GUI
+control ": LocalMedicineRepository" as C
+entity ": STOCK_LOTS" as E
+U -> GUI ++ : Mở tủ thuốc
+GUI -> C ++ : getMedicines()
+C -> E ++ : Truy vấn lô thuốc kèm tồn kho
+E -->> C -- : Danh sách lô
+C -->> GUI -- : Danh sách thuốc
+alt Tủ trống
+  GUI -->> U : Hiển thị tủ trống
+else Có thuốc
+  GUI -->> U : Hiển thị danh sách
+  U -> GUI : Chọn một thuốc
+  GUI -> C ++ : getTransactions(id)
+  C -->> GUI -- : Lịch sử biến động
+  GUI -->> U -- : Hiển thị chi tiết, nhãn sắp hết
+end
+@enduml
+
+@startuml 04_sd_uc02
+!include _sd.iuml
+mainframe **sd** Thêm thuốc vào tủ
+actor ": Bệnh nhân" as U
+boundary ": AddMedicineScreen" as GUI
+control ": LocalMedicineRepository" as C
+entity ": STOCK_LOTS" as L
+entity ": SCHEDULE_RULES" as S
+U -> GUI ++ : Nhập thông tin và nhấn Lưu
+GUI -> GUI : Kiểm tra dữ liệu, tìm thuốc trùng
+alt Trùng và chọn Cộng dồn
+  GUI -> C ++ : updateQuantity(id, số thêm)
+  C -> L : Ghi biến động "receive"
+  C -->> GUI -- : Đã cộng dồn
+else Thêm mới
+  GUI -> C ++ : addMedicine(thuốc)
+  C -> L : insert lô và biến động
+  C -> S : insert lịch và giờ uống
+  C -->> GUI -- : Đã lưu
+end
+GUI -->> U -- : Thông báo thành công
+@enduml
+
+@startuml 04_sd_uc03
+!include _sd.iuml
+mainframe **sd** Cập nhật tồn kho
+actor ": Bệnh nhân" as U
+boundary ": MedicineDetailScreen" as GUI
+control ": LocalMedicineRepository" as C
+entity ": STOCK_MOVEMENTS" as E
+U -> GUI ++ : Nhập số tồn mới hoặc bấm +/-
+GUI -> C ++ : updateQuantity(id, delta)
+C -> E ++ : Đọc tồn hiện tại
+E -->> C -- : Số tồn
+alt Tồn sau cập nhật âm
+  C -->> GUI : StateError
+  GUI -->> U : Báo không đủ thuốc
+else Hợp lệ
+  C -> E : insert biến động (delta)
+  C -->> GUI -- : Đã cập nhật
+  GUI -->> U -- : Hiển thị số mới
+end
+@enduml
+
+@startuml 04_sd_uc04
+!include _sd.iuml
+mainframe **sd** Xóa thuốc
+actor ": Bệnh nhân" as U
+boundary ": MedicineDetailScreen" as GUI
+control ": LocalMedicineRepository" as C
+entity ": STOCK_LOTS" as L
+entity ": SCHEDULE_RULES" as S
+U -> GUI ++ : Chọn Xóa thuốc
+GUI -->> U : Hỏi xác nhận
+opt Đồng ý
+  U -> GUI : Xác nhận
+  GUI -> C ++ : deleteMedicine(id)
+  C -> L : Đặt deleted_at
+  C -> S : Hủy lịch, giờ và cữ tương lai
+  C -->> GUI -- : Hoàn tất
+  GUI -->> U -- : Quay lại danh sách
+end
+@enduml
+
+@startuml 04_sd_uc05
+!include _sd.iuml
+mainframe **sd** Xem đơn thuốc
+actor ": Bệnh nhân" as U
+boundary ": PrescriptionDetailScreen" as GUI
+control ": LocalMedicineRepository" as C
+entity ": PRESCRIPTIONS" as E
+U -> GUI ++ : Mở mục đơn thuốc
+GUI -> C ++ : getPrescriptions()
+C -> E ++ : Truy vấn đơn chưa xóa
+E -->> C -- : Danh sách đơn
+C -> C : Ghép thuốc theo prescription_id
+C -->> GUI -- : Đơn kèm thuốc
+GUI -->> U -- : Hiển thị chi tiết đơn
+@enduml
+
+@startuml 04_sd_uc06
+!include _sd.iuml
+mainframe **sd** Quét đơn thuốc
+actor ": Bệnh nhân" as U
+boundary ": AddPrescriptionScreen" as GUI
+control ": PrescriptionOcrRepository" as C
+control ": prescription_ocr (API)" as API
+control ": Gemini API" as AI
+U -> GUI ++ : Chụp hoặc chọn ảnh
+GUI -> C ++ : read(ảnh)
+C -> API ++ : POST /assistant/prescription-ocr
+API -> AI ++ : Đọc ảnh đơn thuốc
+AI -->> API -- : PrescriptionReading
+API -->> C -- : Kết quả (không lưu)
+C -->> GUI -- : Dữ liệu đọc được
+alt Không đọc được
+  GUI -->> U : Gợi ý chụp lại hoặc nhập tay
+else Đọc được
+  GUI -->> U -- : Biểu mẫu để đối chiếu
+  U -> GUI : Sửa và nhấn Lưu
+  ref over GUI, C : Tạo đơn thuốc thủ công
+end
+@enduml
+
+@startuml 04_sd_uc07
+!include _sd.iuml
+mainframe **sd** Tạo đơn thuốc thủ công
+actor ": Bệnh nhân" as U
+boundary ": AddPrescriptionScreen" as GUI
+control ": LocalMedicineRepository" as C
+entity ": PRESCRIPTIONS" as P
+entity ": STOCK_LOTS" as L
+U -> GUI ++ : Nhập đơn, thêm thuốc, nhấn Lưu
+alt Thiếu dữ liệu
+  GUI -->> U : Yêu cầu bổ sung
+else Đủ
+  GUI -> C ++ : addPrescription(đơn)
+  C -> P : insert đơn và dòng thuốc
+  C -> L : insert lô, biến động, lịch
+  C -->> GUI -- : Đã lưu
+  GUI -->> U -- : Hiển thị đơn mới
+end
+@enduml
+
+@startuml 04_sd_uc08
+!include _sd.iuml
+mainframe **sd** Điều chỉnh và xóa đơn
+actor ": Bệnh nhân" as U
+boundary ": PrescriptionDetailScreen" as GUI
+control ": LocalMedicineRepository" as C
+entity ": PRESCRIPTIONS" as P
+entity ": STOCK_LOTS" as L
+U -> GUI ++ : Mở chi tiết đơn
+alt Đổi số lượng đơn
+  GUI -> C ++ : updatePrescriptionQuantity(id, delta)
+  C -> L : Ghi biến động "adjust"
+  C -->> GUI -- : Hoàn tất
+else Xóa đơn
+  GUI -> C ++ : deletePrescription(id)
+  C -> L : Xóa mềm thuốc của đơn
+  C -> P : status = archived
+  C -->> GUI -- : Hoàn tất
+end
+GUI -->> U -- : Cập nhật danh sách
+@enduml
+
+@startuml 04_sd_uc09
+!include _sd.iuml
+mainframe **sd** Xem lịch hôm nay
+actor ": Bệnh nhân" as U
+boundary ": HomeDashboardScreen" as GUI
+control ": LocalMedicineRepository" as C
+entity ": DOSE_OCCURRENCES" as E
+U -> GUI ++ : Mở trang chủ
+GUI -> C ++ : todayReminders()
+C -> C : expandOccurrences() 7 ngày
+C -> E : Thêm cữ mới, chốt "missed"
+C -> E ++ : Truy vấn cữ hôm nay
+E -->> C -- : Danh sách cữ
+C -->> GUI -- : Nhắc nhở hôm nay
+GUI -->> U -- : Hiển thị
+@enduml
+
+@startuml 04_sd_uc10
+!include _sd.iuml
+mainframe **sd** Tạo lịch uống thuốc
+actor ": Bệnh nhân" as U
+boundary ": ScheduleCreateScreen" as GUI
+control ": LocalMedicineRepository" as C
+control ": NotificationService" as N
+entity ": SCHEDULE_RULES" as S
+U -> GUI ++ : Chọn thuốc, tần suất, giờ uống
+opt Hai cữ cách dưới 4 giờ
+  GUI -->> U : Cảnh báo
+  U -> GUI : Vẫn lưu
+end
+GUI -> C ++ : updateMedicine, configureRecurrence
+C -> S : Lưu lịch và giờ uống
+C -> C : Sinh cữ uống
+C -->> GUI -- : Đã lưu
+GUI -> N ++ : reconcile(repository)
+N -> N : zonedSchedule cho từng cữ
+N -->> GUI -- : Đã đặt nhắc
+GUI -->> U -- : Thông báo thành công
+@enduml
+
+@startuml 04_sd_uc11
+!include _sd.iuml
+mainframe **sd** Điều chỉnh, tạm ngưng lịch
+actor ": Bệnh nhân" as U
+boundary ": ScheduleCreateScreen" as GUI
+control ": LocalMedicineRepository" as C
+control ": NotificationService" as N
+entity ": SCHEDULE_RULES" as S
+U -> GUI ++ : Sửa hoặc bỏ giờ nhắc
+GUI -> C ++ : updateMedicine(thuốc)
+alt Không còn giờ nhắc
+  C -> S : status = paused
+else Còn giờ nhắc
+  C -> S : status = active, cập nhật giờ
+end
+C -> C : Hủy cữ tương lai không còn đúng
+C -->> GUI -- : Đã lưu
+GUI -> N ++ : reconcile(repository)
+N -->> GUI -- : Đã đặt lại nhắc
+GUI -->> U -- : Thông báo thành công
+@enduml
+
+@startuml 04_sd_uc12
+!include _sd.iuml
+mainframe **sd** Nhận nhắc uống thuốc
+actor ": Bệnh nhân" as U
+boundary ": Thông báo Android" as GUI
+control ": NotificationService" as N
+control ": LocalMedicineRepository" as C
+entity ": DOSE_OCCURRENCES" as E
+N -> GUI ++ : Phát thông báo đúng giờ
+GUI -->> U : Hiển thị kèm nút ĐÃ UỐNG
+alt Bấm ĐÃ UỐNG
+  U -> GUI : ĐÃ UỐNG
+  GUI -> N ++ : handleResponse()
+  N -> C ++ : takeOccurrence(id)
+  C -->> N -- : Đã ghi nhận
+  N -> N -- : cancelOccurrence(id)
+else Không phản hồi
+  loop Tối đa 3 lần, cách 20 phút
+    N -> GUI : Nhắc lại
+  end
+  C -> E : Quá 23:59: status = missed
+end
+@enduml
+
+@startuml 04_sd_uc13
+!include _sd.iuml
+mainframe **sd** Xác nhận uống thuốc
+actor ": Bệnh nhân" as U
+boundary ": HomeDashboardScreen" as GUI
+control ": LocalMedicineRepository" as C
+entity ": DOSE_OCCURRENCES" as O
+entity ": INTAKE_EVENTS" as E
+control ": MobileSyncService" as S
+U -> GUI ++ : Bấm Đã uống
+GUI -> C ++ : takeOccurrence(id)
+C -> O ++ : Đọc cữ, lịch, tồn kho
+O -->> C -- : Dữ liệu
+alt Cữ đóng, ngoài giờ hoặc thiếu tồn
+  C -->> GUI : StateError
+  GUI -->> U : Báo lý do
+else Hợp lệ
+  C -> E : insert sự kiện taken / taken_late
+  C -> O : Cập nhật trạng thái, trừ tồn
+  C -->> GUI -- : Hoàn tất
+  GUI -> S ++ : flush()
+  S -->> GUI -- : Đã đẩy lên máy chủ
+  GUI -->> U -- : Đánh dấu đã uống
+end
+@enduml
+
+@startuml 04_sd_uc14
+!include _sd.iuml
+mainframe **sd** Trừ tồn khi quên xác nhận
+actor ": Bệnh nhân" as U
+boundary ": MedicineCabinetView" as GUI
+control ": LocalMedicineRepository" as C
+entity ": STOCK_MOVEMENTS" as E
+U -> GUI ++ : Bấm [-] trên thẻ thuốc
+GUI -> C ++ : updateQuantity(id, -liều)
+C -> E : insert biến động "consume"
+C -->> GUI -- : Số tồn mới
+GUI -->> U -- : Cập nhật thẻ, cữ vẫn "missed"
+@enduml
+
+@startuml 04_sd_uc15
+!include _sd.iuml
+mainframe **sd** Thống kê tuân thủ
+actor ": Bệnh nhân" as U
+boundary ": HomeDashboardScreen" as GUI
+control ": LocalMedicineRepository" as C
+control ": AdherenceSummary" as A
+entity ": INTAKE_EVENTS" as E
+U -> GUI ++ : Xem thống kê
+GUI -> C ++ : adherenceSummary()
+C -> E ++ : Đọc cữ và sự kiện uống
+E -->> C -- : Dữ liệu
+C -> A ++ : fromLocal(cữ, sự kiện)
+A -->> C -- : Tỷ lệ, chuỗi ngày
+C -->> GUI -- : Kết quả
+GUI -->> U -- : Hiển thị
+@enduml
+
+@startuml 04_sd_uc16
+!include _sd.iuml
+mainframe **sd** Quản lý gia đình
+actor ": Người dùng" as U
+boundary ": FamilyListScreen" as GUI
+control ": RemoteFamilyRepository" as C
+control ": sharing.router" as API
+entity ": FAMILIES" as E
+U -> GUI ++ : Chọn thao tác
+alt Tạo nhóm
+  GUI -> C ++ : createFamily(tên)
+  C -> API ++ : POST /family
+  API -> E : insert gia đình, quản lý, tủ chung
+  API -->> C -- : Gia đình mới
+else Mời thành viên
+  GUI -> C : invite(email)
+  C -> API ++ : POST /family/{id}/invitations
+  API -> E : insert lời mời (băm mã)
+  API -->> C -- : Mã 6 ký tự
+else Nhập mã
+  GUI -> C : acceptInvitation(mã)
+  C -> API ++ : POST /family/invitations/accept
+  API -> E : Kiểm tra mã, thêm thành viên
+  API -->> C -- : Kết quả
+end
+C -->> GUI -- : Cập nhật
+GUI -->> U -- : Hiển thị
+@enduml
+
+@startuml 04_sd_uc17
+!include _sd.iuml
+mainframe **sd** Kết nối chăm sóc
+actor ": Người được chăm sóc" as PT
+boundary ": FamilyDetailScreen" as GUI
+control ": sharing.router" as API
+entity ": CAREGIVER_GRANTS" as E
+PT -> GUI ++ : Bật công tắc và xác nhận
+GUI -> API ++ : PUT /family/{id}/members/{memberId}/caregiver
+API -> E : set_family_caregiver(true)
+API -->> GUI -- : Đã lưu
+GUI -->> PT -- : Công tắc đang bật
+opt Tắt công tắc
+  PT -> GUI ++ : Tắt công tắc
+  GUI -> API ++ : DELETE /family/{id}/members/{memberId}/caregiver
+  API -> E : ghi revoked_at
+  API -->> GUI -- : Đã thu hồi
+  GUI -->> PT -- : Công tắc đã tắt
+end
+@enduml
+
+@startuml 04_sd_uc18
+!include _sd.iuml
+mainframe **sd** Cảnh báo người chăm sóc
+control ": run_notifications" as W
+control ": scheduler_jobs" as J
+entity ": DOSE_OCCURRENCES" as O
+entity ": OUTBOX" as B
+control ": outbox_consumer" as OC
+control ": FCM" as F
+actor ": Người chăm sóc" as CG
+W -> J ++ : scan_caregiver_alerts()
+J -> O ++ : Lấy 2 cữ gần nhất
+O -->> J -- : Trạng thái
+opt Cả hai "missed" và ngoài cooldown 4 giờ
+  J -> B : insert thông báo (khóa chống trùng)
+end
+J -->> W -- : Xong
+W -> OC ++ : process_outbox_batch()
+OC -> B ++ : Đọc thông báo đến hạn
+B -->> OC -- : Danh sách
+OC -> OC : Kiểm tra lại quyền
+OC -> F ++ : Gửi push
+F -->> CG : Thông báo nội dung chung
+F -->> OC -- : Kết quả (lỗi thì thử lại, tối đa 5)
+OC -->> W -- : Xong
+@enduml
+
+@startuml 04_sd_uc19
+!include _sd.iuml
+mainframe **sd** Hỏi trợ lý AI
+actor ": Bệnh nhân" as U
+boundary ": AiAssistantScreen" as GUI
+control ": ChatbotRepository" as C
+control ": chatbot.service" as S
+control ": Gemini API" as AI
+entity ": DRUG_DB" as D
+U -> GUI ++ : Chọn quyền chia sẻ, đặt câu hỏi
+GUI -> C ++ : send(câu hỏi, đơn thuốc nếu cho phép)
+C -> S ++ : POST /api/chat
+S -> AI ++ : extract_question
+AI -->> S -- : Loại câu hỏi, tên thuốc
+alt Cấp cứu, không an toàn, ngoài phạm vi
+  S -->> C : Hướng dẫn cố định
+else Câu hỏi về thuốc
+  S -> D ++ : Tra cứu
+  D -->> S -- : Thông tin và nguồn
+  S -> AI ++ : Soạn trả lời theo nguồn
+  AI -->> S -- : Câu trả lời
+  S -->> C -- : Trả lời
+end
+C -->> GUI -- : Kết quả
+GUI -->> U -- : Hiển thị kèm nguồn
+@enduml
+
+@startuml 04_sd_uc20
+!include _sd.iuml
+mainframe **sd** Tư vấn với bác sĩ
+actor ": Bệnh nhân" as U
+boundary ": ChatScreen" as GUI
+control ": community.router" as API
+entity ": CONVERSATIONS" as E
+control ": /chat/ws" as WS
+actor ": Bác sĩ" as D
+U -> GUI ++ : Chọn bác sĩ
+GUI -> API ++ : POST /chat/conversations
+API -> E : insert (active)
+API -->> GUI -- : Hội thoại
+U -> GUI : Gửi tin, đính kèm thẻ đơn
+GUI -> API ++ : POST .../messages
+API -> E : Lưu tin và bản chụp đơn
+API -->> GUI -- : Đã gửi
+API -> WS : Báo tin mới
+WS -->> D : Tin nhắn mới
+D -> API ++ : Đọc và trả lời
+API -> E : Lưu tin, đã đọc
+API -->> D -- : Thành công
+WS -->> GUI : Phản hồi của bác sĩ
+GUI -->> U -- : Hiển thị
+@enduml
+
+@startuml 04_sd_uc21
+!include _sd.iuml
+mainframe **sd** Diễn đàn y tế
+actor ": Người dùng" as U
+boundary ": CommunityScreen" as GUI
+control ": community.router" as API
+control ": community.service" as S
+entity ": FORUM_POSTS" as E
+U -> GUI ++ : Viết bài hoặc bình luận
+GUI -> API ++ : POST /forum/posts
+API -> S ++ : Kiểm tra quyền viết và nội dung
+alt Vi phạm hoặc bác sĩ chưa xác minh
+  S -->> API : Lỗi
+  API -->> GUI : 403 / 422
+else Đạt
+  S -> E : insert
+  S -->> API -- : Bài viết
+  API -->> GUI -- : 201
+end
+GUI -->> U -- : Kết quả
+@enduml
+
+@startuml 04_sd_uc22
+!include _sd.iuml
+mainframe **sd** Xét duyệt bác sĩ
+actor ": Quản trị viên" as A
+boundary ": VerificationListScreen" as GUI
+control ": admin_router" as API
+entity ": DOCTOR_VERIFICATIONS" as E
+A -> GUI ++ : Mở danh sách
+GUI -> API ++ : GET /admin/doctor-verifications
+API -> E ++ : Truy vấn
+E -->> API -- : Hồ sơ
+API -->> GUI -- : Danh sách
+A -> GUI : Xem minh chứng, quyết định
+GUI -> API ++ : POST .../{id}/review
+alt Thiếu lý do, minh chứng cũ, trùng giấy phép
+  API -->> GUI : Lỗi 409 / 422
+else Hợp lệ
+  API -> E : Cập nhật status
+  API -->> GUI -- : Thành công
+end
+GUI -->> A -- : Kết quả
+@enduml
+
+@startuml 04_sd_uc23
+!include _sd.iuml
+mainframe **sd** Khóa, mở khóa tài khoản
+actor ": Quản trị viên" as A
+boundary ": UserManagementScreen" as GUI
+control ": admin_router" as API
+entity ": USERS" as U
+entity ": REFRESH_TOKENS" as T
+A -> GUI ++ : Chọn khóa hoặc mở khóa
+GUI -->> A : Hỏi xác nhận và lý do
+A -> GUI : Xác nhận
+GUI -> API ++ : PATCH /admin/users/{id}/status
+alt Khóa
+  API -> U : status = disabled
+  API -> T : Thu hồi mọi phiên
+else Mở khóa
+  API -> U : status = active
+end
+API -->> GUI -- : Thành công
+GUI -->> A -- : Cập nhật danh sách
+@enduml
+
+@startuml 04_sd_uc24
+!include _sd.iuml
+mainframe **sd** Đăng ký
+actor ": Người dùng" as U
+boundary ": RegisterScreen" as GUI
+control ": AuthSession" as C
+control ": auth.service" as S
+entity ": USERS" as E
+U -> GUI ++ : Nhập thông tin đăng ký
+GUI -> C ++ : register()
+C -> S ++ : POST /auth/register
+S -> E ++ : Kiểm tra email
+E -->> S -- : Kết quả
+alt Email đã tồn tại
+  S -->> C : Lỗi 409
+  C -->> GUI : SessionException
+else Hợp lệ
+  S -> E : insert user, mật khẩu băm, thiết bị
+  S -->> C -- : Cặp token
+  C -->> GUI -- : Đã đăng nhập
+end
+GUI -->> U -- : Kết quả
+@enduml
+
+@startuml 04_sd_uc25
+!include _sd.iuml
+mainframe **sd** Đăng nhập
+actor ": Người dùng" as U
+boundary ": LoginScreen" as GUI
+control ": AuthSession" as C
+control ": auth.service" as S
+entity ": AUTH_CREDENTIALS" as E
+U -> GUI ++ : Email, mật khẩu
+GUI -> C ++ : login()
+C -> S ++ : POST /auth/login
+S -> E ++ : Đọc khóa tạm và mật khẩu băm
+E -->> S -- : Thông tin
+alt Đang khóa hoặc sai mật khẩu
+  S -> E : Tăng số lần sai
+  S -->> C : 401 / 429
+  C -->> GUI : SessionException
+else Đúng
+  S -->> C -- : Access 15 phút, refresh 30 ngày
+  C -->> GUI -- : Đã đăng nhập
+end
+GUI -->> U -- : Kết quả
+@enduml
+
+@startuml 04_sd_uc26
+!include _sd.iuml
+mainframe **sd** Đăng xuất
+actor ": Người dùng" as U
+boundary ": ProfileScreen" as GUI
+control ": AuthSession" as C
+control ": auth.service" as S
+entity ": REFRESH_TOKENS" as E
+U -> GUI ++ : Chọn Đăng xuất
+GUI -> C ++ : logout()
+C -> C : clear() phiên cục bộ
+C -> S ++ : POST /auth/logout
+S -> E : Thu hồi token và thiết bị
+S -->> C -- : Hoàn tất
+C -->> GUI -- : Đã đăng xuất
+GUI -->> U -- : Màn hình đăng nhập
+@enduml
+
+@startuml 04_sd_uc27
+!include _sd.iuml
+mainframe **sd** Hồ sơ sức khỏe
+actor ": Bệnh nhân" as U
+boundary ": HealthScreen" as GUI
+control ": RemoteHealthRepository" as C
+control ": health.router" as API
+entity ": PROFILES" as E
+U -> GUI ++ : Cập nhật thông tin
+alt Chỉ số, dị ứng, bệnh nền
+  GUI -> C ++ : updateProfile()
+  C -> API ++ : PATCH /health/profile
+  API -> E : Kiểm tra giới hạn, lưu
+  API -->> C -- : Hồ sơ mới
+else Tiêm chủng, xét nghiệm
+  GUI -> C : Thêm hoặc xóa
+  C -> API ++ : POST / DELETE /health/...
+  API -> E : Ghi theo id (xóa mềm)
+  API -->> C -- : Kết quả
+end
+C -->> GUI -- : Dữ liệu mới
+GUI -->> U -- : Hiển thị
+@enduml
+
+@startuml 04_sd_uc28
+!include _sd.iuml
+mainframe **sd** Đồng bộ ngoại tuyến
+control ": MobileSyncService" as C
+entity ": MUTATION_QUEUE" as Q
+control ": mobile_router" as API
+entity ": CHANGE_FEED" as F
+C -> Q ++ : Đọc thay đổi đang chờ
+Q -->> C -- : Tối đa 100 mục
+C -> API ++ : POST /sync/batch
+loop Mỗi thay đổi
+  API -> API : Kiểm tra quyền, trùng lặp, phiên bản
+  API -> F : Ghi thay đổi đã áp dụng
+end
+API -->> C -- : applied / conflict / rejected
+C -> Q : Cập nhật trạng thái từng mục
+C -> API ++ : GET /sync/pull?cursor
+API -> F ++ : Đọc sau con trỏ
+F -->> API -- : Thay đổi mới
+API -->> C -- : Dữ liệu và con trỏ
+C -> Q : Áp dụng, bỏ qua bản ghi đang chờ
+@enduml
+
+@startuml 04_sd_uc29
+!include _sd.iuml
+mainframe **sd** Nộp hồ sơ xác minh
+actor ": Bác sĩ" as D
+boundary ": VerificationScreen" as GUI
+control ": community.router" as API
+entity ": VERIFICATION_EVIDENCE" as V
+entity ": DOCTOR_VERIFICATIONS" as E
+D -> GUI ++ : Nhập hồ sơ, chọn ảnh
+GUI -> API ++ : POST .../doctor-verification/evidence
+API -> V : Kiểm tra ảnh, lưu
+API -->> GUI -- : Mã minh chứng
+GUI -> API ++ : POST /community/doctor-verification
+alt Đã duyệt hoặc đình chỉ
+  API -->> GUI : Lỗi 409
+else Hợp lệ
+  API -> E : Lưu hồ sơ, status = pending
+  API -->> GUI -- : Chờ duyệt
+end
+GUI -->> D -- : Trạng thái hồ sơ
+@enduml
+
+@startuml 04_sd_uc30
+!include _sd.iuml
+mainframe **sd** Kiểm duyệt báo cáo
+actor ": Quản trị viên" as A
+boundary ": ForumModerationScreen" as GUI
+control ": admin_router" as API
+entity ": FORUM_REPORTS" as R
+entity ": FORUM_POSTS" as P
+A -> GUI ++ : Mở danh sách báo cáo
+GUI -> API ++ : GET /admin/forum/reports
+API -> R ++ : Truy vấn
+R -->> API -- : Báo cáo
+API -->> GUI -- : Danh sách
+A -> GUI : Ẩn hoặc bỏ qua
+GUI -> API ++ : POST .../{id}/resolve
+alt Nội dung đã đổi sau khi xem
+  API -->> GUI : Lỗi 409
+else Hợp lệ
+  API -> P : Ẩn nội dung (nếu chọn)
+  API -> R : Đóng báo cáo
+  API -->> GUI -- : Thành công
+end
+GUI -->> A -- : Cập nhật danh sách
+@enduml
