@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import Field, model_validator
@@ -17,6 +18,8 @@ class Settings(BaseSettings):
 
     PROJECT_NAME: str = "MediTwin Family Medicine Cabinet API"
     VERSION: str = "1.0.0"
+    APP_ENV: Literal['development', 'test', 'staging', 'production'] = 'development'
+    SERVICE_ROLE: Literal['api', 'worker'] = 'api'
     ENABLE_LEGACY_API: bool = False
     API_V1_STR: str = "/api/v1"
     GEMINI_API_KEY: str = ""
@@ -37,6 +40,7 @@ class Settings(BaseSettings):
     AUTH_REFRESH_DAYS: int = Field(default=30, ge=1, le=365)
     # PostgreSQL: a dedicated server-only login granted meditwin_system_auth.
     AUTH_DATABASE_URL: str = ""
+    WORKER_DATABASE_URL: str = ""
     
     # Database connections
     SYSTEM_DATABASE_URL: str = f"sqlite:///{_BACKEND_DIR / 'cabinet.db'}"

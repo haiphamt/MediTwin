@@ -2,6 +2,7 @@
 import json
 from datetime import date, datetime, time, timezone
 from uuid import UUID
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -15,8 +16,9 @@ from app.modules.health.models import Profile
 from app.modules.identity.firebase_auth import authenticated_user
 from app.modules.identity.models import Device
 from app.modules.inventory.models import Cabinet, StockLot, StockMovement
-from app.modules.medication.models import DoseOccurrence, ScheduleRule, Prescription, PrescriptionItem
+from app.modules.medication.models import DoseOccurrence, ScheduleRule, ScheduleTime, Prescription, PrescriptionItem
 from app.modules.medication.intake_service import intake_service, IntakeError
+from app.modules.medication.schedule_service import expand_occurrences_for_rule
 from app.modules.notification.policy import utc
 from app.modules.sync.models import ClientMutation
 from app.modules.sync.service import ENTITY_MODEL_REGISTRY, apply_batch_mutations, pull_changes
@@ -102,17 +104,25 @@ def validate_mutation(db, user, mutation):
         link = patch.get('prescription_item_id', existing.prescription_item_id if existing else None)
         if source not in {'self_purchased', 'prescription'} or (source == 'prescription') != bool(link):
             raise HTTPException(422, 'Invalid prescription stock link')
-    if kind == 'inventory.stock_movements':
+    if kind == 'inventory.stock_movements' and db.get_bind().dialect.name == 'sqlite':
         from app.modules.inventory.service import inventory_service
         delta = float(patch.get('quantity_delta', 0))
         if float(inventory_service.get_stock_lot_current_quantity(db, patch['stock_lot_id'])) + delta < 0:
             raise HTTPException(422, 'Stock cannot become negative')
     result = normalize(model, patch)
+    if kind == 'medication.schedule_rules' and 'timezone' in result:
+        try:
+            ZoneInfo(result['timezone'])
+        except (TypeError, ValueError, ZoneInfoNotFoundError):
+            raise ValueError('Invalid schedule timezone') from None
     if kind == 'inventory.stock_movements':
         result['recorded_by_user_id'] = user.id
     if kind == 'medication.dose_occurrences':
+        if result.get('scheduled_for') is not None:
+            result['scheduled_for'] = utc(result['scheduled_for'])
         # Intake outcomes are projected only from the atomic record_intake command.
-        if result.get('status') in {'taken', 'taken_late', 'skipped'}:
+        outcomes = {'taken', 'taken_late', 'skipped'}
+        if result.get('status') in outcomes or (existing and existing.status in outcomes):
             result['status'] = existing.status if existing else 'scheduled'
         result.pop('snooze_count', None)
         result.pop('last_snoozed_at', None)
@@ -145,15 +155,19 @@ def batch(body: Batch, user=Depends(authenticated_user), db=Depends(get_db)):
             prior = db.query(ClientMutation).filter_by(device_id=device_id, mutation_id=mid).first()
             if prior:
                 results.append({'mutationId': mid, 'status': prior.status, 'resultVersion': prior.result_version})
+                if prior.status == 'applied' and prior.entity_type == 'medication.schedule_rules':
+                    touched_schedules.add(prior.entity_id)
+                elif prior.status == 'applied' and prior.entity_type == 'medication.schedule_times':
+                    slot = db.get(ScheduleTime, prior.entity_id)
+                    if slot:
+                        touched_schedules.add(slot.schedule_id)
                 continue
             eid, patch, existing = validate_mutation(db, user, mutation)
             if db.get_bind().dialect.name == 'postgresql' and isinstance(patch.get('weekdays'), str):
                 patch['weekdays'] = json.loads(patch['weekdays'])
             if mutation['entityType'] == 'inventory.stock_movements':
                 patch['device_id'] = device_id
-                # The schema forbids direct ledger writes from the app role.
-                # Switch only after verified ownership and quantity validation.
-                set_transaction_context(db, user_id=user.id, device_id=device_id, role='worker')
+                patch['mutation_id'] = patch.get('mutation_id') or mid
             if mutation['entityType'] == 'medication.record_intake':
                 actual = datetime.fromisoformat(patch['actual_at'].replace('Z', '+00:00')) if patch.get('actual_at') else None
                 intake_service.confirm_intake(db, patch['occurrence_id'], patch['action'], actual, patch.get('reason'),
@@ -166,14 +180,21 @@ def batch(body: Batch, user=Depends(authenticated_user), db=Depends(get_db)):
                 results.append({'mutationId': mid, 'status': 'applied'})
                 continue
             op = mutation.get('operation')
-            if op == 'insert' and existing and mutation['entityType'] in {'health.profiles', 'inventory.cabinets'}:
-                # The session endpoint has already provisioned this exact self profile.
+            kind = mutation['entityType']
+            same_dose = kind == 'medication.dose_occurrences' and existing and (
+                existing.deleted_at is None and patch.get('schedule_id') == existing.schedule_id
+                and patch.get('scheduled_for') == utc(existing.scheduled_for)
+            )
+            if op == 'insert' and existing and (kind in {'health.profiles', 'inventory.cabinets'} or same_dose):
+                # The session or schedule projection has already provisioned this row.
+                version = existing.row_version
                 db.add(ClientMutation(device_id=device_id, actor_user_id=user.id, mutation_id=mid,
                     entity_type=mutation['entityType'], entity_id=eid, operation='insert', patch=mutation['patch'],
-                    occurred_at=datetime.now(timezone.utc), status='applied', result_version=existing.row_version))
+                    occurred_at=datetime.now(timezone.utc), status='applied', result_version=version))
                 db.commit()
-                results.append({'mutationId': mid, 'status': 'applied', 'resultVersion': existing.row_version})
+                results.append({'mutationId': mid, 'status': 'applied', 'resultVersion': version})
                 continue
+            old_schedule_id = existing.schedule_id if kind == 'medication.schedule_times' and existing else None
             serial_patch = dict(patch)
             # apply_batch_mutations keeps a JSON audit and SQL typed values separately.
             typed = {'mutationId': mid, 'entityType': mutation['entityType'], 'entityId': eid,
@@ -181,32 +202,27 @@ def batch(body: Batch, user=Depends(authenticated_user), db=Depends(get_db)):
                 'patch': serial_patch}
             results.extend(apply_batch_mutations(db, [typed], user.id, device_id))
             if results[-1]['status'] == 'applied':
-                if mutation['entityType'] == 'medication.schedule_rules':
+                if kind == 'medication.schedule_rules':
                     touched_schedules.add(eid)
-                elif mutation['entityType'] == 'medication.schedule_times':
-                    touched_schedules.add(patch.get('schedule_id') or existing.schedule_id)
+                elif kind == 'medication.schedule_times':
+                    if patch.get('schedule_id'):
+                        touched_schedules.add(patch['schedule_id'])
+                    if old_schedule_id:
+                        touched_schedules.add(old_schedule_id)
         except HTTPException:
             db.rollback()
             raise
-        except (ValueError, KeyError, TypeError, IntakeError) as exc:
+        except (ValueError, KeyError, TypeError, IntakeError, IntegrityError) as exc:
             db.rollback()
             results.append({'mutationId': mutation.get('mutationId'), 'status': 'rejected', 'errorCode': type(exc).__name__})
     if touched_schedules:
-        from zoneinfo import ZoneInfo
-        from app.modules.medication.schedule_service import expand_occurrences_for_rule
         set_transaction_context(db, user_id=user.id, device_id=device_id)
-        for schedule_id in touched_schedules:
-            rule = db.get(ScheduleRule, schedule_id)
-            if rule and rule.status == 'active' and rule.deleted_at is None:
-                expand_occurrences_for_rule(db, rule,
-                    start_from=datetime.now(ZoneInfo(rule.timezone)).date(), days=6)
-            elif rule:
-                db.query(DoseOccurrence).filter(
-                    DoseOccurrence.schedule_id == rule.id,
-                    DoseOccurrence.profile_id == rule.profile_id,
-                    DoseOccurrence.status == 'scheduled',
-                    DoseOccurrence.scheduled_for > datetime.now(timezone.utc),
-                ).update({'status': 'cancelled'}, synchronize_session=False)
+        now = datetime.now(timezone.utc)
+        for schedule_id in sorted(touched_schedules):
+            rule = db.get(ScheduleRule, schedule_id, with_for_update={'key_share': True})
+            if rule:
+                expand_occurrences_for_rule(db, rule, start_from=now.astimezone(ZoneInfo(rule.timezone)).date(),
+                                            days=6, reconcile_from=now, actor_user_id=user.id, device_id=device_id)
         db.commit()
     return api_success(results)
 

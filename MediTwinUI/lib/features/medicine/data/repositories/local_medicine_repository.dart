@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
 import 'package:uuid/uuid.dart';
 
 import '../../../../core/database/local_database.dart';
@@ -131,9 +133,13 @@ class LocalMedicineRepository implements MedicineRepository {
       where: 'id = ?',
       whereArgs: [medicine.id],
     );
-    final today = DateTime.now();
+    final location = _scheduleZone(
+      existing.firstOrNull?['timezone'] as String? ??
+          prefs.getString('device-timezone'),
+    );
+    final today = tz.TZDateTime.now(location);
     final start =
-        medicine.startDate ?? DateTime(today.year, today.month, today.day);
+        medicine.startDate ?? DateTime.utc(today.year, today.month, today.day);
     final end =
         medicine.endDate ??
         (medicine.duration == null
@@ -152,7 +158,7 @@ class LocalMedicineRepository implements MedicineRepository {
       'drug_name_snapshot': medicine.name,
       'dose_amount': amount,
       'dose_unit': medicine.unit ?? 'viên',
-      'recurrence_type': 'daily',
+      'recurrence_type': existing.firstOrNull?['recurrence_type'] ?? 'daily',
       'meal_relation': switch (medicine.mealTiming) {
         MealTiming.before => 'before',
         MealTiming.after => 'after',
@@ -161,7 +167,7 @@ class LocalMedicineRepository implements MedicineRepository {
       },
       'start_date': start.toIso8601String().substring(0, 10),
       'end_date': end?.toIso8601String().substring(0, 10),
-      'timezone': prefs.getString('device-timezone') ?? 'Asia/Ho_Chi_Minh',
+      'timezone': location.name,
       'status': (medicine.reminderTimes?.isNotEmpty ?? false)
           ? 'active'
           : 'paused',
@@ -177,20 +183,24 @@ class LocalMedicineRepository implements MedicineRepository {
         where: 'id = ?',
         whereArgs: [medicine.id],
       );
+    }
+    final newTimes = (medicine.reminderTimes ?? <String>[]).toSet();
+    final existingTimes = await tx.query(
+      'schedule_times',
+      where: 'schedule_id = ? AND deleted_at IS NULL',
+      whereArgs: [medicine.id],
+    );
+    for (final slot in existingTimes) {
+      final time = (slot['local_time'] as String).substring(0, 5);
+      if (newTimes.remove(time)) continue;
       await tx.update(
         'schedule_times',
         {'deleted_at': _now},
-        where: 'schedule_id = ? AND deleted_at IS NULL',
-        whereArgs: [medicine.id],
-      );
-      await tx.update(
-        'dose_occurrences',
-        {'status': 'cancelled'},
-        where: 'schedule_id = ? AND status = ?',
-        whereArgs: [medicine.id, 'scheduled'],
+        where: 'id = ?',
+        whereArgs: [slot['id']],
       );
     }
-    for (final time in (medicine.reminderTimes ?? <String>[]).toSet()) {
+    for (final time in newTimes) {
       if (!RegExp(r'^([01]\d|2[0-3]):[0-5]\d$').hasMatch(time)) {
         throw ArgumentError('Giờ nhắc không hợp lệ');
       }
@@ -313,7 +323,9 @@ class LocalMedicineRepository implements MedicineRepository {
           quantity: (row['quantity'] as num).toInt(),
           unit: row['unit'] as String,
           dosage: '${row['dose_amount'] ?? 1}',
-          reminderTimes: times.map((t) => t['local_time'] as String).toList(),
+          reminderTimes: times
+              .map((t) => (t['local_time'] as String).substring(0, 5))
+              .toList(),
           startDate: row['start_date'] == null
               ? null
               : DateTime.parse(row['start_date'] as String),
@@ -387,6 +399,7 @@ class LocalMedicineRepository implements MedicineRepository {
         reason: 'Điều chỉnh tồn kho',
       );
       await _writeSchedule(tx, medicine);
+      await _expandOccurrences(tx, DateTime.now(), scheduleId: medicine.id);
     });
     await _savePresentation(medicine);
   }
@@ -437,8 +450,9 @@ class LocalMedicineRepository implements MedicineRepository {
     await tx.update(
       'dose_occurrences',
       {'status': 'cancelled'},
-      where: 'schedule_id = ? AND status = ?',
-      whereArgs: [id, 'scheduled'],
+      where:
+          'schedule_id = ? AND status = ? AND julianday(scheduled_for) > julianday(?)',
+      whereArgs: [id, 'scheduled', _now],
     );
     await tx.update(
       'prescription_items',
@@ -609,93 +623,21 @@ class LocalMedicineRepository implements MedicineRepository {
     final db = await _db;
     final now = clock ?? DateTime.now();
     await db.transaction((tx) async {
-      final rules = await tx.query(
-        'schedule_rules',
-        where: 'profile_id = ? AND status = ? AND deleted_at IS NULL',
-        whereArgs: [profileId, 'active'],
+      await _expandOccurrences(tx, now);
+      final scheduled = await tx.rawQuery(
+        '''SELECT o.id, o.scheduled_for, s.timezone
+        FROM dose_occurrences o JOIN schedule_rules s ON s.id = o.schedule_id
+        WHERE o.profile_id = ? AND o.status = 'scheduled' AND o.deleted_at IS NULL''',
+        [profileId],
       );
-      for (final rule in rules) {
-        final times = await tx.query(
-          'schedule_times',
-          where: 'schedule_id = ? AND deleted_at IS NULL',
-          whereArgs: [rule['id']],
-        );
-        for (var day = 0; day < 7; day++) {
-          final date = DateTime(now.year, now.month, now.day + day);
-          final key = date.toIso8601String().substring(0, 10);
-          if (key.compareTo(rule['start_date'] as String) < 0 ||
-              (rule['end_date'] != null &&
-                  key.compareTo(rule['end_date'] as String) > 0)) {
-            continue;
-          }
-          if (rule['recurrence_type'] == 'interval_days') {
-            final start = DateTime.parse(rule['start_date'] as String);
-            if (date.difference(start).inDays %
-                    (rule['interval_days'] as int) !=
-                0) {
-              continue;
-            }
-          }
-          if (rule['recurrence_type'] == 'weekdays' &&
-              !(jsonDecode(rule['weekdays_json'] as String) as List).contains(
-                date.weekday,
-              )) {
-            continue;
-          }
-          for (final time in times) {
-            final parts = (time['local_time'] as String).split(':');
-            final due = DateTime(
-              date.year,
-              date.month,
-              date.day,
-              int.parse(parts[0]),
-              int.parse(parts[1]),
-            );
-            final dueKey = due.toUtc().toIso8601String();
-            final existing = await tx.query(
-              'dose_occurrences',
-              where:
-                  'schedule_id = ? AND scheduled_for = ? AND deleted_at IS NULL',
-              whereArgs: [rule['id'], dueKey],
-            );
-            if (existing.isNotEmpty) {
-              if (existing.single['status'] == 'cancelled' &&
-                  due.isAfter(now)) {
-                await tx.update(
-                  'dose_occurrences',
-                  {'status': 'scheduled'},
-                  where: 'id = ?',
-                  whereArgs: [existing.single['id']],
-                );
-              }
-              continue;
-            }
-            await tx.insert('dose_occurrences', {
-              'id': _uuid.v5(
-                Uuid.NAMESPACE_URL,
-                'meditwin:dose:${rule['id']}:${due.millisecondsSinceEpoch ~/ 1000}',
-              ),
-              'profile_id': profileId,
-              'schedule_id': rule['id'],
-              'scheduled_for': dueKey,
-              'status': 'scheduled',
-              'updated_at': _now,
-            });
-          }
-        }
-      }
-      final scheduled = await tx.query(
-        'dose_occurrences',
-        where: 'profile_id = ? AND status = ?',
-        whereArgs: [profileId, 'scheduled'],
-      );
-      final cutoff = DateTime(now.year, now.month, now.day, 23, 59);
       for (final dose in scheduled) {
-        final due = DateTime.parse(dose['scheduled_for'] as String).toLocal();
-        final end = DateTime(due.year, due.month, due.day, 23, 59);
-        if (!now.isBefore(end) ||
-            (due.isBefore(DateTime(now.year, now.month, now.day)) &&
-                now.isBefore(cutoff))) {
+        final zone = _scheduleZone(dose['timezone'] as String);
+        final due = tz.TZDateTime.from(
+          DateTime.parse(dose['scheduled_for'] as String),
+          zone,
+        );
+        final end = tz.TZDateTime(zone, due.year, due.month, due.day, 23, 59);
+        if (!now.isBefore(end)) {
           await tx.update(
             'dose_occurrences',
             {'status': 'missed'},
@@ -705,6 +647,139 @@ class LocalMedicineRepository implements MedicineRepository {
         }
       }
     });
+  }
+
+  tz.Location _scheduleZone(String? name) {
+    if (!tz.timeZoneDatabase.isInitialized) tzdata.initializeTimeZones();
+    return tz.getLocation(name ?? 'Asia/Ho_Chi_Minh');
+  }
+
+  Future<void> _expandOccurrences(
+    DatabaseExecutor tx,
+    DateTime now, {
+    String? scheduleId,
+  }) async {
+    final rules = await tx.query(
+      'schedule_rules',
+      where: scheduleId == null
+          ? 'profile_id = ? AND status = ? AND deleted_at IS NULL'
+          : 'profile_id = ? AND id = ?',
+      whereArgs: [profileId, scheduleId ?? 'active'],
+    );
+    for (final rule in rules) {
+      final id = rule['id'] as String;
+      final zone = _scheduleZone(rule['timezone'] as String);
+      final local = tz.TZDateTime.from(now, zone);
+      final midnight = tz.TZDateTime(zone, local.year, local.month, local.day);
+      final today = DateTime.utc(local.year, local.month, local.day);
+      final start = DateTime.parse(
+        rule['start_date'] as String,
+      ).toIso8601String().substring(0, 10);
+      final end = rule['end_date'] as String?;
+      final slots = rule['status'] == 'active' && rule['deleted_at'] == null
+          ? await tx.query(
+              'schedule_times',
+              where: 'schedule_id = ? AND deleted_at IS NULL',
+              whereArgs: [id],
+            )
+          : <Map<String, Object?>>[];
+      final times = slots
+          .map(
+            (slot) => (slot['local_time'] as String)
+                .split(':')
+                .map(int.parse)
+                .toList(),
+          )
+          .toList();
+      final weekdays =
+          jsonDecode(rule['weekdays_json'] as String? ?? '[]') as List? ?? [];
+      final occurrencesByDay = <DateTime, Set<DateTime>>{};
+
+      Set<DateTime> instants(DateTime day) =>
+          occurrencesByDay.putIfAbsent(day, () {
+            final key = day.toIso8601String().substring(0, 10);
+            if (key.compareTo(start) < 0 ||
+                (end != null && key.compareTo(end) > 0)) {
+              return {};
+            }
+            if (rule['recurrence_type'] == 'weekdays' &&
+                !weekdays.contains(day.weekday)) {
+              return {};
+            }
+            if (rule['recurrence_type'] == 'interval_days' &&
+                day.difference(DateTime.parse('${start}T00:00:00Z')).inDays %
+                        (rule['interval_days'] as int? ?? 1) !=
+                    0) {
+              return {};
+            }
+            return {
+              for (final time in times)
+                DateTime.fromMillisecondsSinceEpoch(
+                  tz.TZDateTime(
+                    zone,
+                    day.year,
+                    day.month,
+                    day.day,
+                    time[0],
+                    time[1],
+                    time.length > 2 ? time[2] : 0,
+                  ).millisecondsSinceEpoch,
+                  isUtc: true,
+                ),
+            };
+          });
+
+      final rows = await tx.query(
+        'dose_occurrences',
+        where: 'schedule_id = ? AND scheduled_for >= ?',
+        whereArgs: [id, midnight.toUtc().toIso8601String()],
+      );
+      final existing = <DateTime>{};
+      final reservedIds = <Object?>{};
+      for (final row in rows) {
+        reservedIds.add(row['id']);
+        if (row['deleted_at'] != null) continue;
+        final due = DateTime.parse(row['scheduled_for'] as String).toUtc();
+        existing.add(due);
+        if (!due.isAfter(now) ||
+            !const {'scheduled', 'cancelled'}.contains(row['status'])) {
+          continue;
+        }
+        final wall = tz.TZDateTime.from(due, zone);
+        final status =
+            instants(
+              DateTime.utc(wall.year, wall.month, wall.day),
+            ).contains(due)
+            ? 'scheduled'
+            : 'cancelled';
+        if (row['status'] != status) {
+          await tx.update(
+            'dose_occurrences',
+            {'status': status},
+            where: 'id = ?',
+            whereArgs: [row['id']],
+          );
+        }
+      }
+      for (var offset = 0; offset < 7; offset++) {
+        for (final due in instants(today.add(Duration(days: offset)))) {
+          if (existing.contains(due)) continue;
+          final occurrenceId = _uuid.v5(
+            Uuid.NAMESPACE_URL,
+            'meditwin:dose:$id:${due.millisecondsSinceEpoch ~/ 1000}',
+          );
+          if (!reservedIds.add(occurrenceId)) continue;
+          await tx.insert('dose_occurrences', {
+            'id': occurrenceId,
+            'profile_id': profileId,
+            'schedule_id': id,
+            'scheduled_for': due.toIso8601String(),
+            'status': 'scheduled',
+            'updated_at': _now,
+          });
+        }
+      }
+    }
   }
 
   Future<List<Map<String, Object?>>> pendingDoses() async {

@@ -94,12 +94,11 @@ class MedicationIntakeService:
         stock_lot_id: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Xác nhận cữ thuốc nguyên tử và bảo toàn cơ chế Append-only."""
-        # Lấy occurrence
-        occurrence = (
-            db.query(DoseOccurrence)
-            .filter(DoseOccurrence.id == occurrence_id, DoseOccurrence.deleted_at.is_(None))
-            .first()
-        )
+        is_sqlite = db.get_bind().dialect.name == 'sqlite'
+        query = db.query(DoseOccurrence).filter(DoseOccurrence.id == occurrence_id, DoseOccurrence.deleted_at.is_(None))
+        if not is_sqlite:
+            query = query.with_for_update()
+        occurrence = query.first()
         if not occurrence:
             raise IntakeError("Cữ thuốc không tồn tại.", status_code=404)
 
@@ -116,11 +115,24 @@ class MedicationIntakeService:
             db, occurrence, schedule
         )
 
-        is_sqlite = db.get_bind().dialect.name == 'sqlite'
         event_id = None
         event_type = action
 
         if not is_sqlite:
+            closed = schedule.status != 'active' or occurrence.status == 'cancelled'
+            recorded = occurrence.status in {'taken', 'taken_late', 'skipped'}
+            if closed or recorded:
+                replay = db.query(IntakeEvent.id).filter_by(occurrence_id=occurrence.id, device_id=device_id,
+                                                            mutation_id=mutation_id).first()
+                if not replay:
+                    if closed:
+                        raise IntakeError('Lịch uống đã đóng.', status_code=422)
+                    raise IntakeError('Cữ thuốc đã được ghi nhận.', status_code=409)
+            if action == 'taken' and resolved_stock_lot_id:
+                lot = db.query(StockLot.id).filter_by(id=resolved_stock_lot_id, profile_id=occurrence.profile_id,
+                                                     deleted_at=None).with_for_update().first()
+                if not lot:
+                    raise IntakeError('Lô thuốc không khả dụng.', status_code=422)
             # Gọi trực tiếp Stored Procedure trên PostgreSQL
             try:
                 proc_stmt = text("""

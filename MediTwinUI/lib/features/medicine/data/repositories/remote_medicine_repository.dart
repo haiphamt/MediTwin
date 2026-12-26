@@ -34,6 +34,8 @@ class RemoteMedicineRepository implements MedicineRepository {
       const Uuid().v5(Uuid.NAMESPACE_URL, 'meditwin:cabinet:$userId');
   String get _now => DateTime.now().toUtc().toIso8601String();
 
+  static final _reminderTime = RegExp(r'^([01]\d|2[0-3]):[0-5]\d');
+
   Future<String?> _getToken() async {
     return await authSession.validAccessToken() ??
         await FirebaseSessionService.accessToken();
@@ -147,6 +149,7 @@ class RemoteMedicineRepository implements MedicineRepository {
     final prescriptionItems = <String, Map<String, dynamic>>{};
 
     for (final record in records) {
+      if (record['operation'] == 'delete') continue;
       final type = record['entityType'] as String?;
       final payload = Map<String, dynamic>.from(
         (record['payload'] ?? record['patch'] ?? {}) as Map,
@@ -174,7 +177,9 @@ class RemoteMedicineRepository implements MedicineRepository {
         }
       } else if (type == 'medication.schedule_times') {
         final schedId = payload['schedule_id'] as String?;
-        final time = payload['local_time'] as String?;
+        final time = _reminderTime.stringMatch(
+          payload['local_time'] as String? ?? '',
+        );
         if (schedId != null && time != null && payload['deleted_at'] == null) {
           final list = scheduleTimes[schedId] ??= [];
           if (!list.contains(time)) {
@@ -455,6 +460,11 @@ class RemoteMedicineRepository implements MedicineRepository {
 
   @override
   Future<void> updateMedicine(MedicineModel medicine) async {
+    final desiredTimes = (medicine.reminderTimes ?? []).toSet();
+    if (desiredTimes.any((time) => _reminderTime.stringMatch(time) != time)) {
+      throw ArgumentError('Giờ nhắc không hợp lệ');
+    }
+    final records = await _fetchPullRecords();
     final mutations = <Map<String, dynamic>>[];
 
     mutations.add({
@@ -496,33 +506,48 @@ class RemoteMedicineRepository implements MedicineRepository {
         },
         'start_date': start.toIso8601String().substring(0, 10),
         'end_date': end?.toIso8601String().substring(0, 10),
-        'status': (medicine.reminderTimes?.isNotEmpty ?? false)
-            ? 'active'
-            : 'paused',
+        'status': desiredTimes.isNotEmpty ? 'active' : 'paused',
       },
     });
 
-    for (final time in (medicine.reminderTimes ?? <String>[]).toSet()) {
-      if (RegExp(r'^([01]\d|2[0-3]):[0-5]\d$').hasMatch(time)) {
-        mutations.add({
-          'mutationId': _uuid.v4(),
-          'entityType': 'medication.schedule_times',
-          'entityId': _uuid.v4(),
-          'operation': 'insert',
-          'patch': {
-            'profile_id': profileId,
-            'schedule_id': medicine.id,
-            'local_time': time,
-          },
-        });
+    final existingTimes = <String>{};
+    for (final record in records) {
+      if (record['entityType'] != 'medication.schedule_times' ||
+          record['operation'] == 'delete') {
+        continue;
       }
+      final payload = record['payload'] as Map?;
+      if (payload?['schedule_id'] != medicine.id ||
+          payload?['deleted_at'] != null) {
+        continue;
+      }
+      final time = _reminderTime.stringMatch(
+        payload?['local_time'] as String? ?? '',
+      );
+      if (desiredTimes.contains(time) && existingTimes.add(time!)) continue;
+      mutations.add({
+        'mutationId': _uuid.v4(),
+        'entityType': 'medication.schedule_times',
+        'entityId': record['entityId'],
+        'operation': 'delete',
+        'baseVersion': record['rowVersion'],
+        'patch': {'profile_id': profileId, 'schedule_id': medicine.id},
+      });
     }
-
-    try {
-      await _sendBatch(mutations);
-    } catch (_) {
-      rethrow;
+    for (final time in desiredTimes.difference(existingTimes)) {
+      mutations.add({
+        'mutationId': _uuid.v4(),
+        'entityType': 'medication.schedule_times',
+        'entityId': _uuid.v4(),
+        'operation': 'insert',
+        'patch': {
+          'profile_id': profileId,
+          'schedule_id': medicine.id,
+          'local_time': time,
+        },
+      });
     }
+    await _sendBatch(mutations);
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
@@ -550,7 +575,7 @@ class RemoteMedicineRepository implements MedicineRepository {
           'patch': {
             'profile_id': profileId,
             'stock_lot_id': id,
-            'movement_type': delta > 0 ? 'receive' : 'adjustment',
+            'movement_type': delta > 0 ? 'receive' : 'adjust',
             'quantity_delta': delta,
             'reason': 'Điều chỉnh số lượng (Web)',
           },
@@ -563,19 +588,34 @@ class RemoteMedicineRepository implements MedicineRepository {
 
   @override
   Future<void> deleteMedicine(String id) async {
-    try {
-      await _sendBatch([
+    final records = await _fetchPullRecords();
+    final rule = records
+        .where(
+          (record) =>
+              record['entityId'] == id &&
+              record['entityType'] == 'medication.schedule_rules' &&
+              record['operation'] != 'delete' &&
+              (record['payload'] as Map?)?['deleted_at'] == null,
+        )
+        .firstOrNull;
+    await _sendBatch([
+      {
+        'mutationId': _uuid.v4(),
+        'entityType': 'inventory.stock_lots',
+        'entityId': id,
+        'operation': 'delete',
+        'patch': {'profile_id': profileId},
+      },
+      if (rule != null)
         {
           'mutationId': _uuid.v4(),
-          'entityType': 'inventory.stock_lots',
+          'entityType': 'medication.schedule_rules',
           'entityId': id,
-          'operation': 'update',
-          'patch': {'profile_id': profileId, 'deleted_at': _now},
+          'operation': 'delete',
+          'baseVersion': rule['rowVersion'],
+          'patch': {'profile_id': profileId},
         },
-      ]);
-    } catch (_) {
-      rethrow;
-    }
+    ]);
   }
 
   @override

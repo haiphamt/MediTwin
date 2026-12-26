@@ -7,10 +7,9 @@ from decimal import Decimal
 from typing import Any, Dict, List, Optional
 from uuid import UUID
 
+from sqlalchemy import text
 from sqlalchemy.orm import Session
-from sqlalchemy import select, and_
 
-from app.core.config import settings
 from app.modules.sync.models import ClientMutation, ChangeFeed, Conflict
 from app.modules.inventory.models import Cabinet, StockLot, StockMovement
 from app.modules.medication.models import (
@@ -50,7 +49,11 @@ def entity_to_dict(instance: Any) -> Dict[str, Any]:
     result: Dict[str, Any] = {}
     for col in instance.__table__.columns:
         val = getattr(instance, col.name)
-        if isinstance(val, (datetime, date, time)):
+        if isinstance(val, datetime):
+            if val.tzinfo is None and col.type.timezone:
+                val = val.replace(tzinfo=timezone.utc)
+            result[col.name] = val.isoformat()
+        elif isinstance(val, (date, time)):
             result[col.name] = val.isoformat()
         elif isinstance(val, Decimal):
             result[col.name] = float(val)
@@ -103,7 +106,7 @@ def pull_changes(
     }
 
 
-def _record_change_feed_if_sqlite(
+def record_change_feed_if_sqlite(
     db: Session,
     entity_type: str,
     entity_id: str,
@@ -116,8 +119,7 @@ def _record_change_feed_if_sqlite(
     profile_id: Optional[str] = None,
 ) -> None:
     """Helper ghi sync.change_feed thủ công khi chạy trên SQLite (không có trigger)."""
-    is_sqlite = "sqlite" in settings.DATABASE_URL.lower()
-    if is_sqlite:
+    if db.get_bind().dialect.name == 'sqlite':
         feed_entry = ChangeFeed(
             profile_id=profile_id,
             entity_type=entity_type,
@@ -125,13 +127,12 @@ def _record_change_feed_if_sqlite(
             operation=operation,
             row_version=row_version,
             payload=payload,
-            changed_at=datetime.utcnow(),
+            changed_at=datetime.now(timezone.utc),
             actor_user_id=actor_user_id,
             device_id=device_id,
             request_id=request_id,
         )
         db.add(feed_entry)
-        db.flush()
 
 
 def apply_batch_mutations(
@@ -218,26 +219,29 @@ def apply_batch_mutations(
             if hasattr(model_class, "row_version"):
                 entity_data["row_version"] = 1
 
-            new_entity = model_class(**entity_data)
-            db.add(new_entity)
-            db.flush()
+            if model_class is StockMovement and db.get_bind().dialect.name == 'postgresql':
+                db.execute(text('''
+                    SELECT inventory.record_personal_stock_movement(
+                        CAST(:id AS uuid), CAST(:profile_id AS uuid), CAST(:stock_lot_id AS uuid),
+                        :movement_type, CAST(:quantity_delta AS numeric), CAST(:mutation_id AS uuid),
+                        :reason, CAST(:created_at AS timestamptz))
+                '''), {name: entity_data.get(name) for name in (
+                    'id', 'profile_id', 'stock_lot_id', 'movement_type', 'quantity_delta',
+                    'mutation_id', 'reason', 'created_at',
+                )})
+            else:
+                new_entity = model_class(**entity_data)
+                db.add(new_entity)
+                db.flush()
+                record_change_feed_if_sqlite(
+                    db=db, entity_type=entity_type, entity_id=entity_id, operation='insert',
+                    row_version=1, payload=entity_to_dict(new_entity), actor_user_id=actor_user_id,
+                    device_id=device_id, request_id=request_id, profile_id=getattr(new_entity, 'profile_id', None),
+                )
 
             client_mutation.status = "applied"
             client_mutation.result_version = 1
             client_mutation.applied_at = datetime.utcnow()
-
-            _record_change_feed_if_sqlite(
-                db=db,
-                entity_type=entity_type,
-                entity_id=entity_id,
-                operation="insert",
-                row_version=1,
-                payload=entity_to_dict(new_entity),
-                actor_user_id=actor_user_id,
-                device_id=device_id,
-                request_id=request_id,
-                profile_id=getattr(new_entity, "profile_id", None),
-            )
 
             results.append({
                 "mutationId": mutation_id,
@@ -311,7 +315,7 @@ def apply_batch_mutations(
             client_mutation.result_version = new_version
             client_mutation.applied_at = datetime.utcnow()
 
-            _record_change_feed_if_sqlite(
+            record_change_feed_if_sqlite(
                 db=db,
                 entity_type=entity_type,
                 entity_id=entity_id,
@@ -365,7 +369,7 @@ def resolve_conflict(
                 if hasattr(entity, "updated_at"):
                     entity.updated_at = datetime.utcnow()
 
-                _record_change_feed_if_sqlite(
+                record_change_feed_if_sqlite(
                     db=db,
                     entity_type=conflict.entity_type,
                     entity_id=conflict.entity_id,

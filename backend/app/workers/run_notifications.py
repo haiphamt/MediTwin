@@ -3,11 +3,10 @@ import argparse
 import logging
 import time
 
-from app.core.session_context import system_session_scope, set_transaction_context
+from app.core.session_context import system_session_scope, worker_session_factory
 from app.workers.schedule_expander import run_schedule_expander
 from app.workers.scheduler_jobs import finalize_daily_missed_doses, scan_caregiver_alerts, scan_due_dependent_reminders, scan_secondary_reminders
 from app.workers.outbox_consumer import process_outbox_batch
-from app.core.session_context import worker_session_factory
 from sqlalchemy import text
 from app.core.config import settings
 

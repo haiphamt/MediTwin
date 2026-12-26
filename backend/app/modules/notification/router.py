@@ -7,7 +7,6 @@ from pydantic import BaseModel, Field
 from app.core.database import get_db
 from app.core.schemas import api_success
 from app.core.fcm import fcm_client
-from app.core.session_context import set_transaction_context
 from app.modules.identity.models import Device, User
 from app.modules.notification.policy import caregiver_recipients
 from app.modules.health.models import Profile
@@ -30,10 +29,9 @@ def test_connection(body: ConnectionTest, user=Depends(authenticated_user), db=D
     if not profile:
         raise HTTPException(404, 'Personal profile not found')
     profile_id = profile.id
-    set_transaction_context(db, user_id=user.id, role='worker')
     item = enqueue_notification(db, user.id, 'connection_test', f'connection_test:{uuid4()}',
-        {'title': 'MediTwin — kiểm tra kết nối', 'body': 'Thông báo thử từ máy chủ qua Firebase đã đến thiết bị của bạn.'}, profile_id=profile_id)
-    item.available_at = datetime.now(timezone.utc) + timedelta(seconds=body.delaySeconds)
+        {'title': 'MediTwin — kiểm tra kết nối', 'body': 'Thông báo thử từ máy chủ qua Firebase đã đến thiết bị của bạn.'},
+        profile_id=profile_id, available_at=datetime.now(timezone.utc) + timedelta(seconds=body.delaySeconds))
     data = {'notificationId': item.id, 'queued': True}
     db.commit()
     return api_success(data)
