@@ -98,7 +98,7 @@
 * **Quy tắc liên quan**: [BR-FAM-001](file:///d:/AISC26/docs/02-nghiep-vu/quy-tac-nghiep-vu.md#br-fam-001-dong-nhat-quyen-tren-tu-thuoc-dung-chung), [BR-FAM-002](file:///d:/AISC26/docs/02-nghiep-vu/quy-tac-nghiep-vu.md#br-fam-002-vong-doi-loi-moi-gia-dinh), [BR-FAM-004](file:///d:/AISC26/docs/02-nghiep-vu/quy-tac-nghiep-vu.md#br-fam-004-kiem-soat-chia-se-ho-so-rieng-tu)
 * **Tiền điều kiện**: Người dùng là thành viên hợp lệ của nhóm gia đình.
 * **Tiêu chí kiểm thử (Testable Criteria)**: Thành viên sửa tồn kho thuốc gia đình $\rightarrow$ Bản ghi cập nhật tức thì và lưu vết người cập nhật rõ ràng. Lời mời hết hạn sau đúng 7 ngày.
-* **Trạng thái**: MOCK_UI + DB foundation — UI gia đình/tủ chung/lời mời chưa nối API thật.
+* **Trạng thái**: INTEGRATED — API JWT phục vụ tạo nhóm, lời mời theo email, tham gia/rời nhóm và tủ thuốc chung. Thành viên cập nhật tồn kho qua ledger trên PostgreSQL. Lời mời được chia sẻ bằng mã trên app.
 
 ---
 
