@@ -45,14 +45,14 @@ Bảng này phân nhóm các Use Case theo các Cụm tính năng chức năng c
 
 | Mã Tính năng | Tên Cụm Tính năng | Các Use Case Trực thuộc | Quy tắc Nghiệp vụ Liên quan |
 | :--- | :--- | :--- | :--- |
-| **FEAT-MED-001** | Quản lý Tủ thuốc & Tồn kho | `UC01`, `UC02`, `UC04` | `BR-MED-001`, `BR-MED-003`, `BR-MED-004` |
+| **FEAT-MED-001** | Quản lý Tủ thuốc & Tồn kho | `UC01`, `UC02`, `UC04` | `BR-MED-001`, `BR-MED-003`, `BR-MED-004`, `BR-MED-005` |
 | **FEAT-MED-002** | Bộ đếm Tồn kho & Tự động Trừ lùi | `UC03`, `UC13` | `BR-MED-002` |
 | **FEAT-OCR-001** | Số hóa Đơn thuốc & Màn hình Kiểm duyệt | `UC05`, `UC06`, `UC07`, `UC08` | `BR-RX-001`, `BR-RX-002`, `BR-RX-003`, `BR-RX-004` |
 | **FEAT-SCH-001** | Cấu hình Lịch trình Uống thuốc | `UC09`, `UC10`, `UC11` | `BR-SCH-001`, `BR-SCH-002` |
 | **FEAT-REM-001** | Nhắc nhở Ngoại tuyến & Báo thức Cục bộ | `UC12` | `BR-REM-001`, `BR-REM-002` |
 | **FEAT-INT-001** | Ghi nhận Nhật ký Uống thuốc & Trạng thái | `UC13`, `UC14` | `BR-INT-001`, `BR-INT-002` |
 | **FEAT-ADH-001** | Đo lường Tỷ lệ Tuân thủ & Chuỗi ngày Streak | `UC15` | `BR-ADH-001`, `BR-ADH-002` |
-| **FEAT-FAM-001** | Quản lý Nhóm Gia đình & Người phụ thuộc | `UC16`, `UC17` | `BR-FAM-001`, `BR-FAM-002`, `BR-FAM-003`, `BR-FAM-004` |
+| **FEAT-FAM-001** | Quản lý Nhóm Gia đình & Người phụ thuộc | `UC16`, `UC17` | `BR-FAM-001`, `BR-FAM-002`, `BR-FAM-003`, `BR-FAM-004`, `BR-FAM-005` |
 | **FEAT-ALT-001** | Cảnh báo Khẩn cấp & Nhắc lịch Người phụ thuộc | `UC18` | `BR-ALT-001`, `BR-ALT-002`, `BR-ALT-003` |
 | **FEAT-AI-001** | Trợ lý Sức khỏe AI & Cấp quyền Phiên 24 giờ | `UC19` | `BR-AI-001`, `BR-AI-002` |
 | **FEAT-MSG-001** | Tư vấn Bác sĩ & Chia sẻ Thẻ Đơn thuốc | `UC20`, `UC21` | `BR-DOC-001`, `BR-DOC-002` |
