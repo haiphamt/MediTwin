@@ -14,7 +14,7 @@
 
 ### FR-PAT-001: Đăng ký Thuốc Tự nhập ngoài Danh mục (Register Custom Drug)
 * **Mô tả**: Cho phép người dùng nhập thủ công thông tin một loại thuốc (tên, hàm lượng, ghi chú, đơn vị tính) khi không tìm thấy trong danh mục thuốc chuẩn.
-* **Quy tắc liên quan**: [BR-MED-001](file:///d:/AISC26/docs/02-nghiep-vu/quy-tac-nghiep-vu.md#br-med-001-khoi-tao-thuoc-tu-danh-muc-vs-thuoc-tu-nhap)
+* **Quy tắc liên quan**: [BR-MED-001](file:///d:/AISC26/docs/02-nghiep-vu/quy-tac-nghiep-vu.md#br-med-001-khoi-tao-thuoc-tu-danh-muc-vs-thuoc-tu-nhap), [BR-MED-005](file:///d:/AISC26/docs/02-nghiep-vu/quy-tac-nghiep-vu.md#br-med-005-phan-loai-thuoc-trong-don-vs-thuoc-khong-ke-don--rang-buoc-thuoc-tinh)
 * **Tiền điều kiện**: Người dùng đang ở màn hình Thêm thuốc và tìm kiếm trả về 0 kết quả từ Danh mục Dược tham chiếu.
 * **Tiêu chí kiểm thử (Testable Criteria)**: Nhập thông tin "Thuốc đau đầu thảo dược" và bấm Lưu $\rightarrow$ Bản ghi được tạo thành công trong SQLite cục bộ với `IsCustomDrug = TRUE` và `DrugID = NULL`.
 * **Trạng thái**: PARTIAL — nhập thuốc cá nhân SQLite/sync đã có; tra cứu danh mục chuẩn chưa nối.
@@ -41,10 +41,10 @@
 
 ### FR-PAT-004: Màn hình Kiểm duyệt Đơn thuốc Quét OCR (Human-in-the-loop OCR Review)
 * **Mô tả**: Khi thêm đơn thuốc qua chụp ảnh camera, hệ thống hiển thị màn hình biểu mẫu điền sẵn dữ liệu bóc tách, bắt buộc người dùng rà soát thực tế với đơn gốc trước khi lưu.
-* **Quy tắc liên quan**: [BR-RX-001](file:///d:/AISC26/docs/02-nghiep-vu/quy-tac-nghiep-vu.md#br-rx-001-kiem-duyet-bat-buoc-ket-qua-quet-anh), [BR-RX-002](file:///d:/AISC26/docs/02-nghiep-vu/quy-tac-nghiep-vu.md#br-rx-002-xu-ly-thuoc-quet-ocr-khong-khop-danh-muc)
+* **Quy tắc liên quan**: [BR-RX-001](file:///d:/AISC26/docs/02-nghiep-vu/quy-tac-nghiep-vu.md#br-rx-001-kiem-duyet-bat-buoc-ket-qua-quet-anh), [BR-RX-002](file:///d:/AISC26/docs/02-nghiep-vu/quy-tac-nghiep-vu.md#br-rx-002-xu-ly-thuoc-quet-ocr-khong-khop-danh-muc), [BR-RX-004](file:///d:/AISC26/docs/02-nghiep-vu/quy-tac-nghiep-vu.md#br-rx-004-gioi-han-pham-vi-quet--bao-toan-nguon-goc-du-lieu-data-provenance--ocr-scope)
 * **Tiền điều kiện**: Camera quét ảnh và gửi về dịch vụ OCR bóc tách thành công.
 * **Tiêu chí kiểm thử (Testable Criteria)**: Toàn bộ các trường dữ liệu trên biểu mẫu đều chỉnh sửa được (`Editable Form`); tuyệt đối không lưu dữ liệu thô vào CSDL; chỉ khi người dùng bấm Lưu mới ghi nhận chính thức.
-* **Trạng thái**: MOCK_UI — dialog OCR dùng dữ liệu mẫu; chưa có pipeline OCR thật.
+* **Trạng thái**: PARTIAL — OCR thật (Gemini) đã nối, kết quả điền vào biểu mẫu và chỉ lưu khi người dùng bấm Lưu; chưa chụp bằng camera, chưa đối soát danh mục thuốc, chưa lưu ảnh và provenance.
 
 ---
 
@@ -95,7 +95,7 @@
 
 ### FR-PAT-010: Tủ thuốc Dùng chung Gia đình (Family Shared Cabinet)
 * **Mô tả**: Cho phép tất cả các thành viên trong nhóm gia đình có quyền bình đẳng xem, thêm, sửa tồn kho và xóa thuốc trong tủ thuốc chung.
-* **Quy tắc liên quan**: [BR-FAM-001](file:///d:/AISC26/docs/02-nghiep-vu/quy-tac-nghiep-vu.md#br-fam-001-dong-nhat-quyen-tren-tu-thuoc-dung-chung), [BR-FAM-002](file:///d:/AISC26/docs/02-nghiep-vu/quy-tac-nghiep-vu.md#br-fam-002-vong-doi-loi-moi-gia-dinh), [BR-FAM-004](file:///d:/AISC26/docs/02-nghiep-vu/quy-tac-nghiep-vu.md#br-fam-004-kiem-soat-chia-se-ho-so-rieng-tu)
+* **Quy tắc liên quan**: [BR-FAM-001](file:///d:/AISC26/docs/02-nghiep-vu/quy-tac-nghiep-vu.md#br-fam-001-dong-nhat-quyen-tren-tu-thuoc-dung-chung), [BR-FAM-002](file:///d:/AISC26/docs/02-nghiep-vu/quy-tac-nghiep-vu.md#br-fam-002-vong-doi-loi-moi-gia-dinh), [BR-FAM-004](file:///d:/AISC26/docs/02-nghiep-vu/quy-tac-nghiep-vu.md#br-fam-004-kiem-soat-chia-se-ho-so-rieng-tu), [BR-FAM-005](file:///d:/AISC26/docs/02-nghiep-vu/quy-tac-nghiep-vu.md#br-fam-005-tham-gia-nhieu-nhom-gia-dinh-multi-family-membership--tach-biet-tu-thuoc)
 * **Tiền điều kiện**: Người dùng là thành viên hợp lệ của nhóm gia đình.
 * **Tiêu chí kiểm thử (Testable Criteria)**: Thành viên sửa tồn kho thuốc gia đình $\rightarrow$ Bản ghi cập nhật tức thì và lưu vết người cập nhật rõ ràng. Lời mời hết hạn sau đúng 7 ngày.
 * **Trạng thái**: INTEGRATED — API JWT phục vụ tạo nhóm, lời mời theo email, tham gia/rời nhóm và tủ thuốc chung. Thành viên cập nhật tồn kho qua ledger trên PostgreSQL. Lời mời được chia sẻ bằng mã trên app.
@@ -239,4 +239,4 @@
 ### NFR-PERF-002: Độ chính xác Trích xuất Dữ liệu OCR (OCR Precision & Traceability)
 * **Mô tả**: Độ chính xác bóc tách thông tin từ đơn thuốc in bằng công nghệ OCR kết hợp mô hình chuẩn hóa thực thể y tế.
 * **Chỉ số mục tiêu (Target Metric)**: Độ chính xác tuyệt đối **Precision $P \ge 98\%$**, độ bao phủ **Recall $R \ge 90\%$**, tỷ lệ truy vết nguồn gốc đạt **100%**.
-* **Trạng thái**: NOT_IMPLEMENTED — chưa pipeline OCR thật để đo precision/provenance.
+* **Trạng thái**: NOT_IMPLEMENTED — đã có OCR thật nhưng chưa đo precision/recall và chưa lưu provenance.
