@@ -113,7 +113,7 @@ class AddMedicineFormNotifier extends Notifier<AddMedicineFormState> {
   }
 
   void toggleUnknownName(bool isUnknown) {
-    // BR-RX-004: Only OTC medicines can be marked unknown name
+    // BR-MED-005: Only OTC medicines can be marked unknown name
     if (state.selectedType == MedicineType.prescription) {
       state = state.copyWith(isUnknownName: false);
       return;

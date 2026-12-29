@@ -73,7 +73,7 @@ class MedicineInfoSection extends ConsumerWidget {
           ),
         ),
 
-        // BR-RX-004: Only OTC self-added medicines can be marked unknown name
+        // BR-MED-005: Only OTC self-added medicines can be marked unknown name
         if (formState.selectedType == MedicineType.otc && !isAddingToPrescription)
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
