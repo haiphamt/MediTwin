@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:file_picker/file_picker.dart';
 import '../../../../core/auth/auth_session.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -165,7 +166,8 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
                     final status = data?['status'] as String? ?? 'none';
                     final label = switch (status) {
                       'pending' => 'Đang chờ xét duyệt',
-                      'approved' => 'Đã được xác minh',
+                      'verified' => 'Đã được xác minh',
+                      'suspended' => 'Tài khoản bác sĩ đã bị đình chỉ',
                       'rejected' => 'Hồ sơ bị từ chối',
                       _ => 'Chưa gửi hồ sơ',
                     };
@@ -182,7 +184,18 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
                             child: Text('Lý do: ${data!['reject_reason']}'),
                           ),
                         const SizedBox(height: 20),
-                        if (status != 'approved' && status != 'pending')
+                        // Màn này không có thanh điều hướng.
+                        if (status == 'verified')
+                          FilledButton(
+                            onPressed: () => context.go('/forum'),
+                            child: const Text('Vào diễn đàn'),
+                          ),
+                        // máy chủ từ chối nộp lại khi đang verified hoặc suspended
+                        if (!const {
+                          'verified',
+                          'pending',
+                          'suspended',
+                        }.contains(status))
                           Form(
                             key: _form,
                             child: Column(
