@@ -1,639 +1,213 @@
 # ĐẶC TẢ GIAO DIỆN LẬP TRÌNH ỨNG DỤNG (API SPECIFICATION - MEDITWIN)
 
-> **Cập nhật 03/11/2026:** hai endpoint authenticated luôn mount khi legacy tắt:
-> `GET /api/v1/medications/adherence?profileID=...&timezone=Asia/Ho_Chi_Minh` và
-> `GET /api/v1/medications/today?profileID=...&timezone=Asia/Ho_Chi_Minh`.
-> Dùng JWT **MediTwin** và kiểm tra owner/self-profile. Phần Firebase Auth trong
-> snapshot 15/10 bên dưới là lịch sử; phiên hiện hành dùng `/auth/login` và
-> `/auth/mobile-profile`. [Contract adherence và giới hạn kiểm chứng](../../reports/completion-audit-2026-11-03.md).
->
-> Adherence trả `success/data` với `profileID`, `timezone`, `asOf`, `currentStreak`,
-> `longestStreak`, `hasMissedDoseToday`, `days` (30 ngày). Mỗi ngày gồm `date`,
-> `scheduledCount`, `dueCount`, `takenCount`, `missedCount`, `completed`,
-> `adherenceRate` (0–1 hoặc null nếu không có cữ đến giờ). Today trả occurrence
-> `id`, `medicineId`, `medicineName`, `dosage`, `time` (ISO UTC), `isTaken`.
-> Ghi uống bằng `/sync/batch`, `entityType=medication.record_intake`, UUID occurrence
-> thật, `patch={profile_id, occurrence_id, action:"taken"}`. HTTP 200 của batch cần
-> kiểm tra từng kết quả `status=applied`; rejected/conflict không phải ghi thành công.
+Tài liệu này mô tả các API backend đang chạy với cấu hình mặc định, đối chiếu với mã nguồn ngày 30/12/2026. API mới có trong thiết kế nằm ở [mục 12](#12-api-trong-thiết-kế-chưa-triển-khai). Kiểu dữ liệu và giới hạn từng trường xem trong Swagger (`/docs`) hoặc `/api/v1/openapi.json`.
 
-> **Hiện trạng runtime 15/10/2026:** phần 1 trở đi giữ hợp đồng thiết kế mục tiêu;
-> không được hiểu mọi endpoint dưới đây đã triển khai. Contract chạy thực tế lấy
-> từ OpenAPI của `backend/app/main.py` với ENABLE_LEGACY_API=false.
+## 1. Quy ước chung
 
-## API đang được mount mặc định
+- **Địa chỉ:** mọi đường dẫn dưới đây có tiền tố `/api/v1`, trừ `/`, `/health` và `/api/chat`.
+- **Xác thực:** gửi `Authorization: Bearer <access_token>` với token do `/auth/login` cấp. Chỉ `/`, `/health`, `/auth/register`, `/auth/login`, `/auth/refresh` và `/auth/logout` không cần token này. Firebase chỉ dùng để gửi thông báo đẩy.
+- **Tên trường:** nhóm tài khoản, cộng đồng, quản trị và trợ lý AI dùng `snake_case`; các nhóm còn lại dùng `camelCase`.
 
-| Method | Path đầy đủ | Hiện trạng |
+Phản hồi thành công có dạng dưới đây, trừ `/`, `/health` và trợ lý AI trả dữ liệu trực tiếp:
+
+```json
+{ "success": true, "data": {}, "meta": { "timestamp": "2026-12-30T08:30:00+00:00" } }
+```
+
+Phản hồi lỗi hiện có hai dạng:
+
+- Nhóm `/auth`, `/forum`, `/community`, `/chat`, `/admin`:
+
+  ```json
+  { "success": false, "error": { "code": "401", "message": "Vui lòng đăng nhập.", "details": [] } }
+  ```
+
+- Các nhóm còn lại: `{ "detail": "..." }`.
+
+## 2. Tài khoản
+
+| Method | Đường dẫn | Dữ liệu gửi | Ghi chú |
+|---|---|---|---|
+| POST | `/auth/register` | `email`, `password`, `display_name`, `role?`, `platform?` | `role` là `patient` (mặc định) hoặc `doctor`; mật khẩu từ 8 ký tự |
+| POST | `/auth/login` | `email`, `password`, `platform?` | Khóa 15 phút sau 5 lần sai |
+| POST | `/auth/refresh` | `refresh_token` | Mỗi refresh token chỉ dùng một lần |
+| POST | `/auth/logout` | `refresh_token` | Thu hồi phiên của thiết bị |
+| GET | `/auth/me` | | Tài khoản hiện tại |
+| POST | `/auth/mobile-profile` | | Mở hồ sơ cá nhân, trả `userID`, `profileID`, `fullName`, `email`, `role`, `status` |
+
+Đăng ký, đăng nhập và làm mới phiên trả `access_token`, `refresh_token`, `token_type`, `expires_in` (giây) và `user`. Không thể đăng ký vai trò admin qua API. Xem thêm [auth README](../../backend/app/modules/auth/README.md).
+
+## 3. Đồng bộ dữ liệu thuốc cá nhân
+
+| Method | Đường dẫn | Dữ liệu gửi |
 |---|---|---|
-| GET | `/` | Metadata dịch vụ |
-| GET | `/health` | Liveness, chưa kiểm tra DB/Redis/FCM |
-| POST | `/api/chat` | HTTP AI; chưa auth/consent server 24h, chưa scope user/RLS context |
-| POST | `/api/v1/auth/firebase-session` | Firebase JWT, xác minh email/revocation, provision patient/self |
-| POST | `/api/v1/devices/push-token` | JWT, thiết bị của user, encrypted token store |
-| DELETE | `/api/v1/devices/{device_id}/push-token` | JWT, revoke thiết bị thuộc user |
-| POST | `/api/v1/notifications/test` | JWT, chỉ gửi thử cho tài khoản hiện tại |
-| GET | `/api/v1/notifications/caregiver-profiles` | JWT, chỉ profile có quyền caregiver |
-| PATCH | `/api/v1/profiles/{profile_id}/notification-settings` | JWT/caregiver, opt-in nhắc định kỳ |
-| POST | `/api/v1/sync/batch` | JWT/device/owner; chỉ self profile/tủ cá nhân và entity được phép |
-| GET | `/api/v1/sync/pull?profileID=...&cursor=0&limit=100` | JWT/owner; cursor server_seq |
-
-Đăng ký/đăng nhập/reset bệnh nhân đang gọi Firebase SDK, không gọi `/auth/register`
-hoặc `/auth/login` trong thiết kế. REST cabinet/inventory/schedules và sync router
-cũ chỉ mount khi bật ENABLE_LEGACY_API; các endpoint tin caller identity này không
-được dùng cho deployment. `/sync/conflicts/{id}/resolve` chưa có trong router JWT.
-
-Batch nhận `{deviceId, mutations:[{mutationId, entityType, entityId, operation,
-baseVersion, patch}]}`; patch hiện dùng tên cột snake_case. Pull cần profileID.
-Auth/notification/sync trả success/data/meta; chatbot trả reply/matched_drug/intent/
-prescription_mode trực tiếp. HTTPException hiện dùng `{detail:...}`; error envelope
-bên dưới là mục tiêu chưa áp dụng đồng nhất. OpenAPI ở `/api/v1/openapi.json`.
-
-MEDITWIN_API_URL cho mobile dùng URL kết thúc `/api/v1`. ChatbotRepository đã chuẩn
-hóa phần này để gọi `/api/chat` trên cùng host. Các host staging/production trong
-phần thiết kế là ví dụ, chưa được audit xác nhận đã deploy.
-
-Xem [báo cáo toàn hệ thống](../../reports/system-audit-2026-10-15.md).
-
-> [!IMPORTANT]
-> Phần thiết kế này là hợp đồng mục tiêu giữa các ứng dụng Client (`MediTwinUI`, `AdminDoctorUI`, `admin_web`) và Backend Gateway (FastAPI).
-> Cần đối chiếu bảng runtime phía trên trước khi tích hợp; response/error envelope chưa đồng nhất toàn bộ.
-
----
-
-## 1. Chuẩn mực Chung (General API Standards)
-
-* **Base URL**: `https://api.meditwin.vn/api/v1` (Staging/Production) hoặc `http://10.0.2.2:8000/api/v1` (Android Emulator Local).
-* **Authentication**: Chuẩn `Authorization: Bearer <JWT_ACCESS_TOKEN>` trên Header mọi request (ngoại trừ Auth public).
-* **Định dạng Dữ liệu**: `Content-Type: application/json; charset=utf-8`.
-* **Cấu trúc Phản hồi Chuẩn (Standard Response Envelope)**:
-  ```json
-  {
-    "success": true,
-    "data": { ... },
-    "meta": { "timestamp": "2026-09-02T08:30:00Z" }
-  }
-  ```
-* **Cấu trúc Báo lỗi Chuẩn (Standard Error Envelope)**:
-  ```json
-  {
-    "success": false,
-    "error": {
-      "code": "INVALID_INPUT_DATA",
-      "message": "Số lượng tồn kho không thể là số âm.",
-      "details": []
-    }
-  }
-  ```
-
----
-
-## 2. Authentication & Profile Endpoints
-
-### 2.1. Đăng ký Tài khoản (Register)
-* **Method**: `POST` | **Path**: `/auth/register`
-* **Request**:
-  ```json
-  {
-    "phone": "0908123456",
-    "email": "patient@meditwin.vn",
-    "password": "SecurePassword123!",
-    "fullName": "Nguyễn Văn A",
-    "role": "patient" // "patient" hoặc "doctor"
-  }
-  ```
-* **Response (201 Created)**:
-  ```json
-  {
-    "success": true,
-    "data": {
-      "userID": "usr_90210",
-      "fullName": "Nguyễn Văn A",
-      "role": "patient",
-      "token": "eyJhbGciOiJIUzI1Ni...",
-      "refreshToken": "ref_88192..."
-    }
-  }
-  ```
-
-### 2.2. Đăng nhập (Login)
-* **Method**: `POST` | **Path**: `/auth/login`
-* **Request**:
-  ```json
-  {
-    "email": "patient@meditwin.vn",
-    "password": "SecurePassword123!"
-  }
-  ```
-* **Response (200 OK)**:
-  ```json
-  {
-    "success": true,
-    "data": {
-      "userID": "usr_90210",
-      "fullName": "Nguyễn Văn A",
-      "role": "patient",
-      "status": "active",
-      "token": "eyJhbGciOiJIUzI1Ni...",
-      "refreshToken": "ref_88192..."
-    }
-  }
-  ```
-
----
-
-## 3. Xác minh Bác sĩ Chuyên môn (Doctor Verification)
-
-### 3.1. Gửi Hồ sơ Xác thực (Doctor Submit Credentials)
-* **Method**: `POST` | **Path**: `/verification/submit`
-* **Headers**: `Authorization: Bearer <token>`
-* **Request**:
-  ```json
-  {
-    "licenseNumber": "12345/BYT-CCHN",
-    "specialty": "Nội tổng quát",
-    "workplace": "Bệnh viện Chợ Rẫy",
-    "evidenceFileID": "file_uuid_771"
-  }
-  ```
-* **Response (201 Created)**:
-  ```json
-  {
-    "success": true,
-    "data": {
-      "verificationID": "ver_331",
-      "status": "pending",
-      "submittedAt": "2026-09-02T08:00:00Z"
-    }
-  }
-  ```
-
-### 3.2. Kiểm tra Trạng thái Xác thực (Check Verification Status)
-* **Method**: `GET` | **Path**: `/verification/status`
-* **Response (200 OK)**:
-  ```json
-  {
-    "success": true,
-    "data": {
-      "status": "pending", // "pending", "approved", "rejected"
-      "rejectReason": null,
-      "reviewedAt": null
-    }
-  }
-  ```
-
----
-
-## 4. Danh mục Dược & Số hóa Đơn thuốc (Drug Catalog & OCR)
-
-### 4.1. Tìm kiếm Thuốc mờ (Fuzzy Drug Search Trigram)
-* **Method**: `GET` | **Path**: `/drugs/search?query=paracetamol&limit=10`
-* **Response (200 OK)**:
-  ```json
-  {
-    "success": true,
-    "data": [
-      {
-        "drugID": "drug_101",
-        "brandName": "Panadol Extra",
-        "activeIngredients": "Paracetamol 500mg, Caffeine 65mg",
-        "dosageForm": "Viên nén bao phim",
-        "manufacturer": "GSK",
-        "registrationNumber": "VN-12345-20"
-      }
-    ]
-  }
-  ```
-
-### 4.2. Tải ảnh & Bóc tách Đơn thuốc (OCR Upload & Parse)
-* **Method**: `POST` | **Path**: `/ocr/upload`
-* **Content-Type**: `multipart/form-data` (Payload: `file`, `documentType: "prescription"`)
-* **Response (200 OK)**:
-  ```json
-  {
-    "success": true,
-    "data": {
-      "jobID": "ocr_job_882",
-      "doctorName": "BS. Lê Minh Trí",
-      "facility": "Bệnh viện Đại học Y Dược",
-      "diagnosis": "Viêm họng cấp",
-      "extractedDrugs": [
-        {
-          "rawName": "Augmentin 1g",
-          "matchedDrugID": "drug_202",
-          "matchedBrandName": "Augmentin",
-          "quantity": 14,
-          "unit": "viên",
-          "dosageGuide": "Uống 1 viên x 2 lần/ngày sau ăn",
-          "confidence": 0.95
-        }
-      ]
-    }
-  }
-  ```
-
----
-
-## 5. Quản lý Tủ thuốc & Tồn kho (Cabinets & Inventory)
-
-### 5.1. Lấy Danh sách Thuốc trong Tủ (Get Cabinet Items)
-* **Method**: `GET` | **Path**: `/cabinets/{cabinetID}/items`
-* **Response (200 OK)**:
-  ```json
-  {
-    "success": true,
-    "data": [
-      {
-        "itemID": "item_01",
-        "cabinetID": "cab_personal_90210",
-        "drugID": "drug_101",
-        "customDrugName": null,
-        "isCustomDrug": false,
-        "brandName": "Panadol Extra",
-        "quantity": 16,
-        "unit": "viên",
-        "lowStockThreshold": 5,
-        "expiryDate": "2027-12-31",
-        "storageLocation": "Ngăn kéo bàn làm việc",
-        "isLowStock": false,
-        "isExpired": false
-      }
-    ]
-  }
-  ```
-
-### 5.2. Thêm Thuốc mới vào Tủ (Add Cabinet Item)
-* **Method**: `POST` | **Path**: `/cabinets/{cabinetID}/items`
-* **Request**:
-  ```json
-  {
-    "drugID": "drug_101",
-    "customDrugName": null,
-    "isCustomDrug": false,
-    "quantity": 20,
-    "unit": "viên",
-    "lowStockThreshold": 5,
-    "expiryDate": "2027-12-31",
-    "storageLocation": "Tủ thuốc phòng khách"
-  }
-  ```
-* **Response (201 Created)**: Returns created `itemID`.
-
-### 5.3. Cập nhật Tồn kho nhanh (Stock Stepper Mutation)
-* **Method**: `PATCH` | **Path**: `/cabinets/{cabinetID}/items/{itemID}/stock`
-* **Request**:
-  ```json
-  {
-    "quantity": 18,
-    "reason": "manual_adjustment" // hoặc "dose_intake"
-  }
-  ```
-* **Response (200 OK)**: Returns updated quantity.
-
----
-
-## 6. Lịch trình Uống thuốc & Báo thức (Medication Schedules)
-
-### 6.1. Tạo Lịch trình Uống thuốc (Create Schedule)
-* **Method**: `POST` | **Path**: `/schedules`
-* **Request**:
-  ```json
-  {
-    "profileID": "prof_90210",
-    "cabinetItemID": "item_01",
-    "dosageAmount": 1.0,
-    "dosageUnit": "viên",
-    "frequencyType": "daily", // "daily", "interval", "weekdays"
-    "intervalDays": 1,
-    "mealRelation": "after_meal", // "before_meal", "after_meal", "during_meal", "none"
-    "startDate": "2026-09-02",
-    "endDate": "2026-09-09",
-    "timeSlots": [
-      { "time": "08:00", "label": "Sáng" },
-      { "time": "20:00", "label": "Tối" }
-    ]
-  }
-  ```
-* **Response (201 Created)**: Returns schedule ID and created `SCHEDULE_TIME` IDs.
-
-### 6.2. Lấy Danh sách Lịch thuốc Hôm nay (Get Today View)
-* **Method**: `GET` | **Path**: `/schedules/today?profileID=prof_90210&date=2026-09-02`
-* **Response (200 OK)**:
-  ```json
-  {
-    "success": true,
-    "data": [
-      {
-        "scheduleTimeID": "st_501",
-        "drugName": "Panadol Extra",
-        "dosage": "1 viên",
-        "scheduledTime": "08:00",
-        "mealRelation": "after_meal",
-        "status": "taken", // "scheduled", "taken", "missed"
-        "intakeTime": "2026-09-02T08:15:00Z"
-      }
-    ]
-  }
-  ```
-
----
-
-## 7. Nhật ký Uống thuốc & Đo lường Tuân thủ (Intake & Adherence)
-
-### 7.1. Xác nhận Cữ thuốc (Confirm Intake)
-* **Method**: `POST` | **Path**: `/intakes/confirm`
-* **Request**:
-  ```json
-  {
-    "scheduleTimeID": "st_501",
-    "actualIntakeTime": "2026-09-02T08:15:00Z",
-    "status": "taken" // "taken"
-  }
-  ```
-* **Response (200 OK)**:
-  ```json
-  {
-    "success": true,
-    "data": {
-      "logID": "log_991",
-      "status": "taken",
-      "cabinetStockDeducted": 1,
-      "remainingStock": 15,
-      "currentStreak": 7
-    }
-  }
-  ```
-
-### 7.2. Báo cáo Thống kê Tuân thủ (Adherence Analytics)
-* **Method**: `GET` | **Path**: `/analytics/adherence?profileID=prof_90210&days=30`
-* **Response (200 OK)**:
-  ```json
-  {
-    "success": true,
-    "data": {
-      "adherenceRate": 91.7,
-      "currentStreak": 7,
-      "longestStreak": 14,
-      "totalScheduled": 60,
-      "totalTaken": 55,
-      "totalMissed": 5
-    }
-  }
-  ```
-
----
-
-## 8. Quản lý Gia đình & Người phụ thuộc (Family & Caregiver)
-
-### 8.1. Khởi tạo Nhóm Gia đình (Create Family)
-* **Method**: `POST` | **Path**: `/family`
-* **Request**: `{ "familyName": "Gia đình Bác Hùng" }`
-* **Response (201 Created)**: Returns `familyID`, `sharedCabinetID`.
-
-### 8.2. Mời Thành viên (Invite Member)
-* **Method**: `POST` | **Path**: `/family/{familyID}/invitations`
-* **Request**: `{ "inviteeEmail": "son@meditwin.vn" }`
-* **Response (201 Created)**: Returns `invitationCode` (hết hạn sau 7 ngày).
-
-Mã mời gắn với email của người nhận. Quản lý sao chép mã từ app để chia sẻ.
-Người nhận đã đăng nhập gọi `POST /family/invitations/accept` với `invitationCode`.
-`GET /family` trả các nhóm đang tham gia. `GET /family/{familyID}/members`
-trả danh sách thành viên. Quản lý dùng `DELETE /family/{familyID}/members/{memberID}`
-để xóa thành viên. Chủ nhóm có thể giải tán nhóm qua `DELETE /family/{familyID}`.
-Thành viên dùng `DELETE /family/{familyID}/membership` để rời nhóm.
-
-Các tuyến `GET` và `POST /family/{familyID}/cabinet/items` dùng để đọc và thêm thuốc
-vào tủ chung. `PATCH` và `DELETE` trên `.../items/{itemID}` sửa tên/đơn vị hoặc xóa thuốc.
-`PATCH .../items/{itemID}/stock` nhận `delta` có dấu. `GET .../items/{itemID}/history`
-trả người ghi nhận, thời điểm và số lượng thay đổi.
-
-### 8.3. Yêu cầu Kết nối Chăm sóc (Caregiver Connection Request)
-* **Method**: `POST` | **Path**: `/caregivers/requests`
-* **Request**:
-  ```json
-  {
-    "targetUserID": "usr_77123",
-    "relationship": "parent"
-  }
-  ```
-* **Response (201 Created)**: Returns `requestID`, `status: "pending"`. Khi Người dùng/Người đại diện chấp nhận (`PATCH /caregivers/requests/{requestID}/accept`), quyền chăm sóc (`can_manage = true`) mới được kích hoạt.
-
-### 8.4. Cấu hình Nhận Thông báo Nhắc cữ Người phụ thuộc (Update Dependent Notification Settings)
-* **Method**: `PATCH` | **Path**: `/caregivers/links/{linkID}/notification-settings`
-* **Request**:
-  ```json
-  {
-    "notifyScheduleReminders": true // Bật hoặc tắt riêng cho Người phụ thuộc này
-  }
-  ```
-* **Response (200 OK)**:
-  ```json
-  {
-    "success": true,
-    "data": {
-      "linkID": "cg_link_01",
-      "targetUserID": "usr_77123",
-      "notifyScheduleReminders": true
-    }
-  }
-  ```
-
----
-
-## Hồ sơ sức khỏe cá nhân
-
-`GET /health/profile` trả hồ sơ của tài khoản đã đăng nhập. `PATCH /health/profile`
-nhận `heightCm`, `weightKg`, `bloodType`, `allergies` và `conditions`. Các trường
-vắng trong yêu cầu được giữ nguyên. Số đo và nhóm máu hỗ trợ `null`.
-
-`GET` và `POST /health/vaccinations` đọc và lưu mũi tiêm hoặc lịch tiêm.
-`GET` và `POST /health/lab-results` đọc và lưu tóm tắt xét nghiệm nhập tay.
-`DELETE /health/vaccinations/{id}` và `DELETE /health/lab-results/{id}` xóa mềm theo chủ sở hữu.
-Các tuyến này dùng JWT, áp dụng migration `system_0007` và truy cập PostgreSQL qua API.
-
----
-
-## 9. Đồng bộ Dữ liệu Ngoại tuyến (Offline-First Sync Engine)
-
-### 9.1. Đẩy Bản ghi Thay đổi Cục bộ (Batch Push Sync)
-* **Method**: `POST` | **Path**: `/sync/push`
-* **Request**:
-  ```json
-  {
-    "deviceID": "dev_pixel7_uuid",
-    "changes": [
-      {
-        "changeID": "chg_01",
-        "tableName": "intake_logs",
-        "recordID": "log_local_01",
-        "fieldName": "status",
-        "oldValue": "scheduled",
-        "newValue": "taken",
-        "changedAt": "2026-09-02T08:15:00Z"
-      }
-    ]
-  }
-  ```
-* **Response (200 OK)**:
-  ```json
-  {
-    "success": true,
-    "data": {
-      "appliedChangeIDs": ["chg_01"],
-      "conflicts": [
-        {
-          "changeID": "chg_02",
-          "tableName": "cabinet_items",
-          "recordID": "item_01",
-          "preferredResolution": "newer_timestamp",
-          "clientData": { "quantity": 12, "updatedAt": "2026-09-02T08:14:00Z" },
-          "serverData": { "quantity": 10, "updatedAt": "2026-09-02T08:15:30Z" },
-          "requiresConfirmation": true
-        }
-      ],
-      "serverTimestamp": "2026-09-02T08:16:00Z"
-    }
-  }
-  ```
-
-### 9.2. Kéo Dữ liệu Mới nhất (Delta Pull Sync)
-* **Method**: `GET` | **Path**: `/sync/pull?since=2026-09-02T00:00:00Z`
-* **Response (200 OK)**:
-  ```json
-  {
-    "success": true,
-    "data": {
-      "serverTimestamp": "2026-09-02T08:16:00Z",
-      "deltas": {
-        "cabinet_items": [],
-        "medication_schedules": [],
-        "intake_logs": []
-      }
-    }
-  }
-  ```
-
-### 9.3. Gửi Quyết định Phân giải Xung đột (Resolve Conflict Decision)
-* **Method**: `POST` | **Path**: `/sync/conflicts/resolve`
-* **Request**:
-  ```json
-  {
-    "recordID": "item_01",
-    "tableName": "cabinet_items",
-    "chosenSource": "client", // "client" hoặc "server"
-    "resolvedPayload": { "quantity": 12 }
-  }
-  ```
-* **Response (200 OK)**:
-  ```json
-  {
-    "success": true,
-    "data": {
-      "recordID": "item_01",
-      "status": "resolved"
-    }
-  }
-  ```
-
----
-
-## 10. Trợ lý AI có Kiểm soát Quyền riêng tư (AI Assistant & Consent)
-
-### 10.1. Cấp quyền Phiên làm việc 24 Giờ (Submit AI Consent)
-* **Method**: `POST` | **Path**: `/ai/consent`
-* **Request**:
-  ```json
-  {
-    "sessionID": "sess_ai_8892",
-    "scopeMedicines": true,
-    "scopePrescriptions": true,
-    "scopeLabResults": false,
-    "scopeConditions": true,
-    "scopeAllergies": true
-  }
-  ```
-* **Response (200 OK)**:
-  ```json
-  {
-    "success": true,
-    "data": {
-      "consentID": "cns_01",
-      "expiresAt": "2026-09-03T08:00:00Z", // Đúng 24 giờ sau khi tạo
-      "status": "active"
-    }
-  }
-  ```
-
-### 10.2. Gửi Câu hỏi tới Trợ lý AI (Query AI Assistant)
-* **Method**: `POST` | **Path**: `/ai/query`
-* **Request**:
-  ```json
-  {
-    "sessionID": "sess_ai_8892",
-    "prompt": "Thuốc Amlodipin trong tủ thuốc của tôi nên uống vào lúc nào?"
-  }
-  ```
-* **Response (200 OK)**:
-  ```json
-  {
-    "success": true,
-    "data": {
-      "messageID": "msg_ai_991",
-      "replyText": "Theo đơn thuốc và hướng dẫn Dược chính thống, Amlodipin thường được chỉ định uống 1 lần/ngày vào buổi sáng...",
-      "disclaimer": "Thông tin chỉ mang tính chất tham khảo, không thay thế chỉ định của Bác sĩ.",
-      "sources": ["Dược thư Quốc gia Việt Nam", "Toa thuốc Bệnh viện ĐHYD"]
-    }
-  }
-  ```
-
----
-
-## 11. Diễn đàn & Tư vấn Bác sĩ (Forum & Consultation)
-
-### 11.1. Danh sách Chủ đề Diễn đàn (Get Forum Topics)
-* **Method**: `GET` | **Path**: `/forum/topics`
-* **Response (200 OK)**: Returns list of topics (Huyết áp, Tim mạch, Đái tháo đường).
-
-### 11.2. Tạo Bài viết Hỏi đáp (Create Post)
-* **Method**: `POST` | **Path**: `/forum/posts`
-* **Request**: `{ "topicID": "top_01", "title": "Cách uống thuốc tránh kích ứng dạ dày", "content": "..." }`
-* **Response (201 Created)**: Returns post ID.
-
-### 11.3. Trả lời Bài viết kèm Badge Bác sĩ (Create Comment)
-* **Method**: `POST` | **Path**: `/forum/posts/{postID}/comments`
-* **Request**: `{ "content": "Bạn nên uống thuốc sau bữa ăn no 30 phút..." }`
-* **Response (201 Created)**: Trả về bình luận có gắn cờ `isVerifiedDoctor: true` nếu tác giả có chứng chỉ hợp lệ.
-
-### 11.4. Real-time Chat Gateway (WebSocket)
-* **Protocol**: `WSS` | **Path**: `/chat/ws?token=<jwt>`
-* **Frame Trao đổi**:
-  ```json
-  {
-    "conversationID": "conv_771",
-    "messageText": "Gửi Bác sĩ đơn thuốc của tôi",
-    "attachmentType": "prescription_card",
-    "attachmentID": "rx_881"
-  }
-  ```
-
----
-
-## 12. Quản trị Hệ thống (Admin Web Endpoints)
-
-### 12.1. Danh sách Bác sĩ Chờ Duyệt (Admin Get Pending Doctors)
-* **Method**: `GET` | **Path**: `/admin/verifications?status=pending`
-* **Response (200 OK)**: List of pending verifications with evidence file URLs.
-
-### 12.2. Phê duyệt / Từ chối Bác sĩ (Admin Review Doctor)
-* **Method**: `POST` | **Path**: `/admin/verifications/{verificationID}/review`
-* **Request**:
-  ```json
-  {
-    "action": "reject", // "approve" hoặc "reject"
-    "rejectReason": "Ảnh chụp chứng chỉ hành nghề bị mờ, không đọc được số quyết định."
-  }
-  ```
-* **Response (200 OK)**: Returns updated status.
-
-### 12.3. Khóa / Mở khóa Tài khoản Người dùng (Admin User Lock/Unlock)
-* **Method**: `PATCH` | **Path**: `/admin/users/{userID}/status`
-* **Request**: `{ "status": "disabled", "reason": "Spam nội dung quảng cáo" }`
-* **Response (200 OK)**: Returns updated user status.
+| POST | `/sync/batch` | `deviceId`, `mutations` (tối đa 100) |
+| GET | `/sync/pull` | `profileID`, `cursor?` (mặc định 0), `limit?` (mặc định 100, tối đa 500) |
+
+Mỗi mutation gồm `mutationId`, `entityType`, `entityId`, `operation`, `baseVersion` và `patch`; tên trường trong `patch` là tên cột `snake_case`. Chỉ đồng bộ được hồ sơ của chính mình, tủ thuốc cá nhân, đơn thuốc, lịch uống và cữ thuốc.
+
+`/sync/batch` trả HTTP 200 kể cả khi có mutation không ghi được, nên client phải kiểm tra `status` của từng kết quả: `applied`, `conflict` hoặc `rejected`. Gửi lại cùng `mutationId` không tạo bản ghi trùng.
+
+`/sync/pull` trả các thay đổi theo `serverSeq` tăng dần. Lần kéo sau dùng `meta.cursor`, và kéo tiếp khi `meta.hasMore` là `true`.
+
+**Xác nhận uống thuốc** cũng đi qua `/sync/batch`:
+
+```json
+{
+  "deviceId": "<uuid>",
+  "mutations": [{
+    "mutationId": "<uuid>",
+    "entityType": "medication.record_intake",
+    "entityId": "<uuid>",
+    "patch": { "profile_id": "<uuid>", "occurrence_id": "<uuid>", "action": "taken" }
+  }]
+}
+```
+
+`action` là `taken` hoặc `skipped` (bắt buộc kèm `reason`). Có thể thêm `actual_at` và `stock_lot_id`. Chỉ xác nhận được từ 30 phút trước giờ uống đến 48 giờ sau đó.
+
+## 4. Cữ thuốc và tuân thủ
+
+| Method | Đường dẫn | Tham số |
+|---|---|---|
+| GET | `/medications/today` | `profileID`, `timezone?` (mặc định `Asia/Ho_Chi_Minh`) |
+| GET | `/medications/adherence` | `profileID`, `timezone?` |
+
+- `today` trả danh sách cữ gồm `id`, `medicineId`, `medicineName`, `dosage`, `time` (ISO, UTC) và `isTaken`.
+- `adherence` trả `profileID`, `timezone`, `asOf`, `currentStreak`, `longestStreak`, `hasMissedDoseToday` và `days` (30 ngày). Mỗi ngày gồm `date`, `scheduledCount`, `dueCount`, `takenCount`, `missedCount`, `completed` và `adherenceRate` (0–1, hoặc `null` nếu chưa có cữ đến giờ).
+
+Quy tắc tính streak nằm trong [báo cáo ngày 03/11/2026](../../reports/completion-audit-2026-11-03.md).
+
+## 5. Hồ sơ sức khỏe
+
+| Method | Đường dẫn | Dữ liệu gửi |
+|---|---|---|
+| GET | `/health/profile` | |
+| PATCH | `/health/profile` | `heightCm?`, `weightKg?`, `bloodType?`, `allergies?`, `conditions?` |
+| GET, POST | `/health/vaccinations` | `name`, `date`, `dose`, `isScheduled`, `location?`, `batch?`, `doctor?`, `reactions?` |
+| DELETE | `/health/vaccinations/{id}` | |
+| GET, POST | `/health/lab-results` | `title`, `date`, `summary?`, `status?`, `doctorName?`, `labCenter?` |
+| DELETE | `/health/lab-results/{id}` | |
+
+- Chỉ đọc và sửa được hồ sơ của chính tài khoản đang đăng nhập.
+- `PATCH` giữ nguyên các trường không gửi; gửi `null` để xóa số đo hoặc nhóm máu.
+- `allergies` và `conditions` thay toàn bộ danh sách cũ.
+- `status` của xét nghiệm là `normal`, `abnormal` hoặc `unspecified`.
+- Khi tạo mới có thể gửi kèm `id` (UUID) để gửi lại an toàn; trùng `id` nhưng khác nội dung trả 409. Xóa là xóa mềm.
+
+## 6. Gia đình và tủ thuốc chung
+
+| Method | Đường dẫn | Dữ liệu gửi | Ghi chú |
+|---|---|---|---|
+| GET, POST | `/family` | `familyName` | Tạo nhóm trả thêm `familyID`, `sharedCabinetID` |
+| DELETE | `/family/{familyId}` | | Người tạo nhóm giải tán nhóm |
+| DELETE | `/family/{familyId}/membership` | | Thành viên tự rời nhóm |
+| GET | `/family/{familyId}/members` | | |
+| DELETE | `/family/{familyId}/members/{memberId}` | | Chỉ quản lý nhóm |
+| POST | `/family/{familyId}/invitations` | `inviteeEmail` | Chỉ quản lý nhóm; trả `invitationCode`, `expiresAt` (7 ngày) |
+| POST | `/family/invitations/accept` | `invitationCode` | Mã chỉ dùng được với đúng email được mời |
+| GET, POST | `/family/{familyId}/cabinet/items` | `name`, `unit`, `quantity?` | |
+| PATCH, DELETE | `/family/{familyId}/cabinet/items/{itemId}` | `name`, `unit` | |
+| PATCH | `/family/{familyId}/cabinet/items/{itemId}/stock` | `delta` | Số dương để thêm, số âm để bớt; tồn kho không được âm |
+| GET | `/family/{familyId}/cabinet/items/{itemId}/history` | | Người thay đổi, số lượng, thời điểm và lý do |
+
+Mọi thành viên đều đọc và sửa được tủ thuốc chung.
+
+## 7. Thông báo
+
+| Method | Đường dẫn | Dữ liệu gửi | Ghi chú |
+|---|---|---|---|
+| POST | `/devices/push-token` | `deviceId`, `token`, `platform` | `deviceId` phải là thiết bị của phiên hiện tại; `platform` là `android` hoặc `ios` |
+| DELETE | `/devices/{deviceId}/push-token` | | Tắt push trên thiết bị |
+| POST | `/notifications/test` | `delaySeconds?` (0–30) | Gửi thử cho chính mình |
+| GET | `/notifications/caregiver-profiles` | | Các hồ sơ tài khoản này đang chăm sóc |
+| PATCH | `/profiles/{profileId}/notification-settings` | `enabled` | Người chăm sóc bật/tắt nhắc cho hồ sơ đó |
+
+## 8. Trợ lý AI
+
+| Method | Đường dẫn | Dữ liệu gửi |
+|---|---|---|
+| POST | `/api/chat` | `message?`, `image_data?`, `image_mime_type?`, `language?`, `prescription_context?`, `revoke_prescription_access?` |
+| POST | `/assistant/prescription-ocr` | `image_data`, `image_mime_type` |
+
+- Ảnh gửi dạng base64, định dạng JPEG, PNG hoặc WebP, tối đa 10 MB.
+- `/api/chat` trả `reply`, `intent`, `sources`, `retrieval_status`, `database_status`, `matched_drug`, `drug_choices`, `image_reading`, `search_suggestions_html` và `prescription_mode`.
+- `retrieval_status` là `answered`, `partial`, `insufficient_evidence`, `needs_confirmation` hoặc `unavailable`.
+- `prescription-ocr` trả `prescription_name`, `doctor_name`, `diagnosis`, `prescribed_on`, `medications` và `warnings`. API này không lưu đơn; người dùng phải kiểm tra rồi mới lưu.
+- Tài khoản lấy từ token; trường `user_id` trong yêu cầu không có tác dụng cấp quyền.
+
+Thứ tự nguồn tra cứu nằm trong [backend README](../../backend/README.md#trợ-lý-ai).
+
+## 9. Diễn đàn
+
+| Method | Đường dẫn | Dữ liệu gửi |
+|---|---|---|
+| GET | `/forum/topics` | |
+| GET | `/forum/posts` | `q?`, `topic_id?`, `filter?`, `limit?`, `offset?` |
+| POST | `/forum/posts` | `topic_id`, `title`, `content` |
+| GET | `/forum/posts/{post_id}` | |
+| PATCH, DELETE | `/forum/posts/{post_id}` | `title?`, `content?`, `topic_id?` |
+| GET, POST | `/forum/posts/{post_id}/comments` | `content`, `parent_comment_id?` |
+| PATCH, DELETE | `/forum/comments/{comment_id}` | `content` |
+| POST | `/forum/posts/{post_id}/like` | |
+| POST | `/forum/posts/{post_id}/report` | `reason` |
+| POST | `/forum/comments/{comment_id}/report` | `reason` |
+
+`filter` là `all`, `mine`, `answered` hoặc `unanswered`. Chỉ tác giả sửa hoặc xóa được bài và bình luận của mình.
+
+## 10. Bác sĩ và tư vấn 1–1
+
+| Method | Đường dẫn | Dữ liệu gửi | Ghi chú |
+|---|---|---|---|
+| GET | `/community/doctors` | | Chỉ bác sĩ đã xác minh |
+| GET | `/community/doctor-verification` | | Trạng thái hồ sơ của mình |
+| POST | `/community/doctor-verification/evidence` | Nội dung ảnh PNG/JPEG | Gửi thẳng nội dung ảnh trong body, tối đa 5 MB |
+| POST | `/community/doctor-verification` | `license_number`, `hospital_name`, `specialty`, `evidence_id` | Nộp hồ sơ sau khi tải ảnh |
+| GET | `/chat/patients` | `q?` | |
+| GET | `/chat/attachments` | `limit?`, `offset?` | Đơn thuốc có thể đính kèm |
+| GET, POST | `/chat/conversations` | `recipient_user_id`, `initial_message?` | |
+| GET | `/chat/conversations/{conversation_id}` | | |
+| POST | `/chat/conversations/{conversation_id}/respond` | `accept` | Chấp nhận hoặc từ chối kết nối |
+| GET, POST | `/chat/conversations/{conversation_id}/messages` | `content?`, `attachment_type?`, `attachment_id?` | `GET` nhận `limit?`, `before?` |
+| POST | `/chat/conversations/{conversation_id}/read` | | Đánh dấu đã đọc |
+
+**WebSocket `/chat/ws`:** trình duyệt gửi token qua subprotocol `meditwin, bearer.<access_token>`; không đưa token vào URL.
+
+- Gửi tin: `{ "conversation_id", "content", "attachment_type?", "attachment_id?" }`. Loại đính kèm hiện chỉ có `prescription_card`.
+- Giữ kết nối: gửi `{ "type": "ping" }`, nhận `{ "type": "pong" }`.
+- Sự kiện nhận về: `message.created`, `conversation.updated`, `conversation.read` và `error`.
+
+## 11. Quản trị
+
+Chỉ tài khoản có vai trò admin gọi được.
+
+| Method | Đường dẫn | Dữ liệu gửi |
+|---|---|---|
+| GET | `/admin/forum/overview` | |
+| GET, POST | `/admin/forum/topics` | `name`, `description?`, `icon?`, `sort_order?` |
+| PATCH | `/admin/forum/topics/{topic_id}` | Các trường trên và `is_active?` |
+| DELETE | `/admin/forum/topics/{topic_id}` | Lưu trữ chuyên mục |
+| GET | `/admin/forum/reports` | `status?`, `type?`, `limit?`, `offset?` |
+| POST | `/admin/forum/reports/{report_id}/resolve` | `action` (`hide`, `dismiss`), `note`, `expected_target_updated_at` |
+| GET | `/admin/doctor-verifications` | `status?`, `limit?`, `offset?` |
+| GET | `/admin/doctor-verifications/{verification_id}/evidence` | Trả ảnh chứng chỉ |
+| POST | `/admin/doctor-verifications/{verification_id}/review` | `action` (`approve`, `reject`, `suspend`), `reason?`, `expected_evidence_id?`, `expected_updated_at?` |
+
+Các trường `expected_*` giúp chặn quyết định dựa trên nội dung đã bị sửa trong lúc admin đang xem.
+
+## 12. API trong thiết kế, chưa triển khai
+
+Các mục dưới đây là mục tiêu, **chưa gọi được**. Tên đường dẫn có thể thay đổi khi làm thật.
+
+| Chức năng | Đường dẫn dự kiến | Yêu cầu chính |
+|---|---|---|
+| Tìm thuốc | `GET /drugs/search` | Tìm gần đúng theo tên trong Drug DB |
+| Quét đơn có đối chiếu danh mục | `POST /ocr/upload` | Mỗi thuốc kèm mã trong Drug DB và độ tin cậy |
+| Kết nối chăm sóc | `POST /caregivers/requests`, `PATCH /caregivers/requests/{id}/accept` | Chỉ có quyền chăm sóc sau khi được chấp nhận |
+| Xử lý xung đột đồng bộ | `POST /sync/conflicts/{id}/resolve` | Người dùng chọn bản trên máy hoặc trên server |
+| Đồng thuận cho AI đọc hồ sơ | `POST /ai/consent` | Chọn từng loại dữ liệu, hết hạn sau 24 giờ, kiểm tra ở server |
+| Khóa/mở tài khoản | `PATCH /admin/users/{id}/status` | Bắt buộc kèm lý do |
+
+## 13. API thử nghiệm cũ
+
+Các đường dẫn `/cabinets`, `/schedules`, `/intakes` và `/stock-lots` chỉ bật khi `ENABLE_LEGACY_API=true`. Chúng tin ID người dùng do client gửi lên nên không được dùng khi triển khai thật.

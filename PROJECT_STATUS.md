@@ -1,3 +1,25 @@
+# Hiện trạng từng phân hệ — 30/12/2026
+
+Bảng này đối chiếu với mã nguồn ngày 30/12/2026 và thay cho bảng từng nằm trong README. Các mục "Cập nhật" bên dưới là nhật ký theo mốc thời gian.
+
+| Phân hệ | Đã có trong mã nguồn | Còn thiếu |
+|---|---|---|
+| Tài khoản và phân quyền | Đăng ký, đăng nhập, JWT, làm mới và thu hồi phiên cho cả ba ứng dụng; cấp admin bằng công cụ server | Xác minh email, khôi phục mật khẩu, MFA cho admin |
+| Tủ thuốc và tồn kho | Tủ cá nhân dùng SQLite trên thiết bị và đồng bộ với server; bản web đọc/ghi qua API; có lịch sử biến động và chống âm kho | Nghiệm thu trên nhiều thiết bị |
+| Đơn thuốc và OCR | Nhập đơn thủ công; quét ảnh qua Gemini, người dùng kiểm tra rồi mới điền vào đơn | Nối kết quả quét với danh mục thuốc; nghiệm thu với dịch vụ thật |
+| Lịch uống và nhắc thuốc | Tạo/sửa/xóa lịch, xác nhận uống và trừ kho, báo thức trên thiết bị, worker nhắc lại và quét cữ bỏ lỡ | Nghiệm thu trên máy thật khi app đóng, khởi động lại máy, FCM thật |
+| Tuân thủ | Streak và biểu đồ 7/30 ngày tính từ lần uống thật | Nghiệm thu với lịch sử dài ngày |
+| Gia đình | Tạo nhóm, mời bằng mã gắn với email, tham gia/rời, quản lý thành viên; tủ thuốc chung có lịch sử thay đổi | Quản lý người phụ thuộc, chia sẻ hồ sơ có đồng thuận, dùng khi mất mạng |
+| Hồ sơ sức khỏe | Chiều cao, cân nặng, nhóm máu, dị ứng, bệnh nền, lịch tiêm, kết quả xét nghiệm nhập tay | Theo dõi chỉ số theo thời gian, OCR phiếu xét nghiệm, dùng khi mất mạng |
+| Đồng bộ và ngoại tuyến | API đẩy/kéo theo `server_seq`, hàng đợi trên thiết bị cho dữ liệu thuốc cá nhân | Màn hình xử lý xung đột; gia đình, sức khỏe, forum và chat vẫn cần mạng |
+| Dữ liệu thuốc | Drug DB riêng có phiên bản và bằng chứng; công cụ nhập dữ liệu DAV; chatbot tra cứu được | Bộ dữ liệu đã duyệt để phát hành; màn hình tra cứu thuốc trong ứng dụng |
+| Trợ lý AI | Chat cần đăng nhập, trả lời kèm nguồn, đọc ảnh đơn thuốc, nhập bằng giọng nói | Kiểm soát đồng thuận 24 giờ ở server, đọc câu trả lời thành tiếng |
+| Forum cộng đồng | Chuyên mục, tìm kiếm, bài viết, bình luận, thích, báo cáo | Thông báo đẩy |
+| Tư vấn bác sĩ 1–1 | Danh bạ bác sĩ đã xác minh, yêu cầu kết nối, tin nhắn thời gian thực, thẻ đơn thuốc có kiểm tra quyền | Chia sẻ xét nghiệm, thông báo đẩy, chat ngoại tuyến |
+| Quản trị | Tổng quan cộng đồng, chuyên mục, xử lý báo cáo, duyệt/từ chối/đình chỉ bác sĩ | Khóa/mở người dùng, thống kê toàn hệ thống |
+
+Kiểm thử backend ngày 30/12/2026 trên checkout `user-ui` (gồm cả thay đổi chưa commit): 175 bài đạt, 5 bài bỏ qua. Các lỗi `test_cabinet.py` ghi nhận ngày 17/10 không còn. Chưa chạy lại kiểm thử Flutter và PostgreSQL trong lần này.
+
 # Cập nhật 26/12/2026 — API gia đình và hồ sơ sức khỏe
 
 - App bệnh nhân dùng phiên MediTwin JWT để tạo nhóm, mời qua mã gắn với email, tham gia, rời và quản lý thành viên. Tủ thuốc chung cho phép thành viên cập nhật danh mục và tồn kho. Lịch sử biến động hiển thị người thực hiện và số lượng thay đổi.
