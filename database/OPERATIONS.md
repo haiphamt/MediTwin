@@ -75,7 +75,7 @@ python -m app.workers.run_notifications --once
 
 ### Family and personal health checks
 
-Apply System DB revision `system_0007` and start a local FastAPI instance with
+Apply System DB revision `system_0008` (caregiver grants) and start a local FastAPI instance with
 separate application and authentication logins. Use a disposable database and
 test credentials. From `MediTwinUI/`, run the Flutter checks against that API:
 

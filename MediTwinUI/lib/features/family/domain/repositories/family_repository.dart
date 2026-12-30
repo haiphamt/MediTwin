@@ -8,6 +8,7 @@ abstract class FamilyRepository {
   Future<String> inviteMember(String familyId, String email);
   Future<String> acceptInvitation(String code);
   Future<void> removeMember(String familyId, String memberId);
+  Future<void> setCaregiver(String familyId, String memberId, bool enabled);
   Future<void> leaveFamily(String familyId);
   Future<void> deleteFamily(String familyId);
   Future<List<FamilyStockItem>> getItems(String familyId);

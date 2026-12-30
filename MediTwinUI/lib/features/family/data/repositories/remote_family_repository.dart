@@ -60,6 +60,18 @@ class RemoteFamilyRepository implements FamilyRepository {
   }
 
   @override
+  Future<void> setCaregiver(
+    String familyId,
+    String memberId,
+    bool enabled,
+  ) async {
+    await _session.request(
+      enabled ? 'PUT' : 'DELETE',
+      '/family/$familyId/members/$memberId/caregiver',
+    );
+  }
+
+  @override
   Future<void> leaveFamily(String familyId) async {
     await _session.request('DELETE', '/family/$familyId/membership');
   }
