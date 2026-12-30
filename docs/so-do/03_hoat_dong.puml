@@ -1,0 +1,766 @@
+' Sơ đồ hoạt động cho 30 Use Case của MediTwin. Làn: tác nhân, hệ thống, cơ sở dữ liệu hoặc dịch vụ ngoài.
+' Bảng dữ liệu vẽ bằng hộp vuông in hoa (<<bang>>), tên trùng tên bảng SQLite (app) hoặc PostgreSQL (máy chủ).
+' UC17 và UC23 là thiết kế mục tiêu (chưa có trong mã nguồn).
+
+@startuml 03_hd_uc01
+!include _hd.iuml
+|Bệnh nhân|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Bệnh nhân|
+start
+:Mở tủ thuốc cá nhân;
+|Cơ sở dữ liệu|
+:STOCK_LOTS; <<bang>>
+:CURRENT_STOCK; <<bang>>
+|Hệ thống|
+:Lấy thuốc kèm tồn kho\nvà giờ nhắc;
+if (Có thuốc?) then (Tủ trống)
+  :Hiển thị tủ trống\nvà nút thêm thuốc;
+  stop
+else (Có thuốc)
+endif
+:Hiển thị danh sách thuốc;
+|Bệnh nhân|
+:Chọn một thuốc;
+|Hệ thống|
+:Hiển thị chi tiết, lịch sử biến động,\nnhãn sắp hết khi dưới 3 đơn vị;
+stop
+@enduml
+
+@startuml 03_hd_uc02
+!include _hd.iuml
+|Bệnh nhân|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Bệnh nhân|
+start
+:Nhập tên, đơn vị, số lượng,\nliều, giờ nhắc;
+:Nhấn "Lưu";
+|Hệ thống|
+:Kiểm tra dữ liệu;
+if (Hợp lệ?) then (Sai)
+  :Hiển thị lỗi;
+  stop
+else (Đúng)
+endif
+if (Đã có thuốc trùng tên?) then (Trùng)
+  |Bệnh nhân|
+  :Chọn "Cộng dồn";
+  |Cơ sở dữ liệu|
+  :STOCK_MOVEMENTS; <<bang>>
+else (Không trùng)
+  |Cơ sở dữ liệu|
+  :STOCK_LOTS; <<bang>>
+  :SCHEDULE_RULES; <<bang>>
+endif
+:MUTATION_QUEUE; <<bang>>
+|Hệ thống|
+:Cập nhật danh sách,\nlên lịch nhắc;
+stop
+@enduml
+
+@startuml 03_hd_uc03
+!include _hd.iuml
+|Bệnh nhân|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Bệnh nhân|
+start
+:Nhập số tồn mới\nhoặc bấm [+] / [-];
+|Hệ thống|
+:Tính chênh lệch;
+if (Tồn sau cập nhật?) then (Âm)
+  :Báo "Không đủ thuốc trong tủ";
+  stop
+else (Từ 0 trở lên)
+endif
+|Cơ sở dữ liệu|
+:STOCK_MOVEMENTS; <<bang>>
+:MUTATION_QUEUE; <<bang>>
+|Hệ thống|
+:Hiển thị số tồn mới;
+stop
+@enduml
+
+@startuml 03_hd_uc04
+!include _hd.iuml
+|Bệnh nhân|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Bệnh nhân|
+start
+:Chọn "Xóa thuốc";
+|Hệ thống|
+:Hỏi xác nhận;
+|Bệnh nhân|
+if (Xác nhận xóa?) then (Hủy)
+  stop
+else (Đồng ý)
+endif
+|Cơ sở dữ liệu|
+:STOCK_LOTS; <<bang>>
+:SCHEDULE_RULES; <<bang>>
+:DOSE_OCCURRENCES; <<bang>>
+|Hệ thống|
+:Xóa mềm thuốc, hủy lịch\nvà cữ tương lai, hủy báo thức;
+stop
+@enduml
+
+@startuml 03_hd_uc05
+!include _hd.iuml
+|Bệnh nhân|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Bệnh nhân|
+start
+:Mở mục đơn thuốc;
+|Cơ sở dữ liệu|
+:PRESCRIPTIONS; <<bang>>
+|Hệ thống|
+:Hiển thị đơn chưa xóa\nkèm thuốc trong đơn;
+|Bệnh nhân|
+:Chọn một đơn;
+|Hệ thống|
+:Hiển thị bác sĩ, chẩn đoán,\nngày kê, danh sách thuốc;
+stop
+@enduml
+
+@startuml 03_hd_uc06
+!include _hd.iuml
+|Bệnh nhân|
+|Hệ thống|
+|Gemini API|
+|Bệnh nhân|
+start
+:Chụp hoặc chọn ảnh đơn;
+|Hệ thống|
+:Gửi ảnh tới máy chủ;
+|Gemini API|
+:Đọc chữ trên đơn;
+|Hệ thống|
+if (Đọc được đơn?) then (Lỗi)
+  :Báo lỗi, gợi ý chụp lại\nhoặc nhập tay;
+  stop
+else (Đọc được)
+endif
+:Điền sẵn biểu mẫu\n(chưa lưu);
+|Bệnh nhân|
+:Đối chiếu và chỉnh sửa;
+:Nhấn "Lưu đơn thuốc";
+|Hệ thống|
+:Thực hiện UC07;
+stop
+@enduml
+
+@startuml 03_hd_uc07
+!include _hd.iuml
+|Bệnh nhân|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Bệnh nhân|
+start
+:Nhập bác sĩ, chẩn đoán,\nngày kê;
+:Thêm thuốc vào đơn;
+:Nhấn "Lưu đơn thuốc";
+|Hệ thống|
+:Kiểm tra dữ liệu;
+if (Hợp lệ?) then (Thiếu)
+  :Yêu cầu bổ sung;
+  stop
+else (Đủ)
+endif
+|Cơ sở dữ liệu|
+:PRESCRIPTIONS; <<bang>>
+:PRESCRIPTION_ITEMS; <<bang>>
+:STOCK_LOTS; <<bang>>
+:SCHEDULE_RULES; <<bang>>
+|Hệ thống|
+:Ghi trong một giao dịch,\nhiển thị đơn mới;
+stop
+@enduml
+
+@startuml 03_hd_uc08
+!include _hd.iuml
+|Bệnh nhân|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Bệnh nhân|
+start
+:Mở chi tiết đơn thuốc;
+|Hệ thống|
+if (Thao tác?) then (Đổi số lượng đơn)
+  :Kiểm tra tồn đủ để giảm;
+else (Xóa đơn)
+  :Hỏi xác nhận, xóa mềm\nđơn và thuốc của đơn;
+endif
+|Cơ sở dữ liệu|
+:PRESCRIPTIONS; <<bang>>
+:STOCK_LOTS; <<bang>>
+:STOCK_MOVEMENTS; <<bang>>
+|Hệ thống|
+:Cập nhật danh sách đơn;
+stop
+@enduml
+
+@startuml 03_hd_uc09
+!include _hd.iuml
+|Bệnh nhân|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Bệnh nhân|
+start
+:Mở trang chủ;
+|Cơ sở dữ liệu|
+:SCHEDULE_RULES; <<bang>>
+|Hệ thống|
+:Sinh cữ uống 7 ngày tới;
+:Chốt "missed" cho cữ\nquá 23:59;
+|Cơ sở dữ liệu|
+:DOSE_OCCURRENCES; <<bang>>
+|Hệ thống|
+:Hiển thị các cữ hôm nay;
+stop
+@enduml
+
+@startuml 03_hd_uc10
+!include _hd.iuml
+|Bệnh nhân|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Bệnh nhân|
+start
+:Chọn thuốc, tần suất, giờ uống,\nbữa ăn, ngày bắt đầu;
+:Nhấn "Lưu lịch";
+|Hệ thống|
+:Kiểm tra liều và giờ;
+if (Hai cữ cách dưới 4 giờ?) then (Dưới 4 giờ)
+  :Cảnh báo (không chặn);
+  |Bệnh nhân|
+  :Xác nhận giữ lịch;
+else (Từ 4 giờ)
+endif
+|Cơ sở dữ liệu|
+:SCHEDULE_RULES; <<bang>>
+:SCHEDULE_TIMES; <<bang>>
+:DOSE_OCCURRENCES; <<bang>>
+|Hệ thống|
+:Đặt thông báo cục bộ;
+stop
+@enduml
+
+@startuml 03_hd_uc11
+!include _hd.iuml
+|Bệnh nhân|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Bệnh nhân|
+start
+:Sửa liều, giờ, ngày\nhoặc bỏ hết giờ nhắc;
+|Hệ thống|
+if (Còn giờ nhắc?) then (Không còn)
+  :Đặt trạng thái "paused";
+else (Còn)
+  :Đặt trạng thái "active";
+endif
+|Cơ sở dữ liệu|
+:SCHEDULE_RULES; <<bang>>
+:SCHEDULE_TIMES; <<bang>>
+:DOSE_OCCURRENCES; <<bang>>
+|Hệ thống|
+:Hủy cữ tương lai không còn đúng,\nđặt lại thông báo;
+stop
+@enduml
+
+@startuml 03_hd_uc12
+!include _hd.iuml
+|Bệnh nhân|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Hệ thống|
+start
+:Đến giờ hẹn, phát thông báo\ntrên thiết bị (không cần mạng);
+|Bệnh nhân|
+if (Phản hồi?) then (Bấm "ĐÃ UỐNG")
+  :Xác nhận ngay từ thông báo;
+  |Hệ thống|
+  :Thực hiện UC13;
+else (Không phản hồi)
+  |Hệ thống|
+  :Nhắc lại sau 20 phút,\ntối đa 3 lần;
+  :Quá 23:59 vẫn chưa uống;
+  |Cơ sở dữ liệu|
+  :DOSE_OCCURRENCES; <<bang>>
+  |Hệ thống|
+  :Chuyển cữ sang "missed";
+endif
+stop
+@enduml
+
+@startuml 03_hd_uc13
+!include _hd.iuml
+|Bệnh nhân|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Bệnh nhân|
+start
+:Bấm "Đã uống";
+|Cơ sở dữ liệu|
+:DOSE_OCCURRENCES; <<bang>>
+|Hệ thống|
+:Kiểm tra cữ còn mở, sớm không quá\n30 phút, trước 23:59, đủ tồn;
+if (Đạt điều kiện?) then (Không đạt)
+  :Báo lý do từ chối;
+  stop
+else (Đạt)
+endif
+:Trễ quá 30 phút thì\nghi "taken_late";
+|Cơ sở dữ liệu|
+:INTAKE_EVENTS; <<bang>>
+:STOCK_MOVEMENTS; <<bang>>
+:MUTATION_QUEUE; <<bang>>
+|Hệ thống|
+:Cập nhật trang chủ, chuỗi ngày;
+:Đồng bộ lên máy chủ (UC28);
+stop
+@enduml
+
+@startuml 03_hd_uc14
+!include _hd.iuml
+|Bệnh nhân|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Bệnh nhân|
+start
+:Quên xác nhận, cữ đã "missed";
+:Mở tủ thuốc, bấm [-]\nđúng số liều đã uống;
+|Hệ thống|
+:Ghi biến động tồn kho;
+|Cơ sở dữ liệu|
+:STOCK_MOVEMENTS; <<bang>>
+|Hệ thống|
+:Tồn kho đúng thực tế,\ncữ vẫn giữ "missed";
+stop
+@enduml
+
+@startuml 03_hd_uc15
+!include _hd.iuml
+|Bệnh nhân|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Bệnh nhân|
+start
+:Xem thống kê tuân thủ;
+|Cơ sở dữ liệu|
+:DOSE_OCCURRENCES; <<bang>>
+:INTAKE_EVENTS; <<bang>>
+|Hệ thống|
+:Tính tỷ lệ tuân thủ và\nchuỗi ngày uống đủ;
+if (Có cữ đến hạn?) then (Chưa có)
+  :Hiển thị "chưa có dữ liệu";
+else (Có)
+  :Hiển thị tỷ lệ, chuỗi ngày,\nlịch sử;
+endif
+stop
+@enduml
+
+@startuml 03_hd_uc16
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Người dùng|
+start
+:Mở tab Gia đình;
+:Chọn tạo nhóm, mời\nhoặc nhập mã;
+|Hệ thống|
+if (Thao tác?) then (Tạo nhóm)
+  :Tạo nhóm, gán quản lý,\ntạo tủ thuốc chung;
+elseif (Thao tác?) then (Mời)
+  :Sinh mã 6 ký tự cho email\nđược mời, hạn 7 ngày;
+else (Nhập mã)
+  :Kiểm tra mã, email, hạn,\nthêm thành viên;
+endif
+|Cơ sở dữ liệu|
+:FAMILIES; <<bang>>
+:FAMILY_INVITATIONS; <<bang>>
+:FAMILY_MEMBERS; <<bang>>
+:CABINETS; <<bang>>
+|Hệ thống|
+:Hiển thị gia đình\nvà tủ thuốc chung;
+stop
+@enduml
+
+@startuml 03_hd_uc17
+!include _hd.iuml
+|Người được chăm sóc|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Người được chăm sóc|
+start
+:Mở nhóm gia đình, bật\ncông tắc cho người thân;
+if (Xác nhận chia sẻ?) then (Hủy)
+  stop
+else (Đồng ý)
+endif
+|Hệ thống|
+:Kiểm tra hai người\ncòn chung nhóm;
+|Cơ sở dữ liệu|
+:CAREGIVER_GRANTS; <<bang>>
+|Người được chăm sóc|
+:Công tắc hiển thị đang bật;
+stop
+@enduml
+
+@startuml 03_hd_uc18
+!include _hd.iuml
+|Hệ thống|
+|Cơ sở dữ liệu|
+|FCM|
+|Người chăm sóc|
+|Hệ thống|
+start
+:Worker quét mỗi 15 giây;
+|Cơ sở dữ liệu|
+:DOSE_OCCURRENCES; <<bang>>
+|Hệ thống|
+if (Bỏ lỡ 2 cữ liên tiếp?) then (Không)
+  stop
+else (Có)
+endif
+if (Đã cảnh báo trong 4 giờ?) then (Rồi)
+  stop
+else (Chưa)
+endif
+|Cơ sở dữ liệu|
+:OUTBOX; <<bang>>
+|Hệ thống|
+:Kiểm tra lại quyền người nhận;
+|FCM|
+:Đẩy thông báo nội dung chung;
+|Người chăm sóc|
+:Nhận và mở ứng dụng;
+stop
+@enduml
+
+@startuml 03_hd_uc19
+!include _hd.iuml
+|Bệnh nhân|
+|Hệ thống|
+|Gemini API|
+|Drug DB|
+|Bệnh nhân|
+start
+:Chọn dữ liệu cho phép AI đọc\n(mặc định tắt);
+:Nhập câu hỏi hoặc gửi ảnh;
+|Gemini API|
+:Trích xuất ý định\nvà tên thuốc;
+|Hệ thống|
+if (Loại câu hỏi?) then (Cấp cứu)
+  :Hướng dẫn gọi 115;
+elseif (Loại câu hỏi?) then (Ngoài phạm vi)
+  :Từ chối trả lời;
+else (Về thuốc)
+  |Drug DB|
+  :Tra cứu thuốc và nguồn;
+  |Gemini API|
+  :Soạn câu trả lời\ntheo nguồn;
+endif
+|Hệ thống|
+:Trả lời kèm lời khuyên\nhỏi bác sĩ;
+stop
+@enduml
+
+@startuml 03_hd_uc20
+!include _hd.iuml
+|Bệnh nhân|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Bác sĩ|
+|Bệnh nhân|
+start
+:Chọn bác sĩ đã xác minh;
+|Hệ thống|
+:Tạo hội thoại "active";
+|Cơ sở dữ liệu|
+:CONSULTATION_CONVERSATIONS; <<bang>>
+|Bệnh nhân|
+:Gửi tin nhắn, đính kèm\nthẻ đơn thuốc (tùy chọn);
+|Cơ sở dữ liệu|
+:CONSULTATION_MESSAGES; <<bang>>
+|Hệ thống|
+:Đẩy tin qua WebSocket;
+|Bác sĩ|
+:Xem thẻ đơn và trả lời;
+|Hệ thống|
+:Đánh dấu đã đọc;
+stop
+@enduml
+
+@startuml 03_hd_uc21
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Người dùng|
+start
+:Chọn chủ đề, viết bài\nhoặc bình luận;
+|Hệ thống|
+if (Bác sĩ chưa được xác minh?) then (Đúng)
+  :Từ chối quyền viết;
+  stop
+else (Không)
+endif
+:Kiểm tra từ cấm\nvà tối đa 5 liên kết;
+if (Nội dung hợp lệ?) then (Vi phạm)
+  :Báo lỗi;
+  stop
+else (Đạt)
+endif
+|Cơ sở dữ liệu|
+:FORUM_POSTS; <<bang>>
+:FORUM_COMMENTS; <<bang>>
+|Hệ thống|
+:Hiển thị kèm huy hiệu\nbác sĩ đã xác minh;
+|Người dùng|
+:Thích hoặc báo cáo bài (UC30);
+stop
+@enduml
+
+@startuml 03_hd_uc22
+!include _hd.iuml
+|Quản trị viên|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Quản trị viên|
+start
+:Mở danh sách hồ sơ chờ duyệt;
+|Cơ sở dữ liệu|
+:DOCTOR_VERIFICATIONS; <<bang>>
+|Quản trị viên|
+:Xem thông tin và ảnh minh chứng;
+:Chọn duyệt, từ chối\nhoặc đình chỉ;
+|Hệ thống|
+:Kiểm tra lý do, minh chứng,\nsố giấy phép không trùng;
+if (Hợp lệ?) then (Không)
+  :Báo lỗi hoặc yêu cầu tải lại;
+  stop
+else (Có)
+endif
+|Cơ sở dữ liệu|
+:DOCTOR_VERIFICATIONS; <<bang>>
+|Hệ thống|
+:Cập nhật trạng thái bác sĩ;
+stop
+@enduml
+
+@startuml 03_hd_uc23
+!include _hd.iuml
+|Quản trị viên|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Quản trị viên|
+start
+:Tìm tài khoản;
+:Chọn khóa hoặc mở khóa;
+|Hệ thống|
+:Hỏi xác nhận và lý do;
+if (Thao tác?) then (Khóa)
+  :Đặt "disabled",\nthu hồi mọi phiên;
+  |Cơ sở dữ liệu|
+  :REFRESH_TOKENS; <<bang>>
+else (Mở khóa)
+  |Hệ thống|
+  :Đặt "active";
+endif
+|Cơ sở dữ liệu|
+:USERS; <<bang>>
+|Hệ thống|
+:Thông báo kết quả;
+stop
+@enduml
+
+@startuml 03_hd_uc24
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Người dùng|
+start
+:Nhập email, mật khẩu, tên,\nvai trò;
+|Hệ thống|
+:Chuẩn hóa email, kiểm tra\nmật khẩu từ 8 ký tự;
+if (Email dùng được?) then (Đã tồn tại)
+  :Báo lỗi;
+  stop
+else (Chưa có)
+endif
+:Băm mật khẩu (scrypt);
+|Cơ sở dữ liệu|
+:USERS; <<bang>>
+:AUTH_CREDENTIALS; <<bang>>
+:DEVICES; <<bang>>
+:REFRESH_TOKENS; <<bang>>
+|Hệ thống|
+:Cấp access token 15 phút\nvà refresh token 30 ngày;
+stop
+@enduml
+
+@startuml 03_hd_uc25
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Người dùng|
+start
+:Nhập email và mật khẩu;
+|Cơ sở dữ liệu|
+:AUTH_CREDENTIALS; <<bang>>
+|Hệ thống|
+if (Đang bị khóa tạm?) then (Đang khóa)
+  :Báo thử lại sau (429);
+  stop
+else (Không)
+endif
+if (Mật khẩu đúng?) then (Sai)
+  :Tăng số lần sai,\nlần thứ 5 khóa 15 phút;
+  stop
+else (Đúng)
+endif
+|Cơ sở dữ liệu|
+:DEVICES; <<bang>>
+:REFRESH_TOKENS; <<bang>>
+|Hệ thống|
+:Cấp token, tạo hồ sơ sức khỏe\nnếu chưa có;
+stop
+@enduml
+
+@startuml 03_hd_uc26
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Người dùng|
+start
+:Chọn "Đăng xuất";
+|Hệ thống|
+:Xóa phiên trên thiết bị;
+:Gửi yêu cầu thu hồi;
+|Cơ sở dữ liệu|
+:REFRESH_TOKENS; <<bang>>
+:DEVICES; <<bang>>
+|Hệ thống|
+:Về màn hình đăng nhập,\nbỏ qua thao tác cũ từ thông báo;
+stop
+@enduml
+
+@startuml 03_hd_uc27
+!include _hd.iuml
+|Bệnh nhân|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Bệnh nhân|
+start
+:Mở hồ sơ sức khỏe;
+if (Mục cần cập nhật?) then (Chỉ số, dị ứng, bệnh nền)
+  :Nhập thông tin;
+else (Tiêm chủng, xét nghiệm)
+  |Bệnh nhân|
+  :Thêm hoặc xóa bản ghi;
+endif
+|Hệ thống|
+:Kiểm tra giới hạn dữ liệu;
+|Cơ sở dữ liệu|
+:PROFILES; <<bang>>
+:ALLERGIES; <<bang>>
+:VACCINATIONS; <<bang>>
+:LAB_RESULTS; <<bang>>
+|Hệ thống|
+:Lưu và hiển thị hồ sơ mới;
+stop
+@enduml
+
+@startuml 03_hd_uc28
+!include _hd.iuml
+|Hệ thống|
+|SQLite|
+|Máy chủ|
+|Hệ thống|
+start
+:Có mạng hoặc vừa ghi dữ liệu;
+|SQLite|
+:MUTATION_QUEUE; <<bang>>
+|Hệ thống|
+:Gửi tối đa 100 thay đổi mỗi lô;
+|Máy chủ|
+:CLIENT_MUTATIONS; <<bang>>
+:Kiểm tra quyền, trùng lặp,\nphiên bản;
+if (Kết quả?) then (Áp dụng)
+  :CHANGE_FEED; <<bang>>
+else (Xung đột hoặc từ chối)
+  :CONFLICTS; <<bang>>
+endif
+|Hệ thống|
+:Kéo thay đổi theo con trỏ;
+|SQLite|
+:SYNC_CURSOR; <<bang>>
+|Hệ thống|
+:Cập nhật máy, giữ bản ghi\nđang chờ gửi;
+stop
+@enduml
+
+@startuml 03_hd_uc29
+!include _hd.iuml
+|Bác sĩ|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Bác sĩ|
+start
+:Nhập số giấy phép, bệnh viện,\nchuyên khoa, ảnh minh chứng;
+|Hệ thống|
+if (Ảnh PNG/JPEG tối đa 5 MB?) then (Không)
+  :Báo lỗi;
+  stop
+else (Có)
+endif
+|Cơ sở dữ liệu|
+:VERIFICATION_EVIDENCE; <<bang>>
+|Hệ thống|
+if (Đã được duyệt hoặc đình chỉ?) then (Đúng)
+  :Không cho nộp lại;
+  stop
+else (Chưa)
+endif
+|Cơ sở dữ liệu|
+:DOCTOR_VERIFICATIONS; <<bang>>
+|Hệ thống|
+:Chuyển trạng thái "pending",\nchờ UC22;
+stop
+@enduml
+
+@startuml 03_hd_uc30
+!include _hd.iuml
+|Quản trị viên|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Quản trị viên|
+start
+:Mở danh sách báo cáo;
+|Cơ sở dữ liệu|
+:FORUM_REPORTS; <<bang>>
+|Quản trị viên|
+:Xem nội dung bị báo cáo;
+:Chọn ẩn hoặc bỏ qua;
+|Hệ thống|
+if (Nội dung đã bị sửa sau khi xem?) then (Đã sửa)
+  :Yêu cầu tải lại;
+  stop
+else (Chưa)
+endif
+|Cơ sở dữ liệu|
+:FORUM_POSTS; <<bang>>
+:FORUM_REPORTS; <<bang>>
+|Hệ thống|
+:Cập nhật danh sách;
+stop
+@enduml

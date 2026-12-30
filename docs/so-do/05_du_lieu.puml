@@ -1,0 +1,136 @@
+' Mô hình thực thể - mối kết hợp (Chen). Mô hình quan hệ vẽ bằng StarUML trong MediTwin.mdj.
+
+@startchen 05_erd
+!include _style.iuml
+skinparam dpi 110
+left to right direction
+
+entity TAIKHOAN {
+  MaTaiKhoan <<key>>
+  Email
+  VaiTro
+  TrangThai
+}
+entity HOSO {
+  MaHoSo <<key>>
+  LoaiHoSo
+  HoTen
+  NhomMau
+}
+entity GIADINH {
+  MaGiaDinh <<key>>
+  TenGiaDinh
+}
+entity TUTHUOC {
+  MaTu <<key>>
+  TenTu
+  LoaiTu
+}
+entity LOTHUOC {
+  MaLo <<key>>
+  TenThuoc
+  DonVi
+  NguonGoc
+}
+entity BIENDONG <<weak>> {
+  MaBienDong <<key>>
+  Loai
+  SoLuong
+}
+entity DONTHUOC {
+  MaDon <<key>>
+  ChanDoan
+  BacSiKe
+  TrangThai
+}
+entity DONGTHUOC <<weak>> {
+  MaDong <<key>>
+  TenThuoc
+  LieuDung
+}
+entity LICH {
+  MaLich <<key>>
+  TanSuat
+  QuanHeBuaAn
+  TrangThai
+}
+entity CUUONG <<weak>> {
+  MaCu <<key>>
+  GioHen
+  TrangThai
+}
+entity SUKIENUONG <<weak>> {
+  MaSuKien <<key>>
+  Loai
+  ThoiDiem
+}
+entity HOSOBACSI {
+  MaXacMinh <<key>>
+  SoGiayPhep
+  TrangThai
+}
+entity HOITHOAI {
+  MaHoiThoai <<key>>
+  TrangThai
+}
+entity BAIVIET {
+  MaBai <<key>>
+  TieuDe
+  NoiDung
+}
+
+relationship SoHuu {
+}
+relationship ThamGia {
+  VaiTroThanhVien
+}
+relationship CoTu {
+}
+relationship Chua {
+}
+relationship GhiBienDong <<identifying>> {
+}
+relationship CoDon {
+}
+relationship Gom <<identifying>> {
+}
+relationship LapLich {
+}
+relationship SinhCu <<identifying>> {
+}
+relationship XacNhan <<identifying>> {
+}
+relationship NopHoSo {
+}
+relationship TuVan {
+}
+relationship DangBai {
+}
+
+TAIKHOAN -1- SoHuu
+SoHuu -N- HOSO
+TAIKHOAN -N- ThamGia
+ThamGia -M- GIADINH
+HOSO -1- CoTu
+CoTu -N- TUTHUOC
+TUTHUOC -1- Chua
+Chua -N- LOTHUOC
+LOTHUOC -1- GhiBienDong
+GhiBienDong =N= BIENDONG
+HOSO -1- CoDon
+CoDon -N- DONTHUOC
+DONTHUOC -1- Gom
+Gom =N= DONGTHUOC
+DONGTHUOC -1- LapLich
+LapLich -N- LICH
+LICH -1- SinhCu
+SinhCu =N= CUUONG
+CUUONG -1- XacNhan
+XacNhan =N= SUKIENUONG
+TAIKHOAN -1- NopHoSo
+NopHoSo -1- HOSOBACSI
+TAIKHOAN -M- TuVan
+TuVan -N- HOITHOAI
+TAIKHOAN -1- DangBai
+DangBai -N- BAIVIET
+@endchen
