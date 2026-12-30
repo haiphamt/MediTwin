@@ -89,6 +89,36 @@ class FamilyDetailScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _setCaregiver(
+    BuildContext context,
+    WidgetRef ref,
+    FamilyMemberModel member,
+    bool enabled,
+  ) async {
+    if (enabled &&
+        (!await confirmFamilyAction(
+              context,
+              'Cho phép ${member.name} xem hồ sơ thuốc của bạn và nhận cảnh '
+              'báo khi bạn bỏ lỡ 2 cữ liên tiếp?',
+            ) ||
+            !context.mounted)) {
+      return;
+    }
+    try {
+      await ref
+          .read(familyRepositoryProvider)
+          .setCaregiver(familyId, member.id, enabled);
+      if (!context.mounted) return;
+      ref.invalidate(familyMembersProvider(familyId));
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
+      }
+    }
+  }
+
   Future<void> _leave(
     BuildContext context,
     WidgetRef ref,
@@ -193,6 +223,10 @@ class FamilyDetailScreen extends ConsumerWidget {
                                 !member.isCreator
                             ? () => _remove(context, ref, member)
                             : null,
+                        onCaregiverChanged: member.isMe
+                            ? null
+                            : (enabled) =>
+                                  _setCaregiver(context, ref, member, enabled),
                       ),
                     TextButton(
                       onPressed: () => _leave(context, ref, family),
